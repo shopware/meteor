@@ -26,7 +26,6 @@
     <Transition v-bind="$attrs" @after-leave="setState({ isHoveringTooltip: false })">
       <div
         v-show="isVisible"
-        data-mt-overlay
         :data-placement="calculatedPlacement"
         style="position: absolute; z-index: 1100"
       >
