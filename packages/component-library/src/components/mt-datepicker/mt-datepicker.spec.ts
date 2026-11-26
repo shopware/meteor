@@ -735,6 +735,22 @@ describe("mt-datepicker", () => {
     expect(screen.getByRole("textbox")).toHaveValue("2000/01/16");
   });
 
+  it("shows the day as written for a plain date without a time zone", async () => {
+    // ARRANGE - midnight on the user's computer in Asia/Tokyo is still the day before in UTC
+    vi.stubEnv("TZ", "Asia/Tokyo");
+    render(MtDatepicker, {
+      props: {
+        dateType: "date",
+        plainDate: true,
+        modelValue: "2000-01-15T00:00:00",
+      },
+    });
+
+    // ASSERT
+    await waitUntil(() => screen.getByRole("textbox").getAttribute("value") !== null);
+    expect(screen.getByRole("textbox")).toHaveValue("2000/01/15");
+  });
+
   it("emits the clicked day as a plain date", async () => {
     // ARRANGE - Europe/Berlin is ahead of UTC, so midnight of the day would be the day before
     const handler = vi.fn();

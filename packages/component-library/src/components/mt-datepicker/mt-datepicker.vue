@@ -387,6 +387,9 @@ const isDateOnlyString = (value: string) => {
   return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 };
 
+// True for a time that ends with a time zone, such as "Z" or "+02:00"
+const HAS_TIME_ZONE = /(Z|[+-]\d{2}(:?\d{2})?)$/i;
+
 // The plain day a value stands for, or null
 const toPlainDate = (value: string | Date): string | null => {
   if (typeof value === "string" && isDateOnlyString(value)) return value;
@@ -398,7 +401,12 @@ const toPlainDate = (value: string | Date): string | null => {
     return `${pad(value.getFullYear(), 4)}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
   }
 
-  // A date and time counts as its day in UTC, as backends return stored days
+  // A date and time without a time zone counts as the day it names
+  const day = value.slice(0, 10);
+  const time = value.slice(10);
+  if (/^[T ]\d/.test(time) && !HAS_TIME_ZONE.test(time) && isDateOnlyString(day)) return day;
+
+  // A date and time with a time zone counts as its day in UTC, as backends return stored days
   const ms = Date.parse(value);
   return Number.isNaN(ms) ? null : new Date(ms).toISOString().slice(0, 10);
 };
