@@ -2,16 +2,22 @@
  * Test helpers for mt-datepicker.
  *
  * Everything the tests need to know about the markup of the underlying date picker library lives
- * in this file: its class names, ids and test ids. The tests only describe what a user does and
- * sees, so replacing the library means adjusting this file, not every test.
+ * in this file: its roles and labels, and where it has none, its class names, ids and test ids.
+ * The tests only describe what a user does and sees, so replacing the library means adjusting
+ * this file, not every test.
+ *
+ * The helpers act the way a browser does: a click is a press that moves the focus, followed by
+ * the click itself, and a key press goes to the element that has the focus. A helper that takes
+ * a shortcut here hides what happens to a real user, so do not add one that only fires the last
+ * event of an action.
  */
 import { defineComponent, nextTick, reactive } from "vue";
-import { cleanup, render, screen, waitFor } from "@testing-library/vue";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { expect, vi } from "vitest";
 import MtDatepicker from "./mt-datepicker.vue";
 
-type DatepickerProps = InstanceType<typeof MtDatepicker>["$props"];
+export type DatepickerProps = InstanceType<typeof MtDatepicker>["$props"];
 
 // The same limit as `expect.poll` in vitest.config.ts, so all waits in these tests give up alike
 const WAIT = { timeout: 2500 };
@@ -31,6 +37,8 @@ export function resetPage() {
   } finally {
     document.body.innerHTML = "";
     vi.useRealTimers();
+    restoreTimeZoneSupport?.();
+    restoreTimeZoneSupport = undefined;
   }
 }
 
@@ -68,6 +76,65 @@ export function setBrowserTimeZone(timeZone: string) {
 
 export const browserTimeZones = ["UTC", "America/Los_Angeles", "Asia/Tokyo"];
 
+let restoreTimeZoneSupport: (() => void) | undefined;
+
+/**
+ * Makes the browser reject time zones given as an offset from UTC, such as "+02:00". Older
+ * versions of Chrome, Firefox and Safari do: they only know time zones by name. `resetPage` brings
+ * the support back.
+ *
+ * Give the picker an offset that no other test uses. Both the picker and the underlying library
+ * remember time zones they have seen, and a remembered one is not asked for again.
+ */
+export function simulateBrowserWithoutOffsetTimeZones() {
+  const RealDateTimeFormat = Intl.DateTimeFormat;
+  const realToLocaleString = {
+    toLocaleString: Date.prototype.toLocaleString,
+    toLocaleDateString: Date.prototype.toLocaleDateString,
+    toLocaleTimeString: Date.prototype.toLocaleTimeString,
+  };
+
+  const rejectOffset = (options?: Intl.DateTimeFormatOptions) => {
+    const timeZone: unknown = options?.timeZone;
+
+    if (typeof timeZone === "string" && /^[+-]\d{2}(:?\d{2})?$/.test(timeZone)) {
+      throw new RangeError(`Invalid time zone specified: ${timeZone}`);
+    }
+  };
+
+  // Can be called with and without `new`, like the real one
+  function DateTimeFormat(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions) {
+    rejectOffset(options);
+
+    return new RealDateTimeFormat(locales, options);
+  }
+  DateTimeFormat.prototype = RealDateTimeFormat.prototype;
+  DateTimeFormat.supportedLocalesOf =
+    RealDateTimeFormat.supportedLocalesOf.bind(RealDateTimeFormat);
+
+  Intl.DateTimeFormat = DateTimeFormat as typeof Intl.DateTimeFormat;
+
+  for (const method of Object.keys(realToLocaleString) as Array<keyof typeof realToLocaleString>) {
+    Date.prototype[method] = function (
+      this: Date,
+      locales?: Intl.LocalesArgument,
+      options?: Intl.DateTimeFormatOptions,
+    ) {
+      rejectOffset(options);
+
+      return realToLocaleString[method].call(this, locales, options);
+    };
+  }
+
+  restoreTimeZoneSupport = () => {
+    Intl.DateTimeFormat = RealDateTimeFormat;
+    Object.assign(Date.prototype, realToLocaleString);
+  };
+
+  // Without this check a simulation that stopped working would let the tests pass for nothing
+  expect(() => new Intl.DateTimeFormat("en-US", { timeZone: "+01:00" })).toThrow(RangeError);
+}
+
 /**
  * Combinations of the browser's and the picker's time zone that the value tests run in. Every
  * tested picker zone appears, with the browser ahead of and behind the picker. At
@@ -86,26 +153,48 @@ export const timeZonePairs = [
 
 /* The picker and the user */
 
+const OTHER_FIELD = "Other field of the form";
+
 /**
  * Renders the picker with v-model, the way a form uses it: an emitted value is fed back as the
  * new model value.
+ *
+ * With `parentKeepsItsValue` the emitted value is only recorded and the model value stays what
+ * it was, as with a parent that rejects a value or passes a value without listening for updates.
+ *
+ * With `insideForm` the picker is rendered in a form, next to another field. `onSubmit` receives
+ * every attempt to submit that form. See `pressEnterInOtherField`.
  */
-export function renderDatepicker(initialProps: DatepickerProps = {}) {
+export function renderDatepicker(
+  initialProps: DatepickerProps = {},
+  {
+    parentKeepsItsValue = false,
+    insideForm = false,
+  }: { parentKeepsItsValue?: boolean; insideForm?: boolean } = {},
+) {
   const onUpdate = vi.fn();
+  const onSubmit = vi.fn();
   const props = reactive<Record<string, unknown>>({ ...initialProps });
+  const picker = `<MtDatepicker v-bind="props" @update:model-value="update" />`;
 
   const view = render(
     defineComponent({
       components: { MtDatepicker },
       setup() {
         const update = (value: unknown) => {
-          props.modelValue = value;
+          if (!parentKeepsItsValue) props.modelValue = value;
           onUpdate(value);
         };
 
-        return { props, update };
+        return { props, update, onSubmit };
       },
-      template: `<MtDatepicker v-bind="props" @update:model-value="update" />`,
+      // The other field is a number field, so the input of the picker stays the only text box
+      template: insideForm
+        ? `<form @submit.prevent="onSubmit">
+             <input type="number" aria-label="${OTHER_FIELD}" />
+             ${picker}
+           </form>`
+        : picker,
     }),
   );
 
@@ -113,6 +202,8 @@ export function renderDatepicker(initialProps: DatepickerProps = {}) {
     ...view,
     /** Receives every value the picker emits */
     onUpdate,
+    /** Receives every attempt to submit the form around the picker, see `insideForm` */
+    onSubmit,
     /** All values the picker emitted so far, oldest first */
     emittedValues: () => onUpdate.mock.calls.map(([value]) => value as unknown),
     /** Changes props from the outside, like a parent component does */
@@ -121,6 +212,24 @@ export function renderDatepicker(initialProps: DatepickerProps = {}) {
       await nextTick();
     },
   };
+}
+
+/**
+ * Presses Enter in the other field of the form the picker was rendered in with `insideForm`. In
+ * a browser, Enter in a field presses the first button of the form that can submit it.
+ */
+export async function pressEnterInOtherField() {
+  await user().click(screen.getByRole("spinbutton", { name: OTHER_FIELD }));
+  await user().keyboard("{Enter}");
+}
+
+/**
+ * Waits until the picker has loaded the names of its language. It loads them after it was
+ * rendered and is English until then, so a test about another language has to wait for them.
+ */
+export async function waitForLanguage() {
+  await vi.dynamicImportSettled();
+  await nextTick();
 }
 
 /**
@@ -155,11 +264,16 @@ export function getShownValue() {
   return getInput().value;
 }
 
-type Confirm = "enter" | "blur" | "none";
+/**
+ * How the user finishes typing: with Enter, by moving on with Tab, by clicking somewhere else on
+ * the page, or not yet. Tab and a click elsewhere both leave the field, but on different paths
+ * through the picker: Tab is a key press in the field, a click only takes the focus away.
+ */
+type Confirm = "enter" | "tab" | "click-outside" | "none";
 
 /**
  * Types into the input like a user: click into the field, replace what is there, then confirm
- * with Enter or by leaving the field, or leave the text unconfirmed. Requires `textInput`.
+ * or leave the text unconfirmed. Requires `textInput`.
  */
 export async function typeValue(text: string, { confirm = "enter" }: { confirm?: Confirm } = {}) {
   await deleteText({ confirm: "none" });
@@ -184,24 +298,95 @@ export async function deleteText({ confirm = "enter" }: { confirm?: Confirm } = 
 
 async function confirmText(confirm: Confirm) {
   if (confirm === "enter") await user().keyboard("{Enter}");
-  if (confirm === "blur") await user().tab();
+  if (confirm === "tab") await user().tab();
+  if (confirm === "click-outside") await clickOutside();
 }
+
+/**
+ * Clicks on the page next to the picker, as a user does to leave the field or to close the
+ * calendar. Like in a browser, the press takes the focus away before the click arrives.
+ */
+export async function clickOutside() {
+  await user().click(document.body);
+}
+
+/* The clear button */
 
 export function getClearButton() {
   return screen.queryByRole("button", { name: "Clear value" });
 }
 
-export async function clearValue() {
+function getExistingClearButton() {
   const button = getClearButton();
   if (!button) throw new Error("There is no clear button. Is the picker empty?");
 
-  await user().click(button);
+  return button;
+}
+
+/**
+ * Clicks the clear button.
+ *
+ * Chrome moves the focus to a clicked button. Safari, and Firefox on macOS, do not: there the
+ * press only takes the focus away from the field that had it. Set `buttonTakesFocus` to false
+ * to click like those.
+ */
+export async function clearValue({ buttonTakesFocus = true }: { buttonTakesFocus?: boolean } = {}) {
+  const button = getExistingClearButton();
+
+  if (buttonTakesFocus) {
+    await user().click(button);
+    return;
+  }
+
+  letTimePass();
+  await fireEvent.pointerDown(button);
+  await fireEvent.mouseDown(button);
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  await fireEvent.pointerUp(button);
+  await fireEvent.mouseUp(button);
+  await fireEvent.click(button);
+}
+
+/** Clears the value without the mouse: moves to the clear button with Tab and presses Enter */
+export async function clearValueWithKeyboard() {
+  const button = getExistingClearButton();
+
+  for (let presses = 0; presses < 5 && document.activeElement !== button; presses++) {
+    await user().tab();
+  }
+  if (document.activeElement !== button) {
+    throw new Error("The clear button cannot be reached with Tab");
+  }
+
+  await user().keyboard("{Enter}");
+}
+
+/** Presses the right mouse button on the clear button, which is a press but not a click */
+export async function rightClickClearButton() {
+  await user().pointer({ keys: "[MouseRight]", target: getExistingClearButton() });
+}
+
+/**
+ * Presses the mouse button on the clear button, moves the mouse off the button and releases it
+ * there. That is how a user backs out of a click, and the button is not clicked.
+ */
+export async function pressClearButtonAndMoveAway() {
+  await user().pointer([
+    { keys: "[MouseLeft>]", target: getExistingClearButton() },
+    { target: document.body },
+    { keys: "[/MouseLeft]" },
+  ]);
 }
 
 /* The calendar */
 
+/** The calendar is a dialog for assistive technology, which is how it is found here */
+function getCalendar() {
+  return document.querySelector<HTMLElement>('[role="dialog"]');
+}
+
 export function isCalendarOpen() {
-  return document.querySelector(".dp__menu") !== null;
+  return getCalendar() !== null;
 }
 
 export async function openCalendar() {
@@ -214,6 +399,19 @@ export async function openCalendar() {
 export async function closeCalendar() {
   await user().keyboard("{Escape}");
   await waitFor(() => expect(isCalendarOpen()).toBe(false), WAIT);
+}
+
+/** Clicks the arrow to the next month, which uses the calendar without picking a day */
+export async function showNextMonth() {
+  await user().click(screen.getByRole("button", { name: "Next month" }));
+}
+
+/** Clicks a spot of the open calendar that is neither a day nor a button */
+export async function clickEmptySpotInCalendar() {
+  const calendar = getCalendar();
+  if (!calendar) throw new Error("The calendar is not open");
+
+  await user().click(calendar);
 }
 
 /** True if the open picker has a calendar to pick a day from */
@@ -246,6 +444,11 @@ export async function clickDay(day: string, { stillOpen = false }: { stillOpen?:
 
 export function isDayDisabled(day: string) {
   return getDayCell(day).getAttribute("aria-disabled") === "true";
+}
+
+/** True if the open calendar has the day, given as "yyyy-MM-dd", on the month it shows */
+export function isDayOffered(day: string) {
+  return document.getElementById(`dp-${day}`) !== null;
 }
 
 /** The day the calendar marks as today, as "yyyy-MM-dd" */
@@ -318,7 +521,7 @@ export async function increaseTime(unit: TimeUnit) {
 
 /** The switch between AM and PM, which only a 12-hour time picker has */
 export function getAmPmSwitch() {
-  return document.querySelector<HTMLElement>(".dp__pm_am_button");
+  return screen.queryByRole("button", { name: "Switch AM/PM mode" });
 }
 
 /* Internals */

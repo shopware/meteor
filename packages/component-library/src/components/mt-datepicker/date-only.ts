@@ -1,76 +1,60 @@
 /**
- * Helpers for the date-only mode of mt-datepicker.
+ * Helpers for the days and time zones of mt-datepicker.
  *
  * A date-only picker has no visible time. To keep a hidden time of day from leaking into the
- * emitted value, the picker works with plain calendar days ("yyyy-MM-dd") internally and these
+ * emitted value, the picker reduces every value to its calendar day ("yyyy-MM-dd") and these
  * helpers translate between such a day and the instant the component exposes: midnight of that
  * day in the configured time zone.
+ *
+ * The clock of a time zone is read from the date type of the underlying library, which also knows
+ * time zones given as an offset in browsers that only know time zones by name.
  */
+import { TZDate } from "@vuepic/vue-datepicker";
+
+/** The time zone a picker works in. Without one it works in the time zone of the browser. */
+export type PickerTimeZone = string | undefined;
 
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const formatters = new Map<string, Intl.DateTimeFormat>();
+const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 
-function getFormatter(timeZone: string): Intl.DateTimeFormat {
-  let formatter = formatters.get(timeZone);
+/**
+ * Returns the time zone the picker works in: the given one if it exists, and "UTC" if it does
+ * not. An empty time zone stands for the time zone of the browser and is returned as undefined.
+ */
+export function resolveTimeZone(timeZone: string | null | undefined): PickerTimeZone {
+  if (!timeZone) return undefined;
 
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-    });
-    formatters.set(timeZone, formatter);
-  }
-
-  return formatter;
+  return Number.isNaN(new TZDate(Date.now(), timeZone).getTime()) ? "UTC" : timeZone;
 }
 
 /**
- * Returns the time zone if the browser knows it, and "UTC" otherwise.
+ * Returns a date whose getters, such as `getHours`, answer in the time zone. A plain Date
+ * answers in the time zone of the browser already.
  */
-export function resolveTimeZone(timeZone: string | null | undefined): string {
-  if (!timeZone) return "UTC";
-
-  try {
-    getFormatter(timeZone);
-    return timeZone;
-  } catch {
-    return "UTC";
-  }
+export function toZonedDate(ms: number, timeZone: PickerTimeZone): Date {
+  return timeZone ? new TZDate(ms, timeZone) : new Date(ms);
 }
 
-interface WallClock {
-  year: number;
-  month: number;
-  day: number;
-  hour: number;
-  minute: number;
-  second: number;
+/**
+ * Returns what a clock in the time zone shows at the instant, as if it were a UTC time. Two of
+ * these values are as far apart as the two clock readings.
+ */
+function getWallClockAsUtc(ms: number, timeZone: PickerTimeZone): number {
+  const zoned = toZonedDate(ms, timeZone);
+
+  return Date.UTC(
+    zoned.getFullYear(),
+    zoned.getMonth(),
+    zoned.getDate(),
+    zoned.getHours(),
+    zoned.getMinutes(),
+    zoned.getSeconds(),
+  );
 }
 
-function getWallClock(ms: number, timeZone: string): WallClock {
-  const wallClock: WallClock = { year: 0, month: 0, day: 0, hour: 0, minute: 0, second: 0 };
-
-  for (const part of getFormatter(timeZone).formatToParts(new Date(ms))) {
-    if (part.type in wallClock) {
-      wallClock[part.type as keyof WallClock] = Number(part.value);
-    }
-  }
-
-  return wallClock;
-}
-
-function getOffsetMs(ms: number, timeZone: string): number {
-  const { year, month, day, hour, minute, second } = getWallClock(ms, timeZone);
-  const wallClockAsUtc = Date.UTC(year, month - 1, day, hour, minute, second);
-
-  return wallClockAsUtc - Math.floor(ms / 1000) * 1000;
+function getOffsetMs(ms: number, timeZone: PickerTimeZone): number {
+  return getWallClockAsUtc(ms, timeZone) - Math.floor(ms / 1000) * 1000;
 }
 
 function pad(value: number, length: number): string {
@@ -81,13 +65,13 @@ function pad(value: number, length: number): string {
  * Returns the calendar day ("yyyy-MM-dd") the given instant falls on in the time zone.
  * Returns null for values that are not a valid date.
  */
-export function toDateOnlyString(value: Date | string, timeZone: string): string | null {
+export function toDateOnlyString(value: Date | string, timeZone: PickerTimeZone): string | null {
   const ms = typeof value === "string" ? Date.parse(value) : value.getTime();
   if (Number.isNaN(ms)) return null;
 
-  const { year, month, day } = getWallClock(ms, timeZone);
+  const zoned = toZonedDate(ms, timeZone);
 
-  return `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
+  return `${pad(zoned.getFullYear(), 4)}-${pad(zoned.getMonth() + 1, 2)}-${pad(zoned.getDate(), 2)}`;
 }
 
 /**
@@ -114,14 +98,10 @@ export function isDateOnlyString(value: string): boolean {
 }
 
 /**
- * Returns the UTC ISO string of midnight of the calendar day ("yyyy-MM-dd") in the time zone.
- * If midnight does not exist on that day (clocks skip it), the first moment of the day is used.
- * Returns null for values that are not a valid calendar day.
+ * Returns the first moment of the day in the time zone, in milliseconds. The day is given as its
+ * midnight UTC.
  */
-export function dateOnlyStringToUtcIso(dateOnly: string, timeZone: string): string | null {
-  const midnightAsUtc = parseDateOnlyString(dateOnly);
-  if (midnightAsUtc === null) return null;
-
+function getStartOfDayMs(midnightAsUtc: number, timeZone: PickerTimeZone): number {
   const day = new Date(midnightAsUtc).getUTCDate();
 
   // The offset depends on the instant, which is what we are looking for. Start with the offset
@@ -131,7 +111,33 @@ export function dateOnlyStringToUtcIso(dateOnly: string, timeZone: string): stri
 
   // If a clock change skips midnight, the correction lands on the previous day. The first guess
   // is then the first moment that exists on the requested day.
-  const ms = getWallClock(corrected, timeZone).day === day ? corrected : firstGuess;
+  return toZonedDate(corrected, timeZone).getDate() === day ? corrected : firstGuess;
+}
 
-  return new Date(ms).toISOString();
+/**
+ * Returns the UTC ISO string of midnight of the calendar day ("yyyy-MM-dd") in the time zone.
+ * If midnight does not exist on that day (clocks skip it), the first moment of the day is used.
+ * Returns null for values that are not a valid calendar day.
+ */
+export function dateOnlyStringToUtcIso(dateOnly: string, timeZone: PickerTimeZone): string | null {
+  const midnightAsUtc = parseDateOnlyString(dateOnly);
+  if (midnightAsUtc === null) return null;
+
+  return new Date(getStartOfDayMs(midnightAsUtc, timeZone)).toISOString();
+}
+
+/**
+ * Returns the UTC ISO string of the last millisecond of the calendar day ("yyyy-MM-dd") in the
+ * time zone. Returns null for values that are not a valid calendar day.
+ */
+export function dateOnlyStringToEndOfDayUtcIso(
+  dateOnly: string,
+  timeZone: PickerTimeZone,
+): string | null {
+  const midnightAsUtc = parseDateOnlyString(dateOnly);
+  if (midnightAsUtc === null) return null;
+
+  // One millisecond before the next day starts, which also holds for a day that is shorter or
+  // longer than 24 hours because the clocks change
+  return new Date(getStartOfDayMs(midnightAsUtc + ONE_DAY_IN_MS, timeZone) - 1).toISOString();
 }

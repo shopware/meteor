@@ -7,8 +7,7 @@
       'has-error': !!error,
     }"
     @input.capture="onTextInput"
-    @keydown.capture="onInputKeydown"
-    @focusout="onInputFocusOut"
+    @keydown.esc.capture="onEscape"
   >
     <mt-field-label
       class="mt-datepicker__label"
@@ -26,8 +25,8 @@
     <mt-help-text v-if="!!helpText" :text="helpText" :style="{ gridArea: 'help-text' }" />
 
     <VueDatePicker
+      ref="picker"
       :model-value="dateValue"
-      :model-type="dateType === 'date' ? DATE_ONLY_MODEL_TYPE : undefined"
       class="date-picker"
       :style="{ gridArea: 'input' }"
       :floating="datePickerFloating"
@@ -46,17 +45,24 @@
       :time-config="datePickerTimeConfig"
       :is-24="is24"
       :time-picker="dateType === 'time'"
-      :min-date="minDate"
-      :max-date="maxDate"
+      :min-date="datePickerMinDate"
+      :max-date="datePickerMaxDate"
       @update:model-value="onDateValueChange"
+      @date-click="onPick"
+      @range-start="onPick"
+      @blur="confirmTyping"
       @closed="checkValidity"
     >
       <template #clear-icon="{ clear }">
+        <!--
+          It is not a submit button, so it leaves a form around the picker alone. The library
+          needs the click event to keep the click from opening the calendar.
+        -->
         <button
+          type="button"
           class="mt-datepicker__clear-button"
           aria-label="Clear value"
-          @pointerdown="onClearPointerDown"
-          @click="onClearClick(clear)"
+          @click="clear($event)"
         >
           <mt-icon name="regular-times-s" size="var(--scale-size-10)" aria-hidden="true" />
         </button>
@@ -104,19 +110,18 @@
       :data-testid="showFieldHint() ? undefined : 'time-zone-hint'"
       :style="{ gridArea: 'hint' }"
     >
-      <slot name="hint">{{ showFieldHint() ? hint : resolvedTimeZone }}</slot>
+      <slot name="hint">{{ showFieldHint() ? hint : timeZoneName }}</slot>
     </mt-field-hint>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, useId, watch, watchEffect } from "vue";
+import { computed, nextTick, onMounted, ref, useId, watch, watchEffect } from "vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 import {
-  TZDate,
   VueDatePicker,
   type AriaLabelsConfig,
   type FloatingConfig,
@@ -131,12 +136,14 @@ import { enUS } from "date-fns/locale/en-US";
 import { isValid, parse, type Locale } from "date-fns";
 import { importDateFnsLocaleModule } from "./date-fns-locale";
 import {
+  dateOnlyStringToEndOfDayUtcIso,
   dateOnlyStringToUtcIso,
   isDateOnlyString,
   resolveTimeZone,
   toDateOnlyString,
+  toZonedDate,
 } from "./date-only";
-import { useConfirmedEmit } from "./use-confirmed-emit";
+import { useConfirmedEmit, type Precision } from "./use-confirmed-emit";
 
 // @deprecated tag:v5 remove the `wrapper` class of the root element. Keep `mt-datepicker__wrapper`,
 // which the styles build on.
@@ -148,11 +155,7 @@ interface Time {
 
 type EmittedValue = string | Array<string | null> | null;
 
-// In date-only mode the picker exchanges plain calendar days with the underlying library instead
-// of Date objects, and turns them into a moment itself. A Date always carries a time of day, and
-// the library fills that hidden time from the previous value or the current time, which made the
-// emitted value unpredictable.
-const DATE_ONLY_MODEL_TYPE = "yyyy-MM-dd";
+const ONE_MINUTE_IN_MS = 60 * 1000;
 
 const REQUIRED_ERROR = "This field is required";
 
@@ -180,7 +183,9 @@ const props = withDefaults(
     /**
      * Defines the time zone for the date picker.
      * Useful for adjusting date and time according to a specific timezone.
-     * A time zone the browser does not know is treated as "UTC".
+     * Can be a name such as "Europe/Berlin" or an offset from UTC such as "+02:00". An empty
+     * value stands for the time zone of the browser. A time zone that does not exist is treated
+     * as "UTC".
      */
     timeZone?: string;
     /**
@@ -239,6 +244,8 @@ const props = withDefaults(
     /**
      * The minimum selectable date. Can be a Date object or an ISO string.
      * Any date before this will be disabled in the calendar.
+     * A plain day such as "2024-03-20" is that day in the time zone of the picker, from its
+     * first moment on.
      */
     minDate?: Date | string;
     /**
@@ -253,12 +260,14 @@ const props = withDefaults(
     minuteIncrement?: number;
     /**
      * Enables typing directly into the input field. A typed value is emitted when the user
-     * presses Enter or Tab, or leaves the field.
+     * presses Enter or Tab, or leaves the field. Escape discards it.
      */
     textInput?: boolean;
     /**
      * The maximum selectable date.
      * Can be a Date object or an ISO string
+     * A plain day such as "2024-03-20" is that day in the time zone of the picker, up to its
+     * last moment.
      */
     maxDate?: Date | string;
     /**
@@ -324,6 +333,7 @@ const onInheritanceChange = (inheritance: "linked" | "unlinked") => {
 };
 
 const wrapper = ref<HTMLElement | null>(null);
+const picker = ref<InstanceType<typeof VueDatePicker> | null>(null);
 // @deprecated tag:v6 - give every picker an id of its own with `useId()`. All pickers share this
 // id, so the label of a second picker on a page points at the input of the first one. It is kept
 // until then because tests and styles select the input by `#field-id`.
@@ -331,7 +341,13 @@ const inputId = "field-id";
 const errorId = useId();
 const isTimeHintVisible = ref(true);
 
+// Undefined stands for the time zone of the browser, for the library as well
 const resolvedTimeZone = computed(() => resolveTimeZone(props.timeZone));
+
+// What the hint says: the time zone the picker works in
+const timeZoneName = computed(
+  () => resolvedTimeZone.value ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
+);
 
 // A misspelled time zone would otherwise save UTC values without anybody noticing
 watch(
@@ -339,7 +355,7 @@ watch(
   (timeZone) => {
     if (timeZone && resolveTimeZone(timeZone) !== timeZone) {
       console.warn(
-        `[MtDatepicker] The time zone "${timeZone}" is unknown to the browser. The picker uses "UTC" instead.`,
+        `[MtDatepicker] The time zone "${timeZone}" does not exist. The picker uses "UTC" instead.`,
       );
     }
   },
@@ -407,13 +423,19 @@ const datePickerFormats = computed<Partial<FormatsConfig>>(() => {
 
 // The library reads typed text by its digits and cannot read "AM" or "PM", so a 12-hour time
 // is read here. The text is taken as a time in the time zone of the picker.
+//
+// The field writes AM and PM in English while it has the focus, and in the language of the
+// picker when it does not. A user types what they see, so both are read.
 const parseTwelveHourText = (text: string) => {
-  const now = new TZDate(Date.now(), resolvedTimeZone.value);
-  const parsed = parse(text, datePickerFormats.value.input as string, now, {
-    locale: datePickerLocale.value,
-  });
+  const now = toZonedDate(Date.now(), resolvedTimeZone.value);
+  const format = datePickerFormats.value.input as string;
 
-  return isValid(parsed) ? parsed : null;
+  for (const locale of [enUS, datePickerLocale.value]) {
+    const parsed = parse(text, format, now, { locale });
+    if (isValid(parsed)) return parsed;
+  }
+
+  return null;
 };
 
 const datePickerTextInput = computed<boolean | Partial<TextInputConfig>>(() =>
@@ -449,11 +471,27 @@ const datePickerAriaLabels = computed<Partial<AriaLabelsConfig>>(() =>
   props.label ? { input: props.label } : {},
 );
 
+// A limit given as a plain day is that day in the time zone of the picker, like a plain day as
+// value: the whole day can be picked, from its first moment for `minDate` to its last moment for
+// `maxDate`. The library would read it as midnight UTC, which is the day before in a time zone
+// behind UTC. Any other limit is a moment and is passed on as it is.
+const datePickerMinDate = computed(() =>
+  typeof props.minDate === "string"
+    ? dateOnlyStringToUtcIso(props.minDate, resolvedTimeZone.value) ?? props.minDate
+    : props.minDate,
+);
+
+const datePickerMaxDate = computed(() =>
+  typeof props.maxDate === "string"
+    ? dateOnlyStringToEndOfDayUtcIso(props.maxDate, resolvedTimeZone.value) ?? props.maxDate
+    : props.maxDate,
+);
+
 // The library has no option to connect the input to the error message, so the attribute is set
 // on its input directly
 watchEffect(
   () => {
-    const input = wrapper.value?.querySelector<HTMLInputElement>(".dp__input");
+    const input = wrapper.value?.querySelector("input");
     if (!input) return;
 
     if (hasError.value) {
@@ -473,37 +511,53 @@ const toPickerDay = (value: string | Date): string | null => {
   return toDateOnlyString(value, resolvedTimeZone.value);
 };
 
-const dateValue = computed<Date | Date[] | Time | string | string[] | null>(() => {
+// What the library gets for a value of a date-only picker: the first moment of its day in the
+// time zone of the picker. A plain day has to become a moment of that day, and every other value
+// goes the same way, so the library never holds a time of day in this mode.
+const toPickerDate = (value: string | Date): Date | null => {
+  const day = toPickerDay(value);
+  const startOfDay = day && dateOnlyStringToUtcIso(day, resolvedTimeZone.value);
+
+  return startOfDay ? new Date(startOfDay) : null;
+};
+
+const isTime = (value: unknown): value is Time =>
+  typeof value === "object" && value !== null && "hours" in value && "minutes" in value;
+
+const toTimeString = ({ hours, minutes }: Time) =>
+  `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+
+// The time a time-only picker shows for a value. The time written in a date and time is shown
+// as it is, without moving it to a time zone. A Date object is the same moment as its ISO string,
+// so it shows the same time.
+const toPickerTime = (value: unknown): Time | null => {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : toPickerTime(value.toISOString());
+  }
+
+  if (isTime(value)) return value;
+  if (typeof value !== "string") return null;
+
+  const timePart = value.includes("T") ? value.split("T")[1].split(/[Z.+-]/)[0] : value;
+  const [hours, minutes] = timePart.split(":").map(Number);
+
+  return { hours, minutes };
+};
+
+const dateValue = computed<Date | Date[] | Time | null>(() => {
   if (!props.modelValue) return null;
 
   if (props.dateType === "date") {
     if (Array.isArray(props.modelValue)) {
       return props.modelValue
-        .map((value) => (value === null ? null : toPickerDay(value)))
-        .filter((value): value is string => value !== null);
+        .map((value) => (value === null ? null : toPickerDate(value)))
+        .filter((value): value is Date => value !== null);
     }
 
-    return toPickerDay(props.modelValue);
+    return toPickerDate(props.modelValue);
   }
 
-  if (props.dateType === "time") {
-    if (
-      typeof props.modelValue === "object" &&
-      !Array.isArray(props.modelValue) &&
-      "hours" in props.modelValue &&
-      "minutes" in props.modelValue
-    ) {
-      return props.modelValue as Time;
-    }
-
-    const timePart =
-      typeof props.modelValue === "string" && props.modelValue.includes("T")
-        ? props.modelValue.split("T")[1].split(/[Z.+-]/)[0]
-        : (props.modelValue as string);
-
-    const [hours, minutes] = timePart.split(":").map(Number);
-    return { hours, minutes };
-  }
+  if (props.dateType === "time") return toPickerTime(props.modelValue);
 
   if (Array.isArray(props.modelValue)) {
     return props.modelValue
@@ -525,22 +579,33 @@ const updateOpacitySettings = () => {
   );
 };
 
-// Brings a value into a form in which two values can be compared, however they are written
-const toComparable = (value: unknown): string => {
+// Brings a value into a form in which two values can be compared, however they are written.
+// Compared exactly, a value is the moment it stands for. Compared as shown, it is what the field
+// shows of that moment, which is less: a day without its time of day, a time without its day, a
+// minute without its seconds.
+const toComparable = (value: unknown, precision: Precision): string => {
   const normalize = (item: unknown) => {
     if (item === null || item === undefined || item === "") return null;
     if (item instanceof Date && Number.isNaN(item.getTime())) return null;
 
-    // A date-only picker shows days, so two of its values are equal when they are the same day
-    if (props.dateType === "date" && (typeof item === "string" || item instanceof Date)) {
-      return toPickerDay(item) ?? item;
+    if (props.dateType === "time" && precision === "as-shown") {
+      const time = toPickerTime(item);
+      return time ? toTimeString(time) : item;
     }
 
-    if (item instanceof Date) return item.toISOString();
-    if (typeof item !== "string" || isDateOnlyString(item)) return item;
+    // A plain day is the first moment of that day in the time zone of the picker
+    if (props.dateType === "date" && typeof item === "string" && isDateOnlyString(item)) {
+      return precision === "exact" ? dateOnlyStringToUtcIso(item, resolvedTimeZone.value) : item;
+    }
 
-    const ms = Date.parse(item);
-    return Number.isNaN(ms) ? item : new Date(ms).toISOString();
+    const ms =
+      item instanceof Date ? item.getTime() : typeof item === "string" ? Date.parse(item) : NaN;
+    if (Number.isNaN(ms)) return item;
+
+    if (precision === "exact") return new Date(ms).toISOString();
+    if (props.dateType === "date") return toDateOnlyString(new Date(ms), resolvedTimeZone.value);
+
+    return new Date(Math.floor(ms / ONE_MINUTE_IN_MS) * ONE_MINUTE_IN_MS).toISOString();
   };
 
   return JSON.stringify(Array.isArray(value) ? value.map(normalize) : normalize(value));
@@ -548,87 +613,103 @@ const toComparable = (value: unknown): string => {
 
 // What the user types counts once they confirm it with Enter or Tab, or leave the field. The
 // library also reports a value more than once, for example when a typed date is confirmed and
-// again when the field loses focus, and it reports the value it already has when the user tabs
-// through the field. Only a value that differs from the current one is passed on.
+// again when the field loses focus, and it reports the value it reads from its own text when the
+// user tabs through the field. Only a value that differs from the current one is passed on.
 const { emitValue, startTyping, confirmTyping, discardTyping } = useConfirmedEmit<EmittedValue>({
   modelValue: () => props.modelValue,
   toComparable,
   emit: (value) => emit("update:modelValue", value),
 });
 
-const isInput = (target: EventTarget | null) => target instanceof HTMLInputElement;
+// When the user is done with what they typed is taken from the `blur` event of the library. It
+// fires when the field loses the focus and whenever the calendar closes, which the library also
+// does for Enter and Tab in the field and for the clear button. The clear button needs nothing
+// more: the library reports the empty value like any other, in place of what was typed.
+//
+// Two things the library has no event for are noticed on the elements of the picker instead:
+// typing and Escape.
 
-// Pressing the clear button takes the focus off the input before the click arrives, and leaving
-// the input confirms what was typed. The press is noticed first, so that what was typed is thrown
-// away instead. Not every browser moves the focus to a clicked button, so the press is what
-// counts, not where the focus goes.
-let isClearing = false;
-
-const onClearPointerDown = () => {
-  isClearing = true;
-};
-
-const onClearClick = (clear: () => void) => {
-  isClearing = false;
-  clear();
-};
-
+// The library reports the value it read from a text before it reports the text itself, which is
+// too late to hold that value back
 const onTextInput = (event: Event) => {
-  if (isInput(event.target)) startTyping();
+  if (event.target instanceof HTMLInputElement) startTyping();
 };
 
-const onInputKeydown = (event: KeyboardEvent) => {
-  if (!isInput(event.target)) return;
+// Escape throws away what was typed. The library closes the calendar for Escape and for a click
+// next to it alike, and a click next to it confirms what was typed, so the key is noticed
+// before the library gets it.
+const onEscape = () => {
+  discardTyping();
 
-  if (event.key === "Enter" || event.key === "Tab") confirmTyping();
-  if (event.key === "Escape") discardTyping();
+  // The library still remembers the typed date and would apply it once the field loses the
+  // focus. `setParsedDate` is not part of the documented interface of the library, hence the
+  // check that it is there.
+  const input: { setParsedDate?: (date: null) => void } | undefined =
+    picker.value?.inputRef()?.value;
+  input?.setParsedDate?.(null);
+
+  // The library brings the text of the value back by itself, but not into an emptied field
+  picker.value?.parseModel();
 };
 
-const onInputFocusOut = (event: FocusEvent) => {
-  if (!isInput(event.target)) return;
-
-  // Moving on into the calendar is not leaving the picker. The library keeps what was typed
-  // and combines it with what the user picks there.
-  const next = event.relatedTarget;
-  if (isClearing || (next instanceof Element && next.closest(".dp__menu"))) {
-    discardTyping();
-    return;
-  }
-
-  confirmTyping();
+const onCalendarKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape") onEscape();
 };
 
-const onDateValueChange = (
-  newValue: Date | [Date, Date] | Time | string | string[] | Array<Date | string | null> | null,
-) => {
-  if (!newValue) {
-    emitValue(null);
-    return;
-  }
+// The calendar is not inside the wrapper: the library moves it to the end of the page, into an
+// element of its own, so a key pressed in the calendar never reaches the wrapper. That element
+// gets the listener for Escape as well. It belongs to this picker alone, so the key is only
+// noticed when it is pressed in the calendar of this picker.
+watchEffect(
+  (onCleanup) => {
+    const calendar: unknown = picker.value?.dpWrapMenuRef()?.value;
+    if (!(calendar instanceof HTMLElement)) return;
 
-  if (typeof newValue === "object" && !Array.isArray(newValue) && "hours" in newValue) {
-    const hours = String(newValue.hours).padStart(2, "0");
-    const minutes = String(newValue.minutes).padStart(2, "0");
-    emitValue(`${hours}:${minutes}`);
-    return;
-  }
+    calendar.addEventListener("keydown", onCalendarKeydown, true);
+    onCleanup(() => calendar.removeEventListener("keydown", onCalendarKeydown, true));
+  },
+  { flush: "post" },
+);
 
-  const toEmittedValue = (value: Date | string | null) => {
-    if (value === null) return null;
-    if (props.dateType === "date" && typeof value === "string") {
-      return dateOnlyStringToUtcIso(value, resolvedTimeZone.value);
+// The library reports that the user picked a day, and then the value that follows from it: at
+// once for the first day of a range, and in the next tick for a single day. The mark is taken
+// back in the tick after that. If the library rejects the pick, no value follows, and the mark
+// must not stick to a later one.
+//
+// The second day of a range needs no mark. It always changes the value, and the first day has
+// taken the place of what was typed already.
+let isPickedByUser = false;
+
+const onPick = async () => {
+  isPickedByUser = true;
+
+  await nextTick();
+  await nextTick();
+  isPickedByUser = false;
+};
+
+const toEmittedValue = (newValue: Date | Array<Date | null> | Time | null): EmittedValue => {
+  if (!newValue) return null;
+  if (isTime(newValue)) return toTimeString(newValue);
+
+  const toMoment = (value: Date | null) => {
+    if (value === null || Number.isNaN(value.getTime())) return null;
+
+    // The library fills the time of day of a picked day from the previous value or from the
+    // current time. A date-only picker emits the first moment of the day instead.
+    if (props.dateType === "date") {
+      const day = toDateOnlyString(value, resolvedTimeZone.value);
+      return day && dateOnlyStringToUtcIso(day, resolvedTimeZone.value);
     }
-    const ms = typeof value === "string" ? Date.parse(value) : value.getTime();
-    if (Number.isNaN(ms)) return null;
-    return new Date(ms).toISOString();
+
+    return new Date(value.getTime()).toISOString();
   };
 
-  if (Array.isArray(newValue)) {
-    emitValue(newValue.map((value) => toEmittedValue(value)));
-    return;
-  }
+  return Array.isArray(newValue) ? newValue.map(toMoment) : toMoment(newValue);
+};
 
-  emitValue(toEmittedValue(newValue));
+const onDateValueChange = (newValue: Date | Array<Date | null> | Time | null) => {
+  emitValue(toEmittedValue(newValue), { chosenByUser: isPickedByUser });
 };
 
 watch(
