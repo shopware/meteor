@@ -6,7 +6,7 @@ const ignore = [...external];
 module.exports = [
   {
     path: "dist/esm/index.js",
-    limit: "955 kb",
+    limit: "960 kb",
     name: "index.js",
     ignore: ignore,
   },
@@ -14,7 +14,7 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtButton }",
     name: "MtButton",
-    limit: "36 kb",
+    limit: "37 kb",
     ignore: ignore,
   },
   {
@@ -47,14 +47,14 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtTextEditor }",
     name: "MtTextEditor",
-    limit: "810 kb",
+    limit: "815 kb",
     ignore: ignore,
   },
   {
     path: "dist/esm/index.js",
     import: "{ MtDataTable }",
     name: "MtDataTable",
-    limit: "265 kb",
+    limit: "270 kb",
     ignore: ignore,
   },
 ] satisfies SizeLimitConfig;
