@@ -64,8 +64,6 @@ beforeEach(() => {
 
 afterEach(resetPage);
 
-const REQUIRED_ERROR = "This field is required";
-
 /** Keeps expected warnings out of the test output. They can still be checked on `console.warn`. */
 function silenceWarnings() {
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -126,6 +124,32 @@ describe("mt-datepicker", () => {
       await user().click(screen.getByText("Publish date"));
 
       await expect.poll(isCalendarOpen).toBe(true);
+    });
+
+    it("gives every picker an input of its own for its label", () => {
+      // Both in one app: Vue makes ids unique within an app, not across apps
+      render(
+        defineComponent({
+          components: { MtDatepicker },
+          template: `
+            <MtDatepicker label="Start" />
+            <MtDatepicker label="End" />
+          `,
+        }),
+      );
+
+      const [start, end] = screen.getAllByRole("combobox");
+      expect(start.id).not.toBe(end.id);
+      expect(screen.getByText("Start").closest("label")).toHaveAttribute("for", start.id);
+      expect(screen.getByText("End").closest("label")).toHaveAttribute("for", end.id);
+    });
+
+    // Classes that only stood for other classes
+    it("has no wrapper and field-hint classes", () => {
+      const { container } = renderDatepicker({ dateType: "datetime" });
+
+      expect(container.firstElementChild).not.toHaveClass("wrapper");
+      expect(screen.getByTestId("time-zone-hint")).not.toHaveClass("field-hint");
     });
 
     it("names the input after its label for assistive technology", () => {
@@ -395,45 +419,22 @@ describe("mt-datepicker", () => {
     });
   });
 
-  // @deprecated tag:v6 - the built-in required error will be removed. Then only the first test,
-  // that the input is marked as required, stays.
+  // `required` only marks the input. A message for an empty value is the parent's to show, with
+  // `error`, as with every other field.
   describe("required", () => {
-    const required = { required: true, dateType: "date" } as const;
-    const requiredWithValue = { ...required, modelValue: "2024-07-10T00:00:00.000Z" } as const;
-
-    it("shows the error for an empty picker and tells assistive technology about it", () => {
-      renderDatepicker(required);
-
-      expect(screen.getByText(REQUIRED_ERROR)).toBeVisible();
-      expect(getInput()).toHaveAttribute("aria-invalid", "true");
-      expect(getInput()).toHaveAccessibleDescription(expect.stringContaining(REQUIRED_ERROR));
-    });
-
-    it("shows no error for a picker that has a value", async () => {
-      renderDatepicker(requiredWithValue);
-      await expect.poll(getShownValue).toBe("2024/07/10");
-
-      expect(screen.queryByText(REQUIRED_ERROR)).not.toBeInTheDocument();
-    });
-
-    it("shows the error when the value is removed from the outside", async () => {
-      const { setProps } = renderDatepicker(requiredWithValue);
-      await expect.poll(getShownValue).toBe("2024/07/10");
-
-      await setProps({ modelValue: null });
-
-      expect(await screen.findByText(REQUIRED_ERROR)).toBeVisible();
-    });
-
-    it("shows the error when the value is cleared, until a value is picked again", async () => {
-      renderDatepicker(requiredWithValue);
+    it("shows no error of its own while the value is empty", async () => {
+      renderDatepicker({
+        required: true,
+        dateType: "date",
+        modelValue: "2024-07-10T00:00:00.000Z",
+      });
       await expect.poll(getShownValue).toBe("2024/07/10");
 
       await clearValue();
-      expect(await screen.findByText(REQUIRED_ERROR)).toBeVisible();
 
-      await clickDay("2024-07-20");
-      await expect.poll(() => screen.queryByText(REQUIRED_ERROR)).toBeNull();
+      await expect.poll(getShownValue).toBe("");
+      expect(screen.queryByText("This field is required")).not.toBeInTheDocument();
+      expect(getInput()).toBeRequired();
       expect(getInput()).not.toHaveAttribute("aria-invalid");
       expect(getInput()).not.toHaveAttribute("aria-describedby");
     });
@@ -449,8 +450,6 @@ describe("mt-datepicker", () => {
       await expect.poll(getShownValue).toBe("");
       expect(emittedValues()).toEqual([null]);
       expect(getClearButton()).not.toBeInTheDocument();
-      // The picker is optional, so an empty value is not an error
-      expect(screen.queryByText(REQUIRED_ERROR)).not.toBeInTheDocument();
     });
 
     it("emits null when a range is cleared", async () => {

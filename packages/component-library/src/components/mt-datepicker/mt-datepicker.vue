@@ -1,7 +1,7 @@
 <template>
   <div
     ref="wrapper"
-    class="mt-datepicker__wrapper wrapper"
+    class="mt-datepicker__wrapper"
     :class="{
       'mt-datepicker__wrapper--small': size === 'small',
       'has-error': !!error,
@@ -39,7 +39,7 @@
       :teleport="true"
       :action-row="{ showCancel: true }"
       :auto-apply="true"
-      :text-input="datePickerTextInput"
+      :text-input="textInput"
       :range="range"
       :formats="datePickerFormats"
       :input-attrs="datePickerInputAttrs"
@@ -51,7 +51,6 @@
       @date-click="onPick"
       @range-start="onPick"
       @blur="confirmTyping"
-      @closed="checkValidity"
     >
       <template #clear-icon="{ clear }">
         <!--
@@ -93,18 +92,11 @@
       </template>
     </VueDatePicker>
 
-    <mt-field-error
-      v-if="error || errorMessage"
-      :id="errorId"
-      :error="errorMessage || error"
-      :style="{ gridArea: 'error' }"
-    />
+    <mt-field-error v-if="error" :id="errorId" :error="error" :style="{ gridArea: 'error' }" />
 
-    <!-- @deprecated tag:v5 remove field-hint class -->
     <mt-field-hint
       v-if="showFieldHint() || isTimeHintVisible"
       class="mt-datepicker__hint"
-      :class="{ 'field-hint': !showFieldHint() }"
       :icon="showFieldHint() ? 'solid-info-circle' : 'solid-clock'"
       :hide-icon="!!slots.hint"
       :data-testid="showFieldHint() ? undefined : 'time-zone-hint'"
@@ -128,13 +120,12 @@ import {
   type FloatingConfig,
   type FormatsConfig,
   type InputAttributesConfig,
-  type TextInputConfig,
   type TimeConfig,
 } from "@vuepic/vue-datepicker";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
 import "@vuepic/vue-datepicker/dist/main.css";
 import { enUS } from "date-fns/locale/en-US";
-import { isValid, parse, type Locale } from "date-fns";
+import type { Locale } from "date-fns";
 import { importDateFnsLocaleModule } from "./date-fns-locale";
 import {
   dateOnlyStringToEndOfDayUtcIso,
@@ -142,12 +133,8 @@ import {
   isDateOnlyString,
   resolveTimeZone,
   toDateOnlyString,
-  toZonedDate,
 } from "./date-only";
 import { useConfirmedEmit, type Precision } from "./use-confirmed-emit";
-
-// @deprecated tag:v5 remove the `wrapper` class of the root element. Keep `mt-datepicker__wrapper`,
-// which the styles build on.
 
 interface Time {
   hours: number;
@@ -157,8 +144,6 @@ interface Time {
 type EmittedValue = string | Array<string | null> | null;
 
 const ONE_MINUTE_IN_MS = 60 * 1000;
-
-const REQUIRED_ERROR = "This field is required";
 
 const props = withDefaults(
   defineProps<{
@@ -204,12 +189,8 @@ const props = withDefaults(
      */
     is24?: boolean;
     /**
-     * Determines if the date picker field is required.
-     * If true, the user must select a value before submitting the form. The picker shows the
-     * error "This field is required" while the value is empty.
-     *
-     * @deprecated tag:v6 - the built-in error will be removed, and `required` will only mark the
-     * input as required. Show your own message with `error` instead.
+     * Marks the field as required. The picker shows no error of its own for an empty value:
+     * show your message with `error`.
      */
     required?: boolean;
     /**
@@ -335,10 +316,7 @@ const onInheritanceChange = (inheritance: "linked" | "unlinked") => {
 
 const wrapper = ref<HTMLElement | null>(null);
 const picker = ref<InstanceType<typeof VueDatePicker> | null>(null);
-// @deprecated tag:v6 - give every picker an id of its own with `useId()`. All pickers share this
-// id, so the label of a second picker on a page points at the input of the first one. It is kept
-// until then because tests and styles select the input by `#field-id`.
-const inputId = "field-id";
+const inputId = useId();
 const errorId = useId();
 const isTimeHintVisible = ref(true);
 
@@ -363,17 +341,7 @@ watch(
   { immediate: true },
 );
 
-// @deprecated tag:v6 - remove the built-in required error. `required` will then only mark the
-// input as required, and the parent shows its own message through `error`, as with other fields.
-const errorMessage = ref<{ detail: string } | undefined>(undefined);
-
-const checkValidity = () => {
-  errorMessage.value = props.required && !props.modelValue ? { detail: REQUIRED_ERROR } : undefined;
-};
-
-watch(() => props.modelValue, checkValidity, { immediate: true });
-
-const hasError = computed(() => !!(errorMessage.value || props.error));
+const hasError = computed(() => !!props.error);
 const datePickerLocale = ref<Locale>(enUS);
 let localeLoadId = 0;
 
@@ -422,27 +390,6 @@ const datePickerFormats = computed<Partial<FormatsConfig>>(() => {
   return { input };
 });
 
-// The library reads typed text by its digits and cannot read "AM" or "PM", so a 12-hour time
-// is read here. The text is taken as a time in the time zone of the picker.
-//
-// The field writes AM and PM in English while it has the focus, and in the language of the
-// picker when it does not. A user types what they see, so both are read.
-const parseTwelveHourText = (text: string) => {
-  const now = toZonedDate(Date.now(), resolvedTimeZone.value);
-  const format = datePickerFormats.value.input as string;
-
-  for (const locale of [enUS, datePickerLocale.value]) {
-    const parsed = parse(text, format, now, { locale });
-    if (isValid(parsed)) return parsed;
-  }
-
-  return null;
-};
-
-const datePickerTextInput = computed<boolean | Partial<TextInputConfig>>(() =>
-  props.textInput && usesTwelveHourInput.value ? { format: parseTwelveHourText } : props.textInput,
-);
-
 const datePickerTimeConfig = computed<Partial<TimeConfig>>(() => ({
   enableTimePicker: props.dateType !== "date",
   is24: props.is24,
@@ -480,13 +427,13 @@ const datePickerAriaLabels = computed<Partial<AriaLabelsConfig>>(() =>
 // behind UTC. Any other limit is a moment and is passed on as it is.
 const datePickerMinDate = computed(() =>
   typeof props.minDate === "string"
-    ? (dateOnlyStringToUtcIso(props.minDate, resolvedTimeZone.value) ?? props.minDate)
+    ? dateOnlyStringToUtcIso(props.minDate, resolvedTimeZone.value) ?? props.minDate
     : props.minDate,
 );
 
 const datePickerMaxDate = computed(() =>
   typeof props.maxDate === "string"
-    ? (dateOnlyStringToEndOfDayUtcIso(props.maxDate, resolvedTimeZone.value) ?? props.maxDate)
+    ? dateOnlyStringToEndOfDayUtcIso(props.maxDate, resolvedTimeZone.value) ?? props.maxDate
     : props.maxDate,
 );
 

@@ -61,7 +61,7 @@ import { MtDatepicker } from "@shopware-ag/meteor-component-library";
 - `minDate` and `maxDate` limit what can be picked. A plain day such as `2024-03-20` is that day in `timeZone`, from its first moment for `minDate` to its last moment for `maxDate`.
 - `textInput` lets users type a value. It is saved when they press Enter or Tab, or leave the field, not while they are typing. Escape discards what they typed.
 - `is24` set to `false` shows a 12-hour clock in the time picker and in the input. A custom `format` takes precedence in the input.
-- `required` shows the error "This field is required" while the value is empty. This built-in error is deprecated and will be removed in the next major version. `required` will then only mark the input as required, so show your own message with `error` instead.
+- `required` marks the input as required. The picker shows no error of its own for an empty value, so show your own message with `error`.
 - `helpText`, `required`, `disabled`, `error`, and `size` integrate with the shared field styling.
 
 ## Accessibility
