@@ -205,11 +205,54 @@ describe("mt-floating-ui positioning config", () => {
     expect(content.style.left).toBe("220px");
     expect(content.style.getPropertyValue("--mt-floating-ui-max-width")).toBe("768px");
     expect(content.style.getPropertyValue("--mt-floating-ui-max-height")).toBe("378px");
-    expect(
-      content.querySelector(".mt-floating-ui__scroll-content #defaultSlotContent"),
-    ).not.toBeNull();
 
     wrapper.unmount();
+  });
+
+  describe("content markup", () => {
+    // Test utils replace `<transition>` with a stub element by default; render
+    // the real one to see the children the content has in the browser.
+    async function openWithRealTransition(props: Record<string, unknown>) {
+      const wrapper = mount(MtFloatingUi, {
+        attachTo: document.body,
+        global: { stubs: { transition: false } },
+        slots: {
+          trigger: `<div id="triggerSlotContent">Trigger</div>`,
+          default: `<div id="defaultSlotContent">Content</div>`,
+        },
+        props: { isOpened: true, ...props },
+      });
+      await flushPromises();
+
+      return { wrapper, content: document.querySelector<HTMLElement>(".mt-floating-ui__content")! };
+    }
+
+    it("renders the slot root as a direct child of constrained content", async () => {
+      const { wrapper, content } = await openWithRealTransition({
+        constrainToViewport: true,
+        showArrow: true,
+      });
+
+      // The styles make every child of constrained content except the arrow the
+      // scroll container. That has to be the slot root itself: a wrapper around
+      // it would clip its box-shadow and outline.
+      expect(content.classList.contains("mt-floating-ui__content--constrained")).toBe(true);
+      expect([...content.children].map((child) => child.id || child.className)).toEqual([
+        "mt-floating-ui__arrow",
+        "defaultSlotContent",
+      ]);
+
+      wrapper.unmount();
+    });
+
+    it("does not mark the content as constrained by default", async () => {
+      const { wrapper, content } = await openWithRealTransition({});
+
+      expect(content.classList.contains("mt-floating-ui__content--constrained")).toBe(false);
+      expect([...content.children].map((child) => child.id)).toEqual(["defaultSlotContent"]);
+
+      wrapper.unmount();
+    });
   });
 
   describe("with a teleport target that hides its overflow", () => {

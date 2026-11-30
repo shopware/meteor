@@ -22,18 +22,10 @@
         />
 
         <transition name="popoverTransition">
-          <div v-if="constrainToViewport" class="mt-floating-ui__scroll-content">
-            <slot
-              :reference-element-width="referenceElementWidth"
-              :reference-element-height="referenceElementHeight"
-            />
-          </div>
-          <template v-else>
-            <slot
-              :reference-element-width="referenceElementWidth"
-              :reference-element-height="referenceElementHeight"
-            />
-          </template>
+          <slot
+            :reference-element-width="referenceElementWidth"
+            :reference-element-height="referenceElementHeight"
+          />
         </transition>
       </div>
     </Teleport>
@@ -67,7 +59,8 @@ export type MtFloatingUiProps = {
   matchReferenceWidth?: boolean;
   /**
    * Keep the floating content within the viewport, hide it when the reference
-   * is fully clipped, and allow oversized content to be scrolled. Defaults to false.
+   * is fully clipped, and make the root element of the default slot scroll
+   * when the content is larger than the available space. Defaults to false.
    */
   constrainToViewport?: boolean;
   /**
@@ -376,18 +369,15 @@ onBeforeUnmount(() => {
     display: block;
   }
 
+  /* A single grid cell that never exceeds the available space: with a minimum
+     track size of 0 the slot root in it can be smaller than its content. */
   &[data-show].mt-floating-ui__content--constrained {
     display: grid;
     grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     box-sizing: border-box;
     max-width: var(--mt-floating-ui-max-width, none);
     max-height: var(--mt-floating-ui-max-height, none);
-  }
-
-  .mt-floating-ui__scroll-content {
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
   }
 
   /***
@@ -416,6 +406,18 @@ onBeforeUnmount(() => {
   &.mt-floating-ui--left .mt-popover__content {
     transform-origin: left;
   }
+}
+
+/* Constrained content scrolls in the root element of the default slot, not in
+   a wrapper around it: a wrapper would clip the box-shadow and the outline of
+   that element. The maximum size keeps a root with a fixed size in the cell.
+   `:where()` keeps the specificity at zero, so every declaration of the slotted
+   element wins, e.g. its own `overflow-x: hidden`, or `overflow: hidden` when
+   it scrolls in an inner area instead. */
+:where(.mt-floating-ui__content--constrained) > :where(:not(.mt-floating-ui__arrow)) {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
 }
 
 .popoverTransition-enter-active,
