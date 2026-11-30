@@ -1945,104 +1945,62 @@ describe("mt-datepicker date-only values", () => {
     });
   });
 
-  // April 26, 2024 has no midnight in Cairo, see above. What the user does with such a day in
-  // the picker is described twice, with the same expectations: for a browser in which it works,
-  // and for a browser in which the underlying library gets in the way.
-  const cairo = { dateType: "date", timeZone: "Africa/Cairo" } as const;
-  const firstMomentOfThe26th = "2024-04-25T22:00:00.000Z";
+  // April 26, 2024 has no midnight in Cairo, see above. The browser's own time zone must not
+  // matter for such a day, with the browser east or west of the picker.
+  describe.each(["Asia/Tokyo", "UTC"])(
+    "on a day without midnight, with the browser in %s",
+    (browserTimeZone) => {
+      const cairo = { dateType: "date", timeZone: "Africa/Cairo" } as const;
+      const firstMomentOfThe26th = "2024-04-25T22:00:00.000Z";
 
-  // In each test the line that fails in the second browser is marked. Everything before it works
-  // in both browsers.
-  function describePickingADayWithoutMidnight(test: typeof it | typeof it.fails) {
-    test("offers the day in the calendar and emits its first moment when it is clicked", async () => {
-      // 00:00 on April 11 in Cairo, so the calendar opens on April
-      const { emittedValues } = renderDatepicker({ ...cairo, modelValue: "2024-04-10T22:00:00Z" });
-      await expect.poll(getShownValue).toBe("2024/04/11");
-      await openCalendar();
-
-      // Known limit: the calendar has two cells for the 25th and none for the 26th
-      expect(isDayOffered("2024-04-26")).toBe(true);
-      await clickDay("2024-04-26");
-
-      await expect.poll(emittedValues).toEqual([firstMomentOfThe26th]);
-      await expect.poll(getShownValue).toBe("2024/04/26");
-    });
-
-    test("emits the first moment of the day when it is typed", async () => {
-      const { emittedValues } = renderDatepicker({ ...cairo, textInput: true });
-
-      await typeValue("2024/04/26");
-
-      await expect.poll(emittedValues).toHaveLength(1);
-      // Known limit: the typed day is read as the 25th
-      expect(emittedValues()).toEqual([firstMomentOfThe26th]);
-      await expect.poll(getShownValue).toBe("2024/04/26");
-    });
-
-    test("emits nothing when the user only passes through the field", async () => {
-      const { onUpdate } = renderDatepicker({
-        ...cairo,
-        textInput: true,
-        modelValue: firstMomentOfThe26th,
+      beforeEach(() => {
+        setBrowserTimeZone(browserTimeZone);
       });
-      await expect.poll(getShownValue).toBe("2024/04/26");
 
-      await user().click(getInput());
-      await user().tab();
+      it("offers the day in the calendar and emits its first moment when it is clicked", async () => {
+        // 00:00 on April 11 in Cairo, so the calendar opens on April
+        const { emittedValues } = renderDatepicker({
+          ...cairo,
+          modelValue: "2024-04-10T22:00:00Z",
+        });
+        await expect.poll(getShownValue).toBe("2024/04/11");
+        await openCalendar();
 
-      // Known limit: the text the field shows for the day is read as the 25th, which is emitted
-      expect(onUpdate).not.toHaveBeenCalled();
-      await expect.poll(getShownValue).toBe("2024/04/26");
-    });
-  }
+        expect(isDayOffered("2024-04-25")).toBe(true);
+        expect(isDayOffered("2024-04-26")).toBe(true);
+        expect(isDayOffered("2024-04-27")).toBe(true);
+        await clickDay("2024-04-26");
 
-  describe("on a day without midnight, with the browser east of the picker", () => {
-    beforeEach(() => {
-      setBrowserTimeZone("Asia/Tokyo");
-    });
+        await expect.poll(emittedValues).toEqual([firstMomentOfThe26th]);
+        await expect.poll(getShownValue).toBe("2024/04/26");
+      });
 
-    describePickingADayWithoutMidnight(it);
-  });
+      it("emits the first moment of the day when it is typed", async () => {
+        const { emittedValues } = renderDatepicker({ ...cairo, textInput: true });
 
-  // The three tests marked as failing here are expected to fail, and the run is green while they
-  // do.
-  //
-  // The cause is in the underlying library (@vuepic/vue-datepicker 12.1.0): with the browser in a
-  // time zone west of the picker's, it reads a day whose midnight is skipped as the day before.
-  // Its calendar then has two cells for the day before and none for the day, and it reads the
-  // typed day, and the text it shows for the day, as the day before. The picker cannot repair
-  // that from the outside.
-  //
-  // The tests keep the expectations a user has. When one of them starts to pass, for example
-  // after an update of the library or of @date-fns/tz, vitest reports it as a failure of the
-  // marker. Remove the marker then: pass `it` instead of `it.fails`.
-  describe("known limit of the underlying library: on a day without midnight, with the browser west of the picker", () => {
-    beforeEach(() => {
-      setBrowserTimeZone("UTC");
-    });
+        await typeValue("2024/04/26");
 
-    // What works here too. The marked tests go one step further than these, so a marked test
-    // that fails earlier than at its marked line shows up here, where it is not expected.
-    it("shows the day and opens the calendar on its month, with the days next to it", async () => {
-      renderDatepicker({ ...cairo, modelValue: firstMomentOfThe26th });
-      await expect.poll(getShownValue).toBe("2024/04/26");
+        await expect.poll(emittedValues).toHaveLength(1);
+        expect(emittedValues()).toEqual([firstMomentOfThe26th]);
+        await expect.poll(getShownValue).toBe("2024/04/26");
+      });
 
-      await openCalendar();
+      it("emits nothing when the user only passes through the field", async () => {
+        const { onUpdate } = renderDatepicker({
+          ...cairo,
+          textInput: true,
+          modelValue: firstMomentOfThe26th,
+        });
+        await expect.poll(getShownValue).toBe("2024/04/26");
 
-      expect(isDayOffered("2024-04-25")).toBe(true);
-      expect(isDayOffered("2024-04-27")).toBe(true);
-    });
+        await user().click(getInput());
+        await user().tab();
 
-    it("emits one value for a typed day", async () => {
-      const { emittedValues } = renderDatepicker({ ...cairo, textInput: true });
-
-      await typeValue("2024/04/26");
-
-      await expect.poll(emittedValues).toHaveLength(1);
-    });
-
-    describePickingADayWithoutMidnight(it.fails);
-  });
+        expect(onUpdate).not.toHaveBeenCalled();
+        await expect.poll(getShownValue).toBe("2024/04/26");
+      });
+    },
+  );
 
   // A day without a time is the same day everywhere. Read as midnight UTC, it would be the day
   // before in a time zone behind UTC.

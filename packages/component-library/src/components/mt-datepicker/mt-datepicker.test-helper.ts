@@ -253,7 +253,7 @@ export function user() {
 /* The input field */
 
 export function getInput() {
-  return screen.getByRole<HTMLInputElement>("textbox");
+  return screen.getByRole<HTMLInputElement>("combobox");
 }
 
 /**
@@ -470,7 +470,7 @@ export function getShownWeeks() {
 
 /** The day the calendar marks as today, as "yyyy-MM-dd" */
 export function getDayMarkedAsToday() {
-  const cell = document.querySelector(".dp__today")?.closest("[id^='dp-']");
+  const cell = document.querySelector(".dp--today")?.closest("[id^='dp-']");
 
   return cell ? cell.id.replace("dp-", "") : null;
 }
@@ -482,7 +482,7 @@ export function getShownMonth() {
 
 /** The weekday names shown above the days, for example ["Mo", "Tu", ...] */
 export function getShownWeekdays() {
-  return Array.from(document.querySelectorAll(".dp__calendar_header_item")).map((item) =>
+  return Array.from(document.querySelectorAll(".dp--calendar-header-item")).map((item) =>
     item.textContent?.trim(),
   );
 }
@@ -524,9 +524,9 @@ export async function selectTime(unit: TimeUnit, value: string) {
 /** Opens the list of hours or minutes and returns the values it offers */
 export async function getTimeOptions(unit: TimeUnit) {
   await user().click(getByTestId(`${unit}-toggle-overlay-btn-0`));
-  await waitFor(() => expect(document.querySelector(".dp__overlay")).not.toBeNull(), WAIT);
+  await waitFor(() => expect(document.querySelector(".dp--overlay")).not.toBeNull(), WAIT);
 
-  return Array.from(document.querySelectorAll(".dp__overlay_cell")).map((cell) =>
+  return Array.from(document.querySelectorAll(".dp--overlay-cell")).map((cell) =>
     cell.textContent?.trim(),
   );
 }
@@ -553,7 +553,7 @@ function getByTestId(testId: string) {
 async function pickFromOverlay(toggleTestId: string, option: string) {
   await waitFor(() => getByTestId(toggleTestId), WAIT);
   await user().click(getByTestId(toggleTestId));
-  await waitFor(() => expect(document.querySelector(".dp__overlay")).not.toBeNull(), WAIT);
+  await waitFor(() => expect(document.querySelector(".dp--overlay")).not.toBeNull(), WAIT);
   await user().click(getByTestId(option));
-  await waitFor(() => expect(document.querySelector(".dp__overlay")).toBeNull(), WAIT);
+  await waitFor(() => expect(document.querySelector(".dp--overlay")).toBeNull(), WAIT);
 }

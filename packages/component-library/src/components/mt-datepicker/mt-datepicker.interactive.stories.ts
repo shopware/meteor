@@ -31,13 +31,13 @@ export const TestDatepickerShouldOpen: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Open datepicker by clicking the input wrapper
-    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.click(canvas.getByRole("combobox"));
 
     // Wait until the datepicker's dropdown menu appears in the DOM
-    await waitUntil(() => document.getElementsByClassName("dp__menu").length > 0);
+    await waitUntil(() => document.getElementsByClassName("dp--menu").length > 0);
 
     // Once the datepicker menu is detected, look for it within the document
-    const calendar = within(document.getElementsByClassName("dp__menu")[0] as HTMLElement);
+    const calendar = within(document.getElementsByClassName("dp--menu")[0] as HTMLElement);
 
     // Expect input event is triggered
     expect(calendar).toBeDefined();
@@ -55,8 +55,8 @@ export const VisualTestDateInputValue: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Open datepicker by clicking the input wrapper
-    await userEvent.click(canvas.getByRole("textbox"));
-    await waitUntil(() => document.getElementsByClassName("dp__menu").length > 0);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await waitUntil(() => document.getElementsByClassName("dp--menu").length > 0);
 
     await userEvent.click(
       document.querySelector('[data-test-id="year-toggle-overlay-0"]') as HTMLInputElement,
@@ -93,8 +93,8 @@ export const VisualTestDateTimeInputValue: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Open datepicker by clicking the input wrapper
-    await userEvent.click(canvas.getByRole("textbox"));
-    await waitUntil(() => document.getElementsByClassName("dp__menu").length > 0);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await waitUntil(() => document.getElementsByClassName("dp--menu").length > 0);
 
     await userEvent.click(
       document.querySelector('[data-test-id="year-toggle-overlay-0"]') as HTMLInputElement,
@@ -154,8 +154,8 @@ export const VisualTestDateRangeValue: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Open datepicker by clicking the input wrapper
-    await userEvent.click(canvas.getByRole("textbox"));
-    await waitUntil(() => document.getElementsByClassName("dp__menu").length > 0);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await waitUntil(() => document.getElementsByClassName("dp--menu").length > 0);
 
     await userEvent.click(
       document.querySelector('[data-test-id="year-toggle-overlay-0"]') as HTMLInputElement,
@@ -195,8 +195,8 @@ export const VisualTestDateTimeRangeValue: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Open datepicker by clicking the input wrapper
-    await userEvent.click(canvas.getByRole("textbox"));
-    await waitUntil(() => document.getElementsByClassName("dp__menu").length > 0);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await waitUntil(() => document.getElementsByClassName("dp--menu").length > 0);
 
     await userEvent.click(
       document.querySelector('[data-test-id="year-toggle-overlay-0"]') as HTMLInputElement,
@@ -286,10 +286,10 @@ export const TestDisabledDoesNotOpenDatepicker: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Try to open datepicker
-    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.click(canvas.getByRole("combobox"));
 
     // Expect the datepciker input to be disabled
-    expect((canvas.getByRole("textbox") as HTMLInputElement).disabled).toBe(true);
+    expect((canvas.getByRole("combobox") as HTMLInputElement).disabled).toBe(true);
   },
 };
 
@@ -308,8 +308,8 @@ export const VisualTestTestCustomFormat: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Open datepicker by clicking the input wrapper
-    await userEvent.click(canvas.getByRole("textbox"));
-    await waitUntil(() => document.getElementsByClassName("dp__menu").length > 0);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await waitUntil(() => document.getElementsByClassName("dp--menu").length > 0);
 
     await userEvent.click(
       document.querySelector('[data-test-id="year-toggle-overlay-0"]') as HTMLInputElement,
@@ -343,8 +343,8 @@ export const VisualTestTimeType: MtDatepickerStory = {
     const canvas = within(canvasElement);
 
     // Open datepicker by clicking the input wrapper
-    await userEvent.click(canvas.getByRole("textbox"));
-    await waitUntil(() => document.getElementsByClassName("dp__menu").length > 0);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await waitUntil(() => document.getElementsByClassName("dp--menu").length > 0);
 
     await userEvent.click(
       document.querySelector('[data-test-id="hours-time-inc-btn-0"]') as HTMLInputElement,
@@ -354,7 +354,7 @@ export const VisualTestTimeType: MtDatepickerStory = {
       document.querySelector('[data-test-id="minutes-time-inc-btn-0"]') as HTMLInputElement,
     );
 
-    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.click(canvas.getByRole("combobox"));
 
     // Check that the input value matches the date chosen
     const input = document.querySelector('[data-test-id="dp-input"]') as HTMLInputElement;
@@ -410,7 +410,7 @@ export const VisualTestMinDateDisabledDays: MtDatepickerStory = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.click(canvas.getByRole("combobox"));
     const menu = await screen.findByRole("dialog");
 
     await within(menu).findByText("Jun");
@@ -419,7 +419,7 @@ export const VisualTestMinDateDisabledDays: MtDatepickerStory = {
     const calendarGrid = within(menu).getByRole("grid");
     const dayCells = within(calendarGrid)
       .getAllByRole("gridcell")
-      .filter((cell) => !cell.classList.contains("dp__cell_offset"));
+      .filter((cell) => !cell.classList.contains("dp--cell-offset"));
 
     const day14 = dayCells.find((d) => d.textContent === "14");
     expect(day14).toHaveAttribute("aria-disabled", "true");

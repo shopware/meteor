@@ -33,6 +33,7 @@
       :placeholder="placeholder"
       :disabled="disabled || isInherited"
       :locale="datePickerLocale"
+      :week-start="WeekStart.Monday"
       :timezone="resolvedTimeZone"
       :aria-labels="datePickerAriaLabels"
       :teleport="true"
@@ -43,7 +44,6 @@
       :formats="datePickerFormats"
       :input-attrs="datePickerInputAttrs"
       :time-config="datePickerTimeConfig"
-      :is-24="is24"
       :time-picker="dateType === 'time'"
       :min-date="datePickerMinDate"
       :max-date="datePickerMaxDate"
@@ -123,6 +123,7 @@ import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 import {
   VueDatePicker,
+  WeekStart,
   type AriaLabelsConfig,
   type FloatingConfig,
   type FormatsConfig,
@@ -452,9 +453,11 @@ const datePickerTimeConfig = computed<Partial<TimeConfig>>(() => ({
   timePickerInline: true,
 }));
 
+// The menu draws its own arrow, at the start of the input (see `.dp--menu::before`). The arrow of
+// the library would be a second one, centred on the input.
 const datePickerFloating = computed<Partial<FloatingConfig>>(() => ({
   placement: "bottom-start",
-  arrow: true,
+  arrow: false,
   offset: 3,
 }));
 
@@ -477,13 +480,13 @@ const datePickerAriaLabels = computed<Partial<AriaLabelsConfig>>(() =>
 // behind UTC. Any other limit is a moment and is passed on as it is.
 const datePickerMinDate = computed(() =>
   typeof props.minDate === "string"
-    ? dateOnlyStringToUtcIso(props.minDate, resolvedTimeZone.value) ?? props.minDate
+    ? (dateOnlyStringToUtcIso(props.minDate, resolvedTimeZone.value) ?? props.minDate)
     : props.minDate,
 );
 
 const datePickerMaxDate = computed(() =>
   typeof props.maxDate === "string"
-    ? dateOnlyStringToEndOfDayUtcIso(props.maxDate, resolvedTimeZone.value) ?? props.maxDate
+    ? (dateOnlyStringToEndOfDayUtcIso(props.maxDate, resolvedTimeZone.value) ?? props.maxDate)
     : props.maxDate,
 );
 
@@ -734,7 +737,7 @@ onMounted(() => {
 }
 
 /* || Datepicker theme  */
-.dp__theme_light {
+.dp--theme-light {
   --dp-background-color: var(--color-background-primary-default);
   --dp-text-color: var(--color-text-primary-default);
   --dp-hover-color: var(--color-interaction-secondary-hover);
@@ -781,17 +784,17 @@ onMounted(() => {
   font-size: var(--font-size-xs);
 }
 
-.dp__main {
+.dp--main {
   font-family: var(--font-family-body) !important;
 }
 
-.dp__input_wrap {
+.dp--input-wrap {
   font: inherit;
   font-weight: var(--font-weight-regular) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__input {
+.dp--input {
   min-height: var(--scale-size-48);
   height: 1px;
   padding-left: var(--scale-size-16) !important;
@@ -807,11 +810,11 @@ onMounted(() => {
   }
 }
 
-.mt-datepicker__wrapper--small .dp__input {
+.mt-datepicker__wrapper--small .dp--input {
   min-height: var(--scale-size-32);
 }
 
-.dp__input_icon {
+.dp--input-icon {
   position: absolute;
   width: var(--scale-size-48);
   height: 96%;
@@ -824,7 +827,7 @@ onMounted(() => {
   background: var(--color-background-tertiary-default);
 }
 
-.dp__input_icon #meteor-icon-kit__regular-calendar {
+.dp--input-icon #meteor-icon-kit__regular-calendar {
   color: var(--color-icon-primary-default);
   width: 16.5px;
   height: var(--scale-size-18);
@@ -834,12 +837,12 @@ onMounted(() => {
   transform: translate(-50%, -50%);
 }
 
-.dp__input_focus {
+.dp--input-focus {
   outline: var(--scale-size-2) solid var(--color-border-brand-default);
   outline-offset: var(--scale-size-2);
 }
 
-.dp__disabled {
+.dp--disabled {
   background: var(--color-background-tertiary-default);
 }
 
@@ -853,20 +856,20 @@ onMounted(() => {
   overflow: visible !important;
 }
 
-.dp__calendar {
+.dp--calendar {
   padding-bottom: var(--scale-size-4);
 }
 
-.dp__menu {
+.dp--menu {
   overflow: visible !important;
 }
 
-.dp__menu_inner,
-.dp__menu_content_wrapper {
+.dp--menu-inner,
+.dp--menu-content-wrapper {
   overflow: visible !important;
 }
 
-.dp__menu::before {
+.dp--menu::before {
   content: "";
   position: absolute;
   top: -5px;
@@ -882,11 +885,11 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.dp__instance_calendar {
+.dp--instance-calendar {
   padding: var(--scale-size-8) !important;
 }
 
-.dp__menu_inner {
+.dp--menu-inner {
   padding: 0px;
 }
 
@@ -900,7 +903,7 @@ onMounted(() => {
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__month_year_select {
+.dp--month-year-select {
   color: var(--color-text-primary-default);
 }
 
@@ -908,7 +911,7 @@ onMounted(() => {
   color: var(--color-icon-primary-default);
 }
 
-.dp__overlay {
+.dp--overlay {
   border-radius: var(--border-radius-m);
   font-family: inherit;
   font-weight: var(--font-weight-regular) !important;
@@ -920,29 +923,29 @@ onMounted(() => {
   color: var(--color-text-primary-default);
 }
 
-.dp__calendar_header {
+.dp--calendar-header {
   font: inherit;
   color: var(--color-text-primary-default);
   font-weight: var(--font-weight-medium) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__calendar_header_separator {
+.dp--calendar-header-separator {
   display: none;
 }
 
-.dp__cell_inner {
+.dp--cell-inner {
   font: inherit;
   font-size: var(--font-size-xs) !important;
   font-weight: var(--font-weight-regular) !important;
 }
 
-.dp__cell_inner:hover {
+.dp--cell-inner:hover {
   background: var(--color-interaction-secondary-hover);
   color: var(--color-text-primary-default);
 }
 
-.dp__today {
+.dp--today {
   border: 1px solid var(--color-border-primary-default);
 }
 
@@ -950,7 +953,7 @@ onMounted(() => {
   height: auto !important;
 }
 
-.dp__menu_inner::after {
+.dp--menu-inner::after {
   content: "";
   display: block;
   width: 100%;
@@ -959,7 +962,7 @@ onMounted(() => {
   opacity: var(--menu-border-opacity);
 }
 
-.dp__flex {
+.dp--flex {
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -967,37 +970,37 @@ onMounted(() => {
   padding-top: var(--scale-size-2);
 }
 
-.dp__time_input {
+.dp--time-input {
   width: 100%;
   justify-content: space-between;
   padding-left: 35px;
   padding-right: 35px;
 }
 
-.dp__time_display {
+.dp--time-display {
   font-family: var(--font-family-body) !important;
   font-weight: var(--font-weight-regular) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__inc_dec_button_inline {
+.dp--inc-dec-button-inline {
   opacity: var(--time-inc-dec-opacity, 1);
   color: var(--color-border-primary-default);
   justify-content: center;
 }
 
-.dp__inc_dec_button_inline:hover {
+.dp--inc-dec-button-inline:hover {
   opacity: 1;
   color: var(--color-icon-primary-default);
 }
 
-.dp__overlay {
+.dp--overlay {
   font-family: var(--font-family-body) !important;
   font-weight: var(--font-weight-regular) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__overlay_container {
+.dp--overlay-container {
   font: inherit;
 }
 
@@ -1007,20 +1010,20 @@ onMounted(() => {
   align-items: center;
 }
 
-.dp__button.dp__overlay_action {
+.dp--button.dp--overlay-action {
   position: absolute;
   bottom: 0;
 }
 
-.dp__button.dp__overlay_action span {
+.dp--button.dp--overlay-action span {
   display: none;
 }
 
-.dp__icon {
+.dp--icon {
   display: none;
 }
 
-.dp__button.dp__overlay_action::before {
+.dp--button.dp--overlay-action::before {
   content: "+";
   font: inherit;
   font-weight: var(--font-weight-light) !important;
@@ -1054,13 +1057,13 @@ onMounted(() => {
 
 /* The invalid state of the library only tells assistive technology about the error. How an
    error looks is defined by the has-error rule below. */
-.mt-datepicker__wrapper .dp__input_invalid,
-.mt-datepicker__wrapper .dp__input_invalid:hover {
+.mt-datepicker__wrapper .dp--input-invalid,
+.mt-datepicker__wrapper .dp--input-invalid:hover {
   box-shadow: none;
   border-color: var(--dp-border-color);
 }
 
-.mt-datepicker__wrapper.has-error .dp__input {
+.mt-datepicker__wrapper.has-error .dp--input {
   border: 1px solid var(--color-border-critical-default);
   background: var(--color-background-critical-dark);
 }
