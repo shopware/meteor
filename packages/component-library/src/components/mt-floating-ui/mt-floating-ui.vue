@@ -155,13 +155,16 @@ const createFloatingUi = () => {
 
       const constrain = props.constrainToViewport;
       const viewportPadding = Math.max(0, props.viewportPadding ?? 16);
+      // The content is teleported, so constrain its position and size to the
+      // viewport instead of the reference's scroll containers. `boundary` keeps
+      // its default, the clipping ancestors of the content itself: there are
+      // none below `body`, but a teleport target that clips its fixed
+      // descendants (a transformed element with hidden overflow, for example)
+      // narrows the boundary to the area it leaves visible.
       const viewportBoundaryOptions = {
-        boundary: [] as Element[],
         rootBoundary: "viewport" as const,
         padding: viewportPadding,
       };
-      // The content is teleported, so constrain its position and size to the
-      // viewport instead of the reference's scroll containers.
       const arrowMiddleware =
         props.showArrow && floatingUiArrow.value ? [arrow({ element: floatingUiArrow.value })] : [];
 
@@ -176,8 +179,9 @@ const createFloatingUi = () => {
           ...(constrain ? [shift(viewportBoundaryOptions)] : []),
           ...(consumerMiddleware ?? []),
           size({
-            // The content is teleported, so use the viewport instead of the
-            // reference's scroll containers to determine the available size.
+            // The content is teleported, so use the viewport (narrowed by a
+            // clipping teleport target) instead of the reference's scroll
+            // containers to determine the available size.
             ...(constrain ? viewportBoundaryOptions : {}),
             apply({ rects, availableWidth, availableHeight, elements }) {
               referenceElementWidth.value = rects.reference.width ?? 0;
@@ -258,12 +262,44 @@ const createFloatingUi = () => {
       ...props.autoUpdateOptions,
     },
   );
+
+  document.addEventListener("transitionend", onAncestorTransitionEnd, true);
 };
 
 const removeFloatingUi = () => {
   // cleanup the floating ui listener
   if (cleanup) {
     cleanup();
+  }
+
+  document.removeEventListener("transitionend", onAncestorTransitionEnd, true);
+};
+
+const transformProperties = ["transform", "translate", "scale", "rotate"];
+
+// While an ancestor transitions a transform (e.g. `.mt-modal` scaling in), the
+// reference is displaced and that ancestor is the containing block of the fixed
+// content. Both end with the transition, without anything `autoUpdate` observes,
+// so position the content again once such a transition has finished.
+const onAncestorTransitionEnd = (event: Event) => {
+  const { target } = event;
+  const content = floatingUiContent.value;
+  const referenceEl = props.anchorElement ?? floatingUiTrigger.value;
+
+  if (
+    !(target instanceof Element) ||
+    !content ||
+    !transformProperties.includes((event as TransitionEvent).propertyName)
+  ) {
+    return;
+  }
+
+  const isAncestorOf = (element: Element | null) =>
+    !!element && target !== element && target.contains(element);
+
+  if (isAncestorOf(content) || isAncestorOf(referenceEl)) {
+    removeFloatingUi();
+    createFloatingUi();
   }
 };
 

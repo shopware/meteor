@@ -48,12 +48,14 @@ Use `detached` mode together with `anchorElement` to share one floating surface 
 ## Behavior
 
 - **Floating UI** teleports its content to `body` by default, so the floating surface can escape clipping and stacking issues in the local layout. Set `teleportTarget` to a CSS selector or DOM element when the content must stay inside a container such as a modal focus boundary. A selector is resolved once, right after the render in which the component is mounted, not when the content opens. The target can therefore be rendered in that same pass, for example the `.mt-modal` the component is placed in, but it must not appear later.
+- The floating surface uses `position: fixed`. A teleport target, or one of its ancestors, that has a transform, filter, or similar property becomes the containing block of the surface and clips it if it also hides its overflow. An open [**Modal**](/components/modal) does not clip content that is teleported into it.
 - It uses Floating UI middleware to offset, flip, and measure the floating surface automatically.
 - `showArrow` adds an arrow element, but the slotted content still needs to provide the actual surface styling.
 - The default slot receives `referenceElementWidth` and `referenceElementHeight`, which help when the floating content needs to size itself relative to the trigger.
 - `matchReferenceWidth` sets the floating container width to the trigger width automatically.
-- `constrainToViewport` defaults to `false`. When enabled, the floating content stays within the viewport, even when its trigger is inside a short scrollable page column. Oversized content scrolls internally, and the content hides when its trigger is fully clipped. It also works with an external `anchorElement`.
-- `viewportPadding` sets the minimum distance from the viewport edges for constrained content. It defaults to `16` pixels.
+- `constrainToViewport` defaults to `false`. When enabled, the floating content stays within the viewport, even when its trigger is inside a short scrollable page column. Oversized content scrolls internally, and the content hides when its trigger is fully clipped. It also works with an external `anchorElement`. If the content is teleported into a container that clips it, the content is kept within the part of the viewport that this container leaves visible.
+- `viewportPadding` sets the minimum distance from the viewport edges for constrained content, and from the edges of a teleport target that clips it. It defaults to `16` pixels.
+- The position is updated once an ancestor of the trigger or the content has finished transitioning a transform, for example a [**Modal**](/components/modal) that scales in while the floating surface opens.
 
 ## Accessibility
 
