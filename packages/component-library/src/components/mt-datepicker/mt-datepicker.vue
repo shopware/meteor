@@ -1,15 +1,18 @@
 <template>
   <div
+    ref="wrapper"
     class="mt-datepicker__wrapper wrapper"
     :class="{
       'mt-datepicker__wrapper--small': size === 'small',
-      'has-error': error,
+      'has-error': !!error,
     }"
+    @input.capture="onTextInput"
+    @keydown.esc.capture="onEscape"
   >
     <mt-field-label
       class="mt-datepicker__label"
-      for="field-id"
-      :has-error="!!error || !!errorMessage"
+      :for="inputId"
+      :has-error="hasError"
       :required="required"
       :inheritance="isInheritanceField ? (isInherited ? 'linked' : 'unlinked') : 'none'"
       :disabled="disableInheritanceToggle"
@@ -22,6 +25,7 @@
     <mt-help-text v-if="!!helpText" :text="helpText" :style="{ gridArea: 'help-text' }" />
 
     <VueDatePicker
+      ref="picker"
       :model-value="dateValue"
       class="date-picker"
       :style="{ gridArea: 'input' }"
@@ -29,24 +33,37 @@
       :placeholder="placeholder"
       :disabled="disabled || isInherited"
       :locale="datePickerLocale"
-      :timezone="timeZone"
+      :week-start="WeekStart.Monday"
+      :timezone="resolvedTimeZone"
+      :aria-labels="datePickerAriaLabels"
       :teleport="true"
       :action-row="{ showCancel: true }"
       :auto-apply="true"
-      :text-input="textInput"
+      :text-input="datePickerTextInput"
       :range="range"
       :formats="datePickerFormats"
       :input-attrs="datePickerInputAttrs"
       :time-config="datePickerTimeConfig"
-      :is-24="is24"
       :time-picker="dateType === 'time'"
-      :min-date="minDate"
-      :max-date="maxDate"
+      :min-date="datePickerMinDate"
+      :max-date="datePickerMaxDate"
       @update:model-value="onDateValueChange"
-      @closed="onDatepickerClosed"
+      @date-click="onPick"
+      @range-start="onPick"
+      @blur="confirmTyping"
+      @closed="checkValidity"
     >
       <template #clear-icon="{ clear }">
-        <button class="mt-datepicker__clear-button" aria-label="Clear value" @click="clear">
+        <!--
+          It is not a submit button, so it leaves a form around the picker alone. The library
+          needs the click event to keep the click from opening the calendar.
+        -->
+        <button
+          type="button"
+          class="mt-datepicker__clear-button"
+          aria-label="Clear value"
+          @click="clear($event)"
+        >
           <mt-icon name="regular-times-s" size="var(--scale-size-10)" aria-hidden="true" />
         </button>
       </template>
@@ -93,30 +110,41 @@
       :data-testid="showFieldHint() ? undefined : 'time-zone-hint'"
       :style="{ gridArea: 'hint' }"
     >
-      <slot name="hint">{{ showFieldHint() ? hint : timeZone || "UTC" }}</slot>
+      <slot name="hint">{{ showFieldHint() ? hint : timeZoneName }}</slot>
     </mt-field-hint>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useId, watch, watchEffect } from "vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 import {
   VueDatePicker,
+  WeekStart,
+  type AriaLabelsConfig,
   type FloatingConfig,
   type FormatsConfig,
   type InputAttributesConfig,
+  type TextInputConfig,
   type TimeConfig,
 } from "@vuepic/vue-datepicker";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
 import "@vuepic/vue-datepicker/dist/main.css";
-import { useId } from "vue";
 import { enUS } from "date-fns/locale/en-US";
-import type { Locale } from "date-fns";
+import { isValid, parse, type Locale } from "date-fns";
 import { importDateFnsLocaleModule } from "./date-fns-locale";
+import {
+  dateOnlyStringToEndOfDayUtcIso,
+  dateOnlyStringToUtcIso,
+  isDateOnlyString,
+  resolveTimeZone,
+  toDateOnlyString,
+  toZonedDate,
+} from "./date-only";
+import { useConfirmedEmit, type Precision } from "./use-confirmed-emit";
 
 // @deprecated tag:v5 remove the `wrapper` class of the root element. Keep `mt-datepicker__wrapper`,
 // which the styles build on.
@@ -125,6 +153,12 @@ interface Time {
   hours: number;
   minutes: number;
 }
+
+type EmittedValue = string | Array<string | null> | null;
+
+const ONE_MINUTE_IN_MS = 60 * 1000;
+
+const REQUIRED_ERROR = "This field is required";
 
 const props = withDefaults(
   defineProps<{
@@ -150,6 +184,9 @@ const props = withDefaults(
     /**
      * Defines the time zone for the date picker.
      * Useful for adjusting date and time according to a specific timezone.
+     * Can be a name such as "Europe/Berlin" or an offset from UTC such as "+02:00". An empty
+     * value stands for the time zone of the browser. A time zone that does not exist is treated
+     * as "UTC".
      */
     timeZone?: string;
     /**
@@ -162,12 +199,17 @@ const props = withDefaults(
      */
     placeholder?: string;
     /**
-     * Determines if the timepicker is in 24 or 12 hour format
+     * Determines if the time picker uses a 24 or a 12 hour clock. The input shows the same clock,
+     * unless a custom `format` is set.
      */
     is24?: boolean;
     /**
      * Determines if the date picker field is required.
-     * If true, the user must select a value before submitting the form.
+     * If true, the user must select a value before submitting the form. The picker shows the
+     * error "This field is required" while the value is empty.
+     *
+     * @deprecated tag:v6 - the built-in error will be removed, and `required` will only mark the
+     * input as required. Show your own message with `error` instead.
      */
     required?: boolean;
     /**
@@ -203,7 +245,8 @@ const props = withDefaults(
     /**
      * The minimum selectable date. Can be a Date object or an ISO string.
      * Any date before this will be disabled in the calendar.
-     * For example: "today"
+     * A plain day such as "2024-03-20" is that day in the time zone of the picker, from its
+     * first moment on.
      */
     minDate?: Date | string;
     /**
@@ -217,12 +260,15 @@ const props = withDefaults(
      */
     minuteIncrement?: number;
     /**
-     * Enables typing directly into the input field.
+     * Enables typing directly into the input field. A typed value is emitted when the user
+     * presses Enter or Tab, or leaves the field. Escape discards it.
      */
     textInput?: boolean;
     /**
      * The maximum selectable date.
      * Can be a Date object or an ISO string
+     * A plain day such as "2024-03-20" is that day in the time zone of the picker, up to its
+     * last moment.
      */
     maxDate?: Date | string;
     /**
@@ -287,9 +333,47 @@ const onInheritanceChange = (inheritance: "linked" | "unlinked") => {
   emit("inheritance-remove");
 };
 
+const wrapper = ref<HTMLElement | null>(null);
+const picker = ref<InstanceType<typeof VueDatePicker> | null>(null);
+// @deprecated tag:v6 - give every picker an id of its own with `useId()`. All pickers share this
+// id, so the label of a second picker on a page points at the input of the first one. It is kept
+// until then because tests and styles select the input by `#field-id`.
+const inputId = "field-id";
 const errorId = useId();
-const errorMessage = ref<{ detail: string } | undefined>(undefined);
 const isTimeHintVisible = ref(true);
+
+// Undefined stands for the time zone of the browser, for the library as well
+const resolvedTimeZone = computed(() => resolveTimeZone(props.timeZone));
+
+// What the hint says: the time zone the picker works in
+const timeZoneName = computed(
+  () => resolvedTimeZone.value ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
+);
+
+// A misspelled time zone would otherwise save UTC values without anybody noticing
+watch(
+  () => props.timeZone,
+  (timeZone) => {
+    if (timeZone && resolveTimeZone(timeZone) !== timeZone) {
+      console.warn(
+        `[MtDatepicker] The time zone "${timeZone}" does not exist. The picker uses "UTC" instead.`,
+      );
+    }
+  },
+  { immediate: true },
+);
+
+// @deprecated tag:v6 - remove the built-in required error. `required` will then only mark the
+// input as required, and the parent shows its own message through `error`, as with other fields.
+const errorMessage = ref<{ detail: string } | undefined>(undefined);
+
+const checkValidity = () => {
+  errorMessage.value = props.required && !props.modelValue ? { detail: REQUIRED_ERROR } : undefined;
+};
+
+watch(() => props.modelValue, checkValidity, { immediate: true });
+
+const hasError = computed(() => !!(errorMessage.value || props.error));
 const datePickerLocale = ref<Locale>(enUS);
 let localeLoadId = 0;
 
@@ -321,16 +405,43 @@ watch(
   { immediate: true },
 );
 
+// A 12-hour time picker comes with a 12-hour clock in the input, so both show the same time
+const usesTwelveHourInput = computed(
+  () => !props.is24 && !props.format && props.dateType !== "date",
+);
+
 const datePickerFormats = computed<Partial<FormatsConfig>>(() => {
+  const time = usesTwelveHourInput.value ? "hh:mm aa" : "HH:mm";
   const input =
     props.format ??
     (props.dateType === "date"
       ? "yyyy/MM/dd"
       : props.dateType === "time"
-        ? "HH:mm"
-        : "yyyy/MM/dd, HH:mm");
+        ? time
+        : `yyyy/MM/dd, ${time}`);
   return { input };
 });
+
+// The library reads typed text by its digits and cannot read "AM" or "PM", so a 12-hour time
+// is read here. The text is taken as a time in the time zone of the picker.
+//
+// The field writes AM and PM in English while it has the focus, and in the language of the
+// picker when it does not. A user types what they see, so both are read.
+const parseTwelveHourText = (text: string) => {
+  const now = toZonedDate(Date.now(), resolvedTimeZone.value);
+  const format = datePickerFormats.value.input as string;
+
+  for (const locale of [enUS, datePickerLocale.value]) {
+    const parsed = parse(text, format, now, { locale });
+    if (isValid(parsed)) return parsed;
+  }
+
+  return null;
+};
+
+const datePickerTextInput = computed<boolean | Partial<TextInputConfig>>(() =>
+  props.textInput && usesTwelveHourInput.value ? { format: parseTwelveHourText } : props.textInput,
+);
 
 const datePickerTimeConfig = computed<Partial<TimeConfig>>(() => ({
   enableTimePicker: props.dateType !== "date",
@@ -342,46 +453,114 @@ const datePickerTimeConfig = computed<Partial<TimeConfig>>(() => ({
   timePickerInline: true,
 }));
 
+// The menu draws its own arrow, at the start of the input (see `.dp--menu::before`). The arrow of
+// the library would be a second one, centred on the input.
 const datePickerFloating = computed<Partial<FloatingConfig>>(() => ({
   placement: "bottom-start",
-  arrow: true,
+  arrow: false,
   offset: 3,
 }));
 
-const datePickerInputAttrs = computed<
-  Partial<InputAttributesConfig> & {
-    "aria-invalid"?: boolean | "true" | "false";
-    "aria-describedby"?: string;
-  }
->(() => ({
-  id: "field-id",
+const datePickerInputAttrs = computed<Partial<InputAttributesConfig>>(() => ({
+  id: inputId,
   required: props.required,
   clearable: true,
-  "aria-invalid": !!(errorMessage.value || props.error),
-  "aria-describedby": errorMessage.value || props.error ? errorId : undefined,
+  // The library marks the input as invalid for assistive technology when the state is `false`
+  state: hasError.value ? false : undefined,
 }));
+
+// The library gives the input a fixed name for assistive technology, which would replace the label
+const datePickerAriaLabels = computed<Partial<AriaLabelsConfig>>(() =>
+  props.label ? { input: props.label } : {},
+);
+
+// A limit given as a plain day is that day in the time zone of the picker, like a plain day as
+// value: the whole day can be picked, from its first moment for `minDate` to its last moment for
+// `maxDate`. The library would read it as midnight UTC, which is the day before in a time zone
+// behind UTC. Any other limit is a moment and is passed on as it is.
+const datePickerMinDate = computed(() =>
+  typeof props.minDate === "string"
+    ? (dateOnlyStringToUtcIso(props.minDate, resolvedTimeZone.value) ?? props.minDate)
+    : props.minDate,
+);
+
+const datePickerMaxDate = computed(() =>
+  typeof props.maxDate === "string"
+    ? (dateOnlyStringToEndOfDayUtcIso(props.maxDate, resolvedTimeZone.value) ?? props.maxDate)
+    : props.maxDate,
+);
+
+// The library has no option to connect the input to the error message, so the attribute is set
+// on its input directly
+watchEffect(
+  () => {
+    const input = wrapper.value?.querySelector("input");
+    if (!input) return;
+
+    if (hasError.value) {
+      input.setAttribute("aria-describedby", errorId);
+    } else {
+      input.removeAttribute("aria-describedby");
+    }
+  },
+  { flush: "post" },
+);
+
+// The calendar day a date-only picker shows for a value
+const toPickerDay = (value: string | Date): string | null => {
+  // A plain day has no time and no place, so it is the same day in every time zone
+  if (typeof value === "string" && isDateOnlyString(value)) return value;
+
+  return toDateOnlyString(value, resolvedTimeZone.value);
+};
+
+// What the library gets for a value of a date-only picker: the first moment of its day in the
+// time zone of the picker. A plain day has to become a moment of that day, and every other value
+// goes the same way, so the library never holds a time of day in this mode.
+const toPickerDate = (value: string | Date): Date | null => {
+  const day = toPickerDay(value);
+  const startOfDay = day && dateOnlyStringToUtcIso(day, resolvedTimeZone.value);
+
+  return startOfDay ? new Date(startOfDay) : null;
+};
+
+const isTime = (value: unknown): value is Time =>
+  typeof value === "object" && value !== null && "hours" in value && "minutes" in value;
+
+const toTimeString = ({ hours, minutes }: Time) =>
+  `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+
+// The time a time-only picker shows for a value. The time written in a date and time is shown
+// as it is, without moving it to a time zone. A Date object is the same moment as its ISO string,
+// so it shows the same time.
+const toPickerTime = (value: unknown): Time | null => {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : toPickerTime(value.toISOString());
+  }
+
+  if (isTime(value)) return value;
+  if (typeof value !== "string") return null;
+
+  const timePart = value.includes("T") ? value.split("T")[1].split(/[Z.+-]/)[0] : value;
+  const [hours, minutes] = timePart.split(":").map(Number);
+
+  return { hours, minutes };
+};
 
 const dateValue = computed<Date | Date[] | Time | null>(() => {
   if (!props.modelValue) return null;
 
-  if (props.dateType === "time") {
-    if (
-      typeof props.modelValue === "object" &&
-      !Array.isArray(props.modelValue) &&
-      "hours" in props.modelValue &&
-      "minutes" in props.modelValue
-    ) {
-      return props.modelValue as Time;
+  if (props.dateType === "date") {
+    if (Array.isArray(props.modelValue)) {
+      return props.modelValue
+        .map((value) => (value === null ? null : toPickerDate(value)))
+        .filter((value): value is Date => value !== null);
     }
 
-    const timePart =
-      typeof props.modelValue === "string" && props.modelValue.includes("T")
-        ? props.modelValue.split("T")[1].split(/[Z.+-]/)[0]
-        : (props.modelValue as string);
-
-    const [hours, minutes] = timePart.split(":").map(Number);
-    return { hours, minutes };
+    return toPickerDate(props.modelValue);
   }
+
+  if (props.dateType === "time") return toPickerTime(props.modelValue);
 
   if (Array.isArray(props.modelValue)) {
     return props.modelValue
@@ -403,55 +582,137 @@ const updateOpacitySettings = () => {
   );
 };
 
-const checkValidity = () => {
-  if (!props.required) {
-    errorMessage.value = undefined;
-    return;
-  }
+// Brings a value into a form in which two values can be compared, however they are written.
+// Compared exactly, a value is the moment it stands for. Compared as shown, it is what the field
+// shows of that moment, which is less: a day without its time of day, a time without its day, a
+// minute without its seconds.
+const toComparable = (value: unknown, precision: Precision): string => {
+  const normalize = (item: unknown) => {
+    if (item === null || item === undefined || item === "") return null;
+    if (item instanceof Date && Number.isNaN(item.getTime())) return null;
 
-  if (!props.modelValue) {
-    errorMessage.value = { detail: "This field is required" };
-    return;
-  }
+    if (props.dateType === "time" && precision === "as-shown") {
+      const time = toPickerTime(item);
+      return time ? toTimeString(time) : item;
+    }
 
-  errorMessage.value = undefined;
-};
+    // A plain day is the first moment of that day in the time zone of the picker
+    if (props.dateType === "date" && typeof item === "string" && isDateOnlyString(item)) {
+      return precision === "exact" ? dateOnlyStringToUtcIso(item, resolvedTimeZone.value) : item;
+    }
 
-const onDatepickerClosed = () => {
-  checkValidity();
-};
+    const ms =
+      item instanceof Date ? item.getTime() : typeof item === "string" ? Date.parse(item) : NaN;
+    if (Number.isNaN(ms)) return item;
 
-const onDateValueChange = (
-  newValue: Date | [Date, Date] | Time | string | string[] | Array<Date | string | null> | null,
-) => {
-  if (!newValue) {
-    emit("update:modelValue", null);
-    return;
-  }
+    if (precision === "exact") return new Date(ms).toISOString();
+    if (props.dateType === "date") return toDateOnlyString(new Date(ms), resolvedTimeZone.value);
 
-  if (typeof newValue === "object" && !Array.isArray(newValue) && "hours" in newValue) {
-    const hours = String(newValue.hours).padStart(2, "0");
-    const minutes = String(newValue.minutes).padStart(2, "0");
-    emit("update:modelValue", `${hours}:${minutes}`);
-    return;
-  }
-
-  const toUtcIso = (value: Date | string | null) => {
-    if (value === null) return null;
-    const ms = typeof value === "string" ? Date.parse(value) : value.getTime();
-    if (Number.isNaN(ms)) return null;
-    return new Date(ms).toISOString();
+    return new Date(Math.floor(ms / ONE_MINUTE_IN_MS) * ONE_MINUTE_IN_MS).toISOString();
   };
 
-  if (Array.isArray(newValue)) {
-    emit(
-      "update:modelValue",
-      newValue.map((value) => toUtcIso(value)),
-    );
-    return;
-  }
+  return JSON.stringify(Array.isArray(value) ? value.map(normalize) : normalize(value));
+};
 
-  emit("update:modelValue", toUtcIso(newValue));
+// What the user types counts once they confirm it with Enter or Tab, or leave the field. The
+// library also reports a value more than once, for example when a typed date is confirmed and
+// again when the field loses focus, and it reports the value it reads from its own text when the
+// user tabs through the field. Only a value that differs from the current one is passed on.
+const { emitValue, startTyping, confirmTyping, discardTyping } = useConfirmedEmit<EmittedValue>({
+  modelValue: () => props.modelValue,
+  toComparable,
+  emit: (value) => emit("update:modelValue", value),
+});
+
+// When the user is done with what they typed is taken from the `blur` event of the library. It
+// fires when the field loses the focus and whenever the calendar closes, which the library also
+// does for Enter and Tab in the field and for the clear button. The clear button needs nothing
+// more: the library reports the empty value like any other, in place of what was typed.
+//
+// Two things the library has no event for are noticed on the elements of the picker instead:
+// typing and Escape.
+
+// The library reports the value it read from a text before it reports the text itself, which is
+// too late to hold that value back
+const onTextInput = (event: Event) => {
+  if (event.target instanceof HTMLInputElement) startTyping();
+};
+
+// Escape throws away what was typed. The library closes the calendar for Escape and for a click
+// next to it alike, and a click next to it confirms what was typed, so the key is noticed
+// before the library gets it.
+const onEscape = () => {
+  discardTyping();
+
+  // The library still remembers the typed date and would apply it once the field loses the
+  // focus. `setParsedDate` is not part of the documented interface of the library, hence the
+  // check that it is there.
+  const input: { setParsedDate?: (date: null) => void } | undefined =
+    picker.value?.inputRef()?.value;
+  input?.setParsedDate?.(null);
+
+  // The library brings the text of the value back by itself, but not into an emptied field
+  picker.value?.parseModel();
+};
+
+const onCalendarKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape") onEscape();
+};
+
+// The calendar is not inside the wrapper: the library moves it to the end of the page, into an
+// element of its own, so a key pressed in the calendar never reaches the wrapper. That element
+// gets the listener for Escape as well. It belongs to this picker alone, so the key is only
+// noticed when it is pressed in the calendar of this picker.
+watchEffect(
+  (onCleanup) => {
+    const calendar: unknown = picker.value?.dpWrapMenuRef()?.value;
+    if (!(calendar instanceof HTMLElement)) return;
+
+    calendar.addEventListener("keydown", onCalendarKeydown, true);
+    onCleanup(() => calendar.removeEventListener("keydown", onCalendarKeydown, true));
+  },
+  { flush: "post" },
+);
+
+// The library reports that the user picked a day, and then the value that follows from it: at
+// once for the first day of a range, and in the next tick for a single day. The mark is taken
+// back in the tick after that. If the library rejects the pick, no value follows, and the mark
+// must not stick to a later one.
+//
+// The second day of a range needs no mark. It always changes the value, and the first day has
+// taken the place of what was typed already.
+let isPickedByUser = false;
+
+const onPick = async () => {
+  isPickedByUser = true;
+
+  await nextTick();
+  await nextTick();
+  isPickedByUser = false;
+};
+
+const toEmittedValue = (newValue: Date | Array<Date | null> | Time | null): EmittedValue => {
+  if (!newValue) return null;
+  if (isTime(newValue)) return toTimeString(newValue);
+
+  const toMoment = (value: Date | null) => {
+    if (value === null || Number.isNaN(value.getTime())) return null;
+
+    // The library fills the time of day of a picked day from the previous value or from the
+    // current time. A date-only picker emits the first moment of the day instead.
+    if (props.dateType === "date") {
+      const day = toDateOnlyString(value, resolvedTimeZone.value);
+      return day && dateOnlyStringToUtcIso(day, resolvedTimeZone.value);
+    }
+
+    return new Date(value.getTime()).toISOString();
+  };
+
+  return Array.isArray(newValue) ? newValue.map(toMoment) : toMoment(newValue);
+};
+
+const onDateValueChange = (newValue: Date | Array<Date | null> | Time | null) => {
+  emitValue(toEmittedValue(newValue), { chosenByUser: isPickedByUser });
 };
 
 watch(
@@ -459,14 +720,6 @@ watch(
   () => {
     isTimeHintVisible.value = props.dateType === "datetime";
     updateOpacitySettings();
-  },
-  { immediate: true },
-);
-
-watch(
-  () => props.modelValue,
-  () => {
-    checkValidity();
   },
   { immediate: true },
 );
@@ -484,7 +737,7 @@ onMounted(() => {
 }
 
 /* || Datepicker theme  */
-.dp__theme_light {
+.dp--theme-light {
   --dp-background-color: var(--color-background-primary-default);
   --dp-text-color: var(--color-text-primary-default);
   --dp-hover-color: var(--color-interaction-secondary-hover);
@@ -531,17 +784,17 @@ onMounted(() => {
   font-size: var(--font-size-xs);
 }
 
-.dp__main {
+.dp--main {
   font-family: var(--font-family-body) !important;
 }
 
-.dp__input_wrap {
+.dp--input-wrap {
   font: inherit;
   font-weight: var(--font-weight-regular) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__input {
+.dp--input {
   min-height: var(--scale-size-48);
   height: 1px;
   padding-left: var(--scale-size-16) !important;
@@ -557,11 +810,11 @@ onMounted(() => {
   }
 }
 
-.mt-datepicker__wrapper--small .dp__input {
+.mt-datepicker__wrapper--small .dp--input {
   min-height: var(--scale-size-32);
 }
 
-.dp__input_icon {
+.dp--input-icon {
   position: absolute;
   width: var(--scale-size-48);
   height: 96%;
@@ -574,7 +827,7 @@ onMounted(() => {
   background: var(--color-background-tertiary-default);
 }
 
-.dp__input_icon #meteor-icon-kit__regular-calendar {
+.dp--input-icon #meteor-icon-kit__regular-calendar {
   color: var(--color-icon-primary-default);
   width: 16.5px;
   height: var(--scale-size-18);
@@ -584,12 +837,12 @@ onMounted(() => {
   transform: translate(-50%, -50%);
 }
 
-.dp__input_focus {
+.dp--input-focus {
   outline: var(--scale-size-2) solid var(--color-border-brand-default);
   outline-offset: var(--scale-size-2);
 }
 
-.dp__disabled {
+.dp--disabled {
   background: var(--color-background-tertiary-default);
 }
 
@@ -603,20 +856,20 @@ onMounted(() => {
   overflow: visible !important;
 }
 
-.dp__calendar {
+.dp--calendar {
   padding-bottom: var(--scale-size-4);
 }
 
-.dp__menu {
+.dp--menu {
   overflow: visible !important;
 }
 
-.dp__menu_inner,
-.dp__menu_content_wrapper {
+.dp--menu-inner,
+.dp--menu-content-wrapper {
   overflow: visible !important;
 }
 
-.dp__menu::before {
+.dp--menu::before {
   content: "";
   position: absolute;
   top: -5px;
@@ -632,11 +885,11 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.dp__instance_calendar {
+.dp--instance-calendar {
   padding: var(--scale-size-8) !important;
 }
 
-.dp__menu_inner {
+.dp--menu-inner {
   padding: 0px;
 }
 
@@ -650,7 +903,7 @@ onMounted(() => {
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__month_year_select {
+.dp--month-year-select {
   color: var(--color-text-primary-default);
 }
 
@@ -658,7 +911,7 @@ onMounted(() => {
   color: var(--color-icon-primary-default);
 }
 
-.dp__overlay {
+.dp--overlay {
   border-radius: var(--border-radius-m);
   font-family: inherit;
   font-weight: var(--font-weight-regular) !important;
@@ -670,29 +923,29 @@ onMounted(() => {
   color: var(--color-text-primary-default);
 }
 
-.dp__calendar_header {
+.dp--calendar-header {
   font: inherit;
   color: var(--color-text-primary-default);
   font-weight: var(--font-weight-medium) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__calendar_header_separator {
+.dp--calendar-header-separator {
   display: none;
 }
 
-.dp__cell_inner {
+.dp--cell-inner {
   font: inherit;
   font-size: var(--font-size-xs) !important;
   font-weight: var(--font-weight-regular) !important;
 }
 
-.dp__cell_inner:hover {
+.dp--cell-inner:hover {
   background: var(--color-interaction-secondary-hover);
   color: var(--color-text-primary-default);
 }
 
-.dp__today {
+.dp--today {
   border: 1px solid var(--color-border-primary-default);
 }
 
@@ -700,7 +953,7 @@ onMounted(() => {
   height: auto !important;
 }
 
-.dp__menu_inner::after {
+.dp--menu-inner::after {
   content: "";
   display: block;
   width: 100%;
@@ -709,7 +962,7 @@ onMounted(() => {
   opacity: var(--menu-border-opacity);
 }
 
-.dp__flex {
+.dp--flex {
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -717,37 +970,37 @@ onMounted(() => {
   padding-top: var(--scale-size-2);
 }
 
-.dp__time_input {
+.dp--time-input {
   width: 100%;
   justify-content: space-between;
   padding-left: 35px;
   padding-right: 35px;
 }
 
-.dp__time_display {
+.dp--time-display {
   font-family: var(--font-family-body) !important;
   font-weight: var(--font-weight-regular) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__inc_dec_button_inline {
+.dp--inc-dec-button-inline {
   opacity: var(--time-inc-dec-opacity, 1);
   color: var(--color-border-primary-default);
   justify-content: center;
 }
 
-.dp__inc_dec_button_inline:hover {
+.dp--inc-dec-button-inline:hover {
   opacity: 1;
   color: var(--color-icon-primary-default);
 }
 
-.dp__overlay {
+.dp--overlay {
   font-family: var(--font-family-body) !important;
   font-weight: var(--font-weight-regular) !important;
   font-size: var(--font-size-xs) !important;
 }
 
-.dp__overlay_container {
+.dp--overlay-container {
   font: inherit;
 }
 
@@ -757,20 +1010,20 @@ onMounted(() => {
   align-items: center;
 }
 
-.dp__button.dp__overlay_action {
+.dp--button.dp--overlay-action {
   position: absolute;
   bottom: 0;
 }
 
-.dp__button.dp__overlay_action span {
+.dp--button.dp--overlay-action span {
   display: none;
 }
 
-.dp__icon {
+.dp--icon {
   display: none;
 }
 
-.dp__button.dp__overlay_action::before {
+.dp--button.dp--overlay-action::before {
   content: "+";
   font: inherit;
   font-weight: var(--font-weight-light) !important;
@@ -802,7 +1055,15 @@ onMounted(() => {
   margin-top: var(--scale-size-4);
 }
 
-.mt-datepicker__wrapper.has-error .dp__input {
+/* The invalid state of the library only tells assistive technology about the error. How an
+   error looks is defined by the has-error rule below. */
+.mt-datepicker__wrapper .dp--input-invalid,
+.mt-datepicker__wrapper .dp--input-invalid:hover {
+  box-shadow: none;
+  border-color: var(--dp-border-color);
+}
+
+.mt-datepicker__wrapper.has-error .dp--input {
   border: 1px solid var(--color-border-critical-default);
   background: var(--color-background-critical-dark);
 }

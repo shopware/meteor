@@ -1,0 +1,13 @@
+diff --git a/dist/vue-datepicker.js b/dist/vue-datepicker.js
+index 22aa6a3dca3cd7cd5461b14bef89e33149e7dfd3..7c3c7b73c2256f202a85e40fc6c42942700c00be 100644
+--- a/dist/vue-datepicker.js
++++ b/dist/vue-datepicker.js
+@@ -4201,7 +4201,7 @@ var Tt = {
+ 	}, Ye = () => {
+ 		n.value[0] && n.value[1] && +n.value?.[0] > +n.value?.[1] && (n.value.reverse(), l("range-start", n.value[0]), l("range-end", n.value[1]));
+ 	}, Xe = () => {
+-		n.value.length && (n.value[0] && !n.value[1] ? Je(0) : (Je(0), Je(1), ae("calendar", !0)), Ye(), m.value = n.value.slice(), ne(n.value, e, n.value.length < 2 || E.value?.steps.length ? E.value?.steps.at(-1) !== oe.value : !1));
++		n.value.length && (n.value[0] && !n.value[1] ? Je(0) : (Je(0), Je(1), ae("calendar", !0)), Ye(), m.value = n.value.slice(), ne(n.value, e, n.value.length < 2 || (E.value?.steps.length ? E.value?.steps.at(-1) !== oe.value : !1)));
+ 	}, Ze = (e, t = !1) => {
+ 		if (A(e.value) || !e.current && h.hideOffsetDates) return l("invalid-date", e.value);
+ 		let { marker: n, ...r } = e;

@@ -21,3 +21,6 @@ overrides:
   "@vue/runtime-dom@^3.0.0": 3.5.13
   "@vue/server-renderer@^3.0.0": 3.5.13
   "@vue/shared@^3.0.0": 3.5.13
+
+patchedDependencies:
+  "@vuepic/vue-datepicker@14.1.0": patches/@vuepic__vue-datepicker@14.1.0.patch
