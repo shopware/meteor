@@ -47,7 +47,7 @@ Use `detached` mode together with `anchorElement` to share one floating surface 
 
 ## Behavior
 
-- **Floating UI** teleports its content to `body` by default, so the floating surface can escape clipping and stacking issues in the local layout. Set `teleportTarget` to a CSS selector or DOM element when the content must stay inside a container such as a modal focus boundary.
+- **Floating UI** teleports its content to `body` by default, so the floating surface can escape clipping and stacking issues in the local layout. Set `teleportTarget` to a CSS selector or DOM element when the content must stay inside a container such as a modal focus boundary. A selector is resolved once, right after the render in which the component is mounted, not when the content opens. The target can therefore be rendered in that same pass, for example the `.mt-modal` the component is placed in, but it must not appear later.
 - It uses Floating UI middleware to offset, flip, and measure the floating surface automatically.
 - `showArrow` adds an arrow element, but the slotted content still needs to provide the actual surface styling.
 - The default slot receives `referenceElementWidth` and `referenceElementHeight`, which help when the floating content needs to size itself relative to the trigger.

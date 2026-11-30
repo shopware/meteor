@@ -1,6 +1,7 @@
 import { mount } from "@vue/test-utils";
 import MtFloatingUi from "./mt-floating-ui.vue";
 import flushPromises from "flush-promises";
+import { nextTick, ref } from "vue";
 
 // mock resizeOvserver
 global.ResizeObserver = class ResizeObserver {
@@ -141,6 +142,38 @@ describe("mt-floating-ui", () => {
 
     const floatingUiContent = document.querySelector("#customTargetContent");
     expect(modal.contains(floatingUiContent)).toBe(true);
+  });
+
+  // Guards against deferring the Teleport for every target: a deferred Teleport
+  // is not mounted yet at this point, and Vue < 3.5.32 throws when removing it.
+  it("should not throw when it is removed inside a Suspense that is still pending", async () => {
+    const isVisible = ref(true);
+    const NeverResolves = {
+      async setup() {
+        await new Promise(() => {});
+      },
+    };
+
+    const suspenseWrapper = mount(
+      {
+        components: { MtFloatingUi, NeverResolves },
+        setup: () => ({ isVisible }),
+        template: `
+<Suspense v-if="isVisible">
+  <div>
+    <never-resolves />
+    <mt-floating-ui :is-opened="false" />
+  </div>
+</Suspense>`,
+      },
+      { attachTo: document.getElementById("appWrapper")! },
+    );
+
+    isVisible.value = false;
+
+    await expect(nextTick()).resolves.toBeUndefined();
+
+    suspenseWrapper.unmount();
   });
 
   it("should unmount the floating ui to the document body", async () => {

@@ -3,7 +3,7 @@
     <div v-if="!detached" ref="floatingUiTrigger" class="mt-floating-ui__trigger">
       <slot name="trigger" />
     </div>
-    <Teleport :to="teleportTarget ?? 'body'">
+    <Teleport :defer="deferTeleport" :to="teleportTarget ?? 'body'">
       <div
         v-if="isOpened"
         ref="floatingUiContent"
@@ -108,6 +108,15 @@ const referenceElementWidth = ref<number>(0);
 let cleanup: () => void;
 
 const originalParentContainer = floatingUiContent.value?.parentElement;
+
+// A selector target may be rendered in the same pass as this component (e.g.
+// the `.mt-modal` it is placed in), so it can only be resolved after that
+// render. Other targets keep mounting synchronously: before Vue 3.5.32 a
+// deferred Teleport throws when it is unmounted before its deferred mount ran
+// (removed in the same flush, or inside a Suspense that is still pending).
+// Not reactive on purpose: `defer` only matters on mount, and early Vue 3.5
+// releases recurse endlessly when it is switched on after mounting.
+const deferTeleport = typeof props.teleportTarget === "string";
 
 const contentStyles = computed(() => {
   const styles: Record<string, string> = {};

@@ -85,24 +85,44 @@ describe("mt-modal", () => {
     });
   });
 
-  it("keeps teleported picker content in the modal focus trap", async () => {
-    const user = userEvent.setup();
-    const isOpen = ref(false);
-    const isPickerOpen = ref(false);
-    const anchor = ref<HTMLElement | null>(null);
+  describe("floating content teleported into the modal", () => {
+    let warnSpy: ReturnType<typeof vi.spyOn>;
 
-    render({
-      components: { MtModal, MtModalRoot, MtFloatingUi },
-      setup() {
-        return { isOpen, isPickerOpen, anchor };
-      },
-      template: `
+    beforeEach(() => {
+      warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    // Without the `v-if`, mt-floating-ui mounts in the same patch as the modal,
+    // before `.mt-modal` is in the document. The selector target can only be
+    // resolved because the floating content is teleported with `defer`.
+    it.each([
+      ["the picker is mounted after the modal has opened", 'v-if="isPickerOpen"', false],
+      ["the picker is always mounted and the modal opens later", "", false],
+      ["the picker is always mounted and the modal is initially open", "", true],
+    ])(
+      "keeps teleported picker content in the modal focus trap when %s",
+      async (_name, pickerCondition, isModalInitiallyOpen) => {
+        const user = userEvent.setup();
+        const isOpen = ref(isModalInitiallyOpen);
+        const isPickerOpen = ref(false);
+        const anchor = ref<HTMLElement | null>(null);
+
+        render({
+          components: { MtModal, MtModalRoot, MtFloatingUi },
+          setup() {
+            return { isOpen, isPickerOpen, anchor };
+          },
+          template: `
 <button>Outside modal</button>
 <mt-modal-root :isOpen="isOpen" :closable="false">
   <mt-modal title="Media picker" hide-header>
     <button ref="anchor">Open media picker</button>
     <mt-floating-ui
-      v-if="isPickerOpen"
+      ${pickerCondition}
       :is-opened="isPickerOpen"
       detached
       :anchor-element="anchor"
@@ -113,28 +133,35 @@ describe("mt-modal", () => {
     <button>After media picker</button>
   </mt-modal>
 </mt-modal-root>`,
-    });
+        });
 
-    isOpen.value = true;
-    await nextTick();
+        isOpen.value = true;
+        await nextTick();
 
-    const modal = screen.getByRole("dialog");
-    await waitFor(() => expect(modal).toHaveFocus());
+        const modal = screen.getByRole("dialog");
+        await waitFor(() => expect(modal).toHaveFocus());
 
-    isPickerOpen.value = true;
-    await nextTick();
+        isPickerOpen.value = true;
+        await nextTick();
 
-    const search = screen.getByRole("textbox", { name: "Search media" });
-    expect(modal.contains(search)).toBe(true);
+        const search = screen.getByRole("textbox", { name: "Search media" });
+        expect(modal.contains(search)).toBe(true);
 
-    for (let tab = 0; tab < 8 && document.activeElement !== search; tab += 1) {
-      await user.tab();
-      expect(modal.contains(document.activeElement)).toBe(true);
-    }
+        for (let tab = 0; tab < 8 && document.activeElement !== search; tab += 1) {
+          await user.tab();
+          expect(modal.contains(document.activeElement)).toBe(true);
+        }
 
-    expect(search).toHaveFocus();
-    await user.type(search, "media");
-    expect(search).toHaveValue("media");
+        expect(search).toHaveFocus();
+        await user.type(search, "media");
+        expect(search).toHaveValue("media");
+
+        const teleportWarnings = warnSpy.mock.calls.filter((args) =>
+          args.some((arg) => typeof arg === "string" && arg.includes("Teleport")),
+        );
+        expect(teleportWarnings).toEqual([]);
+      },
+    );
   });
 
   it("opens the modal when clicking the trigger when 'isOpen' gets changed", async () => {
