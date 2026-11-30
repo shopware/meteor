@@ -20,6 +20,7 @@ import {
   getShownTime,
   getShownValue,
   getShownWeekdays,
+  getShownWeeks,
   getTimeOptions,
   hasCalendar,
   hasTimePicker,
@@ -88,6 +89,28 @@ const waysToConfirm = [
   ["moves on with Tab", () => user().tab()],
   ["clicks somewhere else", clickOutside],
 ] as const;
+
+/**
+ * The weeks a calendar whose weeks start on Monday shows for a month (1 to 12): from the Monday
+ * on or before its first day to the Sunday on or after its last day, as "yyyy-MM-dd".
+ */
+function weeksOfMonth(year: number, month: number) {
+  const DAY_IN_MS = 24 * 60 * 60 * 1000;
+  const firstDay = Date.UTC(year, month - 1, 1);
+  const lastDay = Date.UTC(year, month, 0);
+  const daysSinceMonday = (new Date(firstDay).getUTCDay() + 6) % 7;
+
+  const weeks: string[][] = [];
+  for (let monday = firstDay - daysSinceMonday * DAY_IN_MS; monday <= lastDay; ) {
+    const week = [];
+    for (let i = 0; i < 7; i++, monday += DAY_IN_MS) {
+      week.push(new Date(monday).toISOString().slice(0, 10));
+    }
+    weeks.push(week);
+  }
+
+  return weeks;
+}
 
 describe("mt-datepicker", () => {
   describe("field", () => {
@@ -628,6 +651,38 @@ describe("mt-datepicker", () => {
       await expect.poll(isCalendarOpen).toBe(false);
       expect(emittedValues()).toEqual(["2024-03-21T00:00:00.000Z"]);
     });
+
+    describe.each([
+      // A browser in Europe with the picker left at its default time zone, the everyday case
+      { browserTimeZone: "Europe/Berlin", timeZone: "UTC" },
+      ...timeZonePairs,
+    ])(
+      "with the picker in $timeZone and the browser in $browserTimeZone",
+      ({ browserTimeZone, timeZone }) => {
+        beforeEach(() => {
+          setBrowserTimeZone(browserTimeZone);
+        });
+
+        // The weeks start on Monday. June 2025 ends on a Monday, so its last day is alone in the
+        // last week. September 2025 starts on a Monday, so no day of August is needed before it.
+        // November 2024 starts and ends in the middle of a week.
+        it.each([
+          [2025, 6],
+          [2025, 9],
+          [2024, 11],
+        ])("shows every day of %i-%i, in the weeks it falls in", async (year, month) => {
+          renderDatepicker({
+            dateType: "date",
+            timeZone,
+            modelValue: `${year}-${String(month).padStart(2, "0")}-15`,
+          });
+
+          await openCalendar();
+
+          expect(getShownWeeks()).toEqual(weeksOfMonth(year, month));
+        });
+      },
+    );
   });
 
   describe("language", () => {

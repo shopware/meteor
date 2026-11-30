@@ -17,6 +17,11 @@ overrides:
   '@vue/server-renderer@^3.0.0': 3.5.13
   '@vue/shared@^3.0.0': 3.5.13
 
+patchedDependencies:
+  '@vuepic/vue-datepicker@12.1.0':
+    hash: c0bf4b89d58023c1ba22c52af960ad6fe973a0c4e81f7911410397b941a76128
+    path: patches/@vuepic__vue-datepicker@12.1.0.patch
+
 importers:
 
   .:
@@ -389,7 +394,7 @@ importers:
         version: 2.22.3(@tiptap/core@2.22.3(@tiptap/pm@2.22.3))(@tiptap/pm@2.22.3)(vue@3.5.37(typescript@5.7.3))
       '@vuepic/vue-datepicker':
         specifier: ^12.1.0
-        version: 12.1.0(vue@3.5.37(typescript@5.7.3))
+        version: 12.1.0(patch_hash=c0bf4b89d58023c1ba22c52af960ad6fe973a0c4e81f7911410397b941a76128)(vue@3.5.37(typescript@5.7.3))
       '@vueuse/components':
         specifier: ^12.4.0
         version: 12.4.0(typescript@5.7.3)
@@ -23310,7 +23315,7 @@ snapshots:
       typescript: 5.7.3
       vue: 3.5.37(typescript@5.7.3)
 
-  '@vuepic/vue-datepicker@12.1.0(vue@3.5.37(typescript@5.7.3))':
+  '@vuepic/vue-datepicker@12.1.0(patch_hash=c0bf4b89d58023c1ba22c52af960ad6fe973a0c4e81f7911410397b941a76128)(vue@3.5.37(typescript@5.7.3))':
     dependencies:
       '@date-fns/tz': 1.4.1
       '@floating-ui/vue': 1.1.11(vue@3.5.37(typescript@5.7.3))

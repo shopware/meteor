@@ -1,0 +1,13 @@
+diff --git a/dist/vue-datepicker.js b/dist/vue-datepicker.js
+index 11a22274ed8d4e34e7e6c68581ff767a6f182c45..f331b736727e4e026b835326e2ac663d6d83e495 100644
+--- a/dist/vue-datepicker.js
++++ b/dist/vue-datepicker.js
+@@ -4158,7 +4158,7 @@ const wt = [
+     }
+     return ke;
+   }, ua = (T, z) => {
+-    const ue = [], ke = u(new Date(z, T)), Oe = u(new Date(z, T + 1, 0)), ct = w.weekStart, Rt = Xt(ke, { weekStartsOn: ct }), Kt = (Ct) => {
++    const ue = [], ke = De(u(), { year: z, month: T, date: 1, hours: 0, minutes: 0, seconds: 0, milliseconds: 0 }), Oe = bn(yt(ke, 1), 1), ct = w.weekStart, Rt = Xt(ke, { weekStartsOn: ct }), Kt = (Ct) => {
+       const da = $t(Ct, T);
+       if (ue.push({ days: da }), !ue[ue.length - 1].days.some((gt) => de(u(gt.value), oe(Oe)))) {
+         const gt = dt(Ct, 7);

@@ -451,6 +451,23 @@ export function isDayOffered(day: string) {
   return document.getElementById(`dp-${day}`) !== null;
 }
 
+/**
+ * The weeks the open calendar shows, each as its seven days given as "yyyy-MM-dd". Days of the
+ * months before and after that fill up the first and the last week are included.
+ */
+export function getShownWeeks() {
+  const calendar = getCalendar();
+  if (!calendar) throw new Error("The calendar is not open");
+
+  return Array.from(calendar.querySelectorAll('[role="row"]'))
+    .map((row) =>
+      Array.from(row.querySelectorAll('[role="gridcell"][id^="dp-"]')).map((cell) =>
+        cell.id.replace("dp-", ""),
+      ),
+    )
+    .filter((days) => days.length > 0);
+}
+
 /** The day the calendar marks as today, as "yyyy-MM-dd" */
 export function getDayMarkedAsToday() {
   const cell = document.querySelector(".dp__today")?.closest("[id^='dp-']");
