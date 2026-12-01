@@ -451,11 +451,11 @@ export default defineComponent({
     pointer-events: none;
     font-weight: var(--font-weight-medium);
   }
+}
 
-  @media speech {
-    &::after {
-      display: none;
-    }
+@media speech {
+  .mt-tabs__item::after {
+    display: none;
   }
 }
 
