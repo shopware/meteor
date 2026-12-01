@@ -4,7 +4,7 @@ description: A layout wrapper that limits content to a maximum width and centers
 ---
 
 ::warning
-**Experimental.** The API may still change in a future release.
+**Experimental:** This component is in a testing phase, and its API and behavior are not stable yet. Props, events, slots, visual behavior, or accessibility details may change without notice, and the component may be removed at any time.
 ::
 
 ::component-example{name="container-basic-example" fullWidth}
