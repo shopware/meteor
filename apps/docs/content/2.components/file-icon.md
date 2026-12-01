@@ -67,7 +67,7 @@ Set `size` to one of the supported steps of the `--scale-size-*` token scale: 24
 
 ### Fluid size
 
-Set `size` to `fluid` to size the icon with CSS instead, for example in container query units of a media preview. Without a width of your own, it fills its parent.
+Set `size` to `fluid` to size the icon with CSS instead, for example in container query units of a media preview. Without a width of your own, it fills its parent. In a parent that takes its width from its content, such as an inline flex container or a table cell, it falls back to the default size.
 
 ::component-example{name="file-icon-fluid-example"}
 ::

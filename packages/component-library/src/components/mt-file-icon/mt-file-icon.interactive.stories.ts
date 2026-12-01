@@ -1,3 +1,4 @@
+import { expect } from "@storybook/test";
 import meta, {
   Categories,
   Fluid,
@@ -52,6 +53,38 @@ export const VisualTestSizes: MtFileIconStory = {
 export const VisualTestFluid: MtFileIconStory = {
   ...Fluid,
   name: "Render fluid sizes",
+};
+
+// Parents that take their width from their content, where a fluid icon falls back to the default size
+export const VisualTestFluidWithoutParentWidth: MtFileIconStory = {
+  name: "Render fluid size in parents without a width",
+  render: () => ({
+    components: { MtFileIcon: meta.component! },
+    setup() {
+      return {
+        parents: [
+          { display: "inline-flex" },
+          { display: "inline-block" },
+          { display: "inline-grid" },
+          { float: "left" },
+        ],
+      };
+    },
+    template: `
+      <div style="display: flex; gap: 8px; align-items: flex-start;">
+        <div v-for="(parent, index) in parents" :key="index">
+          <div :style="parent">
+            <mt-file-icon size="fluid" file-name="invoice.pdf" />
+          </div>
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const icons = canvasElement.querySelectorAll<HTMLElement>(".mt-file-icon");
+
+    expect(icons).toHaveLength(4);
+    icons.forEach((icon) => expect(icon.offsetWidth).toBe(36));
+  },
 };
 
 export const VisualTestLongFormats: MtFileIconStory = {

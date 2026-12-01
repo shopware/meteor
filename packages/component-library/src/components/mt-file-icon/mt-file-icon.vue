@@ -70,7 +70,8 @@ const props = withDefaults(
     /**
      * The height of the page, as a step of the `--scale-size-*` token scale. The page is three
      * quarters as wide as it is high. With `fluid`, the page fills the width of its parent and
-     * everything inside scales with it.
+     * everything inside scales with it. In a parent that takes its width from its content, a fluid
+     * icon has the default size.
      *
      * @values 24, 32, 40, 48, 56, 64, 72, 80, 96, fluid
      */
@@ -181,11 +182,18 @@ const iconStyle = computed(() => {
   aspect-ratio: 3 / 4;
   /* Everything inside is sized in container query units of the page's own width */
   container: mt-file-icon / inline-size;
+  /*
+   * The containment leaves the icon without a width of its own, so a fluid icon would collapse in a
+   * parent that takes its width from its content. There it gets the width of the default size.
+   */
+  contain-intrinsic-inline-size: calc(var(--scale-size-48) * 3 / 4);
 }
 
 /* Without specificity, so a width set by the parent wins, for example in container query units */
 :where(.mt-file-icon) {
   width: var(--mt-file-icon-width, 100%);
+  /* Lets a fluid icon still shrink below that width in a grid track that is narrower */
+  min-width: 0;
 }
 
 [data-theme="dark"] .mt-file-icon {
