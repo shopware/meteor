@@ -42,8 +42,11 @@ import MtToast, { type Toast } from "./components/mt-toast/mt-toast.vue";
 import MtSnackbar from "./components/mt-snackbar/mt-snackbar.vue";
 import MtAvatar from "./components/mt-avatar/mt-avatar.vue";
 import MtExtensionIcon from "./components/mt-extension-icon/mt-extension-icon.vue";
+import MtFileIcon from "./components/mt-file-icon/mt-file-icon.vue";
+import type { MtFileIconCategory } from "./components/mt-file-icon/mt-file-icon-formats";
 import MtNav from "./components/mt-nav/mt-nav.vue";
 import MtScrollArea from "./components/mt-scroll-area/mt-scroll-area.vue";
+import MtStepper, { type StepperStep } from "./components/mt-stepper/mt-stepper.vue";
 import type {
   NavActiveMatcher,
   NavItem,
@@ -208,8 +211,10 @@ export {
   TooltipDirective,
   MtAvatar,
   MtExtensionIcon,
+  MtFileIcon,
   MtNav,
   MtScrollArea,
+  MtStepper,
   type NavActiveMatcher,
   type NavItem,
   type NavLinkComponent,
@@ -279,8 +284,18 @@ export {
 };
 
 // Exporting types
-export type { Filter, Option, Toast, Snackbar, SnackbarLink, ChartOptions, BreadcrumbItem };
+export type {
+  Filter,
+  Option,
+  Toast,
+  Snackbar,
+  SnackbarLink,
+  ChartOptions,
+  BreadcrumbItem,
+  StepperStep,
+};
 export type { Theme, ResolvedTheme, UseThemeOptions, UseThemeReturn };
+export type { MtFileIconCategory };
 export type { Editor } from "@tiptap/vue-3";
 export type { default as Link } from "@tiptap/extension-link";
 export type { MtAppContext, MtAppPanel, MtAppRegions, MtPageContext, MtPagePanel };
