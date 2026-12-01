@@ -4,7 +4,7 @@ description: A composable that reports loading to the surrounding App shell, whi
 ---
 
 ::warning
-**Experimental.** The API may still change in a future release.
+**Experimental:** This composable is in a testing phase, and its API and behavior are not stable yet. Its options, return values, or behavior may change without notice, and it may be removed at any time.
 ::
 
 ## Usage

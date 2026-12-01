@@ -27,7 +27,8 @@ const meta: MtAppMeta = {
     layout: "fullscreen",
     docs: {
       description: {
-        component: "**Experimental.** The API may still change in a future release.",
+        component:
+          "**Experimental:** This component is in a testing phase, and its API and behavior are not stable yet. Props, events, slots, visual behavior, or accessibility details may change without notice, and the component may be removed at any time.",
       },
       // The shell locks the scrolling of its document, so the docs page renders it in a frame.
       story: {
