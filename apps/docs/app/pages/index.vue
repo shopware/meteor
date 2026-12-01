@@ -85,7 +85,7 @@ useHead({ titleTemplate: null });
 
 defineOgImage("Landing", {
   title: title.slice(0, 60),
-  description: formatOgDescription(title, description),
+  description: formatOgDescription(title, description)?.replace(/\.$/, ""),
 });
 
 const btnBase =
