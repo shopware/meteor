@@ -51,7 +51,8 @@ The app follows the create-vue layout, and the names follow the
 src/
   main.ts              # i18n, router and the mount after the first route
   App.vue              # the mt-app shell
-  components/          # parts of the shell and the views, such as the company switcher
+  components/          # parts of the shell and the views, such as the company switcher and the agent bar
+  composables/         # state that several components share, such as the agent's conversation
   data/                # example data that several views share
   views/               # one view per route, each an mt-page
   router/index.ts      # routes, their titles and the page title in the browser tab

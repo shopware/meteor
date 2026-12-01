@@ -1,5 +1,6 @@
 import { watch } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
+import type { MtAppRegions } from "@shopware-ag/meteor-component-library";
 import { settingsSections } from "../data/settings";
 import { templates, workflows } from "../data/workflows";
 import { i18n } from "../i18n";
@@ -8,6 +9,8 @@ declare module "vue-router" {
   interface RouteMeta {
     /** The i18n key of the page title, shown in the browser tab. */
     title?: string;
+    /** The parts of the shell that the page hides. */
+    mtAppRegions?: MtAppRegions;
   }
 }
 
@@ -57,6 +60,13 @@ export const router = createRouter({
           meta: { title: "templates.title" },
         },
       ],
+    },
+    {
+      path: "/agent",
+      name: "agent",
+      component: () => import("../views/AgentView.vue"),
+      // The chat is the page here, so the shell hides the chat panel.
+      meta: { title: "agent.title", mtAppRegions: { sidebar: false } },
     },
     {
       path: "/settings",

@@ -13,11 +13,14 @@ import {
   MtDropdownMenuPortal,
   MtDropdownMenuSub,
   MtIcon,
+  MtPanel,
   MtUserMenu,
   useTheme,
   type NavSection,
   type Theme,
 } from "@shopware-ag/meteor-component-library";
+import AgentBar from "./components/AgentBar.vue";
+import AgentChat from "./components/AgentChat.vue";
 import CompanySwitcher from "./components/CompanySwitcher.vue";
 
 const { t } = useI18n();
@@ -159,6 +162,21 @@ const themeIcon = computed(
     </template>
 
     <RouterView />
+    <AgentBar />
+
+    <!-- Starts closed: the agent bar opens it with the first message. -->
+    <template #sidebar>
+      <mt-panel
+        :label="t('agent.title')"
+        icon="regular-shopware-copilot"
+        closable
+        resizable
+        :default-width="400"
+        :open="false"
+      >
+        <AgentChat layout="panel" />
+      </mt-panel>
+    </template>
   </mt-app>
 </template>
 
