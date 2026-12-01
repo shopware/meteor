@@ -40,8 +40,11 @@ export async function getHtmlParseDiff(
   const parsedRaw = await parseWithTiptap(sourceForParse, extensions);
   const parsedBeautified = await formatHtmlForDiff(parsedRaw);
 
+  const trimmed = (html ?? "").trim();
+  const isEmptyOrPlainText = !trimmed.includes("<");
+
   return {
-    hasDiff: originalBeautified !== parsedBeautified,
+    hasDiff: !isEmptyOrPlainText && originalBeautified !== parsedBeautified,
     originalBeautified,
     parsedBeautified,
     parsedRaw,
