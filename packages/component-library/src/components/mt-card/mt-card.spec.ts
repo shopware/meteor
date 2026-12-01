@@ -78,4 +78,31 @@ describe("mt-card", () => {
     // ASSERT
     expect(handler).toHaveBeenCalledOnce();
   });
+
+  it("does not render the header right wrapper without the headerRight slot", () => {
+    // ARRANGE
+    const { container } = render(MtCard, {
+      props: {
+        title: "Some title",
+      },
+    });
+
+    // ACT & ASSERT
+    expect(container.querySelector(".mt-card__titles-right-slot")).not.toBeInTheDocument();
+  });
+
+  it("renders the header right wrapper when the headerRight slot is used", () => {
+    // ARRANGE
+    const { container } = render(MtCard, {
+      props: {
+        title: "Some title",
+      },
+      slots: {
+        headerRight: "Right content",
+      },
+    });
+
+    // ACT & ASSERT
+    expect(container.querySelector(".mt-card__titles-right-slot")).toHaveTextContent("Right content");
+  });
 });
