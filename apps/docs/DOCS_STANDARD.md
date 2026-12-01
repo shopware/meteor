@@ -16,7 +16,7 @@ Use `create-docs` when adding a page and `review-docs` before considering it don
 ## Where pages live
 
 - Component pages live under `content/2.components/` as Markdown files, one per component.
-- The numeric filename prefix controls ordering (for example `1.button.md`). The slug after the prefix is the URL segment, so `1.button.md` serves at `/components/button`.
+- The files have no numeric prefix, so the slug is the file name: `button.md` serves at `/components/button`. The sidebar groups and orders them as described in [Frontmatter](#frontmatter).
 - The slug also resolves the documented component: `button` maps to `MtButton`. Keep the slug aligned with the component name so `:component-api` and examples resolve automatically.
 
 ## Section order
@@ -38,7 +38,7 @@ Component pages use this order:
 
 `Basic example`, `Usage`, `API reference`, and `Best practices` are always present. `Examples` is included whenever the component has more than its basic usage to show. The optional sections are included when they add value. Keep the order stable: if a section is not needed, omit it instead of moving sections around.
 
-Each section is described below in this order. For a full page that follows the standard, copy the structure of `content/2.components/1.button.md`.
+Each section is described below in this order. For a full page that follows the standard, copy the structure of `content/2.components/button.md`.
 
 ## Frontmatter
 
@@ -52,6 +52,8 @@ title: Button
 description: The standard action trigger for Meteor interfaces.
 ---
 ```
+
+The sidebar groups the component pages into the sections `Content`, `Navigation`, `Forms`, `Status` and `Overlays`, without changing their URLs. The sections and the pages in each are set in `app/utils/groupComponentNavigation.ts`, and each section lists its pages alphabetically. Add a new component to its section there; until then, it shows after the sections.
 
 Write the description as a definition of the component, not as instructions. Start with a noun phrase ("The standard action trigger for...", "A compact status label for..."), not a verb ("Use this to..."). Keep richer framing for the `Usage` section.
 
