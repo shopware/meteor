@@ -34,7 +34,7 @@ function filterNavigation(
 const filteredNavigation = computed<ContentNavigationItem[]>(() => {
   const q = query.value.trim().toLowerCase();
   const nav = sidebarNavigation.value ?? [];
-  return q ? filterNavigation(nav, q) : nav;
+  return groupComponentNavigation(q ? filterNavigation(nav, q) : nav);
 });
 </script>
 
