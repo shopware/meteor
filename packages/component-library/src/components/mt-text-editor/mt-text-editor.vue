@@ -935,6 +935,11 @@ label {
   /* WYSIWYG styles */
   outline: 0 solid transparent;
 
+  &:focus-visible {
+    outline: var(--scale-size-2) solid var(--color-border-brand-default);
+    outline-offset: calc(var(--scale-size-2) * -1);
+  }
+
   & h1,
   & h2,
   & h3,
