@@ -269,6 +269,10 @@ const extensionCategories = new Map<string, MtFileIconCategory>(
   ),
 );
 
+function categoryOfExtension(extension?: string): MtFileIconCategory | undefined {
+  return extension ? extensionCategories.get(extension) : undefined;
+}
+
 function normalizeExtension(value?: string): string | undefined {
   const extension = value?.trim().replace(/^\./, "").toLowerCase();
 
@@ -281,17 +285,29 @@ function normalizeMimeType(value?: string): string | undefined {
   return mimeType || undefined;
 }
 
-function extensionFromFileName(fileName?: string): string | undefined {
-  if (!fileName) return undefined;
-
-  // Only an absolute URL ends at its first `?` or `#`, as a file name may contain both
-  const isUrl = /^[a-z][a-z\d+.-]*:\/\//i.test(fileName);
-  const name = (isUrl ? fileName.split(/[?#]/)[0] : fileName).split(/[\\/]/).pop() ?? "";
+function extensionFromPath(path: string): string | undefined {
+  const name = path.split(/[\\/]/).pop() ?? "";
   // Ignores dot files such as `.env` that have no extension
   const dotIndex = name.lastIndexOf(".");
 
-  // A relative URL still has its query and hash here, which no extension contains
-  return dotIndex > 0 ? normalizeExtension(name.slice(dotIndex + 1).split(/[?#]/)[0]) : undefined;
+  return dotIndex > 0 ? normalizeExtension(name.slice(dotIndex + 1)) : undefined;
+}
+
+function extensionFromFileName(fileName?: string): string | undefined {
+  if (!fileName) return undefined;
+
+  const beforeQuery = extensionFromPath(fileName.split(/[?#]/)[0]);
+  // An absolute URL always ends at its first `?` or `#`
+  if (/^[a-z][a-z\d+.-]*:\/\//i.test(fileName)) return beforeQuery;
+
+  /*
+   * Anything else is a relative URL such as `/media/a.png?v=1.2`, or a file name that contains `?`
+   * or `#` such as `Invoice #42.pdf`. Nothing tells the two apart, so the reading that gives a known
+   * extension wins.
+   */
+  const whole = extensionFromPath(fileName);
+
+  return [beforeQuery, whole].find(categoryOfExtension) ?? beforeQuery ?? whole;
 }
 
 function categoryFromMimeType(mimeType?: string): MtFileIconCategory | undefined {
@@ -324,10 +340,9 @@ export function resolveFileIcon(input: {
 }): ResolvedFileIcon {
   const mimeType = normalizeMimeType(input.mimeType);
   const mimeTypeExtension = mimeType ? mimeTypeExtensions[mimeType] : undefined;
-  const known = (value?: string) => (value ? extensionCategories.get(value) : undefined);
 
   const fileNameExtension = extensionFromFileName(input.fileName);
-  const fileExtension = known(fileNameExtension)
+  const fileExtension = categoryOfExtension(fileNameExtension)
     ? fileNameExtension
     : mimeTypeExtension ?? fileNameExtension;
   const extension = normalizeExtension(input.format) ?? fileExtension;
@@ -337,7 +352,10 @@ export function resolveFileIcon(input: {
 
   return {
     category:
-      category ?? known(extension) ?? known(fileExtension) ?? categoryFromMimeType(mimeType),
+      category ??
+      categoryOfExtension(extension) ??
+      categoryOfExtension(fileExtension) ??
+      categoryFromMimeType(mimeType),
     format: extension?.toUpperCase(),
     brand: extension ? brands[extension] : undefined,
   };

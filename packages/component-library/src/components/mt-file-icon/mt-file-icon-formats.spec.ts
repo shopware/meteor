@@ -63,20 +63,36 @@ describe("resolveFileIcon", () => {
     });
   });
 
-  it("ignores the query and hash of a relative URL", () => {
-    expect(resolveFileIcon({ fileName: "/media/sheet.xlsx?v=2#top" }).format).toBe("XLSX");
+  it.each([
+    ["/media/sheet.xlsx?v=2#top", "XLSX"],
+    ["/media/sheet.xlsx?v=1.2", "XLSX"],
+    ["/media/a.png?redirect=/foo/bar", "PNG"],
+    ["media/a.png#section/1.2", "PNG"],
+    ["/media/a.xyz?v=1.2", "XYZ"],
+    ["/download?file=report.pdf", "PDF"],
+  ])("ignores the query and hash of the relative URL %j", (fileName, format) => {
+    expect(resolveFileIcon({ fileName }).format).toBe(format);
   });
 
-  it.each(["Invoice #42.pdf", "what?.pdf", "C:\\files\\Invoice #42.pdf"])(
-    "keeps the extension of the file name %j",
-    (fileName) => {
-      expect(resolveFileIcon({ fileName })).toEqual({
-        category: "document",
-        format: "PDF",
-        brand: "pdf",
-      });
-    },
-  );
+  it("finds no extension in the query of a URL", () => {
+    expect(
+      resolveFileIcon({ fileName: "https://example.com/download?v=1.2" }).format,
+    ).toBeUndefined();
+  });
+
+  it.each([
+    "Invoice #42.pdf",
+    "what?.pdf",
+    "C:\\files\\Invoice #42.pdf",
+    "Report v1.2 #3.pdf",
+    "/files/what?/report.pdf",
+  ])("keeps the extension of the file name %j", (fileName) => {
+    expect(resolveFileIcon({ fileName })).toEqual({
+      category: "document",
+      format: "PDF",
+      brand: "pdf",
+    });
+  });
 
   it.each(["README", ".env", "folder.name/README", ""])(
     "finds no extension in the file name %j",
