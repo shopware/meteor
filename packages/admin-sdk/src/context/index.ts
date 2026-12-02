@@ -17,6 +17,7 @@ export const getAppInformation = createSender('contextAppInformation', {});
 export const can = createACLHelper(getAppInformation);
 export const getModuleInformation = createSender('contextModuleInformation', {});
 export const getShopId = createSender('contextShopId', {});
+export const getAclToken = createSender('contextAclToken', {});
 export const getTheme = createSender('contextTheme', {});
 export const subscribeTheme = createSubscriber('contextTheme');
 
@@ -143,6 +144,17 @@ export type contextModuleInformation = {
 
 export type contextShopId = {
   responseType: string|null,
+}
+
+/**
+ * Get a signed, short-lived ACL token for the calling app. The app backend
+ * can verify it locally with the app secret
+ */
+export type contextAclToken = {
+  responseType: {
+    token: string,
+    expiresAt: string,
+  },
 }
 
 /**

@@ -1,0 +1,5 @@
+---
+"@shopware-ag/meteor-admin-sdk": minor
+---
+
+Added `context.getAclToken()`. It returns a signed token, valid for 5 minutes, with the app's privileges intersected with the privileges of the current Administration user. Your iframe app can send it to its own backend in the `x-shopware-auth` header, and the backend verifies it locally with the app secret. Requires Shopware 6.7.18.0.

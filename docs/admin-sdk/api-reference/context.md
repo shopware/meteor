@@ -562,6 +562,81 @@ No parameters needed.
 Promise<string | null>
 ```
 
+## getAclToken()
+
+Returns a signed, short-lived token that your app backend can use to find out what the current Administration user is allowed to do through your app. Send it along with your requests to your own backend, which verifies it locally with the app secret and never has to call the shop.
+
+> Available since Shopware v6.7.18.0
+
+The token is a snapshot of permissions at the moment it was issued. It is not a login and not a session, so don't use it to keep a user signed in.
+
+- **Permissions** are the app's privileges intersected with the privileges of the current Administration user. An admin user gets all of the app's privileges.
+- **Lifetime** is 5 minutes. Ask for a new token when you need one instead of holding on to an old one.
+- **The app** is picked by the Administration from the origin of your iframe. You can't pass an app name, so an app can only ever get a token for itself.
+
+#### Usage
+
+```ts
+const { token, expiresAt } = await context.getAclToken();
+
+const response = await fetch("https://my-app-backend.example.com/api/products", {
+  headers: { "x-shopware-auth": token },
+});
+```
+
+#### Parameters
+
+No parameters needed.
+
+#### Return value
+
+```ts
+Promise<{
+  token: string;
+  expiresAt: string;
+}>
+```
+
+`expiresAt` is an ISO 8601 date-time. The promise rejects if the Administration can't issue a token.
+
+#### Example value
+
+```ts
+{
+  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiI...",
+  expiresAt: "2026-12-02T12:05:00+00:00",
+}
+```
+
+#### Sending the token to your backend
+
+Send the token in the `x-shopware-auth` header of requests to your own app backend.
+
+With a lot of permissions (roughly 250 and more) the token can get too large for a header. In that case send it in the request body instead:
+
+```ts
+await fetch("https://my-app-backend.example.com/api/import", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ aclToken: token, productIds }),
+});
+```
+
+Never put the token in a URL query parameter. URLs end up in access logs, browser history and referrer headers.
+
+#### What your backend gets
+
+The token is a JWT signed with HS256 and your app secret. Besides the usual `iss`, `aud`, `sub`, `iat`, `nbf`, `exp` and `jti` claims it carries:
+
+- `permissions`: the raw privilege names like `product:read` or `api_send_email`, not Administration role aliases like `product.viewer`
+- `shopId`, `shopUrl`, `appName`, `appVersion`, `integrationId`
+
+`sub` is the id of the Administration user and `aud` is `app:<appName>`. Verify the signature, the expiry and the audience on your backend before you trust any of it.
+
+:::warning Authorize on the backend
+`getUserInformation()` and `can()` are fine for deciding what to show in the UI, but they run in the browser and anyone can tamper with them. Base every authorization decision on your backend on the verified token, not on what the iframe claims.
+:::
+
 ## can()
 
 Checks whether a specific privilege is granted for the current app. Use this to conditionally show features that require specific permissions.
