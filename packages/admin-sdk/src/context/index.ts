@@ -1,6 +1,7 @@
 import { createSender, createSubscriber, startThemeSync } from '../channel';
 import getCompareIsShopwareVersion from './compare-version';
 import createACLHelper from './acl';
+import createAclTokenGetter from './acl-token';
 import type { privileges } from '../_internals/privileges';
 
 export const getLanguage = createSender('contextLanguage', {});
@@ -17,7 +18,7 @@ export const getAppInformation = createSender('contextAppInformation', {});
 export const can = createACLHelper(getAppInformation);
 export const getModuleInformation = createSender('contextModuleInformation', {});
 export const getShopId = createSender('contextShopId', {});
-export const getAclToken = createSender('contextAclToken', {});
+export const getAclToken = createAclTokenGetter(createSender('contextAclToken', {}));
 export const getTheme = createSender('contextTheme', {});
 export const subscribeTheme = createSubscriber('contextTheme');
 

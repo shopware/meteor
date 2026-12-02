@@ -571,10 +571,12 @@ Returns a signed, short-lived token that your app backend can use to find out wh
 The token is a snapshot of permissions at the moment it was issued. It is not a login and not a session, so don't use it to keep a user signed in.
 
 - **Permissions** are the app's privileges intersected with the privileges of the current Administration user. An admin user gets all of the app's privileges.
-- **Lifetime** is 5 minutes. Ask for a new token when you need one instead of holding on to an old one.
+- **Lifetime** is 5 minutes.
 - **The app** is picked by the Administration from the origin of your iframe. You can't pass an app name, so an app can only ever get a token for itself.
 
 #### Usage
+
+You can call it right before every request. The SDK reuses the token for you, see [Reusing the token](#reusing-the-token).
 
 ```ts
 const { token, expiresAt } = await context.getAclToken();
@@ -586,7 +588,9 @@ const response = await fetch("https://my-app-backend.example.com/api/products", 
 
 #### Parameters
 
-No parameters needed.
+| Name                   | Description                                                                                                         |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------ |
+| `options.forceRefresh` | Optional. Set it to `true` to skip the stored token and ask the Administration for a new one. Defaults to `false`. |
 
 #### Return value
 
@@ -607,6 +611,36 @@ Promise<{
   expiresAt: "2026-12-02T12:05:00+00:00",
 }
 ```
+
+#### Reusing the token
+
+The SDK keeps the last token in memory and hands it back on the next calls while more than one minute of its lifetime is left. With a minute or less left, the next call asks the Administration for a new one. Calls that happen at the same time share one request, and a failed request is not remembered, so the next call simply tries again.
+
+The remaining lifetime comes from the `iat` and `exp` claims of the token itself, counted from the moment the token arrived. It doesn't depend on the clock of the browser. A token the SDK can't read is never reused.
+
+The token is only kept in memory, so a page reload starts with a new one.
+
+#### Forcing a new token
+
+If your backend answers a token with 401 or 403 even though it should still be valid, for example because the permissions of the user just changed, ask for a new one and retry once:
+
+```ts
+const request = async (forceRefresh = false) => {
+  const { token } = await context.getAclToken({ forceRefresh });
+
+  return fetch("https://my-app-backend.example.com/api/products", {
+    headers: { "x-shopware-auth": token },
+  });
+};
+
+let response = await request();
+
+if (response.status === 401 || response.status === 403) {
+  response = await request(true);
+}
+```
+
+A forced refresh throws away the stored token first, so if it fails, the next call fetches a new one instead of handing out the token your backend just rejected.
 
 #### Sending the token to your backend
 
