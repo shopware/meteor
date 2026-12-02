@@ -564,7 +564,7 @@ Promise<string | null>
 
 ## getAclToken()
 
-Returns a signed, short-lived token that your app backend can use to find out what the current Administration user is allowed to do through your app. Send it along with your requests to your own backend, which verifies it locally with the app secret and never has to call the shop.
+Returns a signed, short-lived token that your app backend can use to find out what the current Administration user is allowed to do through your app. Send it along with your requests to your own backend, which verifies it locally with the shop secret, the secret your app backend returned during registration, and never has to call the shop.
 
 > Available since Shopware v6.7.18.0
 
@@ -660,7 +660,7 @@ Never put the token in a URL query parameter. URLs end up in access logs, browse
 
 #### What your backend gets
 
-The token is a JWT signed with HS256 and your app secret. Besides the usual `iss`, `aud`, `sub`, `iat`, `nbf`, `exp` and `jti` claims it carries:
+The token is a JWT signed with HS256 and the shop secret, the secret your app backend returned during registration. It is not the app secret that signs the registration request. Besides the usual `iss`, `aud`, `sub`, `iat`, `nbf`, `exp` and `jti` claims it carries:
 
 - `permissions`: the raw privilege names like `product:read` or `api_send_email`, not Administration role aliases like `product.viewer`
 - `shopId`, `shopUrl`, `appName`, `appVersion`, `integrationId`

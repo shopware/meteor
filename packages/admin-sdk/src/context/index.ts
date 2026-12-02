@@ -149,7 +149,8 @@ export type contextShopId = {
 
 /**
  * Get a signed, short-lived ACL token for the calling app. The app backend
- * can verify it locally with the app secret
+ * can verify it locally with the shop secret, the secret the app backend
+ * returned during registration
  */
 export type contextAclToken = {
   responseType: {
