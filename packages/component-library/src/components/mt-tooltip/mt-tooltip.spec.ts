@@ -849,6 +849,31 @@ describe("mt-tooltip", () => {
     },
   );
 
+  it("closes the tooltip when pressing the escape key while hovering the tooltip", async () => {
+    // ARRANGE
+    render(MtTooltip, {
+      props: {
+        content: "Tooltip",
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    await user.tab();
+    await user.hover(screen.getByRole("tooltip", { name: "Tooltip" }));
+
+    // ACT
+    await user.keyboard("{Escape}");
+
+    // ASSERT
+    expect(screen.queryByRole("tooltip", { name: "Tooltip" })).not.toBeInTheDocument();
+  });
+
   it("keeps the tooltip closed when focusing the trigger, hovering over it and quickly pressing the escape key", async () => {
     // ARRANGE
     render(MtTooltip, {
