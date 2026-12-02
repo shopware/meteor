@@ -1,7 +1,11 @@
 <template>
   <div
     class="mt-app"
-    :class="{ 'mt-app--responsive': breakpoint > 0, 'mt-app--frameless': isFrameless() }"
+    :class="{
+      'mt-app--responsive': breakpoint > 0,
+      'mt-app--frameless': isFrameless(),
+      'mt-app--panel-sliding': isPanelSliding,
+    }"
     :data-layout="isMounted ? (isMobile ? 'mobile' : 'desktop') : undefined"
   >
     <div
@@ -130,7 +134,13 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { defaultWindow, useEventListener, useMediaQuery, useMounted } from "@vueuse/core";
+import {
+  defaultWindow,
+  refAutoReset,
+  useEventListener,
+  useMediaQuery,
+  useMounted,
+} from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import MtButton from "@/components/mt-button/mt-button.vue";
 import MtModal from "@/components/mt-modal/mt-modal.vue";
@@ -139,6 +149,7 @@ import MtModalClose from "@/components/mt-modal/sub-components/mt-modal-close.vu
 import MtModalRoot from "@/components/mt-modal/sub-components/mt-modal-root.vue";
 import MtSnackbar from "@/components/mt-snackbar/mt-snackbar.vue";
 import MtText from "@/components/mt-text/mt-text.vue";
+import { PANEL_SLIDE_DURATION } from "@/components/mt-panel/panel-settings";
 import MtPanelRegion from "@/components/_internal/mt-panel-region/mt-panel-region.vue";
 import {
   createPanelState,
@@ -410,6 +421,19 @@ function warnAboutHeaderAndNavigation() {
 onMounted(warnAboutHeaderAndNavigation);
 onUpdated(warnAboutHeaderAndNavigation);
 
+// While a panel opens or closes, the frame animates along with it. Watched from the first render
+// on, because reading the panels earlier would render their slots during setup.
+const isPanelSliding = refAutoReset(false, PANEL_SLIDE_DURATION);
+
+onMounted(() => {
+  watch(
+    PANELS.map((panel) => () => panels.isInlineOpen(panel)),
+    () => {
+      isPanelSliding.value = true;
+    },
+  );
+});
+
 watch(hiddenRegions, (hidden) => {
   const drawer = panels.drawer.value;
   if (drawer && hidden[drawer]) panels.closeDrawer();
@@ -645,8 +669,26 @@ defineExpose(api);
 }
 
 .mt-app--frameless .mt-app__content {
-  border: 0;
+  border-width: 0;
   border-radius: var(--border-radius-none);
+}
+
+/* The frame comes and goes together with a panel that slides in or out next to the content. */
+.mt-app--panel-sliding .mt-app__body {
+  transition: padding 200ms cubic-bezier(0.3, 0, 0, 1);
+}
+
+.mt-app--panel-sliding .mt-app__content {
+  transition:
+    border-width 200ms cubic-bezier(0.3, 0, 0, 1),
+    border-radius 200ms cubic-bezier(0.3, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-app--panel-sliding .mt-app__body,
+  .mt-app--panel-sliding .mt-app__content {
+    transition: none;
+  }
 }
 
 .mt-app__loading-bar {
