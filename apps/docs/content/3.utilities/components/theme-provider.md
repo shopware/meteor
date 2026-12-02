@@ -43,5 +43,5 @@ The `future` prop takes an object. All flags default to `false`, so behavior is 
 | Flag | Effect |
 | --- | --- |
 | `removeCardWidth` | Removes the maximum width constraint from `mt-card`. |
-| `removeDefaultMargin` | Removes the default outer margin from `mt-card`, `mt-banner` and `mt-tabs`. Form fields have no outer margin. |
+| `removeDefaultMargin` | Removes the default outer margin from `mt-card`, `mt-banner` and `mt-tabs`. Form fields have no outer margin. Use [**Grid**](/utilities/components/grid) and [**Stack**](/utilities/components/stack) to space them. |
 | `bannerFullWidth` | Makes `mt-banner` span the full width of its container. |

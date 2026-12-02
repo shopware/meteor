@@ -15,6 +15,10 @@ import MtRadioGroupCardItem from "./components/mt-radio-group/mt-radio-group-car
 import MtRadioGroupCustomItem from "./components/mt-radio-group/mt-radio-group-custom-item.vue";
 import MtColorpicker from "./components/mt-colorpicker/mt-colorpicker.vue";
 import MtDivider from "./components/mt-divider/mt-divider.vue";
+import MtGrid from "./components/mt-grid/mt-grid.vue";
+import MtGridItem from "./components/mt-grid/mt-grid-item.vue";
+import MtStack from "./components/mt-stack/mt-stack.vue";
+import MtQueryContainer from "./components/mt-query-container/mt-query-container.vue";
 import MtEmailField from "./components/mt-email-field/mt-email-field.vue";
 import MtHelpText from "./components/mt-help-text/mt-help-text.vue";
 import MtLink from "./components/mt-link/mt-link.vue";
@@ -122,6 +126,10 @@ export {
   MtColorpicker,
   MtDatepicker,
   MtDivider,
+  MtGrid,
+  MtGridItem,
+  MtStack,
+  MtQueryContainer,
   MtEmailField,
   MtChart,
   MtLink,
@@ -239,5 +247,19 @@ export {
 // Exporting types
 export type { Filter, Option, Toast, Snackbar, SnackbarLink, ChartOptions, BreadcrumbItem };
 export type { Theme, ResolvedTheme, UseThemeOptions, UseThemeReturn };
+export type { SpacingSize } from "./utils/spacing";
+export type { MtGridProps } from "./components/mt-grid/mt-grid.vue";
+export type { MtGridItemProps } from "./components/mt-grid/mt-grid-item.vue";
+export type {
+  SizeKeyword,
+  SpacingKeyword,
+  PaddingKeyword,
+  ColorKeyword,
+  BackgroundColorKeyword,
+  BorderShorthand,
+  SizeUnits,
+  MaybeResponsive,
+  AccessibilityRole,
+} from "./utils/layout-box";
 export type { Editor } from "@tiptap/vue-3";
 export type { default as Link } from "@tiptap/extension-link";
