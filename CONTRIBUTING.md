@@ -154,11 +154,17 @@ If you decide to release a new version, merge the release branch. Changesets wil
 
 That's it there is nothing more you have to do.
 
-## Updating the visual tests
+## Updating the visual test snapshots
+
+Add the `update-snapshots` label to your pull request. The [Update visual test snapshots](https://github.com/shopware/meteor/actions/workflows/update-visual-snapshots.yml) workflow then runs the visual tests, commits the new snapshots to your branch and removes the label again. To run it once more, add the label again.
+
+The label does not work on pull requests from forks.
+
+You can also start the workflow by hand, for example on a branch without a pull request:
 
 1. Copy the name of your branch
 2. Go to the [actions tab](https://github.com/shopware/meteor/actions)
-3. Click on [Visual tests](https://github.com/shopware/meteor/actions/workflows/visual-tests.yml) in the left sidebar
+3. Click on [Update visual test snapshots](https://github.com/shopware/meteor/actions/workflows/update-visual-snapshots.yml) in the left sidebar
 4. You then see a blue bar with a button that says `Run workflow`, click on that
 5. Select your branch from the dropdown menu
 6. Click on the `Run workflow` button
