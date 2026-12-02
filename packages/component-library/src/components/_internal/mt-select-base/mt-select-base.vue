@@ -24,7 +24,7 @@
         ref="selectWrapper"
         class="mt-select__selection"
         role="combobox"
-        tabindex="0"
+        :tabindex="disabled ? -1 : 0"
         :aria-labelledby="labelId"
         :aria-expanded="expanded ? 'true' : 'false'"
         @click="expand"
@@ -32,6 +32,7 @@
         @focusout="isFocusWithin = false"
         @keydown="expandByKeyboard"
         @keypress="expandByTyping"
+        @keydown.delete="emitDeleteKey"
         @keydown.tab="collapse"
         @keydown.esc="collapseOnEscape"
       >
@@ -210,7 +211,7 @@ export default defineComponent({
 
   computed: {
     hasFocus(): boolean {
-      return this.expanded || this.isFocusWithin;
+      return this.expanded || (this.isFocusWithin && !this.disabled);
     },
 
     mtFieldClasses(): { "has--focus": boolean } {
@@ -237,6 +238,7 @@ export default defineComponent({
     "select-expanded",
     "select-collapsed",
     "clear",
+    "delete-key",
     "inheritance-restore",
     "inheritance-remove",
   ],
@@ -313,14 +315,48 @@ export default defineComponent({
         return;
       }
 
-      if (event.key.length === 1) {
-        this.expand();
+      if (event.key.length !== 1) {
+        return;
       }
+
+      // Firefox would type the character into the select itself, which had the focus at keydown
+      event.preventDefault();
+      this.expand();
+      this.typeIntoSearch(event.key);
+    },
+
+    /**
+     * Starts the search with a character, in the search input that opening the select focused.
+     * The character replaces the shown value, like typing on a native select.
+     */
+    typeIntoSearch(character: string) {
+      const search = document.activeElement;
+      const wrapper = this.$refs.selectWrapper as HTMLElement | undefined;
+
+      if (!(search instanceof HTMLInputElement) || !wrapper?.contains(search) || search.readOnly) {
+        return;
+      }
+
+      search.value = character;
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+
+    /**
+     * Emits `delete-key` for Backspace and Delete on the closed select itself,
+     * so a multi select can remove its last value without opening.
+     */
+    emitDeleteKey(event: KeyboardEvent) {
+      if (this.disabled || this.expanded || event.target !== this.$refs.selectWrapper) {
+        return;
+      }
+
+      event.preventDefault();
+      this.$emit("delete-key");
     },
 
     collapse(event?: Event) {
       const wrapper = this.$refs.selectWrapper as HTMLElement | undefined;
-      const hadFocus = wrapper?.contains(document.activeElement) ?? false;
+      const hadFocus = this.expanded && (wrapper?.contains(document.activeElement) ?? false);
 
       document.removeEventListener("click", this.listenToClickOutside);
       this.expanded = false;

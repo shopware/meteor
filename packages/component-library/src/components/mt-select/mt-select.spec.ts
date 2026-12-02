@@ -103,14 +103,16 @@ describe("mt-select", () => {
       ["a plain character", { key: "a" }],
       ["an AltGr character", { key: "@", ctrlKey: true, altKey: true }],
       ["an Option character", { key: "@", altKey: true }],
-    ])("expands on %s and lets it reach the search", async (_, init) => {
-      const selection = await createFocusedSelect();
+    ])("expands on %s and starts the search with it", async (_, init) => {
+      const selection = await createFocusedSelect({ modelValue: "alfred" });
 
-      const event = dispatchKey("keypress", selection, init);
+      dispatchKey("keypress", selection, init);
       await flushPromises();
 
       expect(isExpanded()).toBe(true);
-      expect(event.defaultPrevented).toBe(false);
+      const searchInput = wrapper.find<HTMLInputElement>(".mt-select-selection-list__input");
+      expect(searchInput.element.value).toBe(init.key);
+      expect(wrapper.emitted("search-term-change")).toEqual([[init.key]]);
     });
 
     it("does not expand on a shortcut", async () => {
@@ -180,6 +182,68 @@ describe("mt-select", () => {
       expect(wrapper.emitted("update:modelValue")).toEqual([["becky"]]);
       expect(isExpanded()).toBe(false);
       expect(document.activeElement).toBe(selection);
+    });
+
+    it.each(["Backspace", "Delete"])(
+      'removes the last value of a closed multi select on "%s"',
+      async (key) => {
+        const selection = await createFocusedSelect({
+          enableMultiSelection: true,
+          modelValue: ["alfred", "becky"],
+        });
+
+        const event = dispatchKey("keydown", selection, { key });
+        await flushPromises();
+
+        expect(wrapper.emitted("update:modelValue")).toEqual([[["alfred"]]]);
+        expect(event.defaultPrevented).toBe(true);
+        expect(isExpanded()).toBe(false);
+      },
+    );
+
+    it("keeps the value of a single select on Backspace", async () => {
+      const selection = await createFocusedSelect({ modelValue: "alfred" });
+
+      dispatchKey("keydown", selection, { key: "Backspace" });
+      await flushPromises();
+
+      expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    });
+
+    it("keeps the values of a disabled multi select on Backspace", async () => {
+      const selection = await createFocusedSelect({
+        enableMultiSelection: true,
+        modelValue: ["alfred", "becky"],
+        disabled: true,
+      });
+
+      dispatchKey("keydown", selection, { key: "Backspace" });
+      await flushPromises();
+
+      expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    });
+
+    it("keeps the selected values and the +N button out of the tab order", async () => {
+      await createFocusedSelect({
+        enableMultiSelection: true,
+        modelValue: ["alfred", "becky"],
+        valueLimit: 1,
+      });
+
+      const tabbable = wrapper
+        .find(".mt-select__selection")
+        .findAll("[tabindex], button, input")
+        .filter((element) => (element.element as HTMLElement).tabIndex >= 0);
+
+      expect(wrapper.find(".mt-select-selection-list__load-more-button").exists()).toBe(true);
+      expect(tabbable).toHaveLength(0);
+    });
+
+    it("leaves a disabled select out of the tab order and without a focus ring", async () => {
+      await createFocusedSelect({ disabled: true });
+
+      expect(wrapper.find(".mt-select__selection").attributes("tabindex")).toBe("-1");
+      expect(wrapper.find(".mt-field").classes()).not.toContain("has--focus");
     });
   });
 

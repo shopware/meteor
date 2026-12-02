@@ -16,6 +16,7 @@
     @select-expanded="onSelectExpanded"
     @select-collapsed="onSelectCollapsed"
     @clear="onClearSelection"
+    @delete-key="enableMultiSelection && removeLastItem()"
     @inheritance-restore="$emit('inheritance-restore', $event)"
     @inheritance-remove="$emit('inheritance-remove', $event)"
   >
@@ -700,9 +701,6 @@ export default defineComponent({
     onSelectExpanded() {
       // @ts-expect-error - ref exists
       this.$refs.selectionList.focus();
-      // A character typed to open the select replaces the shown value and starts the search
-      // @ts-expect-error - ref exists
-      this.$refs.selectionList.select();
     },
 
     onSelectCollapsed() {
