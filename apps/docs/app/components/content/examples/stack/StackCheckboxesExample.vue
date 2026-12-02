@@ -6,7 +6,7 @@ import MtStack from "@shopware-ag/meteor-component-library/MtStack";
 
 <template>
   <mt-card title="Notifications">
-    <mt-stack gap="scale-size-8">
+    <mt-stack gap="xs">
       <mt-checkbox label="Order placed" />
       <mt-checkbox label="Order shipped" />
       <mt-checkbox label="Order cancelled" />

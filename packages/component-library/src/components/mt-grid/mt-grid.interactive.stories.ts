@@ -1,5 +1,12 @@
 import meta, { type MtGridMeta, type MtGridStory } from "./mt-grid.stories";
-import { TwoColumns, ColumnSpans, Responsive, FormLayout } from "./mt-grid.stories";
+import {
+  ThreeColumns,
+  FullWidthItem,
+  CustomTemplate,
+  Stacked,
+  CustomGap,
+  StartAligned,
+} from "./mt-grid.stories";
 
 export default {
   ...meta,
@@ -8,25 +15,35 @@ export default {
 } as MtGridMeta;
 
 export const VisualTestDefault: MtGridStory = {
-  name: "Render grid with column spans",
+  name: "Render two-column grid",
 };
 
-export const VisualTestTwoColumns: MtGridStory = {
-  ...TwoColumns,
-  name: "Render two-column layout",
+export const VisualTestThreeColumns: MtGridStory = {
+  ...ThreeColumns,
+  name: "Render three-column grid",
 };
 
-export const VisualTestColumnSpans: MtGridStory = {
-  ...ColumnSpans,
-  name: "Render 12-column layout with spans",
+export const VisualTestFullWidthItem: MtGridStory = {
+  ...FullWidthItem,
+  name: "Render grid with full-width items",
 };
 
-export const VisualTestResponsive: MtGridStory = {
-  ...Responsive,
-  name: "Render responsive grid in narrow and wide containers",
+export const VisualTestCustomTemplate: MtGridStory = {
+  ...CustomTemplate,
+  name: "Render grid with custom column template",
 };
 
-export const VisualTestFormLayout: MtGridStory = {
-  ...FormLayout,
-  name: "Render form layout",
+export const VisualTestStacked: MtGridStory = {
+  ...Stacked,
+  name: "Render grid stacked in a narrow space",
+};
+
+export const VisualTestCustomGap: MtGridStory = {
+  ...CustomGap,
+  name: "Render grid with custom gap",
+};
+
+export const VisualTestStartAligned: MtGridStory = {
+  ...StartAligned,
+  name: "Render grid with start-aligned items",
 };

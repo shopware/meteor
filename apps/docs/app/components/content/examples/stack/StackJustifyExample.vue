@@ -9,7 +9,7 @@ import MtTextField from "@shopware-ag/meteor-component-library/MtTextField";
   <mt-card title="Shipping">
     <mt-stack>
       <mt-text-field label="Delivery time" />
-      <mt-stack direction="horizontal" gap="scale-size-8" justify="end">
+      <mt-stack direction="horizontal" gap="xs" justify="end">
         <mt-button variant="secondary">Cancel</mt-button>
         <mt-button variant="primary">Save</mt-button>
       </mt-stack>

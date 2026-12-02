@@ -4,7 +4,7 @@ import MtStack from "@shopware-ag/meteor-component-library/MtStack";
 </script>
 
 <template>
-  <mt-stack direction="horizontal" gap="scale-size-8" align="center">
+  <mt-stack direction="horizontal" gap="xs" align="center">
     <mt-button variant="secondary">Cancel</mt-button>
     <mt-button variant="primary">Save</mt-button>
   </mt-stack>

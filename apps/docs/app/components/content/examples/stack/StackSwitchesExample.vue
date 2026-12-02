@@ -6,7 +6,7 @@ import MtSwitch from "@shopware-ag/meteor-component-library/MtSwitch";
 
 <template>
   <mt-card title="Options">
-    <mt-stack gap="scale-size-16">
+    <mt-stack gap="s">
       <mt-switch label="Active" bordered />
       <mt-switch label="Show in navigation" bordered />
       <mt-switch label="Allow reviews" bordered />

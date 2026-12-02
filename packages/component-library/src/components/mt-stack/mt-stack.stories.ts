@@ -63,7 +63,7 @@ export const SwitchList: MtStackStory = {
     template: `
 <mt-theme-provider :future="{ removeDefaultMargin: true }">
   <mt-card title="Options">
-    <mt-stack gap="scale-size-16">
+    <mt-stack gap="s">
       <mt-switch label="Active" bordered />
       <mt-switch label="Show in navigation" bordered />
       <mt-switch label="Allow reviews" bordered />
@@ -75,7 +75,7 @@ export const SwitchList: MtStackStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-stack gap="scale-size-16">
+        code: `<mt-stack gap="s">
   <mt-switch label="Active" bordered />
   <mt-switch label="Show in navigation" bordered />
   <mt-switch label="Allow reviews" bordered />
@@ -92,7 +92,7 @@ export const CheckboxList: MtStackStory = {
     template: `
 <mt-theme-provider :future="{ removeDefaultMargin: true }">
   <mt-card title="Notifications">
-    <mt-stack gap="scale-size-8">
+    <mt-stack gap="xs">
       <mt-checkbox label="Order placed" />
       <mt-checkbox label="Order shipped" />
       <mt-checkbox label="Order cancelled" />
@@ -104,7 +104,7 @@ export const CheckboxList: MtStackStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-stack gap="scale-size-8">
+        code: `<mt-stack gap="xs">
   <mt-checkbox label="Order placed" />
   <mt-checkbox label="Order shipped" />
   <mt-checkbox label="Order cancelled" />
@@ -123,7 +123,7 @@ export const JustifyEnd: MtStackStory = {
   <mt-card title="Shipping">
     <mt-stack>
       <mt-text-field label="Delivery time" />
-      <mt-stack direction="horizontal" gap="scale-size-8" justify="end">
+      <mt-stack direction="horizontal" gap="xs" justify="end">
         <mt-button variant="secondary">Cancel</mt-button>
         <mt-button variant="primary">Save</mt-button>
       </mt-stack>
@@ -135,7 +135,7 @@ export const JustifyEnd: MtStackStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-stack direction="horizontal" gap="scale-size-8" justify="end">
+        code: `<mt-stack direction="horizontal" gap="xs" justify="end">
   <mt-button variant="secondary">Cancel</mt-button>
   <mt-button variant="primary">Save</mt-button>
 </mt-stack>`,
@@ -148,7 +148,7 @@ export const Horizontal: MtStackStory = {
   render: () => ({
     components: sharedComponents,
     template: `
-<mt-stack direction="horizontal" gap="scale-size-8" align="center">
+<mt-stack direction="horizontal" gap="xs" align="center">
   <mt-button variant="secondary">Cancel</mt-button>
   <mt-button variant="primary">Save</mt-button>
 </mt-stack>`,
@@ -157,7 +157,7 @@ export const Horizontal: MtStackStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-stack direction="horizontal" gap="scale-size-8" align="center">
+        code: `<mt-stack direction="horizontal" gap="xs" align="center">
   <mt-button variant="secondary">Cancel</mt-button>
   <mt-button variant="primary">Save</mt-button>
 </mt-stack>`,

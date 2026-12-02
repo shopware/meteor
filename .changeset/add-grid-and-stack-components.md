@@ -2,4 +2,4 @@
 "@shopware-ag/meteor-component-library": minor
 ---
 
-Add the layout components `mt-grid`, `mt-grid-item`, `mt-query-container` and `mt-stack`. `mt-grid` and `mt-grid-item` provide `grid-template-columns`, `grid-template-rows`, keyword-based `gap`, `grid-column` and `grid-row` spans, alignment props, and shared box props for padding, background, border, size and accessibility. Layout props accept responsive `@container` values, which are evaluated against the nearest `mt-query-container`. `mt-stack` stacks items vertically or horizontally with a token-based gap.
+Add the layout components `mt-grid`, `mt-grid-item` and `mt-stack`. `mt-grid` places form fields side by side using any column template (two equal columns by default), with token-based gaps, and stacks into a single column when its own width is below `stack-below` (480px by default). `mt-grid-item` lets an item span several or all columns. `mt-stack` stacks items vertically or horizontally. Both use the gap sizes `none`, `xs`, `s`, `m` and `l`.

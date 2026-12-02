@@ -27,9 +27,9 @@ describe("mt-stack", () => {
     expect(container.firstElementChild).not.toHaveClass("mt-stack--vertical");
   });
 
-  it("applies the gap token", async () => {
+  it("applies the gap size", async () => {
     const { container } = render(MtStack, {
-      props: { gap: "scale-size-8" },
+      props: { gap: "xs" },
     });
 
     expect(container.firstElementChild).toHaveStyle({ "--mt-stack-gap": "var(--scale-size-8)" });

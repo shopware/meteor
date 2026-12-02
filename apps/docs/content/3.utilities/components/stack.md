@@ -55,7 +55,7 @@ A horizontal stack places items in one row, for example a group of buttons.
 ::do-dont{vertical}
 #do
 
-- Use the default gap for form fields and a smaller gap, such as `scale-size-16` or `scale-size-8`, for switches and checkboxes.
+- Use the default gap for form fields and a smaller gap, such as `s` or `xs`, for switches and checkboxes.
 - Combine a stack with [**Grid**](/utilities/components/grid) to mix single-column and multi-column rows in one form.
 
 #dont

@@ -6,14 +6,14 @@
       `mt-stack--align-${align}`,
       `mt-stack--justify-${justify}`,
     ]"
-    :style="{ '--mt-stack-gap': `var(--${gap})` }"
+    :style="{ '--mt-stack-gap': layoutGap(gap) }"
   >
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { SpacingSize } from "../../utils/spacing";
+import { layoutGap, type LayoutGap } from "../../utils/spacing";
 
 withDefaults(
   defineProps<{
@@ -23,9 +23,9 @@ withDefaults(
      */
     direction?: "vertical" | "horizontal";
     /**
-     * Spacing token used between the items.
+     * The space between the items.
      */
-    gap?: SpacingSize;
+    gap?: LayoutGap;
     /**
      * How items align on the cross axis: horizontally for a vertical stack,
      * vertically for a horizontal one.
@@ -40,7 +40,7 @@ withDefaults(
   }>(),
   {
     direction: "vertical",
-    gap: "scale-size-32",
+    gap: "l",
     align: "stretch",
     justify: "start",
   },
