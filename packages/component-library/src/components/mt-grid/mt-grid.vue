@@ -18,15 +18,12 @@ import { layoutGap, type LayoutGap } from "../../utils/spacing";
 const props = withDefaults(
   defineProps<{
     /**
-     * The columns, as a CSS `grid-template-columns` value, for example
-     * `"1fr 1fr"`, `"2fr 1fr"` or `"1fr auto"`.
+     * The columns, as a CSS `grid-template-columns` value.
      */
     gridTemplateColumns?: string;
     /**
      * Below this width the grid shows a single column, and every item takes
-     * the whole row. The grid measures its own width, so it works anywhere.
-     * Use `"none"` for layouts that must keep their columns, such as a field
-     * with a button next to it.
+     * the whole row.
      */
     stackBelow?: string;
     /**

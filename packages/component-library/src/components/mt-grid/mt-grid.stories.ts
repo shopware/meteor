@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/vue3";
 import MtGrid from "./mt-grid.vue";
 import MtGridItem from "./mt-grid-item.vue";
+import MtStack from "../mt-stack/mt-stack.vue";
 import MtThemeProvider from "../mt-theme-provider/mt-theme-provider.vue";
 import MtCard from "../mt-card/mt-card.vue";
 import MtTextField from "../mt-text-field/mt-text-field.vue";
@@ -15,6 +16,7 @@ export type MtGridMeta = Meta<typeof MtGrid>;
 const sharedComponents = {
   MtGrid,
   MtGridItem,
+  MtStack,
   MtThemeProvider,
   MtCard,
   MtTextField,
@@ -218,6 +220,49 @@ export const StartAligned: MtGridStory = {
         code: `<mt-grid align="start">
   ...
 </mt-grid>`,
+      },
+    },
+  },
+};
+
+export const WithStack: MtGridStory = {
+  name: "Combined with stack",
+  render: () => ({
+    components: sharedComponents,
+    template: `
+<mt-theme-provider :future="{ removeDefaultMargin: true }">
+  <mt-card title="Product">
+    <mt-stack>
+      <mt-text-field label="Name" />
+      <mt-grid>
+        <mt-number-field label="Price" />
+        <mt-number-field label="Tax rate" />
+      </mt-grid>
+      <mt-textarea label="Description" />
+      <mt-grid>
+        <mt-text-field label="Manufacturer" />
+        <mt-text-field label="Product number" />
+      </mt-grid>
+    </mt-stack>
+  </mt-card>
+</mt-theme-provider>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        language: "html",
+        code: `<mt-stack>
+  <mt-text-field label="Name" />
+  <mt-grid>
+    <mt-number-field label="Price" />
+    <mt-number-field label="Tax rate" />
+  </mt-grid>
+  <mt-textarea label="Description" />
+  <mt-grid>
+    <mt-text-field label="Manufacturer" />
+    <mt-text-field label="Product number" />
+  </mt-grid>
+</mt-stack>`,
       },
     },
   },

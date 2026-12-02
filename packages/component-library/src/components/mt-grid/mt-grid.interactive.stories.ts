@@ -6,6 +6,7 @@ import {
   Stacked,
   CustomGap,
   StartAligned,
+  WithStack,
 } from "./mt-grid.stories";
 
 export default {
@@ -46,4 +47,9 @@ export const VisualTestCustomGap: MtGridStory = {
 export const VisualTestStartAligned: MtGridStory = {
   ...StartAligned,
   name: "Render grid with start-aligned items",
+};
+
+export const VisualTestWithStack: MtGridStory = {
+  ...WithStack,
+  name: "Render grid combined with stack",
 };
