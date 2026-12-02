@@ -1,51 +1,51 @@
 import type { Meta, StoryObj } from "@storybook/vue3";
 import MtGrid from "./mt-grid.vue";
 import MtGridItem from "./mt-grid-item.vue";
+import MtQueryContainer from "../mt-query-container/mt-query-container.vue";
 import MtThemeProvider from "../mt-theme-provider/mt-theme-provider.vue";
 import MtCard from "../mt-card/mt-card.vue";
+import MtText from "../mt-text/mt-text.vue";
 import MtTextField from "../mt-text-field/mt-text-field.vue";
 import MtNumberField from "../mt-number-field/mt-number-field.vue";
-import MtSelect from "../mt-select/mt-select.vue";
 import MtSwitch from "../mt-switch/mt-switch.vue";
-import MtTextarea from "../mt-textarea/mt-textarea.vue";
-import MtButton from "../mt-button/mt-button.vue";
-import MtDivider from "../mt-divider/mt-divider.vue";
 
 export type MtGridMeta = Meta<typeof MtGrid>;
 
 const sharedComponents = {
   MtGrid,
   MtGridItem,
+  MtQueryContainer,
   MtThemeProvider,
   MtCard,
+  MtText,
   MtTextField,
   MtNumberField,
-  MtSelect,
   MtSwitch,
-  MtTextarea,
-  MtButton,
-  MtDivider,
 };
 
 const meta: MtGridMeta = {
   title: "Components/Grid",
   component: MtGrid,
+  args: {
+    gridTemplateColumns: "repeat(2, 1fr)",
+    gap: "small",
+    justifyContent: "center",
+  },
   render: (args) => ({
     components: sharedComponents,
     setup: () => ({ args }),
     template: `
-<mt-theme-provider :future="{ removeDefaultMargin: true }">
-  <mt-card title="Shipping">
-    <mt-grid v-bind="args">
-      <mt-text-field label="Delivery time" />
-      <mt-number-field label="Restock time in days" />
-      <mt-text-field label="Minimum order quantity" />
-      <mt-text-field label="Purchase steps" />
-      <mt-text-field label="Maximum order quantity" />
-      <mt-switch label="Free shipping" bordered />
-    </mt-grid>
-  </mt-card>
-</mt-theme-provider>`,
+<mt-grid v-bind="args">
+  <mt-grid-item grid-column="span 2" border="base" border-style="dashed" padding="base">
+    <mt-text>Summary of sales</mt-text>
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 1" border="base" border-style="dashed" padding="base">
+    <mt-text>Orders</mt-text>
+  </mt-grid-item>
+  <mt-grid-item grid-column="auto" border="base" border-style="dashed" padding="base">
+    <mt-text>Customers</mt-text>
+  </mt-grid-item>
+</mt-grid>`,
   }),
 };
 
@@ -57,55 +57,157 @@ export const Default: MtGridStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-grid>
-  <mt-text-field label="Delivery time" />
-  <mt-number-field label="Restock time in days" />
-  <mt-text-field label="Minimum order quantity" />
-  <mt-text-field label="Purchase steps" />
-  <mt-text-field label="Maximum order quantity" />
-  <mt-switch label="Free shipping" bordered />
+        code: `<mt-grid grid-template-columns="repeat(2, 1fr)" gap="small" justify-content="center">
+  <mt-grid-item grid-column="span 2" border="base" border-style="dashed">
+    Summary of sales
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 1" border="base" border-style="dashed">
+    Orders
+  </mt-grid-item>
+  <mt-grid-item grid-column="auto" border="base" border-style="dashed">
+    Customers
+  </mt-grid-item>
 </mt-grid>`,
       },
     },
   },
 };
 
-export const ThreeColumns: MtGridStory = {
-  name: "Three columns",
-  args: {
-    columns: 3,
-  },
-  parameters: {
-    docs: {
-      source: {
-        language: "html",
-        code: `<mt-grid :columns="3">
-  ...
-</mt-grid>`,
-      },
-    },
-  },
-};
-
-export const FullWidthItem: MtGridStory = {
-  name: "Full-width item",
+export const TwoColumns: MtGridStory = {
+  name: "Two-column layout",
   render: () => ({
     components: sharedComponents,
     template: `
 <mt-theme-provider :future="{ removeDefaultMargin: true }">
-  <mt-card title="Product">
-    <mt-grid>
-      <mt-text-field label="Name" />
-      <mt-text-field label="Product number" />
-      <mt-grid-item span="full">
-        <mt-textarea label="Description" />
-      </mt-grid-item>
-      <mt-grid-item span="full">
-        <mt-divider />
-      </mt-grid-item>
-      <mt-number-field label="Price" />
-      <mt-number-field label="Tax rate" />
-    </mt-grid>
+  <mt-grid grid-template-columns="repeat(12, 1fr)" gap="base">
+    <mt-grid-item grid-column="span 6" grid-row="span 1">
+      <mt-card title="Left column" />
+    </mt-grid-item>
+    <mt-grid-item grid-column="span 6" grid-row="span 1">
+      <mt-card title="Right column" />
+    </mt-grid-item>
+  </mt-grid>
+</mt-theme-provider>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        language: "html",
+        code: `<mt-grid grid-template-columns="repeat(12, 1fr)" gap="base">
+  <mt-grid-item grid-column="span 6" grid-row="span 1">
+    <mt-card title="Left column" />
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 6" grid-row="span 1">
+    <mt-card title="Right column" />
+  </mt-grid-item>
+</mt-grid>`,
+      },
+    },
+  },
+};
+
+export const ColumnSpans: MtGridStory = {
+  name: "Column spans",
+  render: () => ({
+    components: sharedComponents,
+    template: `
+<mt-grid grid-template-columns="repeat(12, 1fr)" gap="base">
+  <mt-grid-item grid-column="span 12" grid-row="span 1" border="base" border-radius="base" padding="base">
+    <mt-text>Full width (12 columns)</mt-text>
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 6" grid-row="span 1" border="base" border-radius="base" padding="base">
+    <mt-text>Half width (6 columns)</mt-text>
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 6" grid-row="span 1" border="base" border-radius="base" padding="base">
+    <mt-text>Half width (6 columns)</mt-text>
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 4" grid-row="span 1" border="base" border-radius="base" padding="base">
+    <mt-text>Third width (4 columns)</mt-text>
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 4" grid-row="span 1" border="base" border-radius="base" padding="base">
+    <mt-text>Third width (4 columns)</mt-text>
+  </mt-grid-item>
+  <mt-grid-item grid-column="span 4" grid-row="span 1" border="base" border-radius="base" padding="base">
+    <mt-text>Third width (4 columns)</mt-text>
+  </mt-grid-item>
+</mt-grid>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        language: "html",
+        code: `<mt-grid grid-template-columns="repeat(12, 1fr)" gap="base">
+  <mt-grid-item grid-column="span 12">Full width</mt-grid-item>
+  <mt-grid-item grid-column="span 6">Half width</mt-grid-item>
+  <mt-grid-item grid-column="span 6">Half width</mt-grid-item>
+  <mt-grid-item grid-column="span 4">Third width</mt-grid-item>
+  <mt-grid-item grid-column="span 4">Third width</mt-grid-item>
+  <mt-grid-item grid-column="span 4">Third width</mt-grid-item>
+</mt-grid>`,
+      },
+    },
+  },
+};
+
+export const Responsive: MtGridStory = {
+  name: "Responsive with container queries",
+  render: () => ({
+    components: sharedComponents,
+    setup: () => ({ widths: ["375px", "450px"] }),
+    template: `
+<mt-grid gap="large">
+  <div v-for="width in widths" :key="width" :style="{ inlineSize: width }">
+    <mt-text size="xs" color="color-text-secondary-default">Container: {{ width }}</mt-text>
+    <mt-query-container>
+      <mt-grid grid-template-columns="@container (inline-size > 400px) 1fr 1fr 1fr, 1fr" gap="base">
+        <mt-grid-item v-for="n in 3" :key="n" padding="small" background="strong" border-radius="small">
+          <mt-text>Item {{ n }}</mt-text>
+        </mt-grid-item>
+      </mt-grid>
+    </mt-query-container>
+  </div>
+</mt-grid>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        language: "html",
+        code: `<mt-query-container>
+  <mt-grid
+    grid-template-columns="@container (inline-size > 400px) 1fr 1fr 1fr, 1fr"
+    gap="base"
+  >
+    <mt-grid-item padding="small" background="strong">Item 1</mt-grid-item>
+    <mt-grid-item padding="small" background="strong">Item 2</mt-grid-item>
+    <mt-grid-item padding="small" background="strong">Item 3</mt-grid-item>
+  </mt-grid>
+</mt-query-container>`,
+      },
+    },
+  },
+};
+
+export const FormLayout: MtGridStory = {
+  name: "Form layout",
+  render: () => ({
+    components: sharedComponents,
+    template: `
+<mt-theme-provider :future="{ removeDefaultMargin: true }">
+  <mt-card title="Shipping">
+    <mt-query-container>
+      <mt-grid
+        grid-template-columns="@container (inline-size > 480px) 1fr 1fr, 1fr"
+        gap="large-200"
+        align-items="end"
+      >
+        <mt-text-field label="Delivery time" />
+        <mt-number-field label="Restock time in days" />
+        <mt-text-field label="Minimum order quantity" />
+        <mt-text-field label="Purchase steps" />
+        <mt-text-field label="Maximum order quantity" />
+        <mt-switch label="Free shipping" bordered />
+      </mt-grid>
+    </mt-query-container>
   </mt-card>
 </mt-theme-provider>`,
   }),
@@ -113,80 +215,19 @@ export const FullWidthItem: MtGridStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-grid>
-  <mt-text-field label="Name" />
-  <mt-text-field label="Product number" />
-  <mt-grid-item span="full">
-    <mt-textarea label="Description" />
-  </mt-grid-item>
-  <mt-grid-item span="full">
-    <mt-divider />
-  </mt-grid-item>
-  <mt-number-field label="Price" />
-  <mt-number-field label="Tax rate" />
-</mt-grid>`,
-      },
-    },
-  },
-};
-
-export const CustomTemplate: MtGridStory = {
-  name: "Custom column template",
-  render: () => ({
-    components: sharedComponents,
-    template: `
-<mt-theme-provider :future="{ removeDefaultMargin: true }">
-  <mt-card title="Access key">
-    <mt-grid columns="1fr auto">
-      <mt-text-field label="API access key" model-value="SWSC3VJ4S3O3MHAZ" disabled />
-      <mt-button variant="secondary">Generate new</mt-button>
+        code: `<mt-card title="Shipping">
+  <mt-query-container>
+    <mt-grid
+      grid-template-columns="@container (inline-size > 480px) 1fr 1fr, 1fr"
+      gap="large-200"
+      align-items="end"
+    >
+      <mt-text-field label="Delivery time" />
+      <mt-number-field label="Restock time in days" />
+      ...
     </mt-grid>
-  </mt-card>
-</mt-theme-provider>`,
-  }),
-  parameters: {
-    docs: {
-      source: {
-        language: "html",
-        code: `<mt-grid columns="1fr auto">
-  <mt-text-field label="API access key" />
-  <mt-button variant="secondary">Generate new</mt-button>
-</mt-grid>`,
-      },
-    },
-  },
-};
-
-export const CustomGap: MtGridStory = {
-  name: "Custom gap",
-  args: {
-    rowGap: "scale-size-16",
-    columnGap: "scale-size-24",
-  },
-  parameters: {
-    docs: {
-      source: {
-        language: "html",
-        code: `<mt-grid row-gap="scale-size-16" column-gap="scale-size-24">
-  ...
-</mt-grid>`,
-      },
-    },
-  },
-};
-
-export const StartAligned: MtGridStory = {
-  name: "Start-aligned items",
-  args: {
-    align: "start",
-  },
-  parameters: {
-    docs: {
-      source: {
-        language: "html",
-        code: `<mt-grid align="start">
-  ...
-</mt-grid>`,
+  </mt-query-container>
+</mt-card>`,
       },
     },
   },

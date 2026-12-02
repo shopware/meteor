@@ -1,104 +1,208 @@
 <template>
-  <div
-    :class="['mt-grid', `mt-grid--align-${align}`]"
-    :style="{
-      '--mt-grid-template-columns': templateColumns,
-      '--mt-grid-row-gap': `var(--${rowGap ?? gap})`,
-      '--mt-grid-column-gap': `var(--${columnGap ?? gap})`,
-    }"
-  >
+  <component :is="tag" :class="[...classes, 'mt-grid']" :style="style" v-bind="attrs">
+    <ResponsiveStyles />
     <slot />
-  </div>
+  </component>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import type { SpacingSize } from "../../utils/spacing";
+import { useLayoutBox, spacingPair, spacingProperty } from "../../composables/useLayoutBox";
+import type { LayoutBoxProps } from "../../composables/useLayoutBox";
+import { splitAlignmentPair } from "../../utils/layout-box";
+import type {
+  MaybeResponsive,
+  MaybeTwoValuesShorthandProperty,
+  SpacingKeyword,
+} from "../../utils/layout-box";
 
-const props = withDefaults(
-  defineProps<{
-    /**
-     * The column layout. A number creates that many equal columns, which
-     * collapse into fewer columns when the grid gets narrower than
-     * `minColumnWidth` allows. A string is used as the `grid-template-columns`
-     * value directly, for example `"1fr auto"`, and is not responsive.
-     */
-    columns?: number | string;
-    /**
-     * The narrowest a column may get before the grid drops a column.
-     * Only applies when `columns` is a number.
-     */
-    minColumnWidth?: SpacingSize;
-    /**
-     * Spacing token used between rows and columns.
-     */
-    gap?: SpacingSize;
-    /**
-     * Spacing token used between rows. Overrides `gap` for rows.
-     */
-    rowGap?: SpacingSize;
-    /**
-     * Spacing token used between columns. Overrides `gap` for columns.
-     */
-    columnGap?: SpacingSize;
-    /**
-     * How items align vertically inside their row. The default `end` lines up
-     * the inputs of fields whose labels, hints, or heights differ.
-     */
-    align?: "start" | "center" | "end" | "stretch";
-  }>(),
-  {
-    columns: 2,
-    minColumnWidth: "scale-size-192",
-    gap: "scale-size-32",
-    rowGap: undefined,
-    columnGap: undefined,
-    align: "end",
-  },
-);
+type ContentPosition = "center" | "start" | "end";
+type OverflowPosition = `unsafe ${ContentPosition}` | `safe ${ContentPosition}`;
+type BaselinePosition = "baseline" | "first baseline" | "last baseline";
+type ContentDistribution = "space-between" | "space-around" | "space-evenly" | "stretch";
+
+type AlignItemsKeyword =
+  | "normal"
+  | "stretch"
+  | BaselinePosition
+  | OverflowPosition
+  | ContentPosition;
+type JustifyItemsKeyword = AlignItemsKeyword;
+type AlignContentKeyword =
+  | "normal"
+  | BaselinePosition
+  | ContentDistribution
+  | OverflowPosition
+  | ContentPosition;
+type JustifyContentKeyword = "normal" | ContentDistribution | OverflowPosition | ContentPosition;
+
+export interface MtGridProps extends LayoutBoxProps {
+  /**
+   * The column tracks, as a CSS `grid-template-columns` value such as
+   * `"1fr auto"` or `"repeat(12, 1fr)"`. Accepts a responsive value, for
+   * example `"@container (inline-size > 400px) 1fr 1fr, 1fr"`.
+   */
+  gridTemplateColumns?: string;
+  /**
+   * The row tracks, as a CSS `grid-template-rows` value. Accepts a responsive
+   * value.
+   */
+  gridTemplateRows?: string;
+  /**
+   * The space between rows and columns. One value applies to both; two values
+   * (for example `"large-100 large-500"`) set the inline (column) gap and the
+   * block (row) gap. Accepts a responsive value.
+   */
+  gap?: MaybeResponsive<MaybeTwoValuesShorthandProperty<SpacingKeyword>>;
+  /**
+   * The space between rows. Overrides the row value of `gap`.
+   */
+  rowGap?: MaybeResponsive<"" | SpacingKeyword>;
+  /**
+   * The space between columns. Overrides the column value of `gap`.
+   */
+  columnGap?: MaybeResponsive<"" | SpacingKeyword>;
+  /**
+   * Aligns the items inside their cells along the block axis (vertically).
+   * Overrides the block value of `placeItems`.
+   */
+  alignItems?: "" | AlignItemsKeyword;
+  /**
+   * Aligns the items inside their cells along the inline axis
+   * (horizontally). Overrides the inline value of `placeItems`.
+   */
+  justifyItems?: "" | JustifyItemsKeyword;
+  /**
+   * Shorthand for `alignItems` and `justifyItems`, in that order. One value
+   * applies to both.
+   */
+  placeItems?: AlignItemsKeyword | `${AlignItemsKeyword} ${JustifyItemsKeyword}`;
+  /**
+   * Aligns the whole grid inside the element along the block axis.
+   * Overrides the block value of `placeContent`.
+   */
+  alignContent?: "" | AlignContentKeyword;
+  /**
+   * Aligns the whole grid inside the element along the inline axis.
+   * Overrides the inline value of `placeContent`.
+   */
+  justifyContent?: "" | JustifyContentKeyword;
+  /**
+   * Shorthand for `alignContent` and `justifyContent`, in that order. One
+   * value applies to both.
+   */
+  placeContent?: AlignContentKeyword | `${AlignContentKeyword} ${JustifyContentKeyword}`;
+}
+
+const props = withDefaults(defineProps<MtGridProps>(), {
+  accessibilityLabel: undefined,
+  accessibilityRole: "generic",
+  accessibilityVisibility: "visible",
+  background: "transparent",
+  blockSize: "auto",
+  border: "none",
+  borderColor: "",
+  borderRadius: "none",
+  borderStyle: "",
+  borderWidth: "",
+  display: "auto",
+  inlineSize: "auto",
+  maxBlockSize: "none",
+  maxInlineSize: "none",
+  minBlockSize: "0",
+  minInlineSize: "0",
+  overflow: "visible",
+  padding: "none",
+  paddingBlock: "",
+  paddingBlockEnd: "",
+  paddingBlockStart: "",
+  paddingInline: "",
+  paddingInlineEnd: "",
+  paddingInlineStart: "",
+  gridTemplateColumns: "none",
+  gridTemplateRows: "none",
+  gap: "none",
+  rowGap: "",
+  columnGap: "",
+  alignItems: "",
+  justifyItems: "",
+  placeItems: "normal normal",
+  alignContent: "",
+  justifyContent: "",
+  placeContent: "normal normal",
+});
 
 defineSlots<{
   /**
-   * The grid items. Wrap an item in `mt-grid-item` to span several columns.
+   * The grid items. Wrap an item in `mt-grid-item` to span several columns
+   * or rows.
    */
   default?: null;
 }>();
 
-const templateColumns = computed(() => {
-  if (typeof props.columns === "string") return props.columns;
+function alignment(pair: string, block: string, inline: string) {
+  const [blockFromPair, inlineFromPair] = splitAlignmentPair(pair) ?? ["normal", "normal"];
+  return [block || blockFromPair, inline || inlineFromPair];
+}
 
-  // Each column gets an equal share of the width minus one gap. That share is
-  // always a bit smaller than the exact column width, so `columns` columns fit
-  // but never one more. Once the share falls below the minimum column width,
-  // auto-fit drops columns one by one instead of squeezing them.
-  const share = `calc(100% / ${props.columns} - var(--mt-grid-column-gap))`;
-  const minWidth = `var(--${props.minColumnWidth})`;
+const { tag, classes, style, attrs, ResponsiveStyles } = useLayoutBox(props, {
+  defaultDisplay: "grid",
+  responsive: () => [
+    {
+      value: props.gridTemplateColumns,
+      initial: "none",
+      convert: (value) => ({ "--mt-grid-columns": value.trim() }),
+    },
+    {
+      value: props.gridTemplateRows,
+      initial: "none",
+      convert: (value) => ({ "--mt-grid-rows": value.trim() }),
+    },
+    // A two-value gap is "inline block", the reverse of CSS `gap`.
+    {
+      value: props.gap,
+      initial: "none",
+      convert: spacingPair("--mt-grid-gap-column", "--mt-grid-gap-row"),
+    },
+    { value: props.rowGap, convert: spacingProperty("--mt-grid-row-gap") },
+    { value: props.columnGap, convert: spacingProperty("--mt-grid-column-gap") },
+  ],
+  style: () => {
+    const [alignItems, justifyItems] = alignment(
+      props.placeItems,
+      props.alignItems,
+      props.justifyItems,
+    );
+    const [alignContent, justifyContent] = alignment(
+      props.placeContent,
+      props.alignContent,
+      props.justifyContent,
+    );
 
-  return `repeat(auto-fit, minmax(max(${share}, ${minWidth}), 1fr))`;
+    const result: Record<string, string> = {};
+    if (alignItems !== "normal") result["align-items"] = alignItems;
+    if (justifyItems !== "normal") result["justify-items"] = justifyItems;
+    if (alignContent !== "normal") result["align-content"] = alignContent;
+    if (justifyContent !== "normal") result["justify-content"] = justifyContent;
+    return result;
+  },
 });
 </script>
 
+<style src="../../composables/useLayoutBox.css"></style>
+
 <style>
 .mt-grid {
-  display: grid;
-  grid-template-columns: var(--mt-grid-template-columns);
-  row-gap: var(--mt-grid-row-gap);
-  column-gap: var(--mt-grid-column-gap);
-}
+  --mt-grid-columns: initial;
+  --mt-grid-rows: initial;
+  --mt-grid-gap-row: initial;
+  --mt-grid-gap-column: initial;
+  --mt-grid-row-gap: initial;
+  --mt-grid-column-gap: initial;
 
-.mt-grid--align-start {
-  align-items: start;
-}
-
-.mt-grid--align-center {
-  align-items: center;
-}
-
-.mt-grid--align-end {
-  align-items: end;
-}
-
-.mt-grid--align-stretch {
-  align-items: stretch;
+  display: var(--mt-box-display, grid);
+  grid-template-columns: var(--mt-grid-columns, none);
+  grid-template-rows: var(--mt-grid-rows, none);
+  row-gap: var(--mt-grid-row-gap, var(--mt-grid-gap-row, 0));
+  column-gap: var(--mt-grid-column-gap, var(--mt-grid-gap-column, 0));
 }
 </style>

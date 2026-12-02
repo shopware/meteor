@@ -1,0 +1,54 @@
+/*
+ * Shared styles for components built on `useLayoutBox`. Box props are passed
+ * as custom properties (inline, or from scoped `@container` rules) so that
+ * responsive values and overriding props such as `paddingBlockStart` over
+ * `padding` combine without JavaScript.
+ */
+.mt-layout-box {
+  /* Reset so values never leak into a nested layout box. */
+  --mt-box-display: initial;
+  --mt-box-p-bs: initial;
+  --mt-box-p-ie: initial;
+  --mt-box-p-be: initial;
+  --mt-box-p-is: initial;
+  --mt-box-pb-start: initial;
+  --mt-box-pb-end: initial;
+  --mt-box-pi-start: initial;
+  --mt-box-pi-end: initial;
+  --mt-box-pbs: initial;
+  --mt-box-pbe: initial;
+  --mt-box-pis: initial;
+  --mt-box-pie: initial;
+
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  list-style: none;
+  padding-block-start: var(
+    --mt-box-pbs,
+    var(--mt-box-pb-start, var(--mt-box-p-bs, 0))
+  );
+  padding-block-end: var(
+    --mt-box-pbe,
+    var(--mt-box-pb-end, var(--mt-box-p-be, 0))
+  );
+  padding-inline-start: var(
+    --mt-box-pis,
+    var(--mt-box-pi-start, var(--mt-box-p-is, 0))
+  );
+  padding-inline-end: var(
+    --mt-box-pie,
+    var(--mt-box-pi-end, var(--mt-box-p-ie, 0))
+  );
+}
+
+.mt-layout-box--visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
