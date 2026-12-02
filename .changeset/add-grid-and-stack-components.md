@@ -2,4 +2,4 @@
 "@shopware-ag/meteor-component-library": minor
 ---
 
-Add the layout components `mt-grid`, `mt-grid-item` and `mt-stack`. `mt-grid` places form fields side by side in equal, responsive columns or a custom column template with a token-based gap, `mt-grid-item` lets an item span several or all columns, and `mt-stack` stacks items vertically or horizontally with a token-based gap. Together with the `removeDefaultMargin` future flag they replace the default outer margins of form fields as the way to space forms.
+Add the layout components `mt-grid`, `mt-grid-item`, `mt-query-container` and `mt-stack`. `mt-grid` and `mt-grid-item` provide `grid-template-columns`, `grid-template-rows`, keyword-based `gap`, `grid-column` and `grid-row` spans, alignment props, and shared box props for padding, background, border, size and accessibility. Layout props accept responsive `@container` values, which are evaluated against the nearest `mt-query-container`. `mt-stack` stacks items vertically or horizontally with a token-based gap.
