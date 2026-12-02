@@ -57,7 +57,7 @@ Wrap **Help Text** in [**Text**](/components/text) to give the label a different
 - While the trigger has focus, the tooltip stays open until the user presses `Escape`. A click, `Enter`, or `Space` opens it again.
 - `placement`, `width`, `showDelay`, and `hideDelay` can adjust how the tooltip behaves.
 - The trigger is a small icon button by default. When `label` is set, the trigger is that text with a dotted underline instead of the icon. It wraps across lines like the text around it.
-- The label takes the font and color of the surrounding text, for example of a [**Text**](/components/text) around it. On hover, only the underline changes.
+- The label takes the font and color of the surrounding text, for example of a [**Text**](/components/text) around it.
 - Keep the content concise and contextual with either trigger.
 
 ## Accessibility
