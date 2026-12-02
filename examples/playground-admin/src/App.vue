@@ -2,7 +2,6 @@
 import { useI18n } from "vue-i18n";
 import { RouterView } from "vue-router";
 import { MtApp, MtPanel } from "@shopware-ag/meteor-component-library";
-import AppConfirmModal from "./components/AppConfirmModal.vue";
 import AppNav from "./components/AppNav.vue";
 import AppSidebar from "./components/AppSidebar.vue";
 import { useLayoutSettings } from "./composables/useLayoutSettings";
@@ -24,7 +23,6 @@ const layout = useLayoutSettings();
     </template>
 
     <RouterView />
-    <AppConfirmModal />
 
     <template #sidebar>
       <mt-panel
