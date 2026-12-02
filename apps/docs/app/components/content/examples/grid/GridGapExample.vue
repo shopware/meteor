@@ -6,7 +6,7 @@ import MtTextField from "@shopware-ag/meteor-component-library/MtTextField";
 
 <template>
   <mt-card title="Address">
-    <mt-grid row-gap="scale-size-16" column-gap="scale-size-24">
+    <mt-grid grid-template-columns="1fr 1fr" gap="large-100 base">
       <mt-text-field label="Street" />
       <mt-text-field label="House number" />
       <mt-text-field label="Zip code" />

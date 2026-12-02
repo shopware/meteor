@@ -7,7 +7,11 @@ import MtTextField from "@shopware-ag/meteor-component-library/MtTextField";
 
 <template>
   <mt-card title="Category">
-    <mt-grid align="start">
+    <mt-grid
+      grid-template-columns="1fr 1fr"
+      gap="large-200"
+      align-items="start"
+    >
       <mt-text-field label="Name" hint="Shown in the navigation" />
       <mt-switch label="Active" bordered />
     </mt-grid>

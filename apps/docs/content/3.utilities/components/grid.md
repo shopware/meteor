@@ -1,6 +1,6 @@
 ---
 title: Grid
-description: A layout utility that places form fields and other content side by side in equal, responsive columns with a consistent gap.
+description: A layout utility that arranges content in rows and columns using CSS grid, with spacing keywords, column and row spans, and responsive values based on container queries.
 ---
 
 ::component-example{name="grid-basic-example" fullWidth}
@@ -8,50 +8,77 @@ description: A layout utility that places form fields and other content side by 
 
 ## Usage
 
-**Grid** lays out its children in columns and takes care of the spacing between them. Use it inside a [**Card**](/components/card) whenever two or more form fields should sit next to each other. The default two equal columns collapse into one when the grid gets too narrow, so a form works on wide and narrow screens without extra rules.
+**Grid** arranges its children in rows and columns. It follows the CSS grid model: `grid-template-columns` and `grid-template-rows` define the tracks, `gap` sets the space between them, and `mt-grid-item` lets a child span several columns or rows. Use it for form fields that sit side by side, card arrangements and dashboard-style layouts.
 
-The grid replaces the default outer margins of form fields as the way to space a form. Enable the `removeDefaultMargin` future flag through the [**Theme Provider**](/utilities/components/theme-provider) so the fields' own margins do not add to the gap. For fields that stack on top of each other use [**Stack**](/utilities/components/stack).
+Spacing, padding, border and radius props take size keywords (`small-500` to `large-500`, with `base` in the middle) instead of raw values, and every grid and grid item also accepts the box props for padding, background, border, size and accessibility.
+
+When you lay out form fields, enable the `removeDefaultMargin` future flag through the [**Theme Provider**](/utilities/components/theme-provider) so the fields' own margins do not add to the gap. For content that only stacks in one direction use [**Stack**](/utilities/components/stack).
 
 ```ts
-import { MtGrid, MtGridItem } from "@shopware-ag/meteor-component-library";
+import {
+  MtGrid,
+  MtGridItem,
+  MtQueryContainer,
+} from "@shopware-ag/meteor-component-library";
 ```
 
 ## Examples
 
-### Number of columns
+### Column spans
 
-A number creates that many equal columns. The grid drops columns one by one as it gets narrower than `min-column-width` allows.
-
-::component-example{name="grid-columns-example" fullWidth}
-::
-
-### Spanning columns
-
-Wrap an item in `mt-grid-item` to let it span several columns. `span="full"` always covers the whole row, also when the grid has collapsed to fewer columns.
+Define a 12-column grid with `grid-template-columns="repeat(12, 1fr)"` and let each `mt-grid-item` span part of it with `grid-column="span 6"`. `grid-row` spans rows the same way.
 
 ::component-example{name="grid-span-example" fullWidth}
 ::
 
+### Responsive columns
+
+Props marked as responsive accept a container query: `@container (inline-size > 400px) 1fr 1fr 1fr, 1fr` uses three columns when the container is wider than 400px and one column otherwise. Wrap the grid in `mt-query-container`; the query measures the nearest query container, not the screen.
+
+::component-example{name="grid-responsive-example" fullWidth}
+::
+
 ### Custom column template
 
-A string is used as the CSS `grid-template-columns` value directly, for example to place a button next to a field. This layout is not responsive.
+Any CSS `grid-template-columns` value works, for example `1fr auto` to place a button next to a field.
 
 ::component-example{name="grid-template-example" fullWidth}
 ::
 
 ### Gap
 
-The gap between rows and columns accepts a spacing token. `row-gap` and `column-gap` override it for one direction.
+`gap` takes one keyword for both directions, or two keywords for the inline (column) gap and the block (row) gap, in that order. `row-gap` and `column-gap` override one direction.
 
 ::component-example{name="grid-gap-example" fullWidth}
 ::
 
 ### Alignment
 
-By default items align to the bottom of their row so the inputs line up when labels or heights differ. Use `align="start"` to line up the labels instead, for example when a field shows a hint.
+`align-items` and `justify-items` align the items inside their cells; `align-content` and `justify-content` align the whole grid inside the element. `place-items` and `place-content` set both directions at once. Fields in a form usually use `align-items="end"` so the inputs line up when labels differ, or `align-items="start"` when a field shows a hint.
 
 ::component-example{name="grid-align-example" fullWidth}
 ::
+
+## Size keywords
+
+| Keyword     | Spacing and padding | Border radius |
+| ----------- | ------------------- | ------------- |
+| `none`      | 0                   | 0             |
+| `small-500` | 2px                 | –             |
+| `small-400` | 4px                 | –             |
+| `small-300` | 6px                 | –             |
+| `small-200` | 8px                 | 2px           |
+| `small-100` | 10px                | 4px           |
+| `small`     | 12px                | 6px           |
+| `base`      | 16px                | 8px           |
+| `large`     | 20px                | 12px          |
+| `large-100` | 24px                | 16px          |
+| `large-200` | 32px                | 20px          |
+| `large-300` | 40px                | –             |
+| `large-400` | 48px                | –             |
+| `large-500` | 64px                | –             |
+
+Colors for `background`, `border` and `border-color` are `subdued`, `base` and `strong`. `background` also accepts `transparent`.
 
 ## API reference
 
@@ -63,32 +90,38 @@ By default items align to the bottom of their row so the inputs line up when lab
 
 :component-api{name="MtGridItem"}
 
+### Query container
+
+:component-api{name="MtQueryContainer"}
+
 ## Best practices
 
 ::do-dont{vertical}
 #do
 
-- Use the grid for fields that belong to the same group, such as first and last name or price and tax rate.
-- Keep the default gap so forms across the application share the same rhythm.
-- Prefer a number of columns over a custom template so the layout stays responsive.
+- Use a responsive `grid-template-columns` inside `mt-query-container` so layouts reflow on narrow screens.
+- Keep the same gap within a grid and across similar layouts.
+- Plan for long content in fixed-size cells: let it wrap, or set `overflow="hidden"` deliberately.
 
 #dont
 
-- Do not place a grid directly inside another grid to create unequal columns; use a custom template or `mt-grid-item` instead.
-- Do not add margins to the grid items; adjust `gap` on the grid instead.
+- Do not use a grid when items only stack in one direction; use [**Stack**](/utilities/components/stack).
+- Do not add margins to grid items; adjust `gap` on the grid instead.
 - Do not use the grid for tabular data; use [**Data Table**](/components/data-table).
 
 ::
 
 ## Behavior
 
-- With a numeric `columns` value, each column takes an equal share of the width. When that share falls below `min-column-width` (192px by default), the grid shows fewer columns instead of squeezing them, down to a single column.
-- Items fill the grid row by row in source order. A `mt-grid-item` with `span="full"` starts a new row and takes the whole width.
-- A numeric `span` on `mt-grid-item` is a fixed number of columns and does not shrink when the grid collapses. Prefer `span="full"` for items that should always take the whole row.
-- `align` applies to all items. The default `end` lines up the inputs of fields whose labels, hints, or heights differ. A field with an error message grows downwards, so its row gets taller.
+- Without `grid-template-columns`, the grid has one implicit column and items stack. There is no gap by default.
+- A responsive value lists conditions and values separated by commas, and ends with a fallback: `@container (inline-size > 800px) 1fr 1fr 1fr, (inline-size > 400px) 1fr 1fr, 1fr`. The first matching condition wins. `@container <name> (...)` targets an `mt-query-container` with that `container-name`.
+- Responsive values are supported by `grid-template-columns`, `grid-template-rows`, `gap`, `row-gap`, `column-gap`, `display` and all padding props.
+- Shorthand props take flow-relative values: `padding="small base"` sets block (top and bottom) to `small` and inline (left and right) to `base`. More specific props override shorthands, for example `padding-block-start` over `padding-block` over `padding`.
+- `grid-column="span 2"` is a fixed span. If a responsive grid collapses to fewer columns than an item spans, the grid adds implicit columns. Nested grids do not align with the parent grid's tracks.
+- `accessibility-role` renders a matching element, for example `unordered-list` renders `<ul>` and `navigation` renders `<nav>`. `display="none"` also removes the element from the accessibility tree.
 
 ## Related components
 
-- [**Stack**](/utilities/components/stack): when items should sit one below the other instead of side by side.
+- [**Stack**](/utilities/components/stack): when items should sit one below the other or in a single row.
 - [**Card**](/components/card): the surface that usually contains a form grid.
-- [**Theme Provider**](/utilities/components/theme-provider): enables the `removeDefaultMargin` future flag the grid is designed for.
+- [**Theme Provider**](/utilities/components/theme-provider): enables the `removeDefaultMargin` future flag for form layouts.
