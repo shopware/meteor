@@ -55,6 +55,7 @@ import { MtBanner } from "@shopware-ag/meteor-component-library";
 ## Behavior
 
 - The icon always shows in the solid style. Pass the name without a style, such as `cog`. A name with a style, such as `regular-cog`, still works and shows as `solid-cog`.
+- The icon and the close button are centered on the first line of text, with or without a `title`.
 
 ## Accessibility
 
