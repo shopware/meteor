@@ -158,9 +158,9 @@ That's it there is nothing more you have to do.
 
 Add the `update-snapshots` label to your pull request. The [Update visual test snapshots](https://github.com/shopware/meteor/actions/workflows/update-visual-snapshots.yml) workflow then runs the visual tests, commits the new snapshots to your branch and removes the label again. To run it once more, add the label again.
 
-The label does not work on pull requests from forks.
+The label does not work on pull requests from forks. It also does nothing while your pull request has merge conflicts, because GitHub does not start the workflow then. Resolve the conflicts first and add the label again.
 
-You can also start the workflow by hand, for example on a branch without a pull request:
+You can also start the workflow by hand on any branch except `main`, for example on a branch without a pull request:
 
 1. Copy the name of your branch
 2. Go to the [actions tab](https://github.com/shopware/meteor/actions)

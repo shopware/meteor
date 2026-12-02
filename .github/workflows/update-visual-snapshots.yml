@@ -11,9 +11,11 @@ on:
 jobs:
   update-snapshots:
     name: Update snapshots
-    # Pull requests from forks get a read-only token, so the commit could not be pushed
+    # The default branch rejects direct pushes, and pull requests from forks get a
+    # read-only token. In both cases the commit could not be pushed.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' &&
+      github.ref_name != github.event.repository.default_branch) ||
       (github.event.label.name == 'update-snapshots' &&
       github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 60
@@ -56,13 +58,6 @@ jobs:
           "http-server ./packages/component-library/storybook-static -a 127.0.0.1 --port 6006" \
           "wait-on http://127.0.0.1:6006 && pnpm --filter=@shopware-ag/meteor-component-library run test:storybook -u"
 
-      - name: Archive visual test diffs
-        uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: visual-test-diffs
-          path: ./packages/component-library/__snapshots__
-
       - name: Commit updated snapshots
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
@@ -73,4 +68,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/update-snapshots"
+        run: |
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/update-snapshots" \
+            || echo "Could not remove the label, it may already be gone"
