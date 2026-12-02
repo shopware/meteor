@@ -47,7 +47,7 @@ export function useTooltipState() {
       return;
     }
 
-    if (state.isHoveringTrigger && state.isFocusingTrigger && causedByKeyPress) {
+    if (state.isFocusingTrigger && causedByKeyPress) {
       state.gotOpenedBy = null;
       isVisible.value = false;
       return;
