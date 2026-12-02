@@ -2,6 +2,7 @@ import { within, userEvent } from "@storybook/test";
 import { expect } from "@storybook/test";
 
 import meta, { type MtBannerMeta, type MtBannerStory } from "./mt-banner.stories";
+import MtBanner from "./mt-banner.vue";
 
 export default {
   ...meta,
@@ -53,6 +54,28 @@ export const VisualTestRenderWithoutIcon: MtBannerStory = {
   args: {
     hideIcon: true,
   },
+};
+
+export const VisualTestBannerWithoutTitle: MtBannerStory = {
+  name: "Banner without title",
+  args: {
+    title: undefined,
+    closable: true,
+  },
+};
+
+export const VisualTestBannerWithTitleOnly: MtBannerStory = {
+  name: "Banner with title only",
+  args: {
+    closable: true,
+  },
+  render: (args) => ({
+    components: { MtBanner },
+    setup() {
+      return { args };
+    },
+    template: `<mt-banner v-bind="args" @close="args.close" />`,
+  }),
 };
 
 export const VisualTestCloseBannerBox: MtBannerStory = {
