@@ -175,14 +175,10 @@ function triggerProps<
   color: inherit;
   text-decoration-line: underline;
   text-decoration-style: dotted;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--color-text-secondary-default);
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.1em;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.15em;
   cursor: help;
-
-  &:where(:hover) {
-    text-decoration-color: currentColor;
-  }
 
   &:focus-visible {
     outline-offset: 2px;
