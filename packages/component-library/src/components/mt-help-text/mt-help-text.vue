@@ -175,7 +175,7 @@ function triggerProps<
   color: inherit;
   text-decoration-line: underline;
   text-decoration-style: dotted;
-  text-decoration-thickness: 0.1em;
+  text-decoration-thickness: 0.075em;
   text-decoration-color: currentColor;
   text-underline-offset: 0.15em;
   cursor: help;
