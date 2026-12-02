@@ -1,5 +1,5 @@
 import meta, { type MtStackMeta, type MtStackStory } from "./mt-stack.stories";
-import { SwitchList, CheckboxList, JustifyEnd, Horizontal } from "./mt-stack.stories";
+import { SwitchList, CheckboxList, JustifyEnd, Horizontal, Wrapping } from "./mt-stack.stories";
 
 export default {
   ...meta,
@@ -29,4 +29,9 @@ export const VisualTestHorizontal: MtStackStory = {
 export const VisualTestJustifyEnd: MtStackStory = {
   ...JustifyEnd,
   name: "Render horizontal stack with right-aligned actions",
+};
+
+export const VisualTestWrapping: MtStackStory = {
+  ...Wrapping,
+  name: "Render horizontal stack that wraps",
 };

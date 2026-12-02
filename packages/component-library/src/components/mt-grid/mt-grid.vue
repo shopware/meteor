@@ -5,7 +5,14 @@
     :data-mt-grid="stackRule ? id : undefined"
   >
     <StackRule />
-    <div :class="['mt-grid__inner', `mt-grid__inner--align-${align}`]" :style="innerStyle">
+    <div
+      :class="[
+        'mt-grid__inner',
+        `mt-grid__inner--align-${align}`,
+        `mt-grid__inner--justify-${justify}`,
+      ]"
+      :style="innerStyle"
+    >
       <slot />
     </div>
   </div>
@@ -43,6 +50,11 @@ const props = withDefaults(
      * up the inputs of fields whose labels, hints or heights differ.
      */
     align?: "start" | "center" | "end" | "stretch";
+    /**
+     * How items line up horizontally inside their column. The default
+     * `stretch` makes every item fill its column.
+     */
+    justify?: "start" | "center" | "end" | "stretch";
   }>(),
   {
     gridTemplateColumns: "1fr 1fr",
@@ -51,6 +63,7 @@ const props = withDefaults(
     rowGap: undefined,
     columnGap: undefined,
     align: "end",
+    justify: "stretch",
   },
 );
 
@@ -116,5 +129,21 @@ const StackRule = () => (stackRule.value ? h("style", { innerHTML: stackRule.val
 
 .mt-grid__inner--align-stretch {
   align-items: stretch;
+}
+
+.mt-grid__inner--justify-start {
+  justify-items: start;
+}
+
+.mt-grid__inner--justify-center {
+  justify-items: center;
+}
+
+.mt-grid__inner--justify-end {
+  justify-items: end;
+}
+
+.mt-grid__inner--justify-stretch {
+  justify-items: stretch;
 }
 </style>

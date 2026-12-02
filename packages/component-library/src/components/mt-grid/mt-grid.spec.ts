@@ -58,6 +58,19 @@ describe("mt-grid", () => {
     expect(inner).not.toHaveClass("mt-grid__inner--align-end");
   });
 
+  it("stretches items across their column by default", () => {
+    const { inner } = renderGrid();
+
+    expect(inner).toHaveClass("mt-grid__inner--justify-stretch");
+  });
+
+  it("applies the justify class", () => {
+    const { inner } = renderGrid({ justify: "end" });
+
+    expect(inner).toHaveClass("mt-grid__inner--justify-end");
+    expect(inner).not.toHaveClass("mt-grid__inner--justify-stretch");
+  });
+
   it("stacks into one column below 480px by default", () => {
     const { grid } = renderGrid();
 

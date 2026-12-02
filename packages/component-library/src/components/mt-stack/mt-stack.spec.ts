@@ -52,6 +52,20 @@ describe("mt-stack", () => {
     expect(container.firstElementChild).not.toHaveClass("mt-stack--justify-start");
   });
 
+  it("does not wrap by default", async () => {
+    const { container } = render(MtStack);
+
+    expect(container.firstElementChild).not.toHaveClass("mt-stack--wrap");
+  });
+
+  it("wraps items onto the next line", async () => {
+    const { container } = render(MtStack, {
+      props: { direction: "horizontal", wrap: true },
+    });
+
+    expect(container.firstElementChild).toHaveClass("mt-stack--wrap");
+  });
+
   it("renders slot content", async () => {
     const { getByText } = render(MtStack, {
       slots: { default: "<span>Item</span>" },

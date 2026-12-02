@@ -6,6 +6,7 @@ import MtTextField from "../mt-text-field/mt-text-field.vue";
 import MtSwitch from "../mt-switch/mt-switch.vue";
 import MtCheckbox from "../mt-checkbox/mt-checkbox.vue";
 import MtButton from "../mt-button/mt-button.vue";
+import MtBadge from "../mt-badge/mt-badge.vue";
 
 export type MtStackMeta = Meta<typeof MtStack>;
 
@@ -17,6 +18,7 @@ const sharedComponents = {
   MtSwitch,
   MtCheckbox,
   MtButton,
+  MtBadge,
 };
 
 const meta: MtStackMeta = {
@@ -160,6 +162,33 @@ export const Horizontal: MtStackStory = {
         code: `<mt-stack direction="horizontal" gap="xs" align="center">
   <mt-button variant="secondary">Cancel</mt-button>
   <mt-button variant="primary">Save</mt-button>
+</mt-stack>`,
+      },
+    },
+  },
+};
+
+export const Wrapping: MtStackStory = {
+  render: () => ({
+    components: sharedComponents,
+    setup: () => ({
+      tags: ["Sale", "New", "Bestseller", "Limited edition", "Free shipping", "Eco", "Gift idea"],
+    }),
+    template: `
+<div style="max-width: 320px">
+  <mt-stack direction="horizontal" gap="xs" wrap>
+    <mt-badge v-for="tag in tags" :key="tag">{{ tag }}</mt-badge>
+  </mt-stack>
+</div>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        language: "html",
+        code: `<mt-stack direction="horizontal" gap="xs" wrap>
+  <mt-badge>Sale</mt-badge>
+  <mt-badge>New</mt-badge>
+  ...
 </mt-stack>`,
       },
     },

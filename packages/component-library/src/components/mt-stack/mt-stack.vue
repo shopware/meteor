@@ -5,6 +5,7 @@
       `mt-stack--${direction}`,
       `mt-stack--align-${align}`,
       `mt-stack--justify-${justify}`,
+      { 'mt-stack--wrap': wrap },
     ]"
     :style="{ '--mt-stack-gap': layoutGap(gap) }"
   >
@@ -37,12 +38,18 @@ withDefaults(
      * buttons to the right, `space-between` spreads items across the width.
      */
     justify?: "start" | "center" | "end" | "space-between";
+    /**
+     * Lets the items of a horizontal stack continue on the next line when
+     * they do not fit in one row. The gap applies between lines too.
+     */
+    wrap?: boolean;
   }>(),
   {
     direction: "vertical",
     gap: "l",
     align: "stretch",
     justify: "start",
+    wrap: false,
   },
 );
 
@@ -63,6 +70,10 @@ defineSlots<{
 
 .mt-stack--horizontal {
   flex-direction: row;
+}
+
+.mt-stack--wrap {
+  flex-wrap: wrap;
 }
 
 .mt-stack--align-start {
