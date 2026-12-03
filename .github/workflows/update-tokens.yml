@@ -1,4 +1,4 @@
-name: Update tokens
+name: Sync tokens from Figma
 
 on: workflow_dispatch
 
@@ -8,8 +8,8 @@ env:
   ADMIN_TOKENS_FILE_KEY: ${{ secrets.TOKENS__ADMIN_TOKENS_FILE_KEY }}
 
 jobs:
-  update:
-    name: Update tokens
+  sync:
+    name: Sync tokens
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,15 +25,15 @@ jobs:
       - name: Install dependencies
         run: pnpm i --frozen-lockfile --prefer-offline
 
-      - name: Update tokens
+      - name: Sync tokens from Figma
         run: pnpm --filter @shopware-ag/meteor-tokens run start
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
         with:
-          commit-message: Update tokens
-          branch: update-tokens
+          commit-message: "chore(tokens): sync tokens from Figma"
+          branch: sync-tokens
           delete-branch: true
           branch-suffix: timestamp
-          title: Update tokens
+          title: "chore(tokens): sync tokens from Figma"
           assignees: ${{ github.actor }}
