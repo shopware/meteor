@@ -81,8 +81,7 @@
             <mt-icon
               v-if="item.icon"
               class="mt-breadcrumb__icon"
-              :name="item.icon"
-              mode="regular"
+              :name="resolveIconName(item.icon, 'regular')"
               size="var(--mt-breadcrumb-icon-size)"
               decorative
             />
@@ -133,6 +132,7 @@ import MtActionMenu from "../mt-action-menu/mt-action-menu.vue";
 import MtActionMenuItem from "../mt-action-menu-item/mt-action-menu-item.vue";
 import MtButton from "../mt-button/mt-button.vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
+import { resolveIconName } from "../../utils/icon";
 import { computeCollapsed, type BreadcrumbChild } from "./_internal/mt-breadcrumb-collapse";
 
 const props = withDefaults(
@@ -168,8 +168,6 @@ const props = withDefaults(
     /**
      * Visually hides the current page and the separator before it. Both keep their space, and the
      * current page stays available to assistive technology.
-     *
-     * @experimental The API may still change in a future release.
      */
     hideCurrent?: boolean;
   }>(),

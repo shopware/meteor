@@ -74,8 +74,8 @@ function hasSlot(name: "start" | "end") {
 }
 
 /* A column is 18.75rem (300px) and the content keeps at least 30rem (480px), so the breakpoints
-   are their sums with the gaps. Two columns move next to the content together. */
-@container mt-layout (width >= 49.75rem) {
+   are their sums with the gaps of 4rem (64px). Two columns move next to the content together. */
+@container mt-layout (width >= 52.75rem) {
   .mt-layout--start:not(.mt-layout--end) > .mt-layout__grid {
     grid-template-columns: 18.75rem minmax(0, 1fr);
   }
@@ -85,7 +85,7 @@ function hasSlot(name: "start" | "end") {
   }
 }
 
-@container mt-layout (width >= 69.5rem) {
+@container mt-layout (width >= 75.5rem) {
   .mt-layout--start.mt-layout--end > .mt-layout__grid {
     grid-template-columns: 18.75rem minmax(0, 1fr) 18.75rem;
   }
