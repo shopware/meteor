@@ -60,7 +60,7 @@ Build the items from the route segments and mark nothing by hand: the last item 
 
 ## API reference
 
-:component-api{ignore="hideCurrent"}
+:component-api
 
 ## Best practices
 
@@ -85,11 +85,12 @@ Build the items from the route segments and mark nothing by hand: the last item 
 - **Breadcrumb** observes its own width and reacts immediately when the container, the viewport, or the items change.
 - As long as the trail fits, every label is shown in full.
 - When the trail no longer fits, labels shrink and show an ellipsis. Long labels shrink first, and no label becomes narrower than 8 characters.
-- If the trail still does not fit once every label has reached its minimum width, the crumbs in the middle are hidden behind an ellipsis button, beginning with the one next to the root. The root is hidden last, and the current page is never hidden.
+- If the trail still does not fit once every label has reached its minimum width, the crumbs in the middle are hidden behind an ellipsis button, beginning with the one next to the root. The root is hidden last, and the current page never moves behind the ellipsis button.
 - The ellipsis button opens a menu that lists the hidden levels from the root downwards. Each entry is a link to that level; levels without a destination are listed but disabled.
 - Set `overflow="wrap"` to let the crumbs flow onto additional lines instead of collapsing. Only a label wider than the whole container is truncated in this mode.
 - Hidden crumbs come back as soon as there is enough space again. An open menu closes when its button disappears.
 - An item's `icon` takes an icon name without the variant prefix, such as `home` instead of `regular-home`. It renders in front of the label in the regular variant, as large as the text: 14px for `xs` and 16px for `s`.
+- Set `hide-current` to visually hide the current page and the separator before it, for example while a heading below already shows the name of the page. Both keep their space, so nothing shifts when they show again, and the current page stays available to assistive technology.
 
 ## Accessibility
 

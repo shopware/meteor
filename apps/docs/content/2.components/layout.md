@@ -47,9 +47,9 @@ Fill `start` and `end` for a column on each side. When the content gets too narr
 
 ## Behavior
 
-- **Layout** fills the width of its parent, and each region stacks its blocks with a gap of 16px.
+- **Layout** fills the width of its parent, and each region stacks its blocks with a gap of 64px.
 - The columns are 300px wide and scroll with the content. Unlike the panels of [**Page**](/components/page), they never become drawers.
-- The columns wrap when the layout is narrower than 49.75rem with one column, or 69.5rem with two, so the content keeps at least 480px. Two columns wrap together.
+- The columns wrap when the layout is narrower than 52.75rem with one column, or 75.5rem with two, so the content keeps at least 480px. Two columns wrap together.
 
 ## Related components
 
