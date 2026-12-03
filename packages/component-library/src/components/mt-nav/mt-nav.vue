@@ -20,10 +20,6 @@
 </template>
 
 <script setup lang="ts">
-/**
- * Experimental: the API of mt-nav may still change in a future release.
- */
-
 import { computed, provide, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import MtNavSection from "./_internal/mt-nav-section.vue";
@@ -52,6 +48,11 @@ export type {
   NavSection,
 } from "./_internal/mt-nav-context";
 
+/**
+ * The main navigation of an application, with sections and up to three levels of nested items.
+ *
+ * @experimental The API may still change in a future release.
+ */
 const props = withDefaults(
   defineProps<{
     /**

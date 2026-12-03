@@ -606,7 +606,7 @@ export function transformMeteorMdc(
       ]);
     }
 
-    if (tag === "component-example" || tag === "block-preview") {
+    if (tag === "component-example") {
       // A manual #code slot already contains a code block: export that block
       // instead of the auto-generated source.
       const manualCode = findPre(children);
