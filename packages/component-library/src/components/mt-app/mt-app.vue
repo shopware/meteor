@@ -140,6 +140,7 @@ import {
   useEventListener,
   useMediaQuery,
   useMounted,
+  useMutationObserver,
 } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import MtButton from "@/components/mt-button/mt-button.vue";
@@ -272,6 +273,7 @@ const isMobile = computed(() => isMounted.value && matchesBreakpoint.value);
 const isResizing = shallowRef(false);
 const pageAnnouncement = ref("");
 let announcedTitle = "";
+let awaitsTitle = false;
 
 const { hidden: hiddenRegions, registerRegions } = createAppRegions();
 const { isLoading, isPending, startLoading } = createAppLoading();
@@ -388,10 +390,14 @@ function onLeaveDialogChange(open: boolean) {
   if (!open) answerLeave(false);
 }
 
-/** Tells screen readers that a new page is shown, as they hear after a full page load. */
+/**
+ * Tells screen readers that a new page is shown, as they hear after a full page load. A page that
+ * sets its title later, such as after loading its data, is announced once the title changes.
+ */
 function announcePage() {
   if (document.title === announcedTitle) return;
 
+  awaitsTitle = false;
   announcedTitle = document.title;
   pageAnnouncement.value = document.title;
 }
@@ -488,13 +494,25 @@ useRouteChange({
     await nextTick();
 
     scrollToRoute(mainElement.value, to, from);
-    if (to.path !== from.path) announcePage();
+
+    if (to.path !== from.path) {
+      awaitsTitle = true;
+      announcePage();
+    }
   },
 });
 
 onMounted(() => {
   announcedTitle = document.title;
 });
+
+useMutationObserver(
+  () => (isMounted.value ? document.head : null),
+  () => {
+    if (awaitsTitle) announcePage();
+  },
+  { childList: true, subtree: true, characterData: true },
+);
 
 const regionController: PanelController<MtAppPanel> = {
   isDrawer: isMobile,

@@ -150,7 +150,7 @@ describe("mt-breadcrumb", () => {
     // ARRANGE
     renderBreadcrumb({
       items: [
-        { label: "Products", to: "#products", as: "a", icon: "products" },
+        { label: "Products", to: "#products", as: "a", icon: "solid-products" },
         { label: "Shoes" },
       ],
     });

@@ -776,6 +776,9 @@ describe("mt-app", () => {
       // ARRANGE
       document.title = "Shop";
       const { router, navigate } = createFakeRouter();
+      router.afterEach((to) => {
+        document.title = to.path === "/orders" ? "Orders" : "Shop";
+      });
       const { container } = await renderApp({ router });
       const announcer = container.querySelector("[aria-live]");
 
@@ -783,14 +786,22 @@ describe("mt-app", () => {
       await navigate("/orders");
 
       // ASSERT
-      expect(announcer?.textContent).toBe("");
+      expect(announcer).toHaveTextContent("Orders");
+    });
+
+    it("announces a title that the new page sets after the navigation", async () => {
+      // ARRANGE
+      document.title = "Shop";
+      const { router, navigate } = createFakeRouter();
+      const { container } = await renderApp({ router });
+      const announcer = container.querySelector("[aria-live]");
 
       // ACT
+      await navigate("/orders");
       document.title = "Orders";
-      await navigate("/orders/1");
 
       // ASSERT
-      expect(announcer).toHaveTextContent("Orders");
+      await waitFor(() => expect(announcer).toHaveTextContent("Orders"));
     });
   });
 
