@@ -53,8 +53,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 // are non-critical if navigation is momentarily unavailable.
 const SECTION_ROOT_FALLBACKS: Record<string, string> = {
   "/documentation": "/documentation/getting-started/installation",
-  "/components": "/components/app",
-  "/blocks": "/blocks/application/sidebar-navigation",
+  "/components": "/components/action-menu",
   "/utilities": "/utilities/components/inset",
 };
 
