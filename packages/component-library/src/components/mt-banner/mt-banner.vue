@@ -116,13 +116,13 @@ const bodyClasses = computed(() => ({
 <style scoped>
 .mt-banner {
   border: 1px solid;
-  padding: var(--scale-size-12);
+  padding: var(--scale-size-14);
   border-radius: var(--border-radius-xs);
   /* @TODO: Automatic centering behavior to be removed */
   margin: 0 auto var(--scale-size-20);
   display: flex;
   flex-direction: row;
-  gap: var(--scale-size-8);
+  gap: var(--scale-size-10);
   --mt-banner-first-line-height: var(--font-line-height-xs);
 }
 
