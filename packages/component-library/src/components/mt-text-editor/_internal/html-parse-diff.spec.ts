@@ -1,9 +1,10 @@
+import type { Extension } from "@tiptap/core";
 import Document from "@tiptap/extension-document";
 import Paragraph from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
 import { getHtmlParseDiff } from "./html-parse-diff";
 
-const extensions = [Document, Paragraph, Text];
+const extensions = [Document, Paragraph, Text] as unknown as Extension[];
 
 describe("getHtmlParseDiff", () => {
   it("reports no diff for empty content", async () => {
