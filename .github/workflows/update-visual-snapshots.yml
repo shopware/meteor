@@ -25,13 +25,6 @@ jobs:
       pull-requests: write
       id-token: write # Needed to request a token from Octo STS
     steps:
-      # GitHub does not start workflows for commits pushed with its built-in token,
-      # so the snapshot commit would leave the pull request without checks. Pushing
-      # it with a token from Shopware's Octo STS service runs the checks as usual.
-      # What that token may do is defined in
-      # .github/chainguard/update-visual-snapshots.sts.yaml, which Octo STS reads
-      # from the default branch. If no token can be created, the built-in one is
-      # used and the commit is still pushed, only without new checks.
       - name: Create token for pushing snapshots
         id: sts
         continue-on-error: true
