@@ -23,12 +23,22 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      id-token: write # Needed to request a token from Octo STS
     steps:
+      - name: Create token for pushing snapshots
+        id: sts
+        continue-on-error: true
+        uses: shopware/octo-sts-action@main
+        with:
+          scope: ${{ github.repository }}
+          identity: update-visual-snapshots
+
       - name: Checkout
         uses: actions/checkout@v6
         with:
           # On a pull request, check out the branch itself instead of the merge commit
           ref: ${{ github.head_ref }}
+          token: ${{ steps.sts.outputs.token || github.token }}
 
       - uses: pnpm/action-setup@v4
 
