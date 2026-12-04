@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.12.1
+
+### Patch Changes
+
+- [#1544](https://github.com/shopware/meteor/pull/1544) [`3ab509b`](https://github.com/shopware/meteor/commit/3ab509bf36f4bb597487158b2952e39699130f21) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Increase the specificity of the mt-banner title styles so they no longer get overridden by mt-text when stylesheets load in a different order, as in the Shopware Administration
+
+- [#1539](https://github.com/shopware/meteor/pull/1539) [`5d5a868`](https://github.com/shopware/meteor/commit/5d5a868d424577b9622a0c77a79d51f9133d4b15) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Fix `mt-collapsible-content` playing its open animation again when a hidden parent, such as a closed drawer, shows it. It now only animates when it opens or closes while it is visible
+
+- [#1540](https://github.com/shopware/meteor/pull/1540) [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2) Thanks [@fabianhueske](https://github.com/fabianhueske)! - `mt-select` and `mt-tooltip` now call `preventDefault()` on the Escape `keydown` event when Escape closes their result list or tooltip. Your own Escape handlers can check `event.defaultPrevented` to leave that press alone, so one press doesn't also close a surrounding dialog.
+
+- [#1540](https://github.com/shopware/meteor/pull/1540) [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Fix the unit dropdown of `mt-unit-field` opening behind modals. When Escape closes the dropdown, it now calls `preventDefault()` on the `keydown` event before other listeners see it, so a surrounding dialog can leave that press alone.
+
+- [#1541](https://github.com/shopware/meteor/pull/1541) [`e246edd`](https://github.com/shopware/meteor/commit/e246edde2698e7ea95ac725702fbc6db6dab121a) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Update `reka-ui` from `^2.6.0` to `^2.10.5`. The components built on it now use this version: `MtDropdownMenuRoot`, `MtDropdownMenuPortal`, `MtDropdownMenuTrigger`, `MtDropdownMenuSub`, `MtActionMenu`, the collapsed items menu of `MtBreadcrumb` and `MtCollapsible`.
+
 ## 5.12.0
 
 ### Minor Changes

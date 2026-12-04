@@ -1,5 +1,12 @@
 # meteor-docs
 
+## 0.0.17
+
+### Patch Changes
+
+- Updated dependencies [[`3ab509b`](https://github.com/shopware/meteor/commit/3ab509bf36f4bb597487158b2952e39699130f21), [`5d5a868`](https://github.com/shopware/meteor/commit/5d5a868d424577b9622a0c77a79d51f9133d4b15), [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2), [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2), [`e246edd`](https://github.com/shopware/meteor/commit/e246edde2698e7ea95ac725702fbc6db6dab121a)]:
+  - @shopware-ag/meteor-component-library@5.12.1
+
 ## 0.0.16
 
 ### Patch Changes
