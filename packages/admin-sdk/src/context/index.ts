@@ -1,6 +1,7 @@
 import { createSender, createSubscriber, startThemeSync } from '../channel';
 import getCompareIsShopwareVersion from './compare-version';
 import createACLHelper from './acl';
+import createAclTokenGetter from './acl-token';
 import type { privileges } from '../_internals/privileges';
 
 export const getLanguage = createSender('contextLanguage', {});
@@ -17,6 +18,7 @@ export const getAppInformation = createSender('contextAppInformation', {});
 export const can = createACLHelper(getAppInformation);
 export const getModuleInformation = createSender('contextModuleInformation', {});
 export const getShopId = createSender('contextShopId', {});
+export const getAclToken = createAclTokenGetter(createSender('contextAclToken', {}));
 export const getTheme = createSender('contextTheme', {});
 export const subscribeTheme = createSubscriber('contextTheme');
 
@@ -143,6 +145,18 @@ export type contextModuleInformation = {
 
 export type contextShopId = {
   responseType: string|null,
+}
+
+/**
+ * Get a signed, short-lived ACL token for the calling app. The app backend
+ * can verify it locally with the shop secret, the secret the app backend
+ * returned during registration
+ */
+export type contextAclToken = {
+  responseType: {
+    token: string,
+    expiresAt: string,
+  },
 }
 
 /**
