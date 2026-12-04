@@ -42,7 +42,7 @@
           variant="secondary"
           class="mt-select-selection-list__load-more-button"
           @click.stop="onClickInvisibleCount"
-          tabindex="0"
+          tabindex="-1"
         >
           +{{ invisibleCount }}
         </mt-button>
