@@ -3,7 +3,7 @@
     <div v-if="!detached" ref="floatingUiTrigger" class="mt-floating-ui__trigger">
       <slot name="trigger" />
     </div>
-    <Teleport :defer="deferTeleport" :to="teleportTarget ?? 'body'">
+    <Teleport to="body">
       <div
         v-if="isOpened"
         ref="floatingUiContent"
@@ -79,11 +79,6 @@ export type MtFloatingUiProps = {
    * Use with `anchorElement`.
    */
   detached?: boolean;
-  /**
-   * CSS selector or DOM element target for the floating content. Defaults to `body`.
-   * Use a container target when the floating content must stay inside a focus boundary.
-   */
-  teleportTarget?: string | HTMLElement;
 };
 
 const props = defineProps<MtFloatingUiProps>();
@@ -104,15 +99,6 @@ let cleanup: () => void;
 useModalFocusTrapContainer(floatingUiContent);
 
 const originalParentContainer = floatingUiContent.value?.parentElement;
-
-// A selector target may be rendered in the same pass as this component (e.g.
-// the `.mt-modal` it is placed in), so it can only be resolved after that
-// render. Other targets keep mounting synchronously: before Vue 3.5.32 a
-// deferred Teleport throws when it is unmounted before its deferred mount ran
-// (removed in the same flush, or inside a Suspense that is still pending).
-// Not reactive on purpose: `defer` only matters on mount, and early Vue 3.5
-// releases recurse endlessly when it is switched on after mounting.
-const deferTeleport = typeof props.teleportTarget === "string";
 
 const contentStyles = computed(() => {
   const styles: Record<string, string> = {};
@@ -151,12 +137,8 @@ const createFloatingUi = () => {
 
       const constrain = props.constrainToViewport;
       const viewportPadding = Math.max(0, props.viewportPadding ?? 16);
-      // The content is teleported, so constrain its position and size to the
-      // viewport instead of the reference's scroll containers. `boundary` keeps
-      // its default, the clipping ancestors of the content itself: there are
-      // none below `body`, but a teleport target that clips its fixed
-      // descendants (a transformed element with hidden overflow, for example)
-      // narrows the boundary to the area it leaves visible.
+      // The content is teleported to `body`, so constrain its position and size
+      // to the viewport instead of the reference's scroll containers.
       const viewportBoundaryOptions = {
         rootBoundary: "viewport" as const,
         padding: viewportPadding,
@@ -175,9 +157,8 @@ const createFloatingUi = () => {
           ...(constrain ? [shift(viewportBoundaryOptions)] : []),
           ...(consumerMiddleware ?? []),
           size({
-            // The content is teleported, so use the viewport (narrowed by a
-            // clipping teleport target) instead of the reference's scroll
-            // containers to determine the available size.
+            // The content is teleported, so use the viewport instead of the
+            // reference's scroll containers to determine the available size.
             ...(constrain ? viewportBoundaryOptions : {}),
             apply({ rects, availableWidth, availableHeight, elements }) {
               referenceElementWidth.value = rects.reference.width ?? 0;
@@ -258,44 +239,12 @@ const createFloatingUi = () => {
       ...props.autoUpdateOptions,
     },
   );
-
-  document.addEventListener("transitionend", onAncestorTransitionEnd, true);
 };
 
 const removeFloatingUi = () => {
   // cleanup the floating ui listener
   if (cleanup) {
     cleanup();
-  }
-
-  document.removeEventListener("transitionend", onAncestorTransitionEnd, true);
-};
-
-const transformProperties = ["transform", "translate", "scale", "rotate"];
-
-// While an ancestor transitions a transform (e.g. `.mt-modal` scaling in), the
-// reference is displaced and that ancestor is the containing block of the fixed
-// content. Both end with the transition, without anything `autoUpdate` observes,
-// so position the content again once such a transition has finished.
-const onAncestorTransitionEnd = (event: Event) => {
-  const { target } = event;
-  const content = floatingUiContent.value;
-  const referenceEl = props.anchorElement ?? floatingUiTrigger.value;
-
-  if (
-    !(target instanceof Element) ||
-    !content ||
-    !transformProperties.includes((event as TransitionEvent).propertyName)
-  ) {
-    return;
-  }
-
-  const isAncestorOf = (element: Element | null) =>
-    !!element && target !== element && target.contains(element);
-
-  if (isAncestorOf(content) || isAncestorOf(referenceEl)) {
-    removeFloatingUi();
-    createFloatingUi();
   }
 };
 

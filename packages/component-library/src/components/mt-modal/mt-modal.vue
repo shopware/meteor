@@ -279,18 +279,11 @@ onUnmounted(() => {
 .mt-modal {
   /* the dialog itself receives the initial focus; don't render a ring around it */
   outline: none;
+  height: auto;
   position: fixed;
-
-  /*
-   * Centered with auto margins instead of `translate`: a transform would make
-   * the modal the containing block of `position: fixed` descendants, so its
-   * `overflow: hidden` would clip floating content that is teleported into it.
-   * (It still does while the enter and leave transitions scale it.)
-   * `fit-content` keeps the height from stretching between the insets.
-   */
-  inset: 0;
-  margin: auto;
-  height: fit-content;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
   z-index: 1000;
   background-color: var(--color-elevation-surface-raised);
   border-radius: var(--border-radius-card);
