@@ -59,9 +59,9 @@ export type MtFloatingUiProps = {
    */
   matchReferenceWidth?: boolean;
   /**
-   * Keep the floating content within the viewport, hide it when the reference
-   * is fully clipped, and make the root element of the default slot scroll
-   * when the content is larger than the available space. Defaults to false.
+   * Keep the floating content within the viewport and make the root element
+   * of the default slot scroll when the content is larger than the available
+   * space. Defaults to false.
    */
   constrainToViewport?: boolean;
   /**
@@ -157,8 +157,6 @@ const createFloatingUi = () => {
           ...(constrain ? [shift(viewportBoundaryOptions)] : []),
           ...(consumerMiddleware ?? []),
           size({
-            // The content is teleported, so use the viewport instead of the
-            // reference's scroll containers to determine the available size.
             ...(constrain ? viewportBoundaryOptions : {}),
             apply({ rects, availableWidth, availableHeight, elements }) {
               referenceElementWidth.value = rects.reference.width ?? 0;
