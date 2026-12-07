@@ -49,7 +49,7 @@ page.toggle("end");
 | Member | Type | Description |
 | --- | --- | --- |
 | `isMobile` | `Readonly<Ref<boolean>>` | Whether the page uses the mobile layout, in which the panels are drawers. |
-| `isOpen` | `(panel: MtPagePanel) => boolean` | Whether the panel is open: shown in the desktop layout, or open as a drawer in the mobile layout. |
+| `isOpen` | `(panel: MtPagePanel) => boolean` | Whether the panel is open: shown in the desktop layout, or open as a drawer in the mobile layout. A panel whose slot is empty is never open. |
 | `open` | `(panel: MtPagePanel) => void` | Shows the panel, or opens its drawer in the mobile layout. |
 | `close` | `(panel: MtPagePanel) => void` | Hides the panel, or closes its drawer in the mobile layout. |
 | `toggle` | `(panel: MtPagePanel) => void` | Opens the panel when it is closed, and closes it when it is open. |
