@@ -22,6 +22,7 @@
 <script setup lang="ts">
 import { computed, provide, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { isRightToLeft } from "@/utils/dom";
 import MtNavSection from "./_internal/mt-nav-section.vue";
 import {
   NAV_CONTEXT,
@@ -255,13 +256,18 @@ function onNavigationKeydown(event: KeyboardEvent) {
     return;
   }
 
-  moveLinkFocus(
-    navBodyElement.value,
-    event,
-    props.orientation === "horizontal"
-      ? { next: "ArrowRight", previous: "ArrowLeft" }
-      : { next: "ArrowDown", previous: "ArrowUp" },
-  );
+  moveLinkFocus(navBodyElement.value, event, arrowKeys(navBodyElement.value));
+}
+
+function arrowKeys(body: HTMLElement) {
+  // The keys that follow the items: down the list, or along the bar, which a right-to-left layout mirrors
+  if (props.orientation !== "horizontal") {
+    return { next: "ArrowDown", previous: "ArrowUp" };
+  }
+
+  return isRightToLeft(body)
+    ? { next: "ArrowLeft", previous: "ArrowRight" }
+    : { next: "ArrowRight", previous: "ArrowLeft" };
 }
 </script>
 

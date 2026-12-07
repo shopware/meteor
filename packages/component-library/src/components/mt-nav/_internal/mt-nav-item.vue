@@ -137,7 +137,7 @@ if (isLeafDepth && hasNestedItems(props.item)) {
   );
 }
 
-if (hasNestedItems(props.item) && (props.item.to || props.item.href)) {
+if (!isLeafDepth && hasNestedItems(props.item) && (props.item.to || props.item.href)) {
   warn(
     "mt-nav",
     `The navigation item "${props.item.label}" has both a link and nested items. ` +

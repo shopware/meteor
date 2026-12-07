@@ -200,11 +200,18 @@ const props = withDefaults(
      * part of it.
      */
     loadingBar?: boolean;
+    /**
+     * Applies the theme that the user chose, or the one of the operating system, to the document,
+     * as `useTheme()` does. `false` leaves the theme to the app, for example to call `useTheme()`
+     * with its own options. Read once, when the shell is set up.
+     */
+    applyTheme?: boolean;
   }>(),
   {
     future: undefined,
     breakpoint: 1280,
     loadingBar: false,
+    applyTheme: true,
   },
 );
 
@@ -343,7 +350,7 @@ function triggerOf(panel: MtAppPanel) {
   void panelSlotChanges.value;
   const { label, icon } = panelSettings(panel);
 
-  return { label, icon, controls: panelIds[panel] };
+  return { label, icon, controls: hasSlot(panel) ? panelIds[panel] : undefined };
 }
 
 /** Whether the panel has a trigger: it is available, and it is a drawer or closable. */
@@ -547,7 +554,7 @@ provide(appContextKey, {
   isResizing,
 });
 
-useTheme();
+if (props.applyTheme) useTheme();
 
 provideFutureFlags(() => ({ all: true, ...props.future }));
 

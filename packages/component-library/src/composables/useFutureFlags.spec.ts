@@ -161,15 +161,19 @@ describe("useFutureFlags", () => {
       expect(screen.getByText("card width removed")).toBeInTheDocument();
     });
 
-    it("keeps providing a static object for a plain input", () => {
-      // ACT
-      render(MtThemeProvider, {
+    it("updates consumers when the future prop of MtThemeProvider changes", async () => {
+      // ARRANGE
+      const { rerender } = render(MtThemeProvider, {
         props: { future: { removeCardWidth: true } },
         slots: { default: () => h(ReactiveConsumer) },
       });
+      expect(screen.getByText("card width removed")).toBeInTheDocument();
+
+      // ACT
+      await rerender({ future: { removeCardWidth: false } });
 
       // ASSERT
-      expect(screen.getByText("card width removed")).toBeInTheDocument();
+      expect(screen.getByText("card width kept")).toBeInTheDocument();
     });
   });
 });

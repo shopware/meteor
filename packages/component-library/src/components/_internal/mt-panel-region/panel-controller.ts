@@ -78,9 +78,11 @@ export function createPanelState<Place extends PanelPlace>({
     layoutOpen.delete(place);
   }
 
-  /** Whether the panel is open in the current layout. */
+  /** Whether the panel is open in the current layout. A place without content is never open. */
   function isOpen(place: Place) {
-    return isDrawer.value ? drawer.value === place : isInlineOpen(place);
+    const opened = isDrawer.value ? drawer.value === place : isInlineOpen(place);
+
+    return opened && hasContent(place);
   }
 
   function open(place: Place) {

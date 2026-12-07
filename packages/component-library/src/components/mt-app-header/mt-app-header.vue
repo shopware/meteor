@@ -14,7 +14,7 @@
         :label="t('navigation')"
         icon="regular-bars"
         :expanded="isDrawerOpen"
-        :controls="drawerId"
+        :controls="isDrawerMounted ? drawerId : undefined"
         @click="isDrawerOpen = !isDrawerOpen"
       />
 
@@ -25,9 +25,19 @@
         side="start"
         :title="t('navigation')"
       >
-        <mt-app-sidebar :sections="sections" :is-active="isActive">
+        <mt-app-sidebar
+          :sections="sections"
+          :is-active="isActive"
+          :link-component="linkComponent"
+          :label="label"
+          @navigate="onDrawerNavigate"
+        >
           <template #start>
             <slot name="start" :is-mobile="isMobile" />
+          </template>
+
+          <template v-if="$slots.suffix" #suffix="slotProps">
+            <slot name="suffix" v-bind="slotProps" />
           </template>
 
           <template #end>
@@ -43,7 +53,18 @@
       </div>
 
       <mt-scroll-area orientation="horizontal" class="mt-app-header__nav">
-        <mt-nav orientation="horizontal" :sections="sections" :is-active="isActive" />
+        <mt-nav
+          orientation="horizontal"
+          :sections="sections"
+          :is-active="isActive"
+          :link-component="linkComponent"
+          :label="label"
+          @navigate="emit('navigate', $event)"
+        >
+          <template v-if="$slots.suffix" #suffix="slotProps">
+            <slot name="suffix" v-bind="slotProps" />
+          </template>
+        </mt-nav>
       </mt-scroll-area>
     </template>
 
@@ -74,7 +95,12 @@ import { computed, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import MtAppSidebar from "@/components/mt-app-sidebar/mt-app-sidebar.vue";
-import MtNav, { type NavActiveMatcher, type NavSection } from "@/components/mt-nav/mt-nav.vue";
+import MtNav, {
+  type NavActiveMatcher,
+  type NavItem,
+  type NavLinkComponent,
+  type NavSection,
+} from "@/components/mt-nav/mt-nav.vue";
 import MtScrollArea from "@/components/mt-scroll-area/mt-scroll-area.vue";
 import MtDrawer from "@/components/_internal/mt-drawer/mt-drawer.vue";
 import MtPanelTriggerButton from "@/components/_internal/mt-panel-region/mt-panel-trigger-button.vue";
@@ -101,6 +127,13 @@ const props = withDefaults(
      */
     isActive?: NavActiveMatcher;
     /**
+     * Component rendering the navigation links, as for `mt-nav`. Receives the target of an item as
+     * `to`. Defaults to `router-link`.
+     */
+    linkComponent?: NavLinkComponent;
+    /** Accessible name of the navigation, as for `mt-nav`. Defaults to the translated "Main". */
+    label?: string;
+    /**
      * The header width in pixels below which the start, the navigation and the end move into a
      * drawer. `0` keeps them in the header.
      */
@@ -108,9 +141,18 @@ const props = withDefaults(
   }>(),
   {
     isActive: undefined,
+    linkComponent: undefined,
+    label: undefined,
     breakpoint: 1024,
   },
 );
+
+const emit = defineEmits<{
+  /**
+   * Emitted when an item with a `to` or `href` is clicked. Items that only toggle nested items do not emit it.
+   */
+  (e: "navigate", item: NavItem): void;
+}>();
 
 interface AppHeaderSlotProps {
   /** Whether the header uses the mobile layout, in which the navigation is in a drawer. */
@@ -125,6 +167,8 @@ defineSlots<{
    * header in the mobile layout.
    */
   actions?(props: AppHeaderSlotProps): unknown;
+  /** Rendered after the label of every item of the navigation, e.g. for a badge or counter. */
+  suffix?(props: { item: NavItem }): unknown;
   /** The end of the header, for example `mt-user-menu`. Moves into the drawer in the mobile layout. */
   end?(props: AppHeaderSlotProps): unknown;
 }>();
@@ -154,9 +198,17 @@ const isMobile = computed(
   () => headerWidth.value !== null && props.breakpoint > 0 && headerWidth.value < props.breakpoint,
 );
 
+// A hidden header has no width. It keeps the last one, so it doesn't switch layouts unseen.
 useResizeObserver(rootElement, ([entry]) => {
-  if (entry) headerWidth.value = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+  const width = entry?.borderBoxSize?.[0]?.inlineSize ?? entry?.contentRect.width;
+
+  if (width) headerWidth.value = width;
 });
+
+function onDrawerNavigate(item: NavItem) {
+  isDrawerOpen.value = false;
+  emit("navigate", item);
+}
 
 watch(isDrawerOpen, (open) => {
   if (open) isDrawerMounted.value = true;

@@ -407,8 +407,9 @@ function scheduleHeaderBorderUpdate() {
   headerBorderFrame ||= requestAnimationFrame(updateHeaderBorder);
 }
 
+// A hidden page has no width. It keeps the last one, so it doesn't switch layouts unseen.
 useResizeObserver(rootElement, ([entry]) => {
-  if (entry) pageWidth.value = entry.contentRect.width;
+  if (entry?.contentRect.width) pageWidth.value = entry.contentRect.width;
 });
 
 // The padding changes with the page width and with `inset`, which both resize the scroll area.

@@ -10,6 +10,11 @@ export function copyToClipboard(stringToCopy: string): void {
   document.body.removeChild(tempTextArea);
 }
 
+/** Whether the element is in a right-to-left layout. */
+export function isRightToLeft(element: Element): boolean {
+  return getComputedStyle(element).direction === "rtl";
+}
+
 export default {
   copyToClipboard,
 };

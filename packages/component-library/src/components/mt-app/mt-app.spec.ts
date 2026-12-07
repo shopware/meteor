@@ -25,7 +25,7 @@ import { useUnsavedChanges } from "./composables/useUnsavedChanges";
 import { useFutureFlags } from "../../composables/useFutureFlags";
 import { useSnackbar } from "../mt-snackbar/composables/use-snackbar";
 import { NavigationFailureType } from "vue-router";
-import { createLocalStorageMock, routerPlugin, stubMatchMedia } from "./__tests__/shell-test-utils";
+import { createLocalStorageMock, routerPlugin, stubMatchMedia } from "./__tests__/app-test-utils";
 
 const allSlots = {
   header: "<span>Header content</span>",
@@ -483,6 +483,20 @@ describe("mt-app", () => {
       // ASSERT
       expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
       expect(triggers[1]).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("shows a placed trigger of a panel without content as closed", async () => {
+      // ACT
+      await renderApp({
+        slots: {
+          default: () => [h("p", "Main content"), h(MtAppPanelTrigger, { panel: "sidebar" })],
+        },
+      });
+
+      // ASSERT
+      const trigger = screen.getByRole("button", { name: sidebarTriggerName });
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+      expect(trigger).not.toHaveAttribute("aria-controls");
     });
 
     it("leaves a panel's trigger to a placed trigger, for each panel on its own", async () => {
@@ -1232,6 +1246,17 @@ describe("mt-app", () => {
 
       // ASSERT
       expect(document.documentElement.dataset.theme).toBe("dark");
+    });
+
+    it("leaves the theme to the app with apply-theme set to false", async () => {
+      // ARRANGE
+      localStorage.setItem("mt-theme", "dark");
+
+      // ACT
+      await renderApp({ props: { applyTheme: false }, slots: { default: allSlots.default } });
+
+      // ASSERT
+      expect(document.documentElement.dataset.theme).toBeUndefined();
     });
   });
 

@@ -10,7 +10,7 @@ import {
   routerPlugin,
   stubMatchMedia,
   stubResizeObserver,
-} from "../mt-app/__tests__/shell-test-utils";
+} from "../mt-app/__tests__/app-test-utils";
 import type { BreadcrumbItem } from "../mt-breadcrumb/mt-breadcrumb.vue";
 
 const RouterLinkStub = defineComponent({
@@ -254,6 +254,20 @@ describe("mt-page", () => {
 
       // ASSERT
       expect(trigger).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("keeps its layout while it is hidden", async () => {
+      // ARRANGE
+      const observer = stubResizeObserver(1200);
+      const { container } = renderPage();
+      await nextTick();
+
+      // ACT: a hidden page has a width of 0
+      observer.resize(0);
+      await nextTick();
+
+      // ASSERT
+      expect(container.querySelector(".mt-page")).toHaveAttribute("data-layout", "desktop");
     });
   });
 

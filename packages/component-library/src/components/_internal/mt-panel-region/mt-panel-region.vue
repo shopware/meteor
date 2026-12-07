@@ -213,6 +213,7 @@ provide(panelContextKey, {
   },
   setResizing: (resizing) => props.controller.setResizing(resizing),
   isOpen: () => props.controller.isOpen(props.place),
+  close: () => props.controller.close(props.place),
   slideOut,
   release,
 });
