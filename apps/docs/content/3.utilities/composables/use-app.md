@@ -26,7 +26,7 @@ app.toggle("navigation");
 | Member | Type | Description |
 | --- | --- | --- |
 | `isMobile` | `Readonly<Ref<boolean>>` | Whether the shell uses the mobile layout, in which the panels are drawers. |
-| `isOpen` | `(panel: MtAppPanel) => boolean` | Whether the panel is open: shown in the desktop layout, or open as a drawer in the mobile layout. A view can still hide an open panel with [**useAppRegions**](/utilities/composables/use-app-regions). |
+| `isOpen` | `(panel: MtAppPanel) => boolean` | Whether the panel is open: shown in the desktop layout, or open as a drawer in the mobile layout. A panel whose slot is empty is never open. A view can still hide an open panel with [**useAppRegions**](/utilities/composables/use-app-regions). |
 | `open` | `(panel: MtAppPanel) => void` | Shows the panel, or opens its drawer in the mobile layout. |
 | `close` | `(panel: MtAppPanel) => void` | Hides the panel, or closes its drawer in the mobile layout. |
 | `toggle` | `(panel: MtAppPanel) => void` | Opens the panel when it is closed, and closes it when it is open. |

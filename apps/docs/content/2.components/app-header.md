@@ -18,7 +18,7 @@ description: The main navigation of an application in its header, which moves in
 import { MtAppHeader } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the navigation as `sections` with their `items`, the same way as for [**Nav**](/components/nav). Mark the current page with `active` on its item, or pass `is-active` to compare the items with the current route, so the sections can stay static. The `start` slot suits a [**Brand**](/components/brand), the `actions` slot buttons such as the notifications, and the `end` slot a [**User Menu**](/components/user-menu).
+Pass the navigation as `sections` with their `items`, the same way as for [**Nav**](/components/nav). Mark the current page with `active` on its item, or pass `is-active` to compare the items with the current route, so the sections can stay static. `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Nav**. The `start` slot suits a [**Brand**](/components/brand), the `actions` slot buttons such as the notifications, and the `end` slot a [**User Menu**](/components/user-menu).
 
 When the header is narrower than `breakpoint` (1024px by default), it switches to the mobile layout: it shows a button at its start and the actions. The start, the navigation and the end move into a drawer that the button opens.
 
@@ -75,12 +75,12 @@ The actions stay in the header, but they also receive `isMobile`, for example to
 - In the `header` slot of [**App**](/components/app), **App Header** shows the triggers of the shell's navigation and sidebar instead of the pages: the navigation trigger at its very start and the sidebar trigger after the actions, also in the mobile layout. While a view hides the header, the pages show them again. A trigger that an [**App Panel Trigger**](/components/app#triggers-in-a-custom-header) shows is left out.
 - The drawer of the mobile layout opens from the start of the window and shows the start, the navigation and the end in the layout of [**App Sidebar**](/components/app-sidebar). Set `breakpoint` to `0` to keep everything in the header.
 - The breakpoint compares the width of the header, not the width of the window. Until the header is measured, for example in the server markup, it shows the navigation in the header.
-- The drawer closes with Escape, by clicking next to it, by swiping it out, and when the header gets wide enough again. With Vue Router installed, a navigation closes it too.
+- The drawer closes with Escape, by clicking next to it, by swiping it out, when an item that links to a page is clicked, and when the header gets wide enough again. With Vue Router installed, a navigation closes it too.
 
 ## Accessibility
 
 - **App Header** adds no landmark of its own, because it sits inside the header landmark of [**App**](/components/app).
-- The navigation is a navigation landmark, named "Main".
+- The navigation is a navigation landmark, named "Main" or by `label`.
 - The button of the drawer is named "Toggle Navigation" and tells whether the drawer is open.
 - The drawer is a dialog named "Navigation". While it is open, the rest of the page can't be reached, and closing it returns the focus to the button.
 

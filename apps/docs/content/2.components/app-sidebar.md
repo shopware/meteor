@@ -18,7 +18,7 @@ description: The main navigation of an application in a sidebar, with a fixed st
 import { MtAppSidebar } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the navigation as `sections` with their `items`, the same way as for [**Nav**](/components/nav). Mark the current page with `active` on its item, or pass `is-active` to compare the items with the current route, so the sections can stay static. The `start` slot suits a [**Brand**](/components/brand) and the `end` slot a [**User Menu**](/components/user-menu). The `actions` slot sits below the start, for example for a button that opens the notifications.
+Pass the navigation as `sections` with their `items`, the same way as for [**Nav**](/components/nav). Mark the current page with `active` on its item, or pass `is-active` to compare the items with the current route, so the sections can stay static. `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Nav**. The `start` slot suits a [**Brand**](/components/brand) and the `end` slot a [**User Menu**](/components/user-menu). The `actions` slot sits below the start, for example for a button that opens the notifications.
 
 A **Brand** in the `start` slot is indented to line up with the icons of the navigation. Other content in the slots gets no inner spacing and decides its own.
 
@@ -45,7 +45,7 @@ A **Brand** in the `start` slot is indented to line up with the icons of the nav
 ## Accessibility
 
 - **App Sidebar** is an `<aside>`, which screen readers announce as a complementary landmark. It has no name by default. Give it an `aria-label` when the page has another `<aside>`, so screen reader users can tell them apart.
-- The navigation inside it is a navigation landmark, named "Main".
+- The navigation inside it is a navigation landmark, named "Main" or by `label`.
 
 ## Related components
 
