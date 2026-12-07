@@ -133,7 +133,7 @@ const bodyClasses = computed(() => ({
   width: 100%;
 }
 
-.mt-banner__title {
+.mt-banner .mt-banner__title {
   line-height: var(--font-line-height-2xs);
   margin-block-end: 0;
 }

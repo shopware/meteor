@@ -1,4 +1,4 @@
-name: Update icons
+name: Sync icons from Figma
 
 # Manual trigger
 on: workflow_dispatch
@@ -8,8 +8,8 @@ env:
   FIGMA_FILE: ${{ secrets.ICON_KIT__FIGMA_FILE }}
 
 jobs:
-  update:
-    name: Update icons
+  sync:
+    name: Sync icons
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: pnpm i --frozen-lockfile --prefer-offline
 
-      - name: Update icons
+      - name: Sync icons from Figma
         run: pnpm --filter @shopware-ag/meteor-icon-kit run start
 
       - name: Generate changeset
@@ -34,9 +34,9 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
         with:
-          commit-message: Update icons
-          branch: update-icons
+          commit-message: "chore(icon-kit): sync icons from Figma"
+          branch: sync-icons
           delete-branch: true
           branch-suffix: timestamp
-          title: Update icons
+          title: "chore(icon-kit): sync icons from Figma"
           assignees: ${{ github.actor }}
