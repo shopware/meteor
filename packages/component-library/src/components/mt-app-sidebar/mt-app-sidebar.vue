@@ -9,7 +9,17 @@
     </div>
 
     <mt-scroll-area class="mt-app-sidebar__body" :fade-size="48">
-      <mt-nav :sections="sections" :is-active="isActive" />
+      <mt-nav
+        :sections="sections"
+        :is-active="isActive"
+        :link-component="linkComponent"
+        :label="label"
+        @navigate="onNavigate"
+      >
+        <template v-if="$slots.suffix" #suffix="slotProps">
+          <slot name="suffix" v-bind="slotProps" />
+        </template>
+      </mt-nav>
     </mt-scroll-area>
 
     <footer v-if="hasSlotContent($slots.end)" class="mt-app-sidebar__end">
@@ -19,7 +29,14 @@
 </template>
 
 <script setup lang="ts">
-import MtNav, { type NavActiveMatcher, type NavSection } from "@/components/mt-nav/mt-nav.vue";
+import { inject } from "vue";
+import MtNav, {
+  type NavActiveMatcher,
+  type NavItem,
+  type NavLinkComponent,
+  type NavSection,
+} from "@/components/mt-nav/mt-nav.vue";
+import { panelContextKey } from "@/components/mt-panel/panel-settings";
 import MtScrollArea from "@/components/mt-scroll-area/mt-scroll-area.vue";
 import { hasSlotContent } from "@/utils/slot";
 
@@ -37,6 +54,20 @@ defineProps<{
    * route. Lets the sections stay static instead of setting `active` on every route change.
    */
   isActive?: NavActiveMatcher;
+  /**
+   * Component rendering the navigation links, as for `mt-nav`. Receives the target of an item as
+   * `to`. Defaults to `router-link`.
+   */
+  linkComponent?: NavLinkComponent;
+  /** Accessible name of the navigation, as for `mt-nav`. Defaults to the translated "Main". */
+  label?: string;
+}>();
+
+const emit = defineEmits<{
+  /**
+   * Emitted when an item with a `to` or `href` is clicked. Items that only toggle nested items do not emit it.
+   */
+  (e: "navigate", item: NavItem): void;
 }>();
 
 defineSlots<{
@@ -44,9 +75,20 @@ defineSlots<{
   start?(): unknown;
   /** Buttons below the start, for example to open the notifications. */
   actions?(): unknown;
+  /** Rendered after the label of every item, e.g. for a badge or counter. */
+  suffix?(props: { item: NavItem }): unknown;
   /** A fixed area at the bottom, for example `mt-user-menu`. */
   end?(): unknown;
 }>();
+
+const panel = inject(panelContextKey, null);
+
+function onNavigate(item: NavItem) {
+  // A drawer closes with the choice of a page, also in an app without Vue Router.
+  if (panel?.isDrawer.value) panel.close();
+
+  emit("navigate", item);
+}
 </script>
 
 <style scoped>

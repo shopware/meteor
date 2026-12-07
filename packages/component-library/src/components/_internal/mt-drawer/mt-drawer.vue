@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { DrawerContent, DrawerPortal, DrawerRoot, DrawerTitle } from "reka-ui";
+import { isRightToLeft } from "@/utils/dom";
 import { OVERLAY_ATTRIBUTE, useModalLayer } from "./composables/useModalLayer";
 
 /**
@@ -123,7 +124,7 @@ watch(
       return;
     }
 
-    isRtl.value = getComputedStyle(document.body).direction === "rtl";
+    isRtl.value = isRightToLeft(document.body);
     resetSwipe();
 
     // `v-show` reveals the panel only after the post-flush watchers, and focusing an element that

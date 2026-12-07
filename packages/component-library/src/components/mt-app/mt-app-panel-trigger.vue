@@ -43,7 +43,7 @@ const panelContext = inject(panelContextKey, null);
 const button = useTemplateRef<{ $el: HTMLElement }>("button");
 
 const trigger = computed<AppPanelTrigger>(
-  () => app?.triggerOf(props.panel) ?? { label: "", icon: "", controls: "" },
+  () => app?.triggerOf(props.panel) ?? { label: "", icon: "" },
 );
 
 // A view that leaves with a transition keeps the trigger until the transition ends, so the shell's

@@ -49,6 +49,8 @@ export interface PanelContext {
   setResizing(resizing: boolean): void;
   /** Whether the panel is open in the current layout. */
   isOpen(): boolean;
+  /** Closes the panel in the current layout. */
+  close(): void;
   /** Pushes the panel out over its outer edge by `offset` pixels during a drag, without animation. */
   slideOut(offset: number): void;
   /** Ends a drag that pushed the panel out: closes it from where it is, or slides it back. */

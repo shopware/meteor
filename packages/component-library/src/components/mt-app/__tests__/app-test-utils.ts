@@ -68,18 +68,27 @@ export function routerPlugin(router: unknown) {
   };
 }
 
-/** Stubs a `ResizeObserver` that reports the width once for every observed element. */
+/**
+ * Stubs a `ResizeObserver` that reports the width once for every observed element. The returned
+ * `resize` reports another width to all of them.
+ */
 export function stubResizeObserver(width: number) {
+  const observations: ((width: number) => void)[] = [];
+
   vi.stubGlobal(
     "ResizeObserver",
     class {
       constructor(private callback: ResizeObserverCallback) {}
 
       observe(target: Element) {
-        this.callback(
-          [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
-          this as unknown as ResizeObserver,
-        );
+        const report = (width: number) =>
+          this.callback(
+            [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+          );
+
+        observations.push(report);
+        report(width);
       }
 
       unobserve() {}
@@ -87,6 +96,12 @@ export function stubResizeObserver(width: number) {
       disconnect() {}
     },
   );
+
+  return {
+    resize(next: number) {
+      observations.forEach((report) => report(next));
+    },
+  };
 }
 
 /** jsdom has no pointer events, so they are mouse events with a pointer id. */

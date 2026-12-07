@@ -7,7 +7,7 @@ import {
   flushPromises,
   stubMatchMedia,
   stubPointerEvents,
-} from "../mt-app/__tests__/shell-test-utils";
+} from "../mt-app/__tests__/app-test-utils";
 
 async function renderSidebar(panel: string, data: Record<string, unknown> = {}) {
   const result = render({
@@ -252,6 +252,31 @@ describe("mt-panel", () => {
 
       // ASSERT
       expect(onUpdate).toHaveBeenCalledWith(340);
+    });
+
+    it("mirrors the arrow keys and the drag in a right-to-left layout", async () => {
+      // ARRANGE: the sidebar is on the left now, with its handle on its right edge
+      await renderSidebar(
+        `<mt-panel resizable :width="300" :max-width="800"><p>Tools</p></mt-panel>`,
+      );
+      panelElement().style.direction = "rtl";
+      vi.spyOn(panelElement(), "getBoundingClientRect").mockReturnValue({
+        width: 310,
+      } as DOMRect);
+      const handle = screen.getByRole("separator");
+
+      // ACT
+      await fireEvent.keyDown(handle, { key: "ArrowRight" });
+
+      // ASSERT
+      expect(panelWidth()).toBe("310px");
+
+      // ACT
+      await fireEvent.pointerDown(handle, { button: 0, clientX: 500 });
+      await fireEvent.pointerMove(handle, { buttons: 1, clientX: 540 });
+
+      // ASSERT
+      expect(panelWidth()).toBe("350px");
     });
 
     it("keeps the width after a click on the handle", async () => {

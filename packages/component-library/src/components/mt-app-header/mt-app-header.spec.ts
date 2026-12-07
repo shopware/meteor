@@ -1,13 +1,19 @@
-import { h, nextTick } from "vue";
+import { defineComponent, h, nextTick } from "vue";
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import MtAppHeader from "./mt-app-header.vue";
 import MtApp from "../mt-app/mt-app.vue";
 import MtPage from "../mt-page/mt-page.vue";
 import MtPanel from "../mt-panel/mt-panel.vue";
-import { stubResizeObserver } from "../mt-app/__tests__/shell-test-utils";
+import { stubResizeObserver } from "../mt-app/__tests__/app-test-utils";
 
 const sections = [{ items: [{ label: "Dashboard", href: "#" }] }];
+
+// Stands in for a link component other than `router-link`.
+const LinkStub = defineComponent({
+  props: { to: { type: String, required: true } },
+  template: `<a :href="to"><slot /></a>`,
+});
 
 const slots = {
   start: `<template #start="{ isMobile }"><span>Brand {{ isMobile }}</span></template>`,
@@ -121,6 +127,61 @@ describe("mt-app-header", () => {
     expect(screen.getByRole("button", { name: "Notifications" }).nextElementSibling).toBe(
       screen.getByRole("button", { name: "Toggle Sidebar" }),
     );
+  });
+
+  it("keeps its layout while it is hidden", async () => {
+    // ARRANGE
+    const observer = stubResizeObserver(1200);
+    renderHeader();
+    await nextTick();
+
+    // ACT: a hidden header has a width of 0
+    observer.resize(0);
+    await nextTick();
+
+    // ASSERT
+    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass("mt-nav--horizontal");
+    expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
+  });
+
+  it("passes the link component, the label and the suffix on to the navigation", () => {
+    // ARRANGE
+    stubResizeObserver(1200);
+
+    // ACT
+    render(MtAppHeader, {
+      props: {
+        sections: [{ items: [{ label: "Orders", to: "/orders" }] }],
+        linkComponent: LinkStub,
+        label: "Shop",
+      },
+      slots: {
+        suffix: `<template #suffix="{ item }"><span>{{ item.label }} count</span></template>`,
+      },
+    });
+
+    // ASSERT
+    const navigation = screen.getByRole("navigation", { name: "Shop" });
+    expect(within(navigation).getByRole("link", { name: /Orders/ })).toHaveAttribute(
+      "href",
+      "/orders",
+    );
+    expect(within(navigation).getByText("Orders count")).toBeInTheDocument();
+  });
+
+  it("closes the drawer and emits navigate when an item is chosen", async () => {
+    // ARRANGE
+    stubResizeObserver(800);
+    const { emitted } = renderHeader();
+    const trigger = await screen.findByRole("button", { name: "Toggle Navigation" });
+    await userEvent.click(trigger);
+
+    // ACT
+    await userEvent.click(screen.getByRole("link", { name: "Dashboard" }));
+
+    // ASSERT
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(emitted().navigate).toEqual([[sections[0].items[0]]]);
   });
 
   it("keeps the navigation in a header wider than a custom breakpoint", async () => {

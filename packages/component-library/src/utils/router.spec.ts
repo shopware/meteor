@@ -1,7 +1,7 @@
 import { defineComponent, h, shallowRef } from "vue";
 import { render } from "@testing-library/vue";
 import { NavigationFailureType } from "vue-router";
-import { routerPlugin } from "@/components/mt-app/__tests__/shell-test-utils";
+import { routerPlugin } from "@/components/mt-app/__tests__/app-test-utils";
 import {
   useMatchedRouteMeta,
   useRouteChange,

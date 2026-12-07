@@ -152,6 +152,29 @@ describe("mt-nav", () => {
       expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('"Products"'));
     });
 
+    it("keeps the link of a row on the last level without warning that it is ignored", () => {
+      // @ts-expect-error An item either links to a page or holds nested items
+      const reviews: NavItem = {
+        label: "Reviews",
+        to: { name: "sw.review.index" },
+        active: true,
+        children: [{ label: "Too deep" }],
+      };
+
+      renderNav({
+        sections: [
+          {
+            items: [{ label: "Products", children: [{ label: "Overview", children: [reviews] }] }],
+          },
+        ],
+      });
+
+      expect(getRowLabel("Reviews").closest("a")).toHaveAttribute("href", "#sw.review.index");
+      expect(console.warn).not.toHaveBeenCalledWith(
+        expect.stringContaining('"Reviews" has both a link'),
+      );
+    });
+
     it("expands a branch when its row is clicked", async () => {
       renderNav();
 
@@ -536,6 +559,20 @@ describe("mt-nav", () => {
 
       expect(products).toHaveAttribute("aria-expanded", "true");
       expect(help).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("moves along the bar with the mirrored arrow keys in a right-to-left layout", async () => {
+      renderHorizontal();
+      document.querySelector<HTMLElement>(".mt-nav__body")!.style.direction = "rtl";
+
+      const dashboard = getLink("Dashboard");
+      dashboard.focus();
+
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(screen.getByRole("button", { name: "Products" })).toHaveFocus();
+
+      await userEvent.keyboard("{ArrowRight}");
+      expect(dashboard).toHaveFocus();
     });
 
     it("moves Tab through the open panel as if it followed its row", async () => {

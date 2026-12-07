@@ -60,6 +60,7 @@ import {
 } from "vue";
 import { useMounted, useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
+import { isRightToLeft } from "@/utils/dom";
 import { useRegistration } from "@/utils/registration";
 import {
   PANEL_SLIDE_DURATION,
@@ -185,6 +186,13 @@ const handleEdge = computed(() =>
   context?.place === "navigation" || context?.place === "start" ? "end" : "start",
 );
 
+/** Whether a wider panel moves the handle to the right, which a right-to-left layout mirrors. */
+function growsToTheRight() {
+  const isMirrored = root.value !== null && isRightToLeft(root.value);
+
+  return (handleEdge.value === "end") !== isMirrored;
+}
+
 const panelStyle = computed(() => {
   // A drawer takes the width the panel started with, not one the user resized it to on desktop.
   const shownWidth = isInDrawer.value
@@ -233,6 +241,7 @@ let dragStart: {
   pointerId: number;
   x: number;
   width: number;
+  growsToTheRight: boolean;
   userSelect: string;
   cursor: string;
 } | null = null;
@@ -253,6 +262,7 @@ function startDrag(event: PointerEvent) {
     pointerId: event.pointerId,
     x: event.clientX,
     width: root.value.getBoundingClientRect().width,
+    growsToTheRight: growsToTheRight(),
     userSelect: documentStyle.userSelect,
     cursor: documentStyle.cursor,
   };
@@ -268,7 +278,7 @@ function dragTo(x: number) {
   if (!dragStart) return;
 
   const distance = x - dragStart.x;
-  const next = dragStart.width + (handleEdge.value === "end" ? distance : -distance);
+  const next = dragStart.width + (dragStart.growsToTheRight ? distance : -distance);
   dragWidth.value = clamp(next);
 
   if (!canCloseByDrag.value) return;
@@ -340,8 +350,9 @@ function endDrag(closes: boolean) {
 
 function resizeWithKeyboard(event: KeyboardEvent) {
   const current = width.value ?? renderedWidth.value ?? smallestWidth.value;
-  const grow = handleEdge.value === "end" ? "ArrowRight" : "ArrowLeft";
-  const shrink = handleEdge.value === "end" ? "ArrowLeft" : "ArrowRight";
+  const growsRight = growsToTheRight();
+  const grow = growsRight ? "ArrowRight" : "ArrowLeft";
+  const shrink = growsRight ? "ArrowLeft" : "ArrowRight";
 
   let next: number;
 

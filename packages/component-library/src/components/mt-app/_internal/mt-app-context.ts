@@ -9,8 +9,8 @@ import type { UnsavedChangesSource } from "../composables/createAppUnsavedChange
 export interface AppPanelTrigger {
   label: string;
   icon: string;
-  /** The id of the panel, or of its drawer. */
-  controls: string;
+  /** The id of the panel, or of its drawer, while its slot is filled. */
+  controls?: string;
 }
 
 /** What `mt-app` shares with its parts and its composables. */

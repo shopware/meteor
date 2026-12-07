@@ -23,8 +23,8 @@ defineProps<{
   icon: string;
   /** Whether the panel is open. */
   expanded: boolean;
-  /** The id of the panel or of its drawer. */
-  controls: string;
+  /** The id of the panel or of its drawer, while it exists. */
+  controls?: string;
 }>();
 
 const { t } = useI18n({
