@@ -63,7 +63,7 @@ export type MtFloatingUiProps = {
   matchReferenceWidth?: boolean;
   /**
    * Flip and shift the floating content so it stays at least 16 pixels within
-   * the viewport, and measure the available space against the viewport. Sizing
+   * the viewport, and leave the same margin out of the available space. Sizing
    * and scrolling of the content stay with the consumer. Defaults to false.
    */
   constrainToViewport?: boolean;
@@ -138,12 +138,7 @@ const createFloatingUi = () => {
       }
 
       const constrain = props.constrainToViewport;
-      // The content is teleported to `body`, so measure its overflow
-      // against the viewport instead of the reference's scroll containers.
-      const viewportBoundaryOptions = {
-        rootBoundary: "viewport" as const,
-        padding: 16,
-      };
+      const viewportMargin = { padding: 16 };
       const arrowMiddleware =
         props.showArrow && floatingUiArrow.value ? [arrow({ element: floatingUiArrow.value })] : [];
 
@@ -154,11 +149,11 @@ const createFloatingUi = () => {
         middleware: [
           floatingUiOffset(props.offset ?? 6),
           ...(constrain ? [] : arrowMiddleware),
-          flip(constrain ? { crossAxis: false, ...viewportBoundaryOptions } : undefined),
-          ...(constrain ? [shift(viewportBoundaryOptions)] : []),
+          flip(constrain ? { crossAxis: false, ...viewportMargin } : undefined),
+          ...(constrain ? [shift(viewportMargin)] : []),
           ...(consumerMiddleware ?? []),
           size({
-            ...(constrain ? viewportBoundaryOptions : {}),
+            ...(constrain ? viewportMargin : {}),
             apply({ rects, availableWidth: width, availableHeight: height, elements }) {
               referenceElementWidth.value = rects.reference.width ?? 0;
               referenceElementHeight.value = rects.reference.height ?? 0;

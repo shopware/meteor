@@ -152,24 +152,22 @@ describe("mt-floating-ui positioning config", () => {
     wrapper.unmount();
   });
 
-  it("flips, shifts and sizes constrained content against the viewport", async () => {
+  it("keeps a 16 pixel viewport margin when flipping, shifting and sizing constrained content", async () => {
     const { wrapper, config } = await openAndGetConfig({ constrainToViewport: true });
 
     for (const name of ["flip", "shift", "size"]) {
-      expect(middlewareOptions(config, name)).toMatchObject({
-        rootBoundary: "viewport",
-        padding: 16,
-      });
+      expect(middlewareOptions(config, name)).toMatchObject({ padding: 16 });
     }
 
     wrapper.unmount();
   });
 
-  it("neither shifts nor measures against the viewport by default", async () => {
+  it("neither shifts nor keeps a viewport margin by default", async () => {
     const { wrapper, config } = await openAndGetConfig();
 
     expect(middlewareNames(config)).not.toContain("shift");
-    expect(middlewareOptions(config, "size")).not.toHaveProperty("rootBoundary");
+    expect(middlewareOptions(config, "flip")).not.toHaveProperty("padding");
+    expect(middlewareOptions(config, "size")).not.toHaveProperty("padding");
 
     wrapper.unmount();
   });
