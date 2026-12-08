@@ -48,7 +48,7 @@ const iconName = computed(() => variantIcons[props.variant] ?? variantIcons.neut
 .mt-inline-alert {
   display: flex;
   align-items: flex-start;
-  gap: var(--scale-size-6);
+  gap: var(--scale-size-8);
   font-family: var(--font-family-body);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
