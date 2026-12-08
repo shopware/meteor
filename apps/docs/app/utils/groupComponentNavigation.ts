@@ -45,6 +45,7 @@ const COMPONENT_SECTIONS: Record<string, string[]> = {
     "badge",
     "banner",
     "grant-permission-service-banner",
+    "inline-alert",
     "loader",
     "progress-bar",
     "promo-badge",

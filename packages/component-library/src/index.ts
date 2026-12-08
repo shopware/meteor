@@ -56,6 +56,7 @@ import {
 } from "./components/mt-snackbar/composables/use-snackbar";
 import MtPromoBadge from "./components/mt-promo-badge/mt-promo-badge.vue";
 import MtStatusDot from "./components/mt-status-dot/mt-status-dot.vue";
+import MtInlineAlert from "./components/mt-inline-alert/mt-inline-alert.vue";
 import MtPopover from "./components/mt-popover/mt-popover.vue";
 import MtPopoverItem from "./components/mt-popover-item/mt-popover-item.vue";
 import MtPopoverItemResult from "./components/mt-popover-item-result/mt-popover-item-result.vue";
@@ -153,6 +154,7 @@ export {
   MtSnackbar,
   MtPromoBadge,
   MtStatusDot,
+  MtInlineAlert,
   MtPopover,
   MtPopoverItem,
   MtPopoverItemResult,
