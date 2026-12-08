@@ -1,147 +1,96 @@
 <template>
-  <div
-    ref="chartContainer"
-    :class="`mt-chart mt-chart-${props.type}`"
-    :style="{ width: props.width, height: props.height }"
-  ></div>
+  <div ref="root" class="mt-chart">
+    <slot />
+  </div>
 </template>
 
 <script setup lang="ts">
-import type { ApexOptions } from "apexcharts";
-import { getDefaultOptions } from "./mt-chart-default-options";
-import { deepMergeObjects } from "@/utils/object";
-import { computed, defineProps, onMounted, ref, watch, onBeforeUnmount } from "vue";
-import { templateRef } from "@vueuse/core";
+import { nextTick, onMounted, useTemplateRef } from "vue";
 
-export type ChartOptions = ApexOptions;
+/**
+ * Gives the vue-charts (`vccs`) charts inside it the Meteor look: colors, series palette, fonts,
+ * tooltip and legend. The theme only applies inside the component.
+ */
+defineSlots<{
+  /** One or more vue-charts charts, for example a `BarChart` with its parts. */
+  default?(): unknown;
+}>();
 
-const props = withDefaults(
-  defineProps<{
-    series: any[];
-    options?: ChartOptions;
-    type?: ApexChart["type"];
-    width?: string | number;
-    height?: string | number;
-  }>(),
-  {
-    options: () => ({}),
-    type: () => "area",
-    width: () => "100%",
-    height: () => "300px",
-  },
-);
+const rootElement = useTemplateRef<HTMLElement>("root");
 
-const chartContainer = templateRef("chartContainer");
-const chart = ref<ApexCharts>();
+onMounted(async () => {
+  await nextTick();
 
-const init = async () => {
-  const ApexCharts = (await import("apexcharts")).default;
-  if (!chartContainer.value) {
-    throw new Error("Chart container is not defined");
-  }
-  if (!chartOptions.value) {
-    throw new Error("Chart options are not defined");
-  }
-  if (chart.value) {
-    chart.value.destroy();
-  }
-  chart.value = new ApexCharts(chartContainer.value, { ...chartOptions.value, series: [] });
-  chart.value.render();
-  chart.value.updateSeries(props.series);
-};
+  const root = rootElement.value;
+  // An empty chart is still waiting for its content, for example until the data has loaded
+  if (!root || root.childElementCount === 0) return;
+  if (root.querySelector('[data-slot="chart"]')) return;
 
-const destroy = () => {
-  if (chart.value) {
-    chart.value.destroy();
-    chart.value = undefined;
-  }
-};
-
-onMounted(init);
-onBeforeUnmount(destroy);
-
-const chartOptions = computed<ApexOptions>(() => {
-  const options = props.options;
-  const defaultOptions = getDefaultOptions(props.type);
-
-  const mergedOptions = deepMergeObjects<ApexOptions>(defaultOptions, options);
-
-  return {
-    ...mergedOptions,
-    chart: {
-      type: props.type,
-      width: props.width,
-      height: props.height,
-      ...mergedOptions.chart,
-    },
-  };
+  console.warn(
+    "[Meteor] mt-chart: The default slot holds no vue-charts chart. Install the optional " +
+      'packages with "npm install vccs motion-v" and put one of their charts inside, see ' +
+      "https://meteor.shopware.com/components/chart.",
+  );
 });
-
-watch(
-  () => props.options,
-  () => {
-    if (chart.value) {
-      chart.value.updateOptions(chartOptions.value);
-    }
-  },
-  { deep: true },
-);
-
-watch(
-  () => props.series,
-  () => {
-    if (chart.value) {
-      chart.value.updateSeries(props.series);
-    }
-  },
-  { deep: true },
-);
-
-watch([() => props.type, () => props.width, () => props.height], init);
 </script>
 
 <style scoped>
-.mt-chart :deep(.apexcharts-text) {
-  fill: var(--color-text-secondary-default) !important;
+.mt-chart {
+  --v-charts-grid: var(--color-border-secondary-default);
+  --v-charts-axis: var(--color-border-primary-default);
+  --v-charts-text: var(--color-text-secondary-default);
+  --v-charts-cursor: var(--color-border-primary-default);
+  --v-charts-muted: var(--color-background-tertiary-default);
+  --v-charts-background: var(--color-elevation-surface-raised);
+  --v-charts-inactive: var(--color-icon-primary-disabled);
+  --v-charts-focus: var(--color-border-brand-default);
+  --v-charts-label-foreground: var(--color-static-white);
+  --v-charts-tooltip-background: var(--color-elevation-surface-default);
+  --v-charts-tooltip-border: var(--color-border-secondary-default);
+  --v-charts-tooltip-foreground: var(--color-text-primary-default);
+  --v-charts-status-up: var(--color-icon-positive-default);
+  --v-charts-status-degraded: var(--color-icon-attention-default);
+  --v-charts-status-down: var(--color-icon-critical-default);
+  --v-charts-status-maintenance: var(--color-icon-brand-default);
+
+  /* stylelint-disable meteor/no-primitive-token -- No semantic tokens exist for data series */
+  --v-charts-series-1: var(--mt-chart-series-1, var(--color-brand-600));
+  --v-charts-series-2: var(--mt-chart-series-2, var(--color-pink-600));
+  --v-charts-series-3: var(--mt-chart-series-3, var(--color-yellow-600));
+  --v-charts-series-4: var(--mt-chart-series-4, var(--color-cyan-600));
+  --v-charts-series-5: var(--mt-chart-series-5, var(--color-pumpkin-600));
+  --v-charts-series-6: var(--mt-chart-series-6, var(--color-blue-600));
+  --v-charts-series-7: var(--mt-chart-series-7, var(--color-emerald-600));
+  --v-charts-series-8: var(--mt-chart-series-8, var(--color-purple-600));
+  /* stylelint-enable meteor/no-primitive-token */
+
+  color: var(--color-text-primary-default);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-2xs);
+  line-height: var(--font-line-height-2xs);
 }
 
-.mt-chart-area :deep(.apexcharts-tooltip) {
-  background-color: var(--color-elevation-surface-overlay);
-  border: 1px solid var(--color-border-primary-default);
-  border-radius: var(--border-radius-l);
-  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 10%);
-  color: var(--color-text-primary-default);
+/* The band behind a hovered bar is a fill, the line through a hovered point a stroke */
+.mt-chart :deep(.v-charts-tooltip-cursor) {
+  fill-opacity: 0.4;
+}
 
-  .apexcharts-tooltip-title {
-    font-family: var(--font-family-body) !important;
-    font-size: var(--font-size-xs) !important;
-    font-weight: var(--font-weight-bold);
-    background: var(--color-interaction-secondary-default) !important;
-    border-bottom: 1px solid var(--color-border-primary-default);
-    padding: 10px 16px;
-    margin-bottom: 0;
-  }
+.mt-chart :deep(.v-charts-tooltip-content) {
+  border-radius: var(--border-radius-m);
+  box-shadow: 0 6px 24px -8px var(--color-elevation-shadow-default);
+}
 
-  .apexcharts-tooltip-series-group {
-    padding: 10px 16px;
-  }
+.mt-chart :deep(.v-charts-tooltip-label) {
+  padding-bottom: var(--scale-size-4);
+  font-weight: var(--font-weight-semibold);
+}
 
-  .apexcharts-tooltip-marker {
-    margin-right: 0;
-  }
+.mt-chart :deep(.v-charts-tooltip-item-name) {
+  color: var(--color-text-secondary-default);
+}
 
-  .apexcharts-tooltip-text-y-label {
-    display: none;
-  }
-
-  .apexcharts-tooltip-text-y-value {
-    font-family: var(--font-family-body);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
-  }
-
-  .apexcharts-tooltip-y-group {
-    padding: 0;
-  }
+.mt-chart :deep(.v-charts-tooltip-item-value) {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
 }
 </style>

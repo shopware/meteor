@@ -5,7 +5,7 @@ import MtBadge from "./components/mt-badge/mt-badge.vue";
 import MtLoader from "./components/mt-loader/mt-loader.vue";
 import MtProgressBar from "./components/mt-progress-bar/mt-progress-bar.vue";
 import MtButton from "./components/mt-button/mt-button.vue";
-import MtChart, { type ChartOptions } from "./components/mt-chart/mt-chart.vue";
+import MtChart from "./components/mt-chart/mt-chart.vue";
 import MtCheckbox from "./components/mt-checkbox/mt-checkbox.vue";
 import MtRadioGroupRoot from "./components/mt-radio-group/mt-radio-group-root.vue";
 import MtRadioGroupIndicator from "./components/mt-radio-group/mt-radio-group-indicator.vue";
@@ -242,16 +242,7 @@ export {
 };
 
 // Exporting types
-export type {
-  Filter,
-  Option,
-  Toast,
-  Snackbar,
-  SnackbarLink,
-  ChartOptions,
-  BreadcrumbItem,
-  StepperStep,
-};
+export type { Filter, Option, Toast, Snackbar, SnackbarLink, BreadcrumbItem, StepperStep };
 export type { Theme, ResolvedTheme, UseThemeOptions, UseThemeReturn };
 export type { MtFileIconCategory };
 export type { Editor } from "@tiptap/vue-3";

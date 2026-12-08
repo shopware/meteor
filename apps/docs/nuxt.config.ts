@@ -208,10 +208,10 @@ export default defineNuxtConfig({
       exclude: ["@shopware-ag/meteor-component-library"],
       include: [
         // vue-i18n (aliased above to the component library's nested copy) and
-        // apexcharts (pulled in by mt-chart) are otherwise discovered at
+        // vccs (imported by the chart examples) are otherwise discovered at
         // runtime, which triggers a re-optimize and full page reload.
         "vue-i18n",
-        "apexcharts",
+        "vccs",
         "@vueuse/core",
         "remark-emoji",
         "remark-mdc",

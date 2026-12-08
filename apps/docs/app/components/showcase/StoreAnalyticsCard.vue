@@ -6,7 +6,6 @@ import MtIcon from "@shopware-ag/meteor-component-library/MtIcon";
 import MtHelpText from "@shopware-ag/meteor-component-library/MtHelpText";
 import MtInset from "@shopware-ag/meteor-component-library/MtInset";
 import MtChart from "@shopware-ag/meteor-component-library/MtChart";
-import type { ChartOptions } from "@shopware-ag/meteor-component-library/MtChart";
 import MtActionMenu from "@shopware-ag/meteor-component-library/MtActionMenu";
 import MtActionMenuItem from "@shopware-ag/meteor-component-library/MtActionMenuItem";
 import MtActionMenuGroup from "@shopware-ag/meteor-component-library/MtActionMenuGroup";
@@ -16,6 +15,7 @@ import {
   MtDropdownMenuTrigger,
   useSnackbar,
 } from "@shopware-ag/meteor-component-library";
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "vccs";
 import ConfirmDialog from "./ConfirmDialog.vue";
 
 const { addSnackbar } = useSnackbar();
@@ -45,33 +45,26 @@ function reloadData() {
   });
 }
 
-const revenueSeries = [
-  { name: "Revenue", data: [28.2, 31.5, 30.1, 38.4, 42.8, 40.2, 46.1, 48.2] },
+const revenueData = [
+  { month: "Nov", revenue: 28.2 },
+  { month: "Dec", revenue: 31.5 },
+  { month: "Jan", revenue: 30.1 },
+  { month: "Feb", revenue: 38.4 },
+  { month: "Mar", revenue: 42.8 },
+  { month: "Apr", revenue: 40.2 },
+  { month: "May", revenue: 46.1 },
+  { month: "Jun", revenue: 48.2 },
 ];
 const totalRevenue = computed(() =>
-  revenueSeries.reduce(
-    (total, series) =>
-      total +
-      series.data.reduce((seriesTotal, value) => seriesTotal + value, 0),
-    0,
-  ),
+  revenueData.reduce((total, row) => total + row.revenue, 0),
 );
 const formattedTotalRevenue = computed(
   () => `€${totalRevenue.value.toFixed(1)}k`,
 );
 
-const revenueChartOptions: ChartOptions = {
-  xaxis: {
-    categories: ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-  },
-  stroke: { curve: "smooth" },
-  tooltip: {
-    y: { formatter: (val: number) => `€${val.toFixed(1)}k` },
-  },
-  yaxis: {
-    labels: { formatter: (val: number) => `€${Math.round(val)}k` },
-  },
-};
+const revenueGradientId = useId();
+const formatRevenue = (value: unknown) => `€${Number(value).toFixed(1)}k`;
+const formatRevenueTick = (value: unknown) => `€${Math.round(Number(value))}k`;
 </script>
 
 <template>
@@ -159,12 +152,50 @@ const revenueChartOptions: ChartOptions = {
           </mt-dropdown-menu-root>
         </div>
         <mt-inset class="chart-inset">
-          <mt-chart
-            type="area"
-            :series="revenueSeries"
-            :options="revenueChartOptions"
-            height="180px"
-          />
+          <mt-chart>
+            <AreaChart :data="revenueData" :height="180">
+              <defs>
+                <linearGradient
+                  :id="revenueGradientId"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stop-color="var(--v-charts-series-1)"
+                    stop-opacity="0.3"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="var(--v-charts-series-1)"
+                    stop-opacity="0"
+                  />
+                </linearGradient>
+              </defs>
+              <CartesianGrid :vertical="false" />
+              <XAxis
+                data-key="month"
+                :tick-line="false"
+                :axis-line="false"
+                :padding="{ left: 16, right: 16 }"
+              />
+              <YAxis
+                :tick-line="false"
+                :axis-line="false"
+                :tick-formatter="formatRevenueTick"
+              />
+              <Tooltip :formatter="formatRevenue" />
+              <Area
+                type="monotone"
+                data-key="revenue"
+                name="Revenue"
+                :stroke-width="2"
+                :fill="`url(#${revenueGradientId})`"
+              />
+            </AreaChart>
+          </mt-chart>
         </mt-inset>
       </div>
     </mt-card>
