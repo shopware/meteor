@@ -84,7 +84,7 @@ Extended.args = {
   headline: "Extended Headline",
   description: "Extended Description",
   icon: "chart-line-arrow",
-  linkHref: "https://storybook.js.org",
+  linkHref: "#",
   linkText: "Learn more",
   buttonText: "Button text",
   onButtonClick: () => {
@@ -99,7 +99,7 @@ Extended.parameters = {
   icon="chart-line-arrow"
   headline="Extended Headline"
   description="Extended Description"
-  link-href="https://storybook.js.org"
+  link-href="#"
   link-text="Learn more"
   button-text="Button text"
 />`,

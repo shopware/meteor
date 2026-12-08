@@ -12,7 +12,7 @@ export default {
   args: {
     as: "a",
     default: "Link",
-    to: "/",
+    to: "#",
     variant: "primary",
     disabled: false,
     click: fn(action("click")),
@@ -35,7 +35,7 @@ export const Default: MtLinkStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-link to="/">
+        code: `<mt-link to="#">
   Link
 </mt-link>`,
       },
