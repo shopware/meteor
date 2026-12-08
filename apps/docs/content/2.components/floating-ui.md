@@ -49,20 +49,19 @@ Use `detached` mode together with `anchorElement` to share one floating surface 
 
 - **Floating UI** teleports its content to `body`, so the floating surface can escape clipping and stacking issues in the local layout.
 - It uses Floating UI middleware to offset, flip, and measure the floating surface automatically.
-- The content hides while its trigger is fully clipped, for example scrolled out of its scroll container.
 - `showArrow` adds an arrow element, but the slotted content still needs to provide the actual surface styling.
 - The default slot receives `referenceElementWidth` and `referenceElementHeight`, which help when the floating content needs to size itself relative to the trigger.
 - `matchReferenceWidth` sets the floating container width to the trigger width automatically.
-- `constrainToViewport` defaults to `false`. When enabled, the floating content stays within the viewport, even when its trigger is inside a short scrollable page column. Oversized content scrolls. It also works with an external `anchorElement`.
-- With `constrainToViewport`, the root element of the default slot is the scroll container: it gets `overflow: auto` and is limited to the available space, so the slot needs a single root element. The box shadow and outline of that element stay visible. As in any scroll container, focus rings of items that sit flush with its edge are cut off; give the surface padding or the items a negative `outline-offset`. An `overflow` that you set on the root element yourself takes precedence, for example `overflow: hidden` on a surface that scrolls in an inner area instead. The element is still limited to the available space, so without such an inner scroll area, content that does not fit is cut off (`overflow: hidden`) or spills out of the viewport (`overflow: visible`).
-- `viewportPadding` sets the minimum distance from the viewport edges for constrained content. It defaults to `16` pixels.
+- The default slot also receives `availableWidth` and `availableHeight`, the space in pixels left for the floating content before it overflows the viewport, minus a 16 pixel margin when `constrainToViewport` is enabled. The same values are set as `--mt-floating-ui-available-width` and `--mt-floating-ui-available-height` on the floating container. Both are undefined before the first measurement.
+- `constrainToViewport` defaults to `false`. When enabled, the floating content flips and shifts to stay within the viewport, even when its trigger is inside a short scrollable page column. It also works with an external `anchorElement`.
+- `mt-floating-ui` does not size or scroll the slotted content. To keep oversized content within the viewport, give your surface `max-height: var(--mt-floating-ui-available-height)` and `overflow-y: auto`.
 
 ## Accessibility
 
 - Make sure the trigger clearly communicates what it opens.
 - If the floating content contains interactive controls, manage focus and keyboard behavior intentionally.
 - Provide visible structure and labels inside the floating surface so the custom content stays understandable once opened.
-- With `constrainToViewport`, the root element of the default slot scrolls. Keyboard users reach clipped content by moving focus to the controls inside it. If the root element has no focusable children, give it `tabindex="0"` and an accessible name so it can be scrolled with the keyboard.
+- If you make the floating surface scrollable, keyboard users reach clipped content by moving focus to the controls inside it. If the scroll container has no focusable children, give it `tabindex="0"` and an accessible name so it can be scrolled with the keyboard.
 
 ## Related components
 

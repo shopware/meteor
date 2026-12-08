@@ -9,7 +9,6 @@
         ref="floatingUiContent"
         v-on-click-outside="onClickOutside"
         class="mt-floating-ui__content"
-        :class="{ 'mt-floating-ui__content--constrained': constrainToViewport }"
         :data-show="isOpened"
         tabindex="0"
         :style="contentStyles"
@@ -22,10 +21,14 @@
         />
 
         <transition name="popoverTransition">
-          <slot
-            :reference-element-width="referenceElementWidth"
-            :reference-element-height="referenceElementHeight"
-          />
+          <template v-if="isOpened">
+            <slot
+              :reference-element-width="referenceElementWidth"
+              :reference-element-height="referenceElementHeight"
+              :available-width="availableWidth"
+              :available-height="availableHeight"
+            />
+          </template>
         </transition>
       </div>
     </Teleport>
@@ -59,16 +62,11 @@ export type MtFloatingUiProps = {
    */
   matchReferenceWidth?: boolean;
   /**
-   * Keep the floating content within the viewport and make the root element
-   * of the default slot scroll when the content is larger than the available
-   * space. Defaults to false.
+   * Flip and shift the floating content so it stays at least 16 pixels within
+   * the viewport, and measure the available space against the viewport. Sizing
+   * and scrolling of the content stay with the consumer. Defaults to false.
    */
   constrainToViewport?: boolean;
-  /**
-   * Minimum distance between constrained content and the viewport edges.
-   * Defaults to 16 pixels.
-   */
-  viewportPadding?: number;
   /**
    * An external DOM element to anchor the floating content to, instead of the
    * built-in trigger slot wrapper
@@ -94,6 +92,10 @@ const floatingUiArrow = ref<HTMLElement | null>(null);
 const floatingUi = ref<HTMLElement | null>(null);
 const referenceElementHeight = ref<number>(0);
 const referenceElementWidth = ref<number>(0);
+// Both stay undefined until the first measurement, so consumers do not limit
+// their content to 0 pixels before the position is known.
+const availableWidth = ref<number>();
+const availableHeight = ref<number>();
 let cleanup: () => void;
 
 useModalFocusTrapContainer(floatingUiContent);
@@ -136,12 +138,11 @@ const createFloatingUi = () => {
       }
 
       const constrain = props.constrainToViewport;
-      const viewportPadding = Math.max(0, props.viewportPadding ?? 16);
-      // The content is teleported to `body`, so constrain its position and size
-      // to the viewport instead of the reference's scroll containers.
+      // The content is teleported to `body`, so measure its overflow
+      // against the viewport instead of the reference's scroll containers.
       const viewportBoundaryOptions = {
         rootBoundary: "viewport" as const,
-        padding: viewportPadding,
+        padding: 16,
       };
       const arrowMiddleware =
         props.showArrow && floatingUiArrow.value ? [arrow({ element: floatingUiArrow.value })] : [];
@@ -158,20 +159,20 @@ const createFloatingUi = () => {
           ...(consumerMiddleware ?? []),
           size({
             ...(constrain ? viewportBoundaryOptions : {}),
-            apply({ rects, availableWidth, availableHeight, elements }) {
+            apply({ rects, availableWidth: width, availableHeight: height, elements }) {
               referenceElementWidth.value = rects.reference.width ?? 0;
               referenceElementHeight.value = rects.reference.height ?? 0;
+              availableWidth.value = Math.max(0, width);
+              availableHeight.value = Math.max(0, height);
 
-              if (constrain) {
-                elements.floating.style.setProperty(
-                  "--mt-floating-ui-max-width",
-                  `${Math.max(0, availableWidth)}px`,
-                );
-                elements.floating.style.setProperty(
-                  "--mt-floating-ui-max-height",
-                  `${Math.max(0, availableHeight)}px`,
-                );
-              }
+              elements.floating.style.setProperty(
+                "--mt-floating-ui-available-width",
+                `${availableWidth.value}px`,
+              );
+              elements.floating.style.setProperty(
+                "--mt-floating-ui-available-height",
+                `${availableHeight.value}px`,
+              );
             },
           }),
           ...(constrain ? arrowMiddleware : []),
@@ -319,17 +320,6 @@ onBeforeUnmount(() => {
     display: block;
   }
 
-  /* A single grid cell that never exceeds the available space: with a minimum
-     track size of 0 the slot root in it can be smaller than its content. */
-  &[data-show].mt-floating-ui__content--constrained {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
-    box-sizing: border-box;
-    max-width: var(--mt-floating-ui-max-width, none);
-    max-height: var(--mt-floating-ui-max-height, none);
-  }
-
   /***
   * Arrow indicator
   */
@@ -356,18 +346,6 @@ onBeforeUnmount(() => {
   &.mt-floating-ui--left .mt-popover__content {
     transform-origin: left;
   }
-}
-
-/* Constrained content scrolls in the root element of the default slot, not in
-   a wrapper around it: a wrapper would clip the box-shadow and the outline of
-   that element. The maximum size keeps a root with a fixed size in the cell.
-   `:where()` keeps the specificity at zero, so every declaration of the slotted
-   element wins, e.g. its own `overflow-x: hidden`, or `overflow: hidden` when
-   it scrolls in an inner area instead. */
-:where(.mt-floating-ui__content--constrained) > :where(:not(.mt-floating-ui__arrow)) {
-  max-width: 100%;
-  max-height: 100%;
-  overflow: auto;
 }
 
 .popoverTransition-enter-active,

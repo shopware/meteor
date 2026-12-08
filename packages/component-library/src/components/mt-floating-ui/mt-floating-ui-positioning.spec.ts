@@ -104,6 +104,13 @@ function middlewareNames(config: ComputePositionConfig): string[] {
   return (config.middleware ?? []).filter(Boolean).map((m) => (m as Middleware).name);
 }
 
+function middlewareOptions(config: ComputePositionConfig, name: string): unknown {
+  return (config.middleware ?? []).find(
+    (entry): entry is Middleware =>
+      entry !== false && entry != null && typeof entry === "object" && entry.name === name,
+  )?.options;
+}
+
 describe("mt-floating-ui positioning config", () => {
   beforeEach(() => {
     computePositionMock.mockClear();
@@ -145,114 +152,78 @@ describe("mt-floating-ui positioning config", () => {
     wrapper.unmount();
   });
 
-  it("positions and sizes constrained content against the viewport", async () => {
-    const { computePosition, platform } =
-      await vi.importActual<typeof import("@floating-ui/dom")>("@floating-ui/dom");
-    const wrapper = createWrapper({ constrainToViewport: true });
-    const reference = wrapper.get(".mt-floating-ui__trigger").element;
-    const getClippingRect = vi.fn<typeof platform.getClippingRect>(({ element }) =>
-      // The reference sits in a scroll container; the teleported content does not.
-      element === reference
-        ? { x: 50, y: 40, width: 240, height: 180 }
-        : { x: 0, y: 0, width: 800, height: 600 },
-    );
+  it("flips, shifts and sizes constrained content against the viewport", async () => {
+    const { wrapper, config } = await openAndGetConfig({ constrainToViewport: true });
 
-    computePositionMock.mockImplementationOnce((anchor, floating, config) =>
-      computePosition(anchor as HTMLElement, floating as HTMLElement, {
-        ...config,
-        platform: {
-          ...platform,
-          convertOffsetParentRelativeRectToViewportRelativeRect: ({ rect }) => rect,
-          getElementRects: () => ({
-            reference: { x: 220, y: 180, width: 40, height: 20 },
-            floating: { x: 0, y: 0, width: 320, height: 160 },
-          }),
-          getClippingRect,
-          getDimensions: () => ({ width: 320, height: 160 }),
-        },
-      }),
-    );
-
-    await wrapper.setProps({ isOpened: true });
-    await flushPromises();
-
-    const middleware = computePositionMock.mock.calls[0]?.[2]?.middleware ?? [];
-    const middlewareOptions = (name: string) =>
-      middleware.find(
-        (entry): entry is Middleware =>
-          entry !== false && entry != null && typeof entry === "object" && entry.name === name,
-      )?.options;
-
-    // No `boundary` override: it stays Floating UI's default, the clipping
-    // ancestors of the element the overflow is checked for.
     for (const name of ["flip", "shift", "size"]) {
-      expect(middlewareOptions(name)).toMatchObject({ rootBoundary: "viewport", padding: 16 });
-      expect(middlewareOptions(name)).not.toHaveProperty("boundary");
+      expect(middlewareOptions(config, name)).toMatchObject({
+        rootBoundary: "viewport",
+        padding: 16,
+      });
     }
-
-    // flip, shift and size check the overflow of the teleported content, so the
-    // scroll container of the reference never limits them. Only `hide` asks for
-    // the clipping rect of the reference.
-    const content = document.querySelector<HTMLElement>(".mt-floating-ui__content")!;
-    const clippingRectRequests = getClippingRect.mock.calls.map(([request]) => request);
-    expect(clippingRectRequests.filter(({ element }) => element === content)).toHaveLength(3);
-    expect(clippingRectRequests.filter(({ element }) => element === reference)).toHaveLength(1);
-    for (const request of clippingRectRequests) {
-      expect(request).toMatchObject({ boundary: "clippingAncestors", rootBoundary: "viewport" });
-    }
-
-    expect(content.classList.contains("mt-floating-ui--top")).toBe(true);
-    expect(content.style.left).toBe("220px");
-    expect(content.style.getPropertyValue("--mt-floating-ui-max-width")).toBe("768px");
-    expect(content.style.getPropertyValue("--mt-floating-ui-max-height")).toBe("378px");
 
     wrapper.unmount();
   });
 
-  describe("content markup", () => {
-    // Test utils replace `<transition>` with a stub element by default; render
-    // the real one to see the children the content has in the browser.
-    async function openWithRealTransition(props: Record<string, unknown>) {
-      const wrapper = mount(MtFloatingUi, {
-        attachTo: document.body,
-        global: { stubs: { transition: false } },
-        slots: {
-          trigger: `<div id="triggerSlotContent">Trigger</div>`,
-          default: `<div id="defaultSlotContent">Content</div>`,
-        },
-        props: { isOpened: true, ...props },
-      });
-      await flushPromises();
+  it("neither shifts nor measures against the viewport by default", async () => {
+    const { wrapper, config } = await openAndGetConfig();
 
-      return { wrapper, content: document.querySelector<HTMLElement>(".mt-floating-ui__content")! };
-    }
+    expect(middlewareNames(config)).not.toContain("shift");
+    expect(middlewareOptions(config, "size")).not.toHaveProperty("rootBoundary");
 
-    it("renders the slot root as a direct child of constrained content", async () => {
-      const { wrapper, content } = await openWithRealTransition({
-        constrainToViewport: true,
-        showArrow: true,
-      });
+    wrapper.unmount();
+  });
 
-      // The styles make every child of constrained content except the arrow the
-      // scroll container. That has to be the slot root itself: a wrapper around
-      // it would clip its box-shadow and outline.
-      expect(content.classList.contains("mt-floating-ui__content--constrained")).toBe(true);
-      expect([...content.children].map((child) => child.id || child.className)).toEqual([
-        "mt-floating-ui__arrow",
-        "defaultSlotContent",
-      ]);
-
-      wrapper.unmount();
+  it("places the arrow after shift when constrained, so it keeps pointing at the reference", async () => {
+    const { wrapper, config } = await openAndGetConfig({
+      constrainToViewport: true,
+      showArrow: true,
     });
 
-    it("does not mark the content as constrained by default", async () => {
-      const { wrapper, content } = await openWithRealTransition({});
+    const names = middlewareNames(config);
+    expect(names.indexOf("arrow")).toBeGreaterThan(names.indexOf("shift"));
+    expect(names.indexOf("arrow")).toBeGreaterThan(names.indexOf("size"));
 
-      expect(content.classList.contains("mt-floating-ui__content--constrained")).toBe(false);
-      expect([...content.children].map((child) => child.id)).toEqual(["defaultSlotContent"]);
+    wrapper.unmount();
+  });
 
-      wrapper.unmount();
+  it("passes the available space to the default slot and as CSS variables", async () => {
+    computePositionMock.mockImplementationOnce(async (_reference, floating, config) => {
+      // Calls `apply` the way Floating UI does, with negative space clamped to 0.
+      await (
+        middlewareOptions(config as ComputePositionConfig, "size") as {
+          apply: (state: Record<string, unknown>) => void;
+        }
+      ).apply({
+        rects: { reference: { width: 200, height: 40 } },
+        availableWidth: 300,
+        availableHeight: -20,
+        elements: { floating },
+      });
+
+      return { x: 0, y: 0, placement: "bottom-start", strategy: "fixed", middlewareData: {} };
     });
+
+    const wrapper = mount(MtFloatingUi, {
+      attachTo: document.body,
+      slots: {
+        trigger: `<div>Trigger</div>`,
+        default: `<template #default="{ availableWidth, availableHeight }">
+          <div id="slotProps">{{ availableWidth }}x{{ availableHeight }}</div>
+        </template>`,
+      },
+      props: { isOpened: false },
+    });
+
+    await wrapper.setProps({ isOpened: true });
+    await flushPromises();
+
+    const content = document.querySelector<HTMLElement>(".mt-floating-ui__content")!;
+    expect(content.style.getPropertyValue("--mt-floating-ui-available-width")).toBe("300px");
+    expect(content.style.getPropertyValue("--mt-floating-ui-available-height")).toBe("0px");
+    expect(document.querySelector("#slotProps")?.textContent).toBe("300x0");
+
+    wrapper.unmount();
   });
 
   it("hides the content when the reference is fully clipped", async () => {
