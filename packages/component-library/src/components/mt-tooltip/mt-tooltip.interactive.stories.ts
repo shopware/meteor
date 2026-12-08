@@ -69,8 +69,7 @@ export const VisualTestTextWithFormat = {
     maxWidth: 300,
     delayDurationInMs: 500,
     hideDelayDurationInMs: 300,
-    content:
-      '<b>Bold</b> <i>Italic</i> <u>Underline</u> <s>Strikethrough</s> <a href="https://shopware.com">Link</a>',
+    content: '<b>Bold</b> <i>Italic</i> <u>Underline</u> <s>Strikethrough</s> <a href="#">Link</a>',
   },
 };
 

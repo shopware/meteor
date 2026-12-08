@@ -17,13 +17,13 @@ import MtActionMenuItem from "@shopware-ag/meteor-component-library/MtActionMenu
 
     <mt-dropdown-menu-portal>
       <mt-action-menu>
-        <mt-action-menu-item icon="file-text" link="https://docs.example.com">
+        <mt-action-menu-item icon="file-text" link="#">
           Documentation
         </mt-action-menu-item>
-        <mt-action-menu-item icon="question-circle" link="https://support.example.com">
+        <mt-action-menu-item icon="question-circle" link="#">
           Help Center
         </mt-action-menu-item>
-        <mt-action-menu-item link="https://example.com">
+        <mt-action-menu-item link="#">
           External link without icon
         </mt-action-menu-item>
       </mt-action-menu>

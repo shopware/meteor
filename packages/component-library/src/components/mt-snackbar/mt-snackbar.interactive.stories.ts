@@ -103,7 +103,7 @@ export const TestAction: MtSnackbarStory = {
       message: "Action test snackbar",
       link: {
         text: "Click me",
-        url: "/",
+        url: "#",
       },
     });
 
@@ -114,7 +114,7 @@ export const TestAction: MtSnackbarStory = {
     );
 
     // Expect the action link to be rendered
-    const actionLink = document.querySelector('a[href="/"]');
+    const actionLink = document.querySelector('a[href="#"]');
     expect(actionLink).toBeDefined();
   },
 };
