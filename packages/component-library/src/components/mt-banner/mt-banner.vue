@@ -1,36 +1,38 @@
 <template>
   <div :class="classes" role="banner">
-    <slot name="customIcon">
-      <mt-icon
-        v-if="!hideIcon"
-        size="var(--scale-size-16)"
-        class="mt-banner__icon"
-        :name="bannerIcon"
-        decorative
-      />
-    </slot>
+    <div v-if="!hideIcon || hasSlotContent($slots.customIcon)" class="mt-banner__icon-wrapper">
+      <slot name="customIcon">
+        <mt-icon
+          size="var(--scale-size-14)"
+          class="mt-banner__icon"
+          :name="bannerIcon"
+          decorative
+        />
+      </slot>
+    </div>
 
     <div class="mt-banner__body" :class="bodyClasses">
-      <mt-text v-if="title" as="h3" weight="bold" size="xs" class="mt-banner__title">
+      <mt-text v-if="title" as="h3" weight="semibold" size="xs" class="mt-banner__title">
         {{ title }}
       </mt-text>
 
-      <div class="mt-banner__message">
+      <div v-if="hasSlotContent($slots.default)" class="mt-banner__message">
         <slot />
       </div>
     </div>
 
-    <mt-button
-      v-if="closable"
-      size="small"
-      variant="tertiary"
-      class="mt-banner__close"
-      :aria-label="t('close')"
-      @click.prevent="$emit('close', bannerIndex)"
-      square
-    >
-      <mt-icon name="regular-times-s" size="var(--scale-size-10)" />
-    </mt-button>
+    <div v-if="closable" class="mt-banner__close-wrapper">
+      <mt-button
+        size="small"
+        variant="tertiary"
+        class="mt-banner__close"
+        :aria-label="t('close')"
+        @click.prevent="$emit('close', bannerIndex)"
+        square
+      >
+        <mt-icon name="regular-times-s" size="var(--scale-size-10)" />
+      </mt-button>
+    </div>
   </div>
 </template>
 
@@ -42,6 +44,7 @@ import MtButton from "@/components/mt-button/mt-button.vue";
 import { useFutureFlags } from "@/composables/useFutureFlags";
 import { useI18n } from "vue-i18n";
 import { resolveIconName } from "@/utils/icon";
+import { hasSlotContent } from "@/utils/slot";
 
 const { t } = useI18n({
   messages: {
@@ -100,6 +103,7 @@ const classes = computed(() => [
     "mt-banner--future-full-width": future.bannerFullWidth,
     "mt-banner--icon": !props.hideIcon,
     "mt-banner--closable": props.closable,
+    "mt-banner--title": !!props.title,
   },
 ]);
 
@@ -112,17 +116,31 @@ const bodyClasses = computed(() => ({
 <style scoped>
 .mt-banner {
   border: 1px solid;
-  padding: var(--scale-size-20);
+  padding: var(--scale-size-14);
   border-radius: var(--border-radius-xs);
   /* @TODO: Automatic centering behavior to be removed */
   margin: 0 auto var(--scale-size-20);
   display: flex;
   flex-direction: row;
-  gap: var(--scale-size-12);
+  gap: var(--scale-size-10);
+  --mt-banner-first-line-height: var(--font-line-height-xs);
+}
+
+.mt-banner--title {
+  --mt-banner-first-line-height: var(--font-line-height-2xs);
 }
 
 .mt-banner--future-remove-default-margin {
   margin: 0;
+}
+
+/* As tall as the first line of text, so the icon and the close button are centered on that line */
+.mt-banner__icon-wrapper,
+.mt-banner__close-wrapper {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: var(--mt-banner-first-line-height);
 }
 
 .mt-banner__icon {
@@ -145,7 +163,7 @@ const bodyClasses = computed(() => ({
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--scale-size-4);
+  gap: var(--scale-size-2);
   flex: 1;
 }
 
@@ -153,9 +171,18 @@ const bodyClasses = computed(() => ({
   color: var(--color-text-primary-default);
 }
 
-.mt-banner__close {
-  margin-top: calc(var(--scale-size-10) * -1);
-  margin-right: calc(var(--scale-size-10) * -1);
+.mt-banner__close-wrapper {
+  margin-inline-end: calc(var(--scale-size-6) * -1);
+}
+
+.mt-banner .mt-banner__close:hover {
+  /* stylelint-disable-next-line meteor/prefer-background-token -- No token tints every variant, the text color does */
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.mt-banner .mt-banner__close:active {
+  /* stylelint-disable-next-line meteor/prefer-background-token -- No token tints every variant, the text color does */
+  background-color: color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .mt-banner--info {
