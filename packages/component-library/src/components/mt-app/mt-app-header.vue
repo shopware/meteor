@@ -94,7 +94,7 @@
 import { computed, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
-import MtAppSidebar from "@/components/mt-app-sidebar/mt-app-sidebar.vue";
+import MtAppSidebar from "./mt-app-sidebar.vue";
 import MtNavigation, {
   type NavigationActiveMatcher,
   type NavigationItem,
