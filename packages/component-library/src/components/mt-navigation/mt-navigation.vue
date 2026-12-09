@@ -1,15 +1,15 @@
 <template>
   <nav
-    class="mt-nav"
-    :class="{ 'mt-nav--horizontal': orientation === 'horizontal' }"
+    class="mt-navigation"
+    :class="{ 'mt-navigation--horizontal': orientation === 'horizontal' }"
     :aria-labelledby="navigationLabelId"
   >
     <h2 :id="navigationLabelId" class="visually-hidden">
       {{ label ?? t("navigationLabel") }}
     </h2>
 
-    <div ref="navBodyElement" class="mt-nav__body" @keydown="onNavigationKeydown">
-      <mt-nav-section
+    <div ref="navBodyElement" class="mt-navigation__body" @keydown="onNavigationKeydown">
+      <mt-navigation-section
         v-for="(section, index) in sections"
         :key="index"
         :section="section"
@@ -23,7 +23,7 @@
 import { computed, provide, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { isRightToLeft } from "@/utils/dom";
-import MtNavSection from "./_internal/mt-nav-section.vue";
+import MtNavigationSection from "./_internal/mt-navigation-section.vue";
 import {
   NAV_CONTEXT,
   branchKey,
@@ -31,24 +31,24 @@ import {
   isItemActive,
   isRowActive,
   itemKey,
-  type NavActiveMatcher,
-  type NavItem,
-  type NavLinkComponent,
-  type NavOrientation,
-  type NavSection,
-  type NavSlots,
-} from "./_internal/mt-nav-context";
-import { moveLinkFocus } from "./_internal/mt-nav-focus";
+  type NavigationActiveMatcher,
+  type NavigationItem,
+  type NavigationLinkComponent,
+  type NavigationOrientation,
+  type NavigationSection,
+  type NavigationSlots,
+} from "./_internal/mt-navigation-context";
+import { moveLinkFocus } from "./_internal/mt-navigation-focus";
 import { useActiveRouteItem } from "@/utils/router";
 
 export type {
-  NavActiveMatcher,
-  NavItem,
-  NavLinkComponent,
-  NavLinkTarget,
-  NavOrientation,
-  NavSection,
-} from "./_internal/mt-nav-context";
+  NavigationActiveMatcher,
+  NavigationItem,
+  NavigationLinkComponent,
+  NavigationLinkTarget,
+  NavigationOrientation,
+  NavigationSection,
+} from "./_internal/mt-navigation-context";
 
 /**
  * The main navigation of an application, with sections and up to three levels of nested items.
@@ -60,14 +60,14 @@ const props = withDefaults(
     /**
      * The sections of the navigation, each holding its items. Items nest through `children`.
      */
-    sections: NavSection[];
+    sections: NavigationSection[];
     /**
      * Component rendering the navigation links. Receives the target of an item as `to`.
      */
-    linkComponent?: NavLinkComponent;
+    linkComponent?: NavigationLinkComponent;
     /**
      * Accessible name of the navigation. Defaults to the translated "Main". Pass another name when
-     * the page has more than one `mt-nav`, for example "Settings".
+     * the page has more than one `mt-navigation`, for example "Settings".
      */
     label?: string;
     /**
@@ -75,12 +75,12 @@ const props = withDefaults(
      * own. On the other pages, the navigation picks the item whose `to` points to the current route
      * of Vue Router or to a page above it, the most specific one when several do.
      */
-    isActive?: NavActiveMatcher;
+    isActive?: NavigationActiveMatcher;
     /**
      * Direction the top-level items run in. Horizontal items show their nested items in a floating
      * panel that opens on hover, or on click with the keyboard or touch.
      */
-    orientation?: NavOrientation;
+    orientation?: NavigationOrientation;
   }>(),
   {
     linkComponent: "router-link",
@@ -94,10 +94,10 @@ const emit = defineEmits<{
   /**
    * Emitted when an item with a `to` or `href` is clicked. Items that only toggle nested items do not emit it.
    */
-  (e: "navigate", item: NavItem): void;
+  (e: "navigate", item: NavigationItem): void;
 }>();
 
-const slots = defineSlots<NavSlots>();
+const slots = defineSlots<NavigationSlots>();
 
 const { t } = useI18n({
   messages: {
@@ -110,7 +110,7 @@ const { t } = useI18n({
   },
 });
 
-const navigationLabelId = `mt-nav-label-${useId()}`;
+const navigationLabelId = `mt-navigation-label-${useId()}`;
 
 const navBodyElement = ref<HTMLElement | null>(null);
 
@@ -132,7 +132,7 @@ const branches = computed(() =>
 
 // Every item of the navigation, nested items included
 const allItems = computed(() => {
-  const flatten = (items: NavItem[]): NavItem[] =>
+  const flatten = (items: NavigationItem[]): NavigationItem[] =>
     items.flatMap((item) => [item, ...flatten(item.children ?? [])]);
 
   return flatten(props.sections.flatMap((section) => section.items));
@@ -143,17 +143,17 @@ const activeRouteItem = useActiveRouteItem(() =>
   allItems.value.some(isSetByApp) ? [] : allItems.value,
 );
 
-function isSetByApp(item: NavItem) {
+function isSetByApp(item: NavigationItem) {
   // Tells whether the app names the item as the current page, through its flag or `isActive`
   return isRowActive(item, props.isActive);
 }
 
-function matchesCurrentPage(item: NavItem) {
+function matchesCurrentPage(item: NavigationItem) {
   // Tells whether the item is the current page, named by the app or found from the current route
   return isSetByApp(item) || item === activeRouteItem.value;
 }
 
-function isActiveItem(item: NavItem) {
+function isActiveItem(item: NavigationItem) {
   // Tells whether the item or one of its descendants is active
   return isItemActive(item, matchesCurrentPage);
 }
@@ -297,18 +297,18 @@ function arrowKeys(body: HTMLElement) {
 </script>
 
 <style>
-.mt-nav {
+.mt-navigation {
   white-space: nowrap;
 }
 
-.mt-nav__body {
+.mt-navigation__body {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--scale-size-16);
 }
 
-.mt-nav--horizontal .mt-nav__body {
+.mt-navigation--horizontal .mt-navigation__body {
   flex-direction: row;
   align-items: center;
 }

@@ -39,7 +39,9 @@ describe("mt-app-header", () => {
 
     // ASSERT
     expect(screen.getByText("Brand false")).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass("mt-nav--horizontal");
+    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass(
+      "mt-navigation--horizontal",
+    );
     expect(screen.getByRole("button", { name: "Notifications false" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "User false" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
@@ -57,7 +59,7 @@ describe("mt-app-header", () => {
     const drawer = screen.getByRole("dialog", { name: "Navigation" });
     expect(within(drawer).getByText("Brand true")).toBeInTheDocument();
     expect(within(drawer).getByRole("navigation", { name: "Main" })).not.toHaveClass(
-      "mt-nav--horizontal",
+      "mt-navigation--horizontal",
     );
     expect(within(drawer).getByRole("button", { name: "User true" })).toBeInTheDocument();
     expect(drawer).not.toContainElement(screen.getByRole("button", { name: "Notifications true" }));
@@ -140,7 +142,9 @@ describe("mt-app-header", () => {
     await nextTick();
 
     // ASSERT
-    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass("mt-nav--horizontal");
+    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass(
+      "mt-navigation--horizontal",
+    );
     expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
   });
 
@@ -193,7 +197,7 @@ describe("mt-app-header", () => {
 
     // ASSERT
     expect(await screen.findByRole("navigation", { name: "Main" })).toHaveClass(
-      "mt-nav--horizontal",
+      "mt-navigation--horizontal",
     );
     expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
   });

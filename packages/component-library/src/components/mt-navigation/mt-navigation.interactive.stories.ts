@@ -1,15 +1,19 @@
 import { expect, userEvent, within } from "@storybook/test";
 import { waitUntil } from "@/_internal/test-helper";
 
-import meta, { Sections, type MtNavMeta, type MtNavStory } from "./mt-nav.stories";
+import meta, {
+  Sections,
+  type MtNavigationMeta,
+  type MtNavigationStory,
+} from "./mt-navigation.stories";
 
 export default {
   ...meta,
-  title: "Components/Nav/Interaction tests",
+  title: "Components/Navigation/Interaction tests",
   tags: ["!autodocs"],
-} as MtNavMeta;
+} as MtNavigationMeta;
 
-export const VisualTestSections: MtNavStory = {
+export const VisualTestSections: MtNavigationStory = {
   ...Sections,
   name: "Render sections with headers",
   play: async ({ canvasElement }) => {
@@ -24,7 +28,7 @@ export const VisualTestSections: MtNavStory = {
   },
 };
 
-export const VisualTestActiveRoute: MtNavStory = {
+export const VisualTestActiveRoute: MtNavigationStory = {
   name: "Open the branch of the active row",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -32,14 +36,14 @@ export const VisualTestActiveRoute: MtNavStory = {
     // The story starts on product.index, which sits below Products
     await waitUntil(() => canvas.getByText("Overview").checkVisibility());
 
-    expect(canvas.getByText("Overview").closest(".mt-nav__link")).toHaveAttribute(
+    expect(canvas.getByText("Overview").closest(".mt-navigation__link")).toHaveAttribute(
       "aria-current",
       "page",
     );
   },
 };
 
-export const VisualTestExpandBranch: MtNavStory = {
+export const VisualTestExpandBranch: MtNavigationStory = {
   name: "Expand a branch by clicking its row",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -53,7 +57,7 @@ export const VisualTestExpandBranch: MtNavStory = {
   },
 };
 
-export const VisualTestNavigate: MtNavStory = {
+export const VisualTestNavigate: MtNavigationStory = {
   name: "Move the active state to the clicked row",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -62,14 +66,14 @@ export const VisualTestNavigate: MtNavStory = {
 
     await waitUntil(
       () =>
-        canvas.getByText("Orders").closest(".mt-nav__link")?.getAttribute("aria-current") ===
+        canvas.getByText("Orders").closest(".mt-navigation__link")?.getAttribute("aria-current") ===
         "page",
     );
 
     // The branch that held the previous page closes once nothing inside it is active
     await waitUntil(() => !canvas.getByText("Overview").checkVisibility());
 
-    expect(canvas.getByText("Overview").closest(".mt-nav__link")).not.toHaveAttribute(
+    expect(canvas.getByText("Overview").closest(".mt-navigation__link")).not.toHaveAttribute(
       "aria-current",
     );
   },
