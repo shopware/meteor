@@ -44,17 +44,17 @@ import MtAvatar from "./components/mt-avatar/mt-avatar.vue";
 import MtExtensionIcon from "./components/mt-extension-icon/mt-extension-icon.vue";
 import MtFileIcon from "./components/mt-file-icon/mt-file-icon.vue";
 import type { MtFileIconCategory } from "./components/mt-file-icon/mt-file-icon-formats";
-import MtNav from "./components/mt-nav/mt-nav.vue";
+import MtNavigation from "./components/mt-navigation/mt-navigation.vue";
 import MtScrollArea from "./components/mt-scroll-area/mt-scroll-area.vue";
 import MtStepper, { type StepperStep } from "./components/mt-stepper/mt-stepper.vue";
 import type {
-  NavActiveMatcher,
-  NavItem,
-  NavLinkComponent,
-  NavLinkTarget,
-  NavOrientation,
-  NavSection,
-} from "./components/mt-nav/mt-nav.vue";
+  NavigationActiveMatcher,
+  NavigationItem,
+  NavigationLinkComponent,
+  NavigationLinkTarget,
+  NavigationOrientation,
+  NavigationSection,
+} from "./components/mt-navigation/mt-navigation.vue";
 import {
   useSnackbar,
   type Snackbar,
@@ -210,15 +210,15 @@ export {
   MtAvatar,
   MtExtensionIcon,
   MtFileIcon,
-  MtNav,
+  MtNavigation,
   MtScrollArea,
   MtStepper,
-  type NavActiveMatcher,
-  type NavItem,
-  type NavLinkComponent,
-  type NavLinkTarget,
-  type NavOrientation,
-  type NavSection,
+  type NavigationActiveMatcher,
+  type NavigationItem,
+  type NavigationLinkComponent,
+  type NavigationLinkTarget,
+  type NavigationOrientation,
+  type NavigationSection,
   MtActionMenu,
   MtActionMenuItem,
   MtActionMenuGroup,
