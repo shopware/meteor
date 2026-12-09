@@ -39,7 +39,7 @@ import {
   type NavSlots,
 } from "./_internal/mt-nav-context";
 import { moveLinkFocus } from "./_internal/mt-nav-focus";
-import { useCurrentItem } from "@/utils/router";
+import { useActiveRouteItem } from "@/utils/router";
 
 export type {
   NavActiveMatcher,
@@ -139,7 +139,9 @@ const allItems = computed(() => {
 });
 
 // The item linking to the current route, unless the app names the current page
-const currentItem = useCurrentItem(() => (allItems.value.some(isSetByApp) ? [] : allItems.value));
+const activeRouteItem = useActiveRouteItem(() =>
+  allItems.value.some(isSetByApp) ? [] : allItems.value,
+);
 
 function isSetByApp(item: NavItem) {
   // Tells whether the app names the item as the current page, through its flag or `isActive`
@@ -148,7 +150,7 @@ function isSetByApp(item: NavItem) {
 
 function matchesCurrentPage(item: NavItem) {
   // Tells whether the item is the current page, named by the app or found from the current route
-  return isSetByApp(item) || item === currentItem.value;
+  return isSetByApp(item) || item === activeRouteItem.value;
 }
 
 function isActiveItem(item: NavItem) {

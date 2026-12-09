@@ -3,7 +3,7 @@ import { render } from "@testing-library/vue";
 import { createMemoryHistory, createRouter, NavigationFailureType } from "vue-router";
 import { routerPlugin } from "@/components/mt-app/__tests__/app-test-utils";
 import {
-  useCurrentItem,
+  useActiveRouteItem,
   useMatchedRouteMeta,
   useRouteChange,
   useRouteGuard,
@@ -212,7 +212,7 @@ describe("router", () => {
     });
   });
 
-  describe("useCurrentItem", () => {
+  describe("useActiveRouteItem", () => {
     const routes = [
       { path: "/", component: {} },
       { path: "/products", name: "products", component: {} },
@@ -224,12 +224,12 @@ describe("router", () => {
 
     async function renderAt<T extends { to?: unknown }>(path: string, items: T[]) {
       const router = createRouter({ history: createMemoryHistory(), routes });
-      let currentItem!: ComputedRef<T | undefined>;
+      let activeItem!: ComputedRef<T | undefined>;
 
       await router.push(path);
-      renderWithRouter(router, () => (currentItem = useCurrentItem(() => items)));
+      renderWithRouter(router, () => (activeItem = useActiveRouteItem(() => items)));
 
-      return { router, currentItem };
+      return { router, activeItem };
     }
 
     it("picks the item linking to the current route or a page above it, the most specific one", async () => {
@@ -239,16 +239,16 @@ describe("router", () => {
       const product = { to: { name: "product", params: { id: "1" } } };
 
       // ACT
-      const { router, currentItem } = await renderAt("/products/1/edit", [home, products, product]);
+      const { router, activeItem } = await renderAt("/products/1/edit", [home, products, product]);
 
       // ASSERT
-      expect(currentItem.value).toBe(product);
+      expect(activeItem.value).toBe(product);
 
       await router.push("/products");
-      expect(currentItem.value).toBe(products);
+      expect(activeItem.value).toBe(products);
 
       await router.push("/");
-      expect(currentItem.value).toBe(home);
+      expect(activeItem.value).toBe(home);
     });
 
     it("compares only the paths, not the query or the hash", async () => {
@@ -257,13 +257,13 @@ describe("router", () => {
       const order = { to: "/orders/1" };
 
       // ACT
-      const { router, currentItem } = await renderAt("/orders/1?status=open", [openOrders, order]);
+      const { router, activeItem } = await renderAt("/orders/1?status=open", [openOrders, order]);
 
       // ASSERT
-      expect(currentItem.value).toBe(order);
+      expect(activeItem.value).toBe(order);
 
       await router.push("/orders?status=closed");
-      expect(currentItem.value).toBe(openOrders);
+      expect(activeItem.value).toBe(openOrders);
     });
 
     it("skips items without a `to` and items with an unknown route", async () => {
@@ -272,33 +272,33 @@ describe("router", () => {
       const items = [{ href: "/products/1" }, { to: { name: "unknown" } }, products];
 
       // ACT
-      const { currentItem } = await renderAt("/products/1", items);
+      const { activeItem } = await renderAt("/products/1", items);
 
       // ASSERT
-      expect(currentItem.value).toBe(products);
+      expect(activeItem.value).toBe(products);
     });
 
-    it("has no current item before the first navigation completes", () => {
+    it("has no active item before the first navigation completes", () => {
       // ARRANGE
       const router = createRouter({ history: createMemoryHistory(), routes });
-      let currentItem!: ComputedRef<{ to: string } | undefined>;
+      let activeItem!: ComputedRef<{ to: string } | undefined>;
 
       // ACT
-      renderWithRouter(router, () => (currentItem = useCurrentItem(() => [{ to: "/" }])));
+      renderWithRouter(router, () => (activeItem = useActiveRouteItem(() => [{ to: "/" }])));
 
       // ASSERT
-      expect(currentItem.value).toBeUndefined();
+      expect(activeItem.value).toBeUndefined();
     });
 
-    it("has no current item without a router", () => {
+    it("has no active item without a router", () => {
       // ARRANGE
-      let currentItem!: ComputedRef<{ to: string } | undefined>;
+      let activeItem!: ComputedRef<{ to: string } | undefined>;
 
       // ACT
-      renderWithRouter(undefined, () => (currentItem = useCurrentItem(() => [{ to: "/" }])));
+      renderWithRouter(undefined, () => (activeItem = useActiveRouteItem(() => [{ to: "/" }])));
 
       // ASSERT
-      expect(currentItem.value).toBeUndefined();
+      expect(activeItem.value).toBeUndefined();
     });
   });
 });
