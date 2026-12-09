@@ -189,7 +189,8 @@ export function scrollToRoute(scrollArea: HTMLElement | null, to: RouteLike, fro
  * The item whose `to` points to the current route of the app's Vue Router, or to a page above it,
  * such as `/products` for `/products/1`. A `to` of `/` only points to `/` itself. When several
  * items do, the one with the longest path wins, and the first one on a tie. Only the paths are
- * compared, not the query or the hash. Without a router, there is no current item.
+ * compared, not the query or the hash. Without a router, or while no route matches, there is no
+ * current item.
  */
 export function useCurrentItem<T extends { to?: unknown }>(
   items: () => T[],
@@ -199,7 +200,8 @@ export function useCurrentItem<T extends { to?: unknown }>(
   return computed(() => {
     const route = router?.currentRoute?.value;
 
-    if (!route || typeof router?.resolve !== "function") return undefined;
+    // Until its first navigation completes, Vue Router's route is `/` without a matched record
+    if (!route?.matched?.length || typeof router?.resolve !== "function") return undefined;
 
     const currentPath = normalizePath(route.path);
     let currentItem: T | undefined;

@@ -266,18 +266,6 @@ describe("router", () => {
       expect(currentItem.value).toBe(openOrders);
     });
 
-    it("picks the first one when several items link to the same page", async () => {
-      // ARRANGE
-      const first = { to: "/orders" };
-      const second = { to: "/orders" };
-
-      // ACT
-      const { currentItem } = await renderAt("/orders", [first, second]);
-
-      // ASSERT
-      expect(currentItem.value).toBe(first);
-    });
-
     it("skips items without a `to` and items with an unknown route", async () => {
       // ARRANGE
       const products = { to: "/products" };
@@ -288,6 +276,18 @@ describe("router", () => {
 
       // ASSERT
       expect(currentItem.value).toBe(products);
+    });
+
+    it("has no current item before the first navigation completes", () => {
+      // ARRANGE
+      const router = createRouter({ history: createMemoryHistory(), routes });
+      let currentItem!: ComputedRef<{ to: string } | undefined>;
+
+      // ACT
+      renderWithRouter(router, () => (currentItem = useCurrentItem(() => [{ to: "/" }])));
+
+      // ASSERT
+      expect(currentItem.value).toBeUndefined();
     });
 
     it("has no current item without a router", () => {

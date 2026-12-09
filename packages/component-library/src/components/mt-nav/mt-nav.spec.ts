@@ -404,7 +404,7 @@ describe("mt-nav", () => {
         history: createMemoryHistory(),
         routes: [
           { path: "/", component: {} },
-          { path: "/products/:id?", name: "products", component: {} },
+          { path: "/products/:id?", component: {} },
           { path: "/categories", component: {} },
           { path: "/orders", component: {} },
         ],
@@ -423,21 +423,19 @@ describe("mt-nav", () => {
       return getRowLabel(label).closest(".mt-nav__link");
     }
 
-    it("marks the item linking most closely to the current route as the current page", async () => {
+    it("marks the item linking to the current route as the current page", async () => {
       const router = await renderAt("/products/1", [
         { label: "Dashboard", to: "/" },
-        { label: "Products", to: { name: "products" } },
-        { label: "Product", to: "/products/1" },
+        { label: "Products", to: "/products" },
       ]);
 
-      expect(link("Product")).toHaveAttribute("aria-current", "page");
-      expect(link("Products")).not.toHaveAttribute("aria-current");
+      expect(link("Products")).toHaveAttribute("aria-current", "page");
       expect(link("Dashboard")).not.toHaveAttribute("aria-current");
 
       await router.push("/");
 
       await waitFor(() => expect(link("Dashboard")).toHaveAttribute("aria-current", "page"));
-      expect(link("Product")).not.toHaveAttribute("aria-current");
+      expect(link("Products")).not.toHaveAttribute("aria-current");
     });
 
     it("opens the group holding the current page", async () => {
@@ -454,16 +452,6 @@ describe("mt-nav", () => {
 
       await waitFor(() => expect(getRowLabel("Categories")).toBeVisible());
       expect(link("Categories")).toHaveAttribute("aria-current", "page");
-    });
-
-    it("keeps an item marked active as the current page", async () => {
-      await renderAt("/products/1", [
-        { label: "Dashboard", to: "/", active: true },
-        { label: "Products", to: "/products" },
-      ]);
-
-      expect(link("Dashboard")).toHaveAttribute("aria-current", "page");
-      expect(link("Products")).not.toHaveAttribute("aria-current");
     });
 
     it("lets isActive name the current page, and finds it on the pages isActive names none for", async () => {

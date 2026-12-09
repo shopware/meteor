@@ -138,19 +138,21 @@ const allItems = computed(() => {
   return flatten(props.sections.flatMap((section) => section.items));
 });
 
-// Whether the app names the item as the current page, through its flag or `isActive`
-const isSetByApp = (item: NavItem) => isRowActive(item, props.isActive);
-
 // The item linking to the current route, unless the app names the current page
 const currentItem = useCurrentItem(() => (allItems.value.some(isSetByApp) ? [] : allItems.value));
 
+function isSetByApp(item: NavItem) {
+  // Tells whether the app names the item as the current page, through its flag or `isActive`
+  return isRowActive(item, props.isActive);
+}
+
 function matchesCurrentPage(item: NavItem) {
+  // Tells whether the item is the current page, named by the app or found from the current route
   return isSetByApp(item) || item === currentItem.value;
 }
 
 function isActiveItem(item: NavItem) {
-  // Tells whether the item or one of its descendants is active, through its flag, `isActive` or
-  // the current page
+  // Tells whether the item or one of its descendants is active
   return isItemActive(item, matchesCurrentPage);
 }
 
