@@ -124,7 +124,6 @@ import {
 import MtContainer from "./components/mt-container/mt-container.vue";
 import MtPage from "./components/mt-page/mt-page.vue";
 import MtContentHeader from "./components/mt-content-header/mt-content-header.vue";
-import MtLayout from "./components/mt-layout/mt-layout.vue";
 // Import global styling
 import "./assets/css/all.css";
 
@@ -166,7 +165,6 @@ export {
   MtPage,
   MtContainer,
   MtContentHeader,
-  MtLayout,
   MtSlider,
   MtSwitch,
   MtTextField,
