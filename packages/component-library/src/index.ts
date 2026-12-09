@@ -40,6 +40,7 @@ import MtExtensionIcon from "./components/mt-extension-icon/mt-extension-icon.vu
 import MtFileIcon from "./components/mt-file-icon/mt-file-icon.vue";
 import type { MtFileIconCategory } from "./components/mt-file-icon/mt-file-icon-formats";
 import MtNav from "./components/mt-nav/mt-nav.vue";
+import MtLayout from "./components/mt-layout/mt-layout.vue";
 import MtScrollArea from "./components/mt-scroll-area/mt-scroll-area.vue";
 import MtStepper, { type StepperStep } from "./components/mt-stepper/mt-stepper.vue";
 import type {
@@ -177,6 +178,7 @@ export {
   MtExtensionIcon,
   MtFileIcon,
   MtNav,
+  MtLayout,
   MtScrollArea,
   MtStepper,
   type NavActiveMatcher,
