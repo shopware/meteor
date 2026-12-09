@@ -10,6 +10,7 @@
     <template #default="tooltipProps">
       <span
         v-if="hasLabel"
+        ref="triggerRef"
         role="button"
         tabindex="0"
         v-bind="triggerProps(tooltipProps)"
@@ -18,6 +19,7 @@
       >
       <button
         v-else
+        ref="triggerRef"
         type="button"
         :aria-label="t('help')"
         v-bind="triggerProps(tooltipProps)"
@@ -34,7 +36,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, mergeProps, useAttrs } from "vue";
+import { computed, mergeProps, ref, useAttrs } from "vue";
+import { useEventListener } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import MtTooltip, { type Placement } from "@/components/mt-tooltip/mt-tooltip.vue";
@@ -90,13 +93,38 @@ const props = withDefaults(
 const trimmedLabel = computed(() => props.label?.trim());
 const hasLabel = computed(() => !!trimmedLabel.value);
 
+const triggerRef = ref<HTMLElement | null>(null);
+
+let closeTooltip = () => {};
+
+// iOS keeps the focus and the hover on the trigger when a tap lands on content without a click listener
+useEventListener(
+  "pointerdown",
+  (event) => {
+    if (event.pointerType === "mouse" || !triggerRef.value?.matches(":focus")) return;
+
+    const target = event.target as Element;
+    if (triggerRef.value.contains(target) || target.closest('[role="tooltip"]')) return;
+
+    closeTooltip();
+  },
+  { capture: true, passive: true },
+);
+
 function triggerProps<
   T extends {
     onFocus: () => void;
     onKeydown: (event: KeyboardEvent) => void;
+    onMouseleave: () => void;
     "aria-describedby": string;
   },
 >(tooltipProps: T) {
+  closeTooltip = () => {
+    // A tap also hovers the trigger, and the tooltip stays open while the trigger is hovered
+    tooltipProps.onMouseleave();
+    triggerRef.value?.blur();
+  };
+
   function open(event: Event) {
     const trigger = event.currentTarget as HTMLElement;
 
@@ -172,11 +200,9 @@ function triggerProps<
 }
 
 .mt-help-text--text {
-  color: inherit;
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-decoration-thickness: 0.075em;
-  text-decoration-color: currentColor;
   text-underline-offset: 0.15em;
   cursor: help;
 

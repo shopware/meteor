@@ -402,6 +402,67 @@ describe("mt-help-text", () => {
     expect(screen.getByRole("tooltip")).toBeVisible();
   });
 
+  it("keeps the tooltip open when clicking the help text a second time", async () => {
+    // ARRANGE
+    render(MtHelpText, {
+      props: { text: "Some text" },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    await user.click(screen.getByRole("button"));
+
+    // ACT
+    await user.click(screen.getByRole("button"));
+
+    // ASSERT
+    expect(screen.getByRole("tooltip")).toBeVisible();
+  });
+
+  describe("on a touch screen", () => {
+    // The events a tap dispatches in mobile Safari
+    async function tap(element: Element) {
+      await fireEvent.pointerDown(element, { pointerType: "touch" });
+      await fireEvent.mouseOver(element);
+      await fireEvent.mouseDown(element);
+      await fireEvent.mouseUp(element);
+      await fireEvent.click(element);
+    }
+
+    it("closes the tooltip on a tap elsewhere that leaves the focus on the trigger", async () => {
+      // ARRANGE
+      render(MtHelpText, {
+        props: { text: "Some text" },
+      });
+
+      await tap(screen.getByRole("button"));
+
+      // ACT
+      await fireEvent.pointerDown(document.body, { pointerType: "touch" });
+
+      // ASSERT
+      expect(screen.getByRole("tooltip", { hidden: true })).not.toBeVisible();
+      expect(screen.getByRole("button")).not.toHaveFocus();
+    });
+
+    it("keeps the tooltip open on a tap on the tooltip", async () => {
+      // ARRANGE
+      render(MtHelpText, {
+        props: { text: "Some text" },
+      });
+
+      await tap(screen.getByRole("button"));
+
+      // ACT
+      await fireEvent.pointerDown(screen.getByRole("tooltip"), { pointerType: "touch" });
+
+      // ASSERT
+      expect(screen.getByRole("tooltip")).toBeVisible();
+    });
+  });
+
   it("uses the overwritten inline styles", async () => {
     // ARRANGE
     render(MtHelpText, {
