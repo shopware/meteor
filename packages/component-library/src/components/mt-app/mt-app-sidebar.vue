@@ -97,8 +97,8 @@ function onNavigate(item: NavigationItem) {
   flex-direction: column;
   flex-shrink: 0;
   gap: var(--scale-size-16);
-  /* Fills an mt-panel that sets a width, and is 300px wide otherwise. */
-  width: var(--mt-panel-width, 300px);
+  /* Fills an mt-panel, and is as wide as a panel by default without one. */
+  width: var(--mt-panel-width, 320px);
   max-width: 100%;
   height: 100%;
   min-height: 0;
