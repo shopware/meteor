@@ -12,64 +12,64 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Surfaces */
-  --ui-bg: var(--color-zinc-0);
-  --ui-bg-muted: var(--color-zinc-50);
-  --ui-bg-elevated: var(--color-zinc-75);
-  --ui-bg-accented: var(--color-zinc-100);
-  --ui-bg-inverted: var(--color-zinc-850);
+  --ui-bg: var(--color-white);
+  --ui-bg-muted: var(--color-neutral-50);
+  --ui-bg-elevated: var(--color-neutral-100);
+  --ui-bg-accented: var(--color-neutral-300);
+  --ui-bg-inverted: var(--color-neutral-1500);
 
   /* Text */
-  --ui-text: var(--color-zinc-900);
-  --ui-text-dimmed: var(--color-zinc-300);
-  --ui-text-muted: var(--color-zinc-600);
-  --ui-text-toned: var(--color-zinc-600);
-  --ui-text-highlighted: var(--color-zinc-900);
-  --ui-text-inverted: var(--color-zinc-50);
+  --ui-text: var(--color-neutral-1600);
+  --ui-text-dimmed: var(--color-neutral-500);
+  --ui-text-muted: var(--color-neutral-1000);
+  --ui-text-toned: var(--color-neutral-1000);
+  --ui-text-highlighted: var(--color-neutral-1600);
+  --ui-text-inverted: var(--color-neutral-50);
 
   /* Borders */
-  --ui-border: var(--color-zinc-100);
-  --ui-border-muted: var(--color-zinc-100);
-  --ui-border-accented: var(--color-zinc-200);
-  --ui-border-inverted: var(--color-zinc-850);
+  --ui-border: var(--color-neutral-300);
+  --ui-border-muted: var(--color-neutral-300);
+  --ui-border-accented: var(--color-neutral-400);
+  --ui-border-inverted: var(--color-neutral-1500);
 
   /* Accents */
-  --ui-primary: var(--color-brand-500);
-  --ui-secondary: var(--color-zinc-0);
-  --ui-success: var(--color-emerald-600);
-  --ui-info: var(--color-brand-500);
-  --ui-warning: var(--color-pumpkin-500);
-  --ui-error: var(--color-red-500);
+  --ui-primary: var(--color-brand-1000);
+  --ui-secondary: var(--color-white);
+  --ui-success: var(--color-green-700);
+  --ui-info: var(--color-brand-1000);
+  --ui-warning: var(--color-orange-700);
+  --ui-error: var(--color-red-900);
 }
 
 .dark {
   /* Surfaces */
-  --ui-bg: var(--color-zinc-975);
-  --ui-bg-muted: var(--color-zinc-1000);
-  --ui-bg-elevated: var(--color-zinc-850);
-  --ui-bg-accented: var(--color-zinc-700);
-  --ui-bg-inverted: var(--color-zinc-0);
+  --ui-bg: var(--color-neutral-1700);
+  --ui-bg-muted: var(--color-neutral-1800);
+  --ui-bg-elevated: var(--color-neutral-1500);
+  --ui-bg-accented: var(--color-neutral-1300);
+  --ui-bg-inverted: var(--color-white);
 
   /* Text */
-  --ui-text: var(--color-zinc-50);
-  --ui-text-dimmed: var(--color-zinc-600);
-  --ui-text-muted: var(--color-zinc-400);
-  --ui-text-toned: var(--color-zinc-400);
-  --ui-text-highlighted: var(--color-zinc-50);
-  --ui-text-inverted: var(--color-zinc-900);
+  --ui-text: var(--color-neutral-50);
+  --ui-text-dimmed: var(--color-neutral-1000);
+  --ui-text-muted: var(--color-neutral-600);
+  --ui-text-toned: var(--color-neutral-600);
+  --ui-text-highlighted: var(--color-neutral-50);
+  --ui-text-inverted: var(--color-neutral-1600);
 
   /* Borders */
-  --ui-border: var(--color-zinc-850);
-  --ui-border-muted: var(--color-zinc-850);
-  --ui-border-accented: var(--color-zinc-700);
-  --ui-border-inverted: var(--color-zinc-0);
+  --ui-border: var(--color-neutral-1500);
+  --ui-border-muted: var(--color-neutral-1500);
+  --ui-border-accented: var(--color-neutral-1300);
+  --ui-border-inverted: var(--color-white);
 
   /* Accents */
-  --ui-primary: var(--color-brand-500);
-  --ui-secondary: var(--color-zinc-900);
-  --ui-success: var(--color-emerald-600);
-  --ui-info: var(--color-brand-500);
-  --ui-warning: var(--color-pumpkin-400);
-  --ui-error: var(--color-red-400);
+  --ui-primary: var(--color-brand-1000);
+  --ui-secondary: var(--color-neutral-1600);
+  --ui-success: var(--color-green-700);
+  --ui-info: var(--color-brand-1000);
+  --ui-warning: var(--color-orange-600);
+  --ui-error: var(--color-red-800);
 }
 
 /* Cap the docs prose column. Docus nests two UPages (layout + page), both with a
