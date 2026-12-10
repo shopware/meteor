@@ -1,9 +1,18 @@
 <template>
-  <component :is="rowComponent" v-bind="rowProps" class="mt-nav__list-item" :class="rowClasses">
-    <div ref="itemRowElement" class="mt-nav__item-row" v-on="isFlyout ? flyoutRowListeners : {}">
+  <component
+    :is="rowComponent"
+    v-bind="rowProps"
+    class="mt-navigation__list-item"
+    :class="rowClasses"
+  >
+    <div
+      ref="itemRowElement"
+      class="mt-navigation__item-row"
+      v-on="isFlyout ? flyoutRowListeners : {}"
+    >
       <component
         :is="linkTag"
-        class="mt-nav__link"
+        class="mt-navigation__link"
         :class="{ 'is--active': rowActive }"
         :aria-current="isCurrentPage ? 'page' : rowActive ? 'true' : undefined"
         v-bind="linkAttrs"
@@ -12,21 +21,21 @@
           v-if="iconName && depth === 1"
           :name="iconName"
           size="16"
-          class="mt-nav__link-icon"
+          class="mt-navigation__link-icon"
           decorative
         />
 
-        <span class="mt-nav__link-label">
+        <span class="mt-navigation__link-label">
           {{ item.label }}
         </span>
 
         <component :is="context.slots.suffix" v-if="context.slots.suffix" :item="item" />
 
-        <span v-if="isExternal" class="mt-nav__link-external-icon-box">
+        <span v-if="isExternal" class="mt-navigation__link-external-icon-box">
           <mt-icon
             name="regular-external-link-s"
             size="10"
-            class="mt-nav__link-external-icon"
+            class="mt-navigation__link-external-icon"
             aria-hidden="true"
           />
           <span v-if="item.target === '_blank'" class="visually-hidden">
@@ -38,7 +47,7 @@
           v-if="hasChildren"
           name="regular-chevron-down-xs"
           size="8"
-          class="mt-nav__link-expand-icon"
+          class="mt-navigation__link-expand-icon"
           decorative
         />
       </component>
@@ -54,15 +63,15 @@
       <div
         :id="flyoutId"
         ref="flyoutElement"
-        class="mt-nav__flyout"
-        :class="{ 'mt-nav__flyout--switched': context.flyoutSwitched.value }"
+        class="mt-navigation__flyout"
+        :class="{ 'mt-navigation__flyout--switched': context.flyoutSwitched.value }"
         @keydown="onFlyoutKeydown"
         @focusout="onFlyoutFocusOut"
         @pointerenter="onFlyoutPointerEnter"
         @pointerleave="onFlyoutPointerLeave"
       >
-        <ul class="mt-nav__sub-list">
-          <mt-nav-item
+        <ul class="mt-navigation__sub-list">
+          <mt-navigation-item
             v-for="child in item.children"
             :key="itemKey(child)"
             :item="child"
@@ -73,8 +82,8 @@
       </div>
     </mt-floating-ui>
 
-    <mt-collapsible-content v-else-if="hasChildren" as="ul" class="mt-nav__sub-list">
-      <mt-nav-item
+    <mt-collapsible-content v-else-if="hasChildren" as="ul" class="mt-navigation__sub-list">
+      <mt-navigation-item
         v-for="child in item.children"
         :key="itemKey(child)"
         :item="child"
@@ -101,20 +110,20 @@ import {
   MAX_NESTING_LEVEL,
   hasNestedItems,
   itemKey,
-  useNavContext,
-  type NavItem,
-} from "./mt-nav-context";
-import { focusableLinks, moveLinkFocus, tabbableAfterTrigger } from "./mt-nav-focus";
+  useNavigationContext,
+  type NavigationItem,
+} from "./mt-navigation-context";
+import { focusableLinks, moveLinkFocus, tabbableAfterTrigger } from "./mt-navigation-focus";
 
 const props = defineProps<{
-  item: NavItem;
+  item: NavigationItem;
   /** Nesting depth of the item, starting at 1 for the top level. */
   depth: number;
   /** Key of the top-level item this item belongs to, under which the navigation keeps the open state. */
   branchKey: string;
 }>();
 
-const context = useNavContext();
+const context = useNavigationContext();
 
 const { t } = useI18n({
   messages: {
@@ -131,7 +140,7 @@ const isLeafDepth = props.depth >= MAX_NESTING_LEVEL;
 
 if (isLeafDepth && hasNestedItems(props.item)) {
   warn(
-    "mt-nav",
+    "mt-navigation",
     `The navigation item "${props.item.label}" has nested items on level ${MAX_NESTING_LEVEL + 1} or higher. ` +
       `The navigation only supports up to ${MAX_NESTING_LEVEL} levels of nesting.`,
   );
@@ -139,7 +148,7 @@ if (isLeafDepth && hasNestedItems(props.item)) {
 
 if (!isLeafDepth && hasNestedItems(props.item) && (props.item.to || props.item.href)) {
   warn(
-    "mt-nav",
+    "mt-navigation",
     `The navigation item "${props.item.label}" has both a link and nested items. ` +
       "An item either links to a page or holds nested items, so its link is ignored.",
   );
@@ -157,7 +166,7 @@ const isPanelTop = computed(() => context.orientation.value === "horizontal" && 
 
 const itemRowElement = ref<HTMLElement | null>(null);
 const flyoutElement = ref<HTMLElement | null>(null);
-const flyoutId = `mt-nav-flyout-${useId()}`;
+const flyoutId = `mt-navigation-flyout-${useId()}`;
 
 // Open state of the floating panel. The navigation keeps one open at a time, and unlike the inline
 // branches it never opens on its own.
@@ -250,8 +259,8 @@ const rowProps = computed(() =>
 );
 
 const rowClasses = computed(() => ({
-  "mt-nav__list-item--nested": props.depth > 1 && !isPanelTop.value,
-  "mt-nav__list-item--panel-top": isPanelTop.value,
+  "mt-navigation__list-item--nested": props.depth > 1 && !isPanelTop.value,
+  "mt-navigation__list-item--panel-top": isPanelTop.value,
   "is--open": subtreeOpen.value,
   "is--child-active": childActive.value,
 }));
@@ -348,7 +357,7 @@ function setSubtreeOpen(open: boolean) {
 }
 
 function triggerLink() {
-  return itemRowElement.value?.querySelector<HTMLElement>(".mt-nav__link") ?? null;
+  return itemRowElement.value?.querySelector<HTMLElement>(".mt-navigation__link") ?? null;
 }
 
 // mt-floating-ui wraps the panel in a focusable container at the end of the body
@@ -438,13 +447,13 @@ function onFlyoutFocusOut(event: FocusEvent) {
 </script>
 
 <style>
-.mt-nav__list-item .mt-collapsible-content[data-state="open"],
-.mt-nav__list-item .mt-collapsible-content[data-state="closed"] {
+.mt-navigation__list-item .mt-collapsible-content[data-state="open"],
+.mt-navigation__list-item .mt-collapsible-content[data-state="closed"] {
   animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.mt-nav__link {
+.mt-navigation__link {
   color: var(--color-text-primary-default);
   display: flex;
   height: var(--scale-size-36);
@@ -466,27 +475,27 @@ function onFlyoutFocusOut(event: FocusEvent) {
   border-radius: var(--border-radius-s);
 }
 
-.mt-nav__link:not(.is--active):hover {
+.mt-navigation__link:not(.is--active):hover {
   background: var(--color-interaction-secondary-hover);
 }
 
 /* Items of a horizontal navigation, in the bar and in its panels, fade into their hover background.
-   The panels are teleported to the body, outside of .mt-nav--horizontal. */
-.mt-nav--horizontal .mt-nav__link,
-.mt-nav__flyout .mt-nav__link {
+   The panels are teleported to the body, outside of .mt-navigation--horizontal. */
+.mt-navigation--horizontal .mt-navigation__link,
+.mt-navigation__flyout .mt-navigation__link {
   transition: background-color 0.2s ease-out;
 }
 
-.mt-nav__link:focus-visible {
+.mt-navigation__link:focus-visible {
   outline: var(--scale-size-2) solid var(--color-border-brand-default);
   outline-offset: calc(-1 * var(--scale-size-2));
 }
 
-.mt-nav__link .mt-icon {
+.mt-navigation__link .mt-icon {
   flex-shrink: 0;
 }
 
-.mt-nav__link .mt-nav__link-label {
+.mt-navigation__link .mt-navigation__link-label {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -495,64 +504,67 @@ function onFlyoutFocusOut(event: FocusEvent) {
   min-width: 0;
 }
 
-.mt-nav__item-row button.mt-nav__link {
+.mt-navigation__item-row button.mt-navigation__link {
   border: 0;
   background: none;
 }
 
-.mt-nav__item-row {
+.mt-navigation__item-row {
   display: flex;
   align-items: stretch;
 }
 
-.mt-nav__link-expand-icon {
+.mt-navigation__link-expand-icon {
   color: var(--color-icon-primary-default);
   margin-left: auto;
   transition: transform 0.15s ease-out;
 }
 
 /* The chevron turns to point up while the item's nested items fold open */
-.mt-nav__list-item.is--open > .mt-nav__item-row .mt-nav__link-expand-icon {
+.mt-navigation__list-item.is--open > .mt-navigation__item-row .mt-navigation__link-expand-icon {
   transform: rotate(180deg);
 }
 
 /* Items of a horizontal bar keep their chevron pointing down: the floating panel already shows the
    item is open. Items inside the panel are teleported to the body, so they still turn theirs. */
-.mt-nav--horizontal .mt-nav__list-item.is--open > .mt-nav__item-row .mt-nav__link-expand-icon {
+.mt-navigation--horizontal
+  .mt-navigation__list-item.is--open
+  > .mt-navigation__item-row
+  .mt-navigation__link-expand-icon {
   transform: none;
 }
 
-.mt-nav__link-external-icon-box {
+.mt-navigation__link-external-icon-box {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
 }
 
-.mt-nav__link-external-icon {
+.mt-navigation__link-external-icon {
   color: var(--color-icon-secondary-default);
 }
 
-.mt-nav__sub-list {
+.mt-navigation__sub-list {
   list-style: none;
   margin: 0;
   padding: 0;
   overflow: hidden;
 }
 
-.mt-nav__list-item--nested {
-  --mt-nav-tree-line-offset: var(--scale-size-18);
-  --mt-nav-tree-indent: var(--scale-size-36);
+.mt-navigation__list-item--nested {
+  --mt-navigation-tree-line-offset: var(--scale-size-18);
+  --mt-navigation-tree-indent: var(--scale-size-36);
 }
 
-.mt-nav__list-item--nested > .mt-nav__sub-list {
-  margin-left: var(--mt-nav-tree-line-offset);
+.mt-navigation__list-item--nested > .mt-navigation__sub-list {
+  margin-left: var(--mt-navigation-tree-line-offset);
   position: relative;
   padding-left: calc(
-    var(--mt-nav-tree-indent) - var(--mt-nav-tree-line-offset) - var(--scale-size-1)
+    var(--mt-navigation-tree-indent) - var(--mt-navigation-tree-line-offset) - var(--scale-size-1)
   );
 }
 
-.mt-nav__list-item--nested > .mt-nav__sub-list::before {
+.mt-navigation__list-item--nested > .mt-navigation__sub-list::before {
   content: "";
   position: absolute;
   left: 0;
@@ -563,19 +575,19 @@ function onFlyoutFocusOut(event: FocusEvent) {
   border-radius: var(--border-radius-2xs);
 }
 
-.mt-nav__list-item--nested:last-child
-  > .mt-nav__sub-list:has(> .mt-nav__list-item:last-child:not(.is--open))::before {
+.mt-navigation__list-item--nested:last-child
+  > .mt-navigation__sub-list:has(> .mt-navigation__list-item:last-child:not(.is--open))::before {
   bottom: var(--scale-size-12);
 }
 
-.mt-nav__list-item--nested > .mt-nav__item-row > .mt-nav__link {
-  padding-left: var(--mt-nav-tree-indent);
+.mt-navigation__list-item--nested > .mt-navigation__item-row > .mt-navigation__link {
+  padding-left: var(--mt-navigation-tree-indent);
 }
 
-.mt-nav__list-item--nested > .mt-nav__item-row > .mt-nav__link::before {
+.mt-navigation__list-item--nested > .mt-navigation__item-row > .mt-navigation__link::before {
   content: "";
   position: absolute;
-  left: var(--mt-nav-tree-line-offset);
+  left: var(--mt-navigation-tree-line-offset);
   top: 0;
   bottom: 0;
   width: var(--scale-size-1);
@@ -583,10 +595,10 @@ function onFlyoutFocusOut(event: FocusEvent) {
   border-radius: var(--border-radius-2xs);
 }
 
-.mt-nav__list-item--nested > .mt-nav__item-row > .mt-nav__link::after {
+.mt-navigation__list-item--nested > .mt-navigation__item-row > .mt-navigation__link::after {
   content: "";
   position: absolute;
-  left: calc(var(--mt-nav-tree-line-offset) - var(--scale-size-1));
+  left: calc(var(--mt-navigation-tree-line-offset) - var(--scale-size-1));
   top: 50%;
   transform: translateY(-50%);
   /* stylelint-disable-next-line meteor/prefer-sizing-token */
@@ -598,48 +610,60 @@ function onFlyoutFocusOut(event: FocusEvent) {
   outline: var(--scale-size-4) solid transparent;
 }
 
-.mt-nav__list-item--nested > .mt-nav__item-row > .mt-nav__link:not(.is--active):hover::after {
+.mt-navigation__list-item--nested
+  > .mt-navigation__item-row
+  > .mt-navigation__link:not(.is--active):hover::after {
   opacity: 1;
   background: var(--color-border-primary-default);
   outline-color: var(--color-interaction-secondary-hover);
 }
 
-.mt-nav__list-item--nested > .mt-nav__item-row > .mt-nav__link.is--active::after {
+.mt-navigation__list-item--nested
+  > .mt-navigation__item-row
+  > .mt-navigation__link.is--active::after {
   opacity: 1;
   background: var(--color-icon-brand-default);
   outline-color: var(--color-background-brand-default);
 }
 
-.mt-nav__list-item--nested.is--child-active > .mt-nav__item-row > .mt-nav__link::after {
+.mt-navigation__list-item--nested.is--child-active
+  > .mt-navigation__item-row
+  > .mt-navigation__link::after {
   opacity: 1;
   background: var(--color-border-primary-default);
   outline-color: var(--color-elevation-surface-default);
 }
 
-.mt-nav__list-item--nested.is--child-active > .mt-nav__item-row > .mt-nav__link:hover::after {
+.mt-navigation__list-item--nested.is--child-active
+  > .mt-navigation__item-row
+  > .mt-navigation__link:hover::after {
   outline-color: var(--color-interaction-secondary-hover);
 }
 
-.mt-nav__list-item--nested:first-child > .mt-nav__item-row > .mt-nav__link::before {
+.mt-navigation__list-item--nested:first-child
+  > .mt-navigation__item-row
+  > .mt-navigation__link::before {
   top: var(--scale-size-12);
 }
 
-.mt-nav__list-item--nested:last-child:not(.is--open) > .mt-nav__item-row > .mt-nav__link::before {
+.mt-navigation__list-item--nested:last-child:not(.is--open)
+  > .mt-navigation__item-row
+  > .mt-navigation__link::before {
   bottom: var(--scale-size-12);
 }
 
-.mt-nav__item-row .mt-nav__link.is--active {
+.mt-navigation__item-row .mt-navigation__link.is--active {
   background: var(--color-background-brand-default);
   color: var(--color-text-brand-default);
 }
 
-.mt-nav__item-row .mt-nav__link.is--active .mt-nav__link-icon,
-.mt-nav__item-row .mt-nav__link.is--active .mt-nav__link-expand-icon {
+.mt-navigation__item-row .mt-navigation__link.is--active .mt-navigation__link-icon,
+.mt-navigation__item-row .mt-navigation__link.is--active .mt-navigation__link-expand-icon {
   color: var(--color-icon-brand-default);
 }
 
 /* A fixed width keeps the panel steady while its items open and close; long labels truncate */
-.mt-nav__flyout {
+.mt-navigation__flyout {
   box-sizing: border-box;
   /* stylelint-disable-next-line meteor/prefer-sizing-token */
   width: 220px;
@@ -649,10 +673,10 @@ function onFlyoutFocusOut(event: FocusEvent) {
   border: var(--scale-size-1) solid var(--color-border-secondary-default);
   border-radius: var(--border-radius-m);
   box-shadow: 0 var(--scale-size-8) var(--scale-size-20) 0 var(--color-elevation-shadow-default);
-  animation: mt-nav-flyout-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: mt-navigation-flyout-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@keyframes mt-nav-flyout-in {
+@keyframes mt-navigation-flyout-in {
   from {
     opacity: 0;
     transform: translateY(calc(-1 * var(--scale-size-4)));
@@ -665,11 +689,11 @@ function onFlyoutFocusOut(event: FocusEvent) {
 }
 
 /* A panel taking over from another open panel slides in sideways, so moving along the bar stays quick */
-.mt-nav__flyout--switched {
-  animation-name: mt-nav-flyout-switch-in;
+.mt-navigation__flyout--switched {
+  animation-name: mt-navigation-flyout-switch-in;
 }
 
-@keyframes mt-nav-flyout-switch-in {
+@keyframes mt-navigation-flyout-switch-in {
   from {
     opacity: 0;
     transform: translateX(calc(-1 * var(--scale-size-4)));
@@ -682,17 +706,17 @@ function onFlyoutFocusOut(event: FocusEvent) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mt-nav__flyout {
+  .mt-navigation__flyout {
     animation: none;
   }
 
-  .mt-nav__link-expand-icon {
+  .mt-navigation__link-expand-icon {
     transition: none;
   }
 }
 
 /* The first level of a panel has no tree line, so its nested items hang from its label */
-.mt-nav__list-item--panel-top > .mt-nav__sub-list {
+.mt-navigation__list-item--panel-top > .mt-navigation__sub-list {
   padding-left: var(--scale-size-12);
 }
 </style>

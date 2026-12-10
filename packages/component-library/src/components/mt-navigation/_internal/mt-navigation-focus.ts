@@ -3,7 +3,7 @@ import { getTabbables } from "@/utils/focus";
 export function focusableLinks(container: HTMLElement): HTMLElement[] {
   // Lists the visible links in the container; label-only items render as a span and can't take
   // focus
-  return Array.from(container.querySelectorAll<HTMLElement>(".mt-nav__link")).filter(
+  return Array.from(container.querySelectorAll<HTMLElement>(".mt-navigation__link")).filter(
     (link) => link.tabIndex >= 0 && !link.closest("[hidden]"),
   );
 }
@@ -17,7 +17,7 @@ export function moveLinkFocus(
   const target = event.target;
 
   // Keys pressed inside slotted content, e.g. a button in a suffix, keep their meaning
-  if (!(target instanceof HTMLElement) || !target.matches(".mt-nav__link")) {
+  if (!(target instanceof HTMLElement) || !target.matches(".mt-navigation__link")) {
     return;
   }
 
