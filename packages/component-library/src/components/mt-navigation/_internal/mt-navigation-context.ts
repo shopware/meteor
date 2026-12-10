@@ -139,11 +139,11 @@ export interface NavigationContext {
   onNavigate: (item: NavigationItem) => void;
 }
 
-export const NAV_CONTEXT: InjectionKey<NavigationContext> = Symbol("mt-navigation");
+export const NAVIGATION_CONTEXT: InjectionKey<NavigationContext> = Symbol("mt-navigation");
 
 export function useNavigationContext(): NavigationContext {
   // Returns the state of the surrounding mt-navigation, or throws if rendered outside one
-  const context = inject(NAV_CONTEXT, null);
+  const context = inject(NAVIGATION_CONTEXT, null);
 
   if (!context) {
     throw new Error("mt-navigation items must be rendered inside mt-navigation");
