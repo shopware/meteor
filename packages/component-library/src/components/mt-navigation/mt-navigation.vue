@@ -25,7 +25,7 @@ import { useI18n } from "vue-i18n";
 import { isRightToLeft } from "@/utils/dom";
 import MtNavigationSection from "./_internal/mt-navigation-section.vue";
 import {
-  NAV_CONTEXT,
+  NAVIGATION_CONTEXT,
   branchKey,
   hasNestedItems,
   isItemActive,
@@ -179,7 +179,7 @@ const activeRowSignature = computed(() =>
     .join(","),
 );
 
-provide(NAV_CONTEXT, {
+provide(NAVIGATION_CONTEXT, {
   linkComponent: computed(() => props.linkComponent),
   orientation: computed(() => props.orientation),
   isRowActive: matchesCurrentPage,

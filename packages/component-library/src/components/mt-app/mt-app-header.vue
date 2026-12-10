@@ -94,7 +94,7 @@
 import { computed, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
-import MtAppSidebar from "@/components/mt-app-sidebar/mt-app-sidebar.vue";
+import MtAppSidebar from "./mt-app-sidebar.vue";
 import MtNavigation, {
   type NavigationActiveMatcher,
   type NavigationItem,
@@ -104,7 +104,7 @@ import MtNavigation, {
 import MtScrollArea from "@/components/mt-scroll-area/mt-scroll-area.vue";
 import MtDrawer from "@/components/_internal/mt-drawer/mt-drawer.vue";
 import MtPanelTriggerButton from "@/components/_internal/mt-panel-region/mt-panel-trigger-button.vue";
-import { useAppPanelTrigger } from "@/components/mt-app/_internal/mt-app-context";
+import { useAppPanelTrigger } from "./_internal/mt-app-context";
 import { useRouteChange } from "@/utils/router";
 import { hasSlotContent } from "@/utils/slot";
 

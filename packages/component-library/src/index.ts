@@ -22,8 +22,8 @@ import MtNumberField from "./components/mt-number-field/mt-number-field.vue";
 import MtPasswordField from "./components/mt-password-field/mt-password-field.vue";
 import MtSelect from "./components/mt-select/mt-select.vue";
 import MtBrand from "./components/mt-brand/mt-brand.vue";
-import MtAppSidebar from "./components/mt-app-sidebar/mt-app-sidebar.vue";
-import MtAppHeader from "./components/mt-app-header/mt-app-header.vue";
+import MtAppSidebar from "./components/mt-app/mt-app-sidebar.vue";
+import MtAppHeader from "./components/mt-app/mt-app-header.vue";
 import MtUserMenu from "./components/mt-user-menu/mt-user-menu.vue";
 import MtUser from "./components/mt-user/mt-user.vue";
 import MtSlider from "@/components/mt-slider/mt-slider.vue";
@@ -124,7 +124,6 @@ import {
 import MtContainer from "./components/mt-container/mt-container.vue";
 import MtPage from "./components/mt-page/mt-page.vue";
 import MtContentHeader from "./components/mt-content-header/mt-content-header.vue";
-import MtLayout from "./components/mt-layout/mt-layout.vue";
 // Import global styling
 import "./assets/css/all.css";
 
@@ -166,7 +165,6 @@ export {
   MtPage,
   MtContainer,
   MtContentHeader,
-  MtLayout,
   MtSlider,
   MtSwitch,
   MtTextField,
