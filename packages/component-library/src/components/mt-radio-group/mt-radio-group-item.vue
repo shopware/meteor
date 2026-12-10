@@ -76,9 +76,14 @@ function onChange() {
   position: relative;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--scale-size-8);
   cursor: pointer;
+}
+
+/* Centered on the first line of the label, so it stays there when the label wraps */
+.mt-radio-group-item :deep(.mt-radio-group-indicator__control) {
+  margin-top: calc((var(--font-line-height-xs) - var(--scale-size-16)) / 2);
 }
 
 .mt-radio-group-item__label {
