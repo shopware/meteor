@@ -7,6 +7,7 @@ describe("mt-container", () => {
     [undefined, "m"],
     ["s", "s"],
     ["l", "l"],
+    ["xl", "xl"],
   ] as const)("limits the width %s to %s", (width, expected) => {
     // ACT
     render(MtContainer, { props: { width }, slots: { default: "Page content" } });

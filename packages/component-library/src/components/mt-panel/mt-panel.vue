@@ -24,7 +24,7 @@
       :aria-label="t('resize', { label: context?.label() })"
       :aria-controls="panelId"
       :aria-valuenow="renderedWidth ?? undefined"
-      :aria-valuemin="smallestWidth"
+      :aria-valuemin="minWidth"
       :aria-valuemax="isMounted ? largestWidth() : undefined"
       @pointerdown="startDrag"
       @pointermove="drag"
@@ -40,7 +40,6 @@
 <script lang="ts">
 import { PANEL_MARKER } from "./panel-settings";
 
-// Layouts recognize the panel in their slots by this marker, before it renders.
 export default {
   [PANEL_MARKER]: true,
 };
@@ -62,12 +61,7 @@ import { useMounted, useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import { isRightToLeft } from "@/utils/dom";
 import { useRegistration } from "@/utils/registration";
-import {
-  PANEL_SLIDE_DURATION,
-  defaultPanelSizes,
-  panelContextKey,
-  type PanelAppearance,
-} from "./panel-settings";
+import { PANEL_SLIDE_DURATION, panelContextKey, type PanelAppearance } from "./panel-settings";
 
 /**
  * A panel of `mt-app` or `mt-page`: it names the panel and its trigger, and sets its width, whether
@@ -96,19 +90,12 @@ const props = withDefaults(
     appearance?: PanelAppearance;
     /**
      * The width in pixels that the panel has until it is resized, and that a double click on its
-     * handle returns to. Defaults to 280 for the navigation, to 240 for the start panel, and to 320
-     * for the sidebar and the end panel.
+     * handle returns to. Defaults to 320.
      */
     defaultWidth?: number;
-    /**
-     * The smallest width in pixels, also when resizing. Defaults to 200 for the navigation and the
-     * start panel, and to 240 for the sidebar and the end panel.
-     */
+    /** The smallest width in pixels, also when resizing. */
     minWidth?: number;
-    /**
-     * The largest width in pixels, also when resizing. Defaults to 400 for the navigation and the
-     * start panel, and to 480 for the sidebar and the end panel.
-     */
+    /** The largest width in pixels, also when resizing. */
     maxWidth?: number;
     /** Adds a handle on the inner edge to resize the panel in the desktop layout. */
     resizable?: boolean;
@@ -119,8 +106,8 @@ const props = withDefaults(
     closable: false,
     appearance: undefined,
     defaultWidth: undefined,
-    minWidth: undefined,
-    maxWidth: undefined,
+    minWidth: 240,
+    maxWidth: 480,
     resizable: false,
   },
 );
@@ -155,11 +142,11 @@ const { t } = useI18n({
   },
 });
 
+const DEFAULT_WIDTH = 320;
 /** How far the arrow keys move the handle, in pixels. */
 const KEYBOARD_STEP = 10;
 
 const context = inject(panelContextKey, null);
-const defaults = context ? defaultPanelSizes[context.place] : undefined;
 const root = useTemplateRef<HTMLElement>("root");
 const panelId = useId();
 const isMounted = useMounted();
@@ -167,7 +154,7 @@ const isMounted = useMounted();
 const vnodeProps = getCurrentInstance()?.vnode.props ?? {};
 const isWidthControlled = "width" in vnodeProps && "onUpdate:width" in vnodeProps;
 
-const defaultWidth = computed(() => props.defaultWidth ?? defaults?.width);
+const fallbackWidth = computed(() => props.defaultWidth ?? DEFAULT_WIDTH);
 const startingWidth = width.value;
 const renderedWidth = ref<number | null>(null);
 const dragWidth = ref<number | null>(null);
@@ -179,12 +166,23 @@ const isResetting = ref(false);
 const isInDrawer = computed(() => context?.isDrawer.value ?? false);
 const hasHandle = computed(() => props.resizable && context !== null && !isInDrawer.value);
 const canCloseByDrag = computed(() => hasHandle.value && props.closable);
-const smallestWidth = computed(() => props.minWidth ?? defaults?.minWidth ?? 0);
-const maxWidth = computed(() => props.maxWidth ?? defaults?.maxWidth);
 
 const handleEdge = computed(() =>
   context?.place === "navigation" || context?.place === "start" ? "end" : "start",
 );
+
+const panelStyle = computed(() => {
+  // A drawer takes the width the panel started with, not one the user resized it to on desktop.
+  const shownWidth = isInDrawer.value
+    ? startingWidth ?? fallbackWidth.value
+    : dragWidth.value ?? closingWidth.value ?? width.value ?? fallbackWidth.value;
+
+  return {
+    "--mt-panel-width": `${shownWidth}px`,
+    "--mt-panel-min-width": `${props.minWidth}px`,
+    "--mt-panel-max-width": `${props.maxWidth}px`,
+  };
+});
 
 /** Whether a wider panel moves the handle to the right, which a right-to-left layout mirrors. */
 function growsToTheRight() {
@@ -193,48 +191,15 @@ function growsToTheRight() {
   return (handleEdge.value === "end") !== isMirrored;
 }
 
-const panelStyle = computed(() => {
-  // A drawer takes the width the panel started with, not one the user resized it to on desktop.
-  const shownWidth = isInDrawer.value
-    ? startingWidth ?? defaultWidth.value
-    : dragWidth.value ?? closingWidth.value ?? width.value ?? defaultWidth.value;
-
-  return {
-    "--mt-panel-width": shownWidth === undefined ? undefined : `${shownWidth}px`,
-    "--mt-panel-min-width": `${smallestWidth.value}px`,
-    "--mt-panel-max-width": maxWidth.value === undefined ? undefined : `${maxWidth.value}px`,
-  };
-});
-
 /** The largest width: `max-width`, and never more than half of the layout next to the panel. */
 function largestWidth() {
   const layoutWidth = context?.layoutWidth() ?? window.innerWidth;
 
-  return Math.min(maxWidth.value ?? Infinity, Math.floor(layoutWidth / 2));
+  return Math.min(props.maxWidth, Math.floor(layoutWidth / 2));
 }
 
 function clamp(next: number) {
-  return Math.round(Math.min(Math.max(next, smallestWidth.value), largestWidth()));
-}
-
-let resetTimeout: ReturnType<typeof setTimeout> | undefined;
-
-function stopResetting() {
-  clearTimeout(resetTimeout);
-  isResetting.value = false;
-}
-
-/**
- * Eases the panel back to `default-width`. Without it, a width the app keeps returns to the default
- * of the panel's place, and the panel's own width to the one it started with.
- */
-function reset() {
-  stopResetting();
-  isResetting.value = true;
-  resetTimeout = setTimeout(stopResetting, PANEL_SLIDE_DURATION);
-
-  width.value =
-    props.defaultWidth ?? (isWidthControlled ? undefined : startingWidth) ?? defaults?.width;
+  return Math.round(Math.min(Math.max(next, props.minWidth), largestWidth()));
 }
 
 let dragStart: {
@@ -255,8 +220,6 @@ function startDrag(event: PointerEvent) {
   event.preventDefault();
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 
-  // Text in the page would otherwise get selected while the pointer moves, and the cursor would
-  // change back whenever the pointer runs ahead of the handle.
   const documentStyle = document.documentElement.style;
   dragStart = {
     pointerId: event.pointerId,
@@ -266,26 +229,15 @@ function startDrag(event: PointerEvent) {
     userSelect: documentStyle.userSelect,
     cursor: documentStyle.cursor,
   };
+
+  // Text in the page would otherwise get selected while the pointer moves, and the cursor would
+  // change back whenever the pointer runs ahead of the handle.
   documentStyle.userSelect = "none";
   documentStyle.cursor = "col-resize";
 
   isDragging.value = true;
   stopResetting();
   context?.setResizing(true);
-}
-
-function dragTo(x: number) {
-  if (!dragStart) return;
-
-  const distance = x - dragStart.x;
-  const next = dragStart.width + (dragStart.growsToTheRight ? distance : -distance);
-  dragWidth.value = clamp(next);
-
-  if (!canCloseByDrag.value) return;
-
-  // Past its smallest width, the panel slides out with the pointer, as a preview of closing it.
-  slideOffset = Math.max(smallestWidth.value - next, 0);
-  context?.slideOut(slideOffset);
 }
 
 function drag(event: PointerEvent) {
@@ -317,11 +269,24 @@ function interruptDrag(event?: PointerEvent) {
   endDrag(isHalfwayOut());
 }
 
-function isHalfwayOut() {
-  return slideOffset > 0 && slideOffset >= smallestWidth.value / 2;
+function dragTo(x: number) {
+  if (!dragStart) return;
+
+  const distance = x - dragStart.x;
+  const next = dragStart.width + (dragStart.growsToTheRight ? distance : -distance);
+  dragWidth.value = clamp(next);
+
+  if (!canCloseByDrag.value) return;
+
+  // Past its smallest width, the panel slides out with the pointer, as a preview of closing it.
+  slideOffset = Math.max(props.minWidth - next, 0);
+  context?.slideOut(slideOffset);
 }
 
-/** Ends a drag: closes the panel from where it is, or keeps the width it was dragged to. */
+function isHalfwayOut() {
+  return slideOffset > 0 && slideOffset >= props.minWidth / 2;
+}
+
 function endDrag(closes: boolean) {
   if (!dragStart) return;
 
@@ -349,10 +314,10 @@ function endDrag(closes: boolean) {
 }
 
 function resizeWithKeyboard(event: KeyboardEvent) {
-  const current = width.value ?? renderedWidth.value ?? smallestWidth.value;
-  const growsRight = growsToTheRight();
-  const grow = growsRight ? "ArrowRight" : "ArrowLeft";
-  const shrink = growsRight ? "ArrowLeft" : "ArrowRight";
+  const current = width.value ?? renderedWidth.value ?? props.minWidth;
+  const [grow, shrink] = growsToTheRight()
+    ? ["ArrowRight", "ArrowLeft"]
+    : ["ArrowLeft", "ArrowRight"];
 
   let next: number;
 
@@ -364,7 +329,7 @@ function resizeWithKeyboard(event: KeyboardEvent) {
       next = current - KEYBOARD_STEP;
       break;
     case "Home":
-      next = smallestWidth.value;
+      next = props.minWidth;
       break;
     case "End":
       next = largestWidth();
@@ -375,6 +340,26 @@ function resizeWithKeyboard(event: KeyboardEvent) {
 
   event.preventDefault();
   width.value = clamp(next);
+}
+
+let resetTimeout: ReturnType<typeof setTimeout> | undefined;
+
+function stopResetting() {
+  clearTimeout(resetTimeout);
+  isResetting.value = false;
+}
+
+/**
+ * Eases the panel back to `default-width`. Without it, a width the app keeps returns to the default
+ * width, and the panel's own width to the one it started with.
+ */
+function reset() {
+  stopResetting();
+  isResetting.value = true;
+  resetTimeout = setTimeout(stopResetting, PANEL_SLIDE_DURATION);
+
+  width.value =
+    props.defaultWidth ?? (isWidthControlled ? undefined : startingWidth) ?? DEFAULT_WIDTH;
 }
 
 useResizeObserver(root, ([entry]) => {
@@ -422,17 +407,17 @@ onScopeDispose(() => {
   flex: 1 1 0;
   flex-direction: column;
   box-sizing: border-box;
-  width: var(--mt-panel-width, auto);
-  min-width: var(--mt-panel-min-width, 0);
-  /* Half of the page around it, or of the viewport. */
-  max-width: min(var(--mt-panel-max-width, 50cqw), 50cqw);
+  width: var(--mt-panel-width);
+  min-width: var(--mt-panel-min-width);
+  /* At most half of the page around it, or of the viewport. */
+  max-width: min(var(--mt-panel-max-width), 50cqw);
   min-height: 0;
   border-radius: inherit;
 }
 
 /* In a drawer, the panel is at most as wide as the drawer, which ends before the screen's edge. */
 .mt-panel--drawer {
-  max-width: min(var(--mt-panel-max-width, 100%), 100%);
+  max-width: min(var(--mt-panel-max-width), 100%);
 }
 
 .mt-panel--resetting {
