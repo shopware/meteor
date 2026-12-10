@@ -1,10 +1,10 @@
 <template>
-  <div class="mt-nav__section">
+  <div class="mt-navigation__section">
     <mt-text
       v-if="section.header"
       :id="headerId"
       as="h3"
-      class="mt-nav__section-header"
+      class="mt-navigation__section-header"
       size="xs"
       weight="regular"
       color="color-text-secondary-default"
@@ -12,8 +12,8 @@
       {{ section.header }}
     </mt-text>
 
-    <ul class="mt-nav__list" :aria-labelledby="section.header ? headerId : undefined">
-      <mt-nav-item
+    <ul class="mt-navigation__list" :aria-labelledby="section.header ? headerId : undefined">
+      <mt-navigation-item
         v-for="item in section.items"
         :key="itemKey(item)"
         :item="item"
@@ -27,24 +27,24 @@
 <script setup lang="ts">
 import { useId } from "vue";
 import MtText from "@/components/mt-text/mt-text.vue";
-import MtNavItem from "./mt-nav-item.vue";
-import { branchKey, itemKey, type NavSection } from "./mt-nav-context";
+import MtNavigationItem from "./mt-navigation-item.vue";
+import { branchKey, itemKey, type NavigationSection } from "./mt-navigation-context";
 
 defineProps<{
-  section: NavSection;
+  section: NavigationSection;
   sectionIndex: number;
 }>();
 
-const headerId = `mt-nav-section-header-${useId()}`;
+const headerId = `mt-navigation-section-header-${useId()}`;
 </script>
 
 <style>
-.mt-nav__section {
+.mt-navigation__section {
   display: flex;
   flex-direction: column;
 }
 
-.mt-nav__section-header {
+.mt-navigation__section-header {
   height: var(--scale-size-24);
   margin: 0 0 var(--scale-size-4);
   padding: 0 var(--scale-size-10);
@@ -55,23 +55,23 @@ const headerId = `mt-nav-section-header-${useId()}`;
   text-overflow: ellipsis;
 }
 
-.mt-nav__list {
+.mt-navigation__list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.mt-nav--horizontal .mt-nav__section {
+.mt-navigation--horizontal .mt-navigation__section {
   flex-direction: row;
   align-items: center;
   gap: var(--scale-size-4);
 }
 
-.mt-nav--horizontal .mt-nav__section-header {
+.mt-navigation--horizontal .mt-navigation__section-header {
   margin: 0;
 }
 
-.mt-nav--horizontal .mt-nav__list {
+.mt-navigation--horizontal .mt-navigation__list {
   display: flex;
   gap: var(--scale-size-4);
 }

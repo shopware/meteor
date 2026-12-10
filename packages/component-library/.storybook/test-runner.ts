@@ -17,7 +17,7 @@ export default {
       context.id.startsWith("components-data-table-interaction-tests") ||
       context.id.startsWith("components-entity-data-table-interaction-tests") ||
       context.id.startsWith("components-toast-interaction-tests") ||
-      context.id.startsWith("components-nav-interaction-tests")
+      context.id.startsWith("components-navigation-interaction-tests")
     ) {
       await page.setViewportSize({ width: 1600, height: 900 });
     }

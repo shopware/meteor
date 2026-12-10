@@ -53,7 +53,7 @@
       </div>
 
       <mt-scroll-area orientation="horizontal" class="mt-app-header__nav">
-        <mt-nav
+        <mt-navigation
           orientation="horizontal"
           :sections="sections"
           :is-active="isActive"
@@ -64,7 +64,7 @@
           <template v-if="$slots.suffix" #suffix="slotProps">
             <slot name="suffix" v-bind="slotProps" />
           </template>
-        </mt-nav>
+        </mt-navigation>
       </mt-scroll-area>
     </template>
 
@@ -95,12 +95,12 @@ import { computed, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import MtAppSidebar from "@/components/mt-app-sidebar/mt-app-sidebar.vue";
-import MtNav, {
-  type NavActiveMatcher,
-  type NavItem,
-  type NavLinkComponent,
-  type NavSection,
-} from "@/components/mt-nav/mt-nav.vue";
+import MtNavigation, {
+  type NavigationActiveMatcher,
+  type NavigationItem,
+  type NavigationLinkComponent,
+  type NavigationSection,
+} from "@/components/mt-navigation/mt-navigation.vue";
 import MtScrollArea from "@/components/mt-scroll-area/mt-scroll-area.vue";
 import MtDrawer from "@/components/_internal/mt-drawer/mt-drawer.vue";
 import MtPanelTriggerButton from "@/components/_internal/mt-panel-region/mt-panel-trigger-button.vue";
@@ -119,19 +119,19 @@ import { hasSlotContent } from "@/utils/slot";
  */
 const props = withDefaults(
   defineProps<{
-    /** The sections of the navigation, each holding its items, as for `mt-nav`. */
-    sections: NavSection[];
+    /** The sections of the navigation, each holding its items, as for `mt-navigation`. */
+    sections: NavigationSection[];
     /**
-     * Tells whether an item is the current page, e.g. by comparing its route with the current
-     * route. Lets the sections stay static instead of setting `active` on every route change.
+     * Tells whether an item is the current page, for pages the navigation can't find on its own,
+     * as in `mt-navigation`.
      */
-    isActive?: NavActiveMatcher;
+    isActive?: NavigationActiveMatcher;
     /**
-     * Component rendering the navigation links, as for `mt-nav`. Receives the target of an item as
+     * Component rendering the navigation links, as for `mt-navigation`. Receives the target of an item as
      * `to`. Defaults to `router-link`.
      */
-    linkComponent?: NavLinkComponent;
-    /** Accessible name of the navigation, as for `mt-nav`. Defaults to the translated "Main". */
+    linkComponent?: NavigationLinkComponent;
+    /** Accessible name of the navigation, as for `mt-navigation`. Defaults to the translated "Main". */
     label?: string;
     /**
      * The header width in pixels below which the start, the navigation and the end move into a
@@ -151,7 +151,7 @@ const emit = defineEmits<{
   /**
    * Emitted when an item with a `to` or `href` is clicked. Items that only toggle nested items do not emit it.
    */
-  (e: "navigate", item: NavItem): void;
+  (e: "navigate", item: NavigationItem): void;
 }>();
 
 interface AppHeaderSlotProps {
@@ -168,7 +168,7 @@ defineSlots<{
    */
   actions?(props: AppHeaderSlotProps): unknown;
   /** Rendered after the label of every item of the navigation, e.g. for a badge or counter. */
-  suffix?(props: { item: NavItem }): unknown;
+  suffix?(props: { item: NavigationItem }): unknown;
   /** The end of the header, for example `mt-user-menu`. Moves into the drawer in the mobile layout. */
   end?(props: AppHeaderSlotProps): unknown;
 }>();
@@ -205,7 +205,7 @@ useResizeObserver(rootElement, ([entry]) => {
   if (width) headerWidth.value = width;
 });
 
-function onDrawerNavigate(item: NavItem) {
+function onDrawerNavigate(item: NavigationItem) {
   isDrawerOpen.value = false;
   emit("navigate", item);
 }

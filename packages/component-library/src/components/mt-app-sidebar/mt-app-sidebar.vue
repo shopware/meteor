@@ -9,7 +9,7 @@
     </div>
 
     <mt-scroll-area class="mt-app-sidebar__body" :fade-size="48">
-      <mt-nav
+      <mt-navigation
         :sections="sections"
         :is-active="isActive"
         :link-component="linkComponent"
@@ -19,7 +19,7 @@
         <template v-if="$slots.suffix" #suffix="slotProps">
           <slot name="suffix" v-bind="slotProps" />
         </template>
-      </mt-nav>
+      </mt-navigation>
     </mt-scroll-area>
 
     <footer v-if="hasSlotContent($slots.end)" class="mt-app-sidebar__end">
@@ -30,12 +30,12 @@
 
 <script setup lang="ts">
 import { inject } from "vue";
-import MtNav, {
-  type NavActiveMatcher,
-  type NavItem,
-  type NavLinkComponent,
-  type NavSection,
-} from "@/components/mt-nav/mt-nav.vue";
+import MtNavigation, {
+  type NavigationActiveMatcher,
+  type NavigationItem,
+  type NavigationLinkComponent,
+  type NavigationSection,
+} from "@/components/mt-navigation/mt-navigation.vue";
 import { panelContextKey } from "@/components/mt-panel/panel-settings";
 import MtScrollArea from "@/components/mt-scroll-area/mt-scroll-area.vue";
 import { hasSlotContent } from "@/utils/slot";
@@ -47,19 +47,19 @@ import { hasSlotContent } from "@/utils/slot";
  * @experimental The API may still change in a future release.
  */
 defineProps<{
-  /** The sections of the navigation, each holding its items, as for `mt-nav`. */
-  sections: NavSection[];
+  /** The sections of the navigation, each holding its items, as for `mt-navigation`. */
+  sections: NavigationSection[];
   /**
-   * Tells whether an item is the current page, e.g. by comparing its route with the current
-   * route. Lets the sections stay static instead of setting `active` on every route change.
+   * Tells whether an item is the current page, for pages the navigation can't find on its own,
+   * as in `mt-navigation`.
    */
-  isActive?: NavActiveMatcher;
+  isActive?: NavigationActiveMatcher;
   /**
-   * Component rendering the navigation links, as for `mt-nav`. Receives the target of an item as
+   * Component rendering the navigation links, as for `mt-navigation`. Receives the target of an item as
    * `to`. Defaults to `router-link`.
    */
-  linkComponent?: NavLinkComponent;
-  /** Accessible name of the navigation, as for `mt-nav`. Defaults to the translated "Main". */
+  linkComponent?: NavigationLinkComponent;
+  /** Accessible name of the navigation, as for `mt-navigation`. Defaults to the translated "Main". */
   label?: string;
 }>();
 
@@ -67,7 +67,7 @@ const emit = defineEmits<{
   /**
    * Emitted when an item with a `to` or `href` is clicked. Items that only toggle nested items do not emit it.
    */
-  (e: "navigate", item: NavItem): void;
+  (e: "navigate", item: NavigationItem): void;
 }>();
 
 defineSlots<{
@@ -76,14 +76,14 @@ defineSlots<{
   /** Buttons below the start, for example to open the notifications. */
   actions?(): unknown;
   /** Rendered after the label of every item, e.g. for a badge or counter. */
-  suffix?(props: { item: NavItem }): unknown;
+  suffix?(props: { item: NavigationItem }): unknown;
   /** A fixed area at the bottom, for example `mt-user-menu`. */
   end?(): unknown;
 }>();
 
 const panel = inject(panelContextKey, null);
 
-function onNavigate(item: NavItem) {
+function onNavigate(item: NavigationItem) {
   // A drawer closes with the choice of a page, also in an app without Vue Router.
   if (panel?.isDrawer.value) panel.close();
 
