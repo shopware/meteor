@@ -5,7 +5,7 @@
   --color-interaction-primary-disabled: #88b1fa;
   --color-interaction-secondary-default: #ffffff;
   --color-interaction-secondary-hover: #f5f6f6;
-  --color-interaction-secondary-pressed: #e3e4e6;
+  --color-interaction-secondary-pressed: #e9eaeb;
   --color-interaction-secondary-disabled: #e3e4e6;
   --color-interaction-secondary-dark: #f5f6f6;
   --color-interaction-critical-default: #d60010;
@@ -26,8 +26,8 @@
   --color-interaction-accent-disabled: #b1a4fd;
   --color-elevation-surface-sunken: #fafafa;
   --color-elevation-surface-default: #ffffff;
-  --color-elevation-surface-selected: #d1d4d8;
-  --color-elevation-surface-hover: #e3e4e6;
+  --color-elevation-surface-selected: #e9eaeb;
+  --color-elevation-surface-hover: #f5f6f6;
   --color-elevation-surface-raised: #ffffff;
   --color-elevation-surface-overlay: #ffffff;
   --color-elevation-surface-frame: #fafafa;
@@ -47,10 +47,10 @@
   --color-background-positive-default: #e9fce9;
   --color-background-accent-default: #f5f4fe;
   --color-icon-primary-default: #1c1c1e;
-  --color-icon-primary-disabled: #bec1c7;
+  --color-icon-primary-disabled: #a9aeb6;
   --color-icon-primary-inverse: #e3e4e6;
   --color-icon-secondary-default: #616a78;
-  --color-icon-secondary-disabled: #bec1c7;
+  --color-icon-secondary-disabled: #a9aeb6;
   --color-icon-secondary-inverse: #a9aeb6;
   --color-icon-brand-default: #0069fc;
   --color-icon-brand-hover: #005ff3;
@@ -92,10 +92,10 @@
   --color-text-primary-default: #1c1c1e;
   --color-text-primary-hover: #3c4047;
   --color-text-primary-pressed: #616a78;
-  --color-text-primary-disabled: #bec1c7;
+  --color-text-primary-disabled: #a9aeb6;
   --color-text-primary-inverse: #e3e4e6;
   --color-text-secondary-default: #616a78;
-  --color-text-secondary-disabled: #bec1c7;
+  --color-text-secondary-disabled: #a9aeb6;
   --color-text-secondary-inverse: #a9aeb6;
   --color-text-tertiary-default: #616a78;
   --color-text-brand-default: #0069fc;

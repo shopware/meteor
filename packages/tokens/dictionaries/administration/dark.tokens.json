@@ -157,7 +157,7 @@
           "$description": "Deprecated: There is no direct replacement."
         },
         "hover": {
-          "$value": "{color.neutral.1300}",
+          "$value": "{color.neutral.1500}",
           "$type": "color",
           "$description": "Deprecated: There is no direct replacement."
         },
@@ -238,14 +238,14 @@
       },
       "brand": {
         "default": {
-          "$value": "{color.brand.1600}",
+          "$value": "{color.brand.1500}",
           "$type": "color",
           "$description": "Use for background of elements in an information state."
         }
       },
       "critical": {
         "default": {
-          "$value": "{color.red.1600}",
+          "$value": "{color.red.1500}",
           "$type": "color",
           "$description": "Use for background of elements in critical or error states."
         },
@@ -257,21 +257,21 @@
       },
       "attention": {
         "default": {
-          "$value": "{color.orange.1600}",
+          "$value": "{color.orange.1500}",
           "$type": "color",
           "$description": "Use for background of elements in attention or warning states."
         }
       },
       "positive": {
         "default": {
-          "$value": "{color.green.1600}",
+          "$value": "{color.green.1500}",
           "$type": "color",
           "$description": "Use for background of elements in positive or success states."
         }
       },
       "accent": {
         "default": {
-          "$value": "{color.purple.1600}",
+          "$value": "{color.purple.1500}",
           "$type": "color",
           "$description": "Use for background of elements indicating Shopware’s inheritance behavior."
         }
@@ -285,7 +285,7 @@
           "$description": "Use for icons."
         },
         "disabled": {
-          "$value": "{color.neutral.1000}",
+          "$value": "{color.neutral.1200}",
           "$type": "color",
           "$description": "Use for disabled icons."
         },
@@ -302,7 +302,7 @@
           "$description": "Use for secondary icons."
         },
         "disabled": {
-          "$value": "{color.neutral.1000}",
+          "$value": "{color.neutral.1200}",
           "$type": "color",
           "$description": "Use for disabled secondary icons."
         },
@@ -314,110 +314,110 @@
       },
       "brand": {
         "default": {
-          "$value": "{color.brand.800}",
+          "$value": "{color.brand.700}",
           "$type": "color",
           "$description": "Use for icons indicating an information state."
         },
         "hover": {
-          "$value": "{color.brand.700}",
+          "$value": "{color.brand.600}",
           "$type": "color",
           "$description": "Use for icons indicating a hovered information state."
         },
         "pressed": {
-          "$value": "{color.brand.600}",
+          "$value": "{color.brand.500}",
           "$type": "color",
           "$description": "Use for icons indicating a pressed (active) information state."
         },
         "disabled": {
-          "$value": "{color.brand.1300}",
+          "$value": "{color.brand.1200}",
           "$type": "color",
           "$description": "Use for icons indicating a disabled information state."
         }
       },
       "critical": {
         "default": {
-          "$value": "{color.red.800}",
+          "$value": "{color.red.700}",
           "$type": "color",
           "$description": "Use for icons indicating critical or error states."
         },
         "hover": {
-          "$value": "{color.red.700}",
+          "$value": "{color.red.600}",
           "$type": "color",
           "$description": "Use for icons indicating hovered critical or error states."
         },
         "pressed": {
-          "$value": "{color.red.600}",
+          "$value": "{color.red.500}",
           "$type": "color",
           "$description": "Use for icons indicating pressed (active) critical or error states."
         },
         "disabled": {
-          "$value": "{color.red.1300}",
+          "$value": "{color.red.1200}",
           "$type": "color",
           "$description": "Use for icons indicating disabled critical or error states."
         }
       },
       "attention": {
         "default": {
-          "$value": "{color.orange.800}",
+          "$value": "{color.orange.700}",
           "$type": "color",
           "$description": "Use for icons indicating attention or warning states."
         },
         "hover": {
-          "$value": "{color.orange.700}",
+          "$value": "{color.orange.600}",
           "$type": "color",
           "$description": "Use for icons indicating hovered attention or warning states."
         },
         "pressed": {
-          "$value": "{color.orange.600}",
+          "$value": "{color.orange.500}",
           "$type": "color",
           "$description": "Use for icons indicating pressed (active) attention or warning states."
         },
         "disabled": {
-          "$value": "{color.orange.1300}",
+          "$value": "{color.orange.1200}",
           "$type": "color",
           "$description": "Use for icons indicating disabled attention or warning states."
         }
       },
       "positive": {
         "default": {
-          "$value": "{color.green.800}",
+          "$value": "{color.green.700}",
           "$type": "color",
           "$description": "Use for icons indicating positive or success states."
         },
         "hover": {
-          "$value": "{color.green.700}",
+          "$value": "{color.green.600}",
           "$type": "color",
           "$description": "Use for icons indicating hovered positive or success states."
         },
         "pressed": {
-          "$value": "{color.green.600}",
+          "$value": "{color.green.500}",
           "$type": "color",
           "$description": "Use for icons indicating pressed (active) positive or success states."
         },
         "disabled": {
-          "$value": "{color.green.1300}",
+          "$value": "{color.green.1200}",
           "$type": "color",
           "$description": "Use for icons indicating disabled positive or success states."
         }
       },
       "accent": {
         "default": {
-          "$value": "{color.purple.800}",
+          "$value": "{color.purple.700}",
           "$type": "color",
           "$description": "Use for icons indicating Shopware’s inheritance behavior."
         },
         "hover": {
-          "$value": "{color.purple.700}",
+          "$value": "{color.purple.600}",
           "$type": "color",
           "$description": "Use for icons indicating Shopware’s hovered inheritance behavior."
         },
         "pressed": {
-          "$value": "{color.purple.600}",
+          "$value": "{color.purple.500}",
           "$type": "color",
           "$description": "Use for icons indicating Shopware’s pressed (active) inheritance behavior."
         },
         "disabled": {
-          "$value": "{color.purple.1300}",
+          "$value": "{color.purple.1200}",
           "$type": "color",
           "$description": "Use for icons indicating Shopware’s disabled inheritance behavior."
         }
@@ -464,7 +464,7 @@
           "$description": "Use for border of focused, selected or brand-highlighted elements."
         },
         "disabled": {
-          "$value": "{color.brand.1300}",
+          "$value": "{color.brand.1200}",
           "$type": "color",
           "$description": "Use for border of disabled brand-highlighted elements."
         },
@@ -476,12 +476,12 @@
       },
       "critical": {
         "default": {
-          "$value": "{color.red.800}",
+          "$value": "{color.red.700}",
           "$type": "color",
           "$description": "Use for border of elements in critical or error states."
         },
         "disabled": {
-          "$value": "{color.red.1300}",
+          "$value": "{color.red.1200}",
           "$type": "color",
           "$description": "Use for border of elements in disabled, critical or error states."
         },
@@ -493,36 +493,36 @@
       },
       "attention": {
         "default": {
-          "$value": "{color.orange.800}",
+          "$value": "{color.orange.700}",
           "$type": "color",
           "$description": "Use for border of elements in attention or warning states."
         },
         "disabled": {
-          "$value": "{color.orange.1300}",
+          "$value": "{color.orange.1200}",
           "$type": "color",
           "$description": "Use for border of elements in disabled, attention or warning states."
         }
       },
       "positive": {
         "default": {
-          "$value": "{color.green.800}",
+          "$value": "{color.green.700}",
           "$type": "color",
           "$description": "Use for border of elements in positive or success states."
         },
         "disabled": {
-          "$value": "{color.green.1300}",
+          "$value": "{color.green.1200}",
           "$type": "color",
           "$description": "Use for border of elements in disabled, positive or success states."
         }
       },
       "accent": {
         "default": {
-          "$value": "{color.purple.800}",
+          "$value": "{color.purple.700}",
           "$type": "color",
           "$description": "Use for border of elements indicating Shopware’s inheritance behavior."
         },
         "disabled": {
-          "$value": "{color.purple.1300}",
+          "$value": "{color.purple.1200}",
           "$type": "color",
           "$description": "Use for border of disabled elements indicating Shopware’s inheritance behavior."
         }
@@ -546,7 +546,7 @@
           "$description": "Use for pressed (active) high-emphasis text like body copy and headlines."
         },
         "disabled": {
-          "$value": "{color.neutral.1000}",
+          "$value": "{color.neutral.1200}",
           "$type": "color",
           "$description": "Use for text indicating disabled states of parent elements."
         },
@@ -563,7 +563,7 @@
           "$description": "Use for supporting or secondary text content."
         },
         "disabled": {
-          "$value": "{color.neutral.1000}",
+          "$value": "{color.neutral.1200}",
           "$type": "color",
           "$description": "Use for supporting or secondary text content in disabled parent elements."
         },
@@ -582,22 +582,22 @@
       },
       "brand": {
         "default": {
-          "$value": "{color.brand.800}",
+          "$value": "{color.brand.700}",
           "$type": "color",
           "$description": "Use for text indicating a link or action."
         },
         "hover": {
-          "$value": "{color.brand.700}",
+          "$value": "{color.brand.600}",
           "$type": "color",
           "$description": "Use for hovered text indicating a link or action."
         },
         "pressed": {
-          "$value": "{color.brand.600}",
+          "$value": "{color.brand.500}",
           "$type": "color",
           "$description": "Use for pressed (active) text indicating a link or action."
         },
         "disabled": {
-          "$value": "{color.brand.1300}",
+          "$value": "{color.brand.1200}",
           "$type": "color",
           "$description": "Use for disabled text indicating a link or action."
         },
@@ -609,22 +609,22 @@
       },
       "critical": {
         "default": {
-          "$value": "{color.red.800}",
+          "$value": "{color.red.700}",
           "$type": "color",
           "$description": "Use for text indicating critical or error states or an action."
         },
         "hover": {
-          "$value": "{color.red.700}",
+          "$value": "{color.red.600}",
           "$type": "color",
           "$description": "Use for hovered text indicating critical or error states or an action."
         },
         "pressed": {
-          "$value": "{color.red.600}",
+          "$value": "{color.red.500}",
           "$type": "color",
           "$description": "Use for pressed (active) text indicating critical or error states or an action."
         },
         "disabled": {
-          "$value": "{color.red.1300}",
+          "$value": "{color.red.1200}",
           "$type": "color",
           "$description": "Use for disabled text indicating critical or error states or an action."
         },
@@ -641,22 +641,22 @@
       },
       "attention": {
         "default": {
-          "$value": "{color.orange.800}",
+          "$value": "{color.orange.700}",
           "$type": "color",
           "$description": "Use for text indicating attention or warning states."
         },
         "hover": {
-          "$value": "{color.orange.700}",
+          "$value": "{color.orange.600}",
           "$type": "color",
           "$description": "Use for hovered text indicating attention or warning states."
         },
         "pressed": {
-          "$value": "{color.orange.600}",
+          "$value": "{color.orange.500}",
           "$type": "color",
           "$description": "Use for pressed (active) text indicating attention or warning states."
         },
         "disabled": {
-          "$value": "{color.orange.1300}",
+          "$value": "{color.orange.1200}",
           "$type": "color",
           "$description": "Use for disabled text indicating attention or warning states."
         },
@@ -668,22 +668,22 @@
       },
       "positive": {
         "default": {
-          "$value": "{color.green.800}",
+          "$value": "{color.green.700}",
           "$type": "color",
           "$description": "Use for text indicating positive or success states."
         },
         "hover": {
-          "$value": "{color.green.700}",
+          "$value": "{color.green.600}",
           "$type": "color",
           "$description": "Use for hovered text indicating positive or success states."
         },
         "pressed": {
-          "$value": "{color.green.600}",
+          "$value": "{color.green.500}",
           "$type": "color",
           "$description": "Use for pressed (active) text indicating positive or success states."
         },
         "disabled": {
-          "$value": "{color.green.1300}",
+          "$value": "{color.green.1200}",
           "$type": "color",
           "$description": "Use for disabled text indicating positive or success states."
         },
@@ -695,22 +695,22 @@
       },
       "accent": {
         "default": {
-          "$value": "{color.purple.800}",
+          "$value": "{color.purple.700}",
           "$type": "color",
           "$description": "Use for text indicating Shopware’s inheritance behavior."
         },
         "hover": {
-          "$value": "{color.purple.700}",
+          "$value": "{color.purple.600}",
           "$type": "color",
           "$description": "Use for hovered text indicating Shopware’s inheritance behavior."
         },
         "pressed": {
-          "$value": "{color.purple.600}",
+          "$value": "{color.purple.500}",
           "$type": "color",
           "$description": "Use for pressed (active) text indicating Shopware’s inheritance behavior."
         },
         "disabled": {
-          "$value": "{color.purple.1300}",
+          "$value": "{color.purple.1200}",
           "$type": "color",
           "$description": "Use for disabled text indicating Shopware’s inheritance behavior."
         },

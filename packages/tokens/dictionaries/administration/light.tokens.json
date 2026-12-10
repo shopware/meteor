@@ -35,7 +35,7 @@
           "$description": "Use for hovered secondary interactive elements."
         },
         "pressed": {
-          "$value": "{color.neutral.300}",
+          "$value": "{color.neutral.200}",
           "$type": "color",
           "$description": "Use for pressed (active) secondary interactive elements."
         },
@@ -152,12 +152,12 @@
           "$description": "Use for main application or page backgrounds."
         },
         "selected": {
-          "$value": "{color.neutral.400}",
+          "$value": "{color.neutral.200}",
           "$type": "color",
           "$description": "Deprecated: There is no direct replacement."
         },
         "hover": {
-          "$value": "{color.neutral.300}",
+          "$value": "{color.neutral.100}",
           "$type": "color",
           "$description": "Deprecated: There is no direct replacement."
         },
@@ -285,7 +285,7 @@
           "$description": "Use for icons."
         },
         "disabled": {
-          "$value": "{color.neutral.500}",
+          "$value": "{color.neutral.600}",
           "$type": "color",
           "$description": "Use for disabled icons."
         },
@@ -302,7 +302,7 @@
           "$description": "Use for secondary icons."
         },
         "disabled": {
-          "$value": "{color.neutral.500}",
+          "$value": "{color.neutral.600}",
           "$type": "color",
           "$description": "Use for disabled secondary icons."
         },
@@ -546,7 +546,7 @@
           "$description": "Use for pressed (active) high-emphasis text like body copy and headlines."
         },
         "disabled": {
-          "$value": "{color.neutral.500}",
+          "$value": "{color.neutral.600}",
           "$type": "color",
           "$description": "Use for text indicating disabled states of parent elements."
         },
@@ -563,7 +563,7 @@
           "$description": "Use for supporting or secondary text content."
         },
         "disabled": {
-          "$value": "{color.neutral.500}",
+          "$value": "{color.neutral.600}",
           "$type": "color",
           "$description": "Use for supporting or secondary text content in disabled parent elements."
         },
