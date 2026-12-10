@@ -1,3 +1,6 @@
+# Variables read from Figma for a comparison, see src/GenerateArtifacts.ts
+figma-import
+
 # Created by https://www.toptal.com/developers/gitignore/api/node
 # Edit at https://www.toptal.com/developers/gitignore?templates=node
 

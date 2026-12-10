@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import primitives from "@tokens-dict/foundation/primitives.tokens.json";
+import primitives from "@tokens-dict/primitives.tokens.json";
 
 // Derived from primitives.tokens.json so the palette tracks the token source.
 // Built at setup (not onMounted) so the swatch grid renders during SSR; swatch
@@ -9,10 +9,14 @@ const palettes = Object.entries(
   (primitives as { color: Record<string, Record<string, unknown>> }).color,
 ).map(([name, steps]) => ({
   name: name.charAt(0).toUpperCase() + name.slice(1),
-  swatches: Object.keys(steps).map((step) => ({
-    token: `--color-${name}-${step}`,
-    step,
-  })),
+  // A color without steps, such as white, is a token of its own
+  swatches:
+    "$value" in steps
+      ? [{ token: `--color-${name}`, step: name }]
+      : Object.keys(steps).map((step) => ({
+          token: `--color-${name}-${step}`,
+          step,
+        })),
 }));
 
 const allTokens = palettes.flatMap((palette) =>

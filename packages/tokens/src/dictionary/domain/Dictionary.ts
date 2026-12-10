@@ -4,9 +4,10 @@ import { FigmaApiResponse } from '../../figma/infrastructure/FigmaApi.js';
 import { Color } from './Color.js';
 
 type DictionaryValue = {
-  $value: string;
+  $value: string | number;
   $type: string;
   $description?: string;
+  $deprecated?: string | boolean;
 };
 
 type DictionaryTree = {
@@ -143,6 +144,87 @@ export class Dictionary {
     return new this(JSON.parse(json) as DictionaryTree);
   }
 
+  /** Reads a file in the Design Tokens format 2025.10 and reduces every value to a hex color, a number of pixels or a string. */
+  public static fromDesignTokens(json: string): Dictionary {
+    function convert(
+      input: Record<string, unknown>,
+      path: string[],
+      inheritedType?: string,
+    ): DictionaryTree {
+      const groupType =
+        typeof input.$type === 'string' ? input.$type : inheritedType;
+
+      return Object.entries(input).reduce<DictionaryTree>(
+        (accumulator, [key, node]) => {
+          if (key.startsWith('$') || !isObject(node)) return accumulator;
+
+          const child = node as Record<string, unknown>;
+          const name = [...path, key];
+
+          if (!('$value' in child)) {
+            accumulator[key] = convert(child, name, groupType);
+            return accumulator;
+          }
+
+          const type =
+            typeof child.$type === 'string' ? child.$type : groupType;
+
+          if (!type) {
+            throw new Error(
+              `Failed to create Dictionary; The token "${name.join('.')}" has no type.`,
+            );
+          }
+
+          accumulator[key] = {
+            $value: toPlainValue(child.$value, name.join('.')),
+            $type: type,
+            ...(typeof child.$description === 'string' && {
+              $description: child.$description,
+            }),
+            ...((typeof child.$deprecated === 'string' ||
+              typeof child.$deprecated === 'boolean') && {
+              $deprecated: child.$deprecated,
+            }),
+          };
+
+          return accumulator;
+        },
+        {},
+      );
+    }
+
+    return new this(convert(JSON.parse(json) as Record<string, unknown>, []));
+  }
+
+  public static merge(...dictionaries: Dictionary[]): Dictionary {
+    function mergeTrees(
+      target: DictionaryTree,
+      source: DictionaryTree,
+    ): DictionaryTree {
+      return Object.entries(source).reduce<DictionaryTree>(
+        (accumulator, [key, node]) => {
+          const existing = accumulator[key];
+          const bothAreGroups =
+            existing && !('$value' in existing) && !('$value' in node);
+
+          accumulator[key] = bothAreGroups
+            ? mergeTrees(existing as DictionaryTree, node as DictionaryTree)
+            : node;
+
+          return accumulator;
+        },
+        { ...target },
+      );
+    }
+
+    return new this(
+      dictionaries.reduce<DictionaryTree>(
+        (accumulator, dictionary) => mergeTrees(accumulator, dictionary.value),
+        {},
+      ),
+    );
+  }
+
   public toJSON() {
     const EMPTY_NEW_LINE = '\n';
 
@@ -184,4 +266,54 @@ export class Dictionary {
 
     return getToken(this.value, {});
   }
+}
+
+function toPlainValue(value: unknown, name: string): string | number {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return value.join(', ');
+
+  if (isObject(value)) {
+    const object = value as Record<string, unknown>;
+
+    if ('colorSpace' in object) return toHex(object, name);
+
+    if (typeof object.value === 'number' && object.unit === 'px') {
+      return object.value;
+    }
+
+    if (typeof object.value === 'number' && object.unit === 'rem') {
+      return object.value * 16;
+    }
+  }
+
+  throw new Error(
+    `Failed to create Dictionary; The value of the token "${name}" is not supported.`,
+  );
+}
+
+function toHex(value: Record<string, unknown>, name: string) {
+  const alpha = typeof value.alpha === 'number' ? value.alpha : 1;
+
+  if (typeof value.hex === 'string') {
+    return Color.fromHex(value.hex, alpha).toHex();
+  }
+
+  const components = value.components;
+  const isOklch =
+    value.colorSpace === 'oklch' &&
+    Array.isArray(components) &&
+    components.length === 3;
+
+  if (!isOklch) {
+    throw new Error(
+      `Failed to create Dictionary; The color of the token "${name}" needs a hex value or OKLCH components.`,
+    );
+  }
+
+  const [lightness, chroma, hue] = components.map((component) =>
+    typeof component === 'number' ? component : 0,
+  ) as [number, number, number];
+
+  return Color.fromOklch(lightness, chroma, hue, alpha).toHex();
 }

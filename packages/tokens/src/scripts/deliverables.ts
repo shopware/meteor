@@ -3,4 +3,4 @@ import { HardDiskFileSystem } from '../common/infrastructure/file-system/HardDis
 
 new GenerateDeliverables(new HardDiskFileSystem()).execute();
 
-console.log('Deliverables generated from the dictionaries on disk');
+console.log('Deliverables generated from the token files');

@@ -10,17 +10,20 @@
   "author": "shopware AG",
   "type": "module",
   "exports": {
+    "./tokens.css": "./deliverables/tokens.css",
     "./primitives.css": "./deliverables/foundation/primitives.css",
     "./administration/light.css": "./deliverables/administration/light.css",
     "./administration/dark.css": "./deliverables/administration/dark.css",
-    "./foundation/primitives.json": "./dictionaries/foundation/primitives.tokens.json",
     "./tailwind": "./deliverables/tailwind.css",
-    "./tailwind/administration": "./deliverables/tailwind-administration.css"
+    "./tailwind/tokens": "./deliverables/tailwind-tokens.css",
+    "./tailwind/administration": "./deliverables/tailwind-administration.css",
+    "./tokens/*": "./tokens/*",
+    "./foundation/primitives.json": "./tokens/primitives.tokens.json"
   },
   "main": "index.js",
   "files": [
     "deliverables",
-    "dictionaries"
+    "tokens"
   ],
   "scripts": {
     "format": "prettier --write .",

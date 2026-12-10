@@ -1,4 +1,5 @@
 {
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "color": {
     "interaction": {
       "primary": {
@@ -47,7 +48,7 @@
         "dark": {
           "$value": "{color.neutral.100}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/interaction/secondary/default` for interactive elements and `color/background/tertiary/default` for non-interactive elements instead."
+          "$deprecated": "Please use `color/interaction/secondary/default` for interactive elements and `color/background/tertiary/default` for non-interactive elements instead."
         }
       },
       "critical": {
@@ -154,12 +155,12 @@
         "selected": {
           "$value": "{color.neutral.200}",
           "$type": "color",
-          "$description": "Deprecated: There is no direct replacement."
+          "$deprecated": "There is no direct replacement."
         },
         "hover": {
           "$value": "{color.neutral.100}",
           "$type": "color",
-          "$description": "Deprecated: There is no direct replacement."
+          "$deprecated": "There is no direct replacement."
         },
         "raised": {
           "$value": "{color.white}",
@@ -169,27 +170,32 @@
         "overlay": {
           "$value": "{color.white}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/elevation/surface/raised` for large elements and `color/background/primary/default` for small and form elements instead."
+          "$deprecated": "Please use `color/elevation/surface/raised` for large elements and `color/background/primary/default` for small and form elements instead."
         },
         "frame": {
           "$value": "{color.neutral.50}",
           "$type": "color",
-          "$description": "Deprecated: There is no direct replacement."
+          "$deprecated": "There is no direct replacement."
         },
         "backdrop": {
           "$value": "{color.neutral.1700}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/elevation/backdrop/default` instead."
+          "$deprecated": "Please use `color/elevation/backdrop/default` instead."
         },
         "floating": {
           "$value": "{color.elevation.floating.default}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/elevation/floating/default` instead."
+          "$deprecated": "Please use `color/elevation/floating/default` instead."
         }
       },
       "backdrop": {
         "default": {
-          "$value": "#10101399",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.1744, 0.0061, 285.74],
+            "alpha": 0.6,
+            "hex": "#101013"
+          },
           "$type": "color",
           "$description": "Use for elements that overlay large portions of the application while a modal or similar is open."
         }
@@ -203,7 +209,12 @@
       },
       "shadow": {
         "default": {
-          "$value": "#1010131a",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.1744, 0.0061, 285.74],
+            "alpha": 0.1,
+            "hex": "#101013"
+          },
           "$type": "color",
           "$description": "Use for shadow of elevated elements like modals, popovers or similar."
         }
@@ -219,7 +230,7 @@
         "disabled": {
           "$value": "{color.background.tertiary.default}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/background/tertiary/default` instead."
+          "$deprecated": "Please use `color/background/tertiary/default` instead."
         }
       },
       "secondary": {
@@ -252,7 +263,7 @@
         "dark": {
           "$value": "{color.background.critical.default}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/background/critical/default` instead."
+          "$deprecated": "Please use `color/background/critical/default` instead."
         }
       },
       "attention": {
@@ -426,19 +437,19 @@
         "default": {
           "$value": "{color.static.white}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/static/white` instead."
+          "$deprecated": "Please use `color/static/white` instead."
         },
         "dark": {
           "$value": "{color.static.black}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/static/black` instead."
+          "$deprecated": "Please use `color/static/black` instead."
         }
       },
       "inverse": {
         "default": {
           "$value": "{color.icon.primary.inverse}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/icon/primary/inverse` instead."
+          "$deprecated": "Please use `color/icon/primary/inverse` instead."
         }
       }
     },
@@ -471,7 +482,7 @@
         "selected": {
           "$value": "{color.border.brand.default}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/border/brand/default` instead."
+          "$deprecated": "Please use `color/border/brand/default` instead."
         }
       },
       "critical": {
@@ -488,7 +499,7 @@
         "dark": {
           "$value": "{color.red.1400}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/border/critical/default` instead."
+          "$deprecated": "Please use `color/border/critical/default` instead."
         }
       },
       "attention": {
@@ -577,7 +588,7 @@
         "default": {
           "$value": "{color.text.secondary.default}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/text/secondary/default` instead."
+          "$deprecated": "Please use `color/text/secondary/default` instead."
         }
       },
       "brand": {
@@ -636,7 +647,7 @@
         "dark": {
           "$value": "{color.text.critical.default}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/text/critical/default` instead."
+          "$deprecated": "Please use `color/text/critical/default` instead."
         }
       },
       "attention": {
@@ -724,19 +735,19 @@
         "default": {
           "$value": "{color.static.white}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/static/white` instead."
+          "$deprecated": "Please use `color/static/white` instead."
         },
         "dark": {
           "$value": "{color.static.black}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/static/black` instead."
+          "$deprecated": "Please use `color/static/black` instead."
         }
       },
       "inverse": {
         "default": {
           "$value": "{color.text.primary.inverse}",
           "$type": "color",
-          "$description": "Deprecated: Please use `color/text/primary/inverse` instead."
+          "$deprecated": "Please use `color/text/primary/inverse` instead."
         }
       }
     },
@@ -757,118 +768,118 @@
     "family": {
       "headings": {
         "$value": "Inter",
-        "$type": "string",
+        "$type": "fontFamily",
         "$description": "Use for headings."
       },
       "body": {
         "$value": "Inter",
-        "$type": "string",
+        "$type": "fontFamily",
         "$description": "Use for body text."
       }
     },
     "size": {
       "2xs": {
         "$value": "{scale.size.12}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for supporting text content."
       },
       "xs": {
         "$value": "{scale.size.14}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for body copy."
       },
       "s": {
         "$value": "{scale.size.16}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for slightly larger body copy or small headlines."
       },
       "m": {
         "$value": "{scale.size.18}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for headlines separating content sections from each other like cards or similar."
       },
       "l": {
         "$value": "{scale.size.20}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for headlines introducing pages or larger groups of content."
       },
       "xl": {
         "$value": "{scale.size.24}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for headlines in larger marketing elements."
       },
       "2xl": {
         "$value": "{scale.size.28}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for headlines in larger marketing elements."
       },
       "3xl": {
         "$value": "{scale.size.32}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for headlines in larger marketing elements."
       }
     },
     "weight": {
       "regular": {
         "$value": "{font.weight.400}",
-        "$type": "float",
+        "$type": "fontWeight",
         "$description": "Use for text with default emphasis."
       },
       "medium": {
         "$value": "{font.weight.500}",
-        "$type": "float",
+        "$type": "fontWeight",
         "$description": "Use for text with slightly higher emphasis."
       },
       "semibold": {
         "$value": "{font.weight.600}",
-        "$type": "float",
+        "$type": "fontWeight",
         "$description": "Use for text with high emphasis."
       },
       "bold": {
         "$value": "{font.weight.700}",
-        "$type": "float",
+        "$type": "fontWeight",
         "$description": "Use for text with highest emphasis."
       }
     },
     "line-height": {
       "2xs": {
         "$value": "{scale.size.18}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size 2xs."
       },
       "xs": {
         "$value": "{scale.size.22}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size xs."
       },
       "s": {
         "$value": "{scale.size.26}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size s."
       },
       "m": {
         "$value": "{scale.size.28}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size m."
       },
       "l": {
         "$value": "{scale.size.30}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size l."
       },
       "xl": {
         "$value": "{scale.size.32}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size xl."
       },
       "2xl": {
         "$value": "{scale.size.36}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size 2xl."
       },
       "3xl": {
         "$value": "{scale.size.40}",
-        "$type": "float",
+        "$type": "dimension",
         "$description": "Use for the line height for text size 3xl."
       }
     }
@@ -876,77 +887,77 @@
   "border-radius": {
     "card": {
       "$value": "{border-radius.m}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of cards or similar."
     },
     "overlay": {
       "$value": "{border-radius.xs}",
-      "$type": "float",
-      "$description": "Deprecated: Please use `border radius/xs` instead."
+      "$type": "dimension",
+      "$deprecated": "Please use `border radius/xs` instead."
     },
     "button": {
       "$value": "{border-radius.xs}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of buttons or similar."
     },
     "checkbox": {
       "$value": "{border-radius.xs}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of checkboxes or similar."
     },
     "none": {
       "$value": "{scale.size.0}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for elements that should not have a border radius applied."
     },
     "2xs": {
       "$value": "{scale.size.2}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of extra small elements."
     },
     "xs": {
       "$value": "{scale.size.4}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of small elements."
     },
     "s": {
       "$value": "{scale.size.6}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of larger elements."
     },
     "m": {
       "$value": "{scale.size.8}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of medium sized elements."
     },
     "l": {
       "$value": "{scale.size.12}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of large elements."
     },
     "xl": {
       "$value": "{scale.size.16}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of extra large elements."
     },
     "2xl": {
       "$value": "{scale.size.20}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of extra large elements."
     },
     "3xl": {
       "$value": "{scale.size.24}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of extra large elements."
     },
     "4xl": {
       "$value": "{scale.size.32}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of extra large elements."
     },
     "round": {
       "$value": "{scale.size.9999}",
-      "$type": "float",
+      "$type": "dimension",
       "$description": "Use for border radius of fully rounded elements like pills or similar."
     }
   }

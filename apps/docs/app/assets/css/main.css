@@ -1,6 +1,5 @@
 @import "@shopware-ag/meteor-tokens/primitives.css";
-@import "@shopware-ag/meteor-tokens/administration/light.css";
-@import "@shopware-ag/meteor-tokens/administration/dark.css";
+@import "@shopware-ag/meteor-tokens/tokens.css";
 
 /* Rules that live only in the library's global styles.css (which the docs
  * intentionally do not load) and aren't imported by any component. */

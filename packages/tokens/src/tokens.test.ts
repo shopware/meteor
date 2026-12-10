@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { Color } from './dictionary/domain/Color.js';
 import { Dictionary } from './dictionary/domain/Dictionary.js';
 import { contrastRatio } from './dictionary/domain/contrast.js';
 
@@ -9,16 +10,18 @@ const GRAPHIC = 3;
 type Tokens = Record<string, string | number>;
 type Pair = { foreground: string; background: string };
 
-function readDictionary(path: string) {
-  const file = new URL(`../dictionaries/${path}`, import.meta.url);
-
-  return Dictionary.fromJSON(readFileSync(file, 'utf8'));
+function readFile(name: string) {
+  return readFileSync(new URL(`../tokens/${name}`, import.meta.url), 'utf8');
 }
 
-const primitives = readDictionary('foundation/primitives.tokens.json').flat();
+function readDictionary(name: string) {
+  return Dictionary.fromDesignTokens(readFile(name));
+}
+
+const primitives = readDictionary('primitives.tokens.json').flat();
 const dictionaries = {
-  light: readDictionary('administration/light.tokens.json'),
-  dark: readDictionary('administration/dark.tokens.json'),
+  light: readDictionary('light.tokens.json'),
+  dark: readDictionary('dark.tokens.json'),
 };
 const themes = {
   light: dictionaries.light.flat(),
@@ -59,11 +62,14 @@ function combine(foregrounds: string[], backgrounds: string[]): Pair[] {
   );
 }
 
+/** The description of every token, or its deprecation note when it is deprecated. */
 function descriptions(input: unknown, path = ''): Record<string, unknown> {
   if (typeof input !== 'object' || input === null) return {};
 
   const node = input as Record<string, unknown>;
-  if ('$value' in node) return { [path]: node.$description };
+  if ('$value' in node) {
+    return { [path]: node.$description ?? node.$deprecated };
+  }
 
   return Object.entries(node).reduce(
     (accumulator, [key, value]) => ({
@@ -73,6 +79,57 @@ function descriptions(input: unknown, path = ''): Record<string, unknown> {
     {},
   );
 }
+
+type ColorValue = {
+  colorSpace: string;
+  components: [number, number, number];
+  alpha?: number;
+  hex: string;
+};
+
+/** Every color that a file holds as a value of its own, not as an alias. */
+function colorValues(input: unknown, path = ''): [string, ColorValue][] {
+  if (typeof input !== 'object' || input === null) return [];
+
+  const node = input as Record<string, unknown>;
+  if ('colorSpace' in node) return [[path, node as ColorValue]];
+
+  return Object.entries(node).flatMap(([key, value]) =>
+    colorValues(value, key === '$value' ? path : `${path}.${key}`),
+  );
+}
+
+describe.each([
+  'primitives.tokens.json',
+  'light.tokens.json',
+  'dark.tokens.json',
+])('%s', (name) => {
+  const colors = colorValues(JSON.parse(readFile(name)));
+
+  test('stores every color as OKLCH', () => {
+    const others = colors
+      .filter(([, color]) => color.colorSpace !== 'oklch')
+      .map(([token]) => token);
+
+    expect(others).toStrictEqual([]);
+  });
+
+  test('stores a hex value that matches the OKLCH components', () => {
+    const mismatches = colors
+      .map(([token, { components, hex }]) => ({
+        token,
+        hex,
+        converted: Color.fromOklch(...components).toHex(),
+      }))
+      .filter(({ hex, converted }) => hex !== converted)
+      .map(
+        ({ token, hex, converted }) =>
+          `${token}: ${hex} is stored, the components give ${converted}`,
+      );
+
+    expect(mismatches).toStrictEqual([]);
+  });
+});
 
 const palettes = Object.keys(primitives)
   .filter((token) => /^color\.[a-z]+\.1000$/.test(token))
@@ -263,7 +320,7 @@ describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
     ).toStrictEqual([]);
   });
 
-  test('describes every token', () => {
+  test('describes every token or says why it is deprecated', () => {
     const missing = Object.entries(descriptions(dictionaries[theme].value))
       .filter(([, description]) => !description)
       .map(([token]) => token);

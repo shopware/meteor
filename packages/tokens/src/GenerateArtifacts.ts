@@ -1,13 +1,16 @@
 import type { FileSystem } from './common/domain/file-system/FileSystem.js';
 import { Dictionary } from './dictionary/domain/Dictionary.js';
 import { FigmaApi } from './figma/infrastructure/FigmaApi.js';
-import { GenerateDeliverables } from './GenerateDeliverables.js';
 import { env } from './env.js';
 
 type Options = {
   onWarning?: (message: string) => void;
 };
 
+/**
+ * Reads the variables from Figma for a comparison with the token files.
+ * The token files in `tokens/` are the source, so nothing here feeds the deliverables.
+ */
 export class GenerateArtifacts {
   public constructor(
     private readonly fileSystem: FileSystem,
@@ -35,7 +38,7 @@ export class GenerateArtifacts {
     );
 
     this.fileSystem.saveFile(
-      './dictionaries/foundation/primitives.tokens.json',
+      './figma-import/primitives.tokens.json',
       primitiveDictionary.toJSON(),
     );
 
@@ -45,7 +48,7 @@ export class GenerateArtifacts {
     );
 
     this.fileSystem.saveFile(
-      './dictionaries/administration/light.tokens.json',
+      './figma-import/light.tokens.json',
       adminLightModeDictionary.toJSON(),
     );
 
@@ -55,10 +58,8 @@ export class GenerateArtifacts {
     );
 
     this.fileSystem.saveFile(
-      './dictionaries/administration/dark.tokens.json',
+      './figma-import/dark.tokens.json',
       adminDarkModeDictionary.toJSON(),
     );
-
-    new GenerateDeliverables(this.fileSystem).execute();
   }
 }

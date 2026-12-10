@@ -1007,3 +1007,196 @@ test('creates a dictionary out of its JSON representation', () => {
     result.value,
   );
 });
+
+test('reads colors of the Design Tokens format as hex values', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    $schema: 'https://www.designtokens.org/schemas/2025.10/format.json',
+    color: {
+      brand: {
+        1000: {
+          $value: {
+            colorSpace: 'oklch',
+            components: [0.5672, 0.2338, 258.63],
+            hex: '#0069fc',
+          },
+          $type: 'color',
+        },
+      },
+      backdrop: {
+        $value: {
+          colorSpace: 'oklch',
+          components: [0.1744, 0.0061, 285.74],
+          alpha: 0.6,
+          hex: '#101013',
+        },
+        $type: 'color',
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'color.brand.1000': '#0069fc',
+    'color.backdrop': '#10101399',
+  });
+});
+
+test('converts the OKLCH components when a color has no hex value', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    color: {
+      white: {
+        $value: { colorSpace: 'oklch', components: [1, 0, 'none'] },
+        $type: 'color',
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({ 'color.white': '#ffffff' });
+});
+
+test('reads dimensions of the Design Tokens format as pixels', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    scale: {
+      size: {
+        16: { $value: { value: 16, unit: 'px' }, $type: 'dimension' },
+        32: { $value: { value: 2, unit: 'rem' }, $type: 'dimension' },
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'scale.size.16': 16,
+    'scale.size.32': 32,
+  });
+});
+
+test('keeps aliases, font weights and font families of the Design Tokens format', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    font: {
+      weight: {
+        400: { $value: 400, $type: 'fontWeight' },
+        regular: { $value: '{font.weight.400}', $type: 'fontWeight' },
+      },
+      family: {
+        body: { $value: 'Inter', $type: 'fontFamily' },
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'font.weight.400': 400,
+    'font.weight.regular': '{font.weight.400}',
+    'font.family.body': 'Inter',
+  });
+});
+
+test('inherits the type of a group and keeps description and deprecation', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    color: {
+      $type: 'color',
+      text: {
+        primary: { $value: '{color.neutral.1600}', $description: 'Use it.' },
+        tertiary: { $value: '{color.text.primary}', $deprecated: 'Gone.' },
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.value).toStrictEqual({
+    color: {
+      text: {
+        primary: {
+          $value: '{color.neutral.1600}',
+          $type: 'color',
+          $description: 'Use it.',
+        },
+        tertiary: {
+          $value: '{color.text.primary}',
+          $type: 'color',
+          $deprecated: 'Gone.',
+        },
+      },
+    },
+  });
+});
+
+test('throws for a token of the Design Tokens format without a type', () => {
+  // GIVEN
+  const json = JSON.stringify({ color: { text: { $value: '#000000' } } });
+
+  // WHEN
+  const act = () => Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(act).toThrowError(
+    'Failed to create Dictionary; The token "color.text" has no type.',
+  );
+});
+
+test('throws for a value of the Design Tokens format that is not supported', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    duration: {
+      fast: { $value: { value: 100, unit: 'ms' }, $type: 'duration' },
+    },
+  });
+
+  // WHEN
+  const act = () => Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(act).toThrowError(
+    'Failed to create Dictionary; The value of the token "duration.fast" is not supported.',
+  );
+});
+
+test('merges dictionaries, with later ones replacing tokens of earlier ones', () => {
+  // GIVEN
+  const first = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        a: { $value: '#000000', $type: 'color' },
+        b: { $value: '#111111', $type: 'color' },
+      },
+    }),
+  );
+  const second = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { b: { $value: '#222222', $type: 'color' } },
+      scale: { 4: { $value: 4, $type: 'dimension' } },
+    }),
+  );
+
+  // WHEN
+  const result = Dictionary.merge(first, second);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'color.a': '#000000',
+    'color.b': '#222222',
+    'scale.4': 4,
+  });
+});

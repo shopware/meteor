@@ -13,7 +13,7 @@ const figmaApi = new FigmaApi(
   new HttpClientUsingFetch(),
 );
 
-const spinner = ora('Generating artifacts').start();
+const spinner = ora('Reading the variables from Figma').start();
 
 try {
   const warnings: string[] = [];
@@ -22,7 +22,7 @@ try {
     onWarning: (message) => warnings.push(message),
   }).execute();
 
-  spinner.succeed('Artifacts generated');
+  spinner.succeed('Variables written to ./figma-import');
 
   [...new Set(warnings)].forEach((warning) => console.warn(warning));
 } catch (error) {
