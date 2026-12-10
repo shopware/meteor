@@ -347,7 +347,6 @@ function isHiddenInline(panel: MtAppPanel) {
 }
 
 function triggerOf(panel: MtAppPanel) {
-  void panelSlotChanges.value;
   const { label, icon } = panelSettings(panel);
 
   return { label, icon, controls: hasSlot(panel) ? panelIds[panel] : undefined };
@@ -408,21 +407,6 @@ function announcePage() {
   announcedTitle = document.title;
   pageAnnouncement.value = document.title;
 }
-
-// The components that show the panels' triggers read them while they render, after the shell.
-// When a later render of the shell changes its panel slots, this makes them render again.
-const panelSlotChanges = shallowRef(0);
-let renderedPanelSlots = "";
-
-function trackPanelSlots() {
-  const current = JSON.stringify(PANELS.map(panelSlot));
-
-  if (renderedPanelSlots && current !== renderedPanelSlots) panelSlotChanges.value++;
-  renderedPanelSlots = current;
-}
-
-onMounted(trackPanelSlots);
-onUpdated(trackPanelSlots);
 
 // An app has either a header or a navigation. With both, the shell still renders both and warns.
 function warnAboutHeaderAndNavigation() {
@@ -544,9 +528,6 @@ provide(appContextKey, {
   registerPlacedTrigger,
   triggerOf,
   panelTrigger(panel, region) {
-    // Read first, so a component that shows no trigger yet still renders again when a panel slot
-    // changes.
-    void panelSlotChanges.value;
     if (!hasTrigger(panel) || !showsTrigger(panel, region)) return undefined;
 
     return triggerOf(panel);
