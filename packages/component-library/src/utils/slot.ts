@@ -1,4 +1,14 @@
-import { Comment, Fragment, Text, isVNode, onBeforeUpdate, type VNode, type VNodeChild } from "vue";
+import {
+  Comment,
+  Fragment,
+  Text,
+  isVNode,
+  onBeforeUpdate,
+  shallowRef,
+  triggerRef,
+  type VNode,
+  type VNodeChild,
+} from "vue";
 
 /** A slot function as exposed by `useSlots()` or typed via `defineSlots()`. */
 type SlotLike = (...args: any[]) => unknown;
@@ -36,15 +46,32 @@ export function findSlotComponent(node: VNodeChild, marker: string): VNode | und
 /**
  * Returns a function that reads a value from slots once per render of the calling component:
  * rendering a slot to inspect it is costly, and what it shows only changes with a new render.
+ * Other components and watchers that read the value run again when a render changes it. The value
+ * is plain data, as its JSON tells whether it changed.
  */
 export function useRenderCache<T>(read: () => T): () => T {
   let cached: { value: T } | undefined;
+  let snapshot: string | undefined;
+  const changes = shallowRef(0);
 
   onBeforeUpdate(() => {
     cached = undefined;
   });
 
-  return () => (cached ??= { value: read() }).value;
+  return () => {
+    if (!cached) {
+      cached = { value: read() };
+
+      const next = JSON.stringify(cached.value);
+      // Triggered without reading it, as a read here would make the component render again.
+      if (snapshot !== undefined && next !== snapshot) triggerRef(changes);
+      snapshot = next;
+    }
+
+    void changes.value;
+
+    return cached.value;
+  };
 }
 
 /**

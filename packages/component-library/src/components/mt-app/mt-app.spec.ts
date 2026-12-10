@@ -1011,6 +1011,34 @@ describe("mt-app", () => {
       expect(screen.getByRole("status")).toHaveTextContent("sidebar:false");
     });
 
+    it("reports a sidebar without an mt-panel as open only while it has content", async () => {
+      // ARRANGE
+      const hasTools = ref(false);
+      await renderApp({
+        slots: {
+          default: () => [h(Probe)],
+          sidebar: () => (hasTools.value ? h("div", "Tools") : createCommentVNode("v-if")),
+        },
+      });
+
+      // ASSERT
+      expect(screen.getByRole("status")).toHaveTextContent("sidebar:false");
+
+      // ACT
+      hasTools.value = true;
+      await nextTick();
+
+      // ASSERT
+      expect(screen.getByRole("status")).toHaveTextContent("sidebar:true");
+
+      // ACT
+      hasTools.value = false;
+      await nextTick();
+
+      // ASSERT
+      expect(screen.getByRole("status")).toHaveTextContent("sidebar:false");
+    });
+
     it("provides inert defaults outside of the shell", async () => {
       // ACT
       render(Probe);

@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick, ref } from "vue";
+import { createCommentVNode, defineComponent, h, nextTick, ref } from "vue";
 import { render, screen, waitFor, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import MtPage from "./mt-page.vue";
@@ -331,6 +331,44 @@ describe("mt-page", () => {
 
       // ASSERT
       expect(screen.getByRole("complementary", { name: "Properties" })).toBeInTheDocument();
+    });
+
+    it("reports a panel without an mt-panel as open only while it has content", async () => {
+      // ARRANGE
+      const hasFields = ref(false);
+      const EndState = defineComponent({
+        setup() {
+          const page = usePage();
+
+          return () => h("output", `end:${page.isOpen("end")}`);
+        },
+      });
+      render(MtPage, {
+        props: { breadcrumb },
+        slots: {
+          default: () => h(EndState),
+          end: () => (hasFields.value ? h("div", "Fields") : createCommentVNode("v-if")),
+        },
+        global: { components: { "router-link": RouterLinkStub } },
+      });
+      await nextTick();
+
+      // ASSERT
+      expect(screen.getByRole("status")).toHaveTextContent("end:false");
+
+      // ACT
+      hasFields.value = true;
+      await nextTick();
+
+      // ASSERT
+      expect(screen.getByRole("status")).toHaveTextContent("end:true");
+
+      // ACT
+      hasFields.value = false;
+      await nextTick();
+
+      // ASSERT
+      expect(screen.getByRole("status")).toHaveTextContent("end:false");
     });
   });
 
