@@ -39,6 +39,7 @@ import {
   type NavigationSlots,
 } from "./_internal/mt-navigation-context";
 import { moveLinkFocus } from "./_internal/mt-navigation-focus";
+import { useActiveRouteItem } from "@/utils/router";
 
 export type {
   NavigationActiveMatcher,
@@ -70,8 +71,9 @@ const props = withDefaults(
      */
     label?: string;
     /**
-     * Tells whether an item is the current page, e.g. by comparing its route with the current
-     * route. Lets the sections stay static instead of setting `active` on every route change.
+     * Tells whether an item is the current page, for pages that the navigation can't find on its
+     * own. On the other pages, the navigation picks the item whose `to` points to the current route
+     * of Vue Router or to a page above it, the most specific one when several do.
      */
     isActive?: NavigationActiveMatcher;
     /**
@@ -128,9 +130,32 @@ const branches = computed(() =>
   ),
 );
 
+// Every item of the navigation, nested items included
+const allItems = computed(() => {
+  const flatten = (items: NavigationItem[]): NavigationItem[] =>
+    items.flatMap((item) => [item, ...flatten(item.children ?? [])]);
+
+  return flatten(props.sections.flatMap((section) => section.items));
+});
+
+// The item linking to the current route, unless the app names the current page
+const activeRouteItem = useActiveRouteItem(() =>
+  allItems.value.some(isSetByApp) ? [] : allItems.value,
+);
+
+function isSetByApp(item: NavigationItem) {
+  // Tells whether the app names the item as the current page, through its flag or `isActive`
+  return isRowActive(item, props.isActive);
+}
+
+function matchesCurrentPage(item: NavigationItem) {
+  // Tells whether the item is the current page, named by the app or found from the current route
+  return isSetByApp(item) || item === activeRouteItem.value;
+}
+
 function isActiveItem(item: NavigationItem) {
-  // Tells whether the item or one of its descendants is active, through its flag or `isActive`
-  return isItemActive(item, props.isActive);
+  // Tells whether the item or one of its descendants is active
+  return isItemActive(item, matchesCurrentPage);
 }
 
 const hasActiveItem = computed(() => branches.value.some((branch) => isActiveItem(branch.item)));
@@ -157,7 +182,7 @@ const activeRowSignature = computed(() =>
 provide(NAVIGATION_CONTEXT, {
   linkComponent: computed(() => props.linkComponent),
   orientation: computed(() => props.orientation),
-  isRowActive: (item) => isRowActive(item, props.isActive),
+  isRowActive: matchesCurrentPage,
   isItemActive: isActiveItem,
   slots,
   isBranchExpanded,

@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/vue";
 import { userEvent } from "@testing-library/user-event";
 import { defineComponent, h, ref, type FunctionalComponent } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
 import MtNavigation from "./mt-navigation.vue";
 import type { NavigationItem, NavigationSection } from "./mt-navigation.vue";
 
@@ -414,6 +415,86 @@ describe("mt-navigation", () => {
       expect(getRowLabel("Overview").closest(".mt-navigation__link")).not.toHaveAttribute(
         "aria-current",
       );
+    });
+  });
+
+  describe("current page", () => {
+    async function renderAt(
+      path: string,
+      items: NavigationItem[],
+      props: Record<string, unknown> = {},
+    ) {
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: "/", component: {} },
+          { path: "/products/:id?", component: {} },
+          { path: "/categories", component: {} },
+          { path: "/orders", component: {} },
+        ],
+      });
+
+      await router.push(path);
+      render(MtNavigation, {
+        props: { sections: [{ items }], ...props },
+        global: { plugins: [router] },
+      });
+
+      return router;
+    }
+
+    function link(label: string) {
+      return getRowLabel(label).closest(".mt-navigation__link");
+    }
+
+    it("marks the item linking to the current route as the current page", async () => {
+      const router = await renderAt("/products/1", [
+        { label: "Dashboard", to: "/" },
+        { label: "Products", to: "/products" },
+      ]);
+
+      expect(link("Products")).toHaveAttribute("aria-current", "page");
+      expect(link("Dashboard")).not.toHaveAttribute("aria-current");
+
+      await router.push("/");
+
+      await waitFor(() => expect(link("Dashboard")).toHaveAttribute("aria-current", "page"));
+      expect(link("Products")).not.toHaveAttribute("aria-current");
+    });
+
+    it("opens the group holding the current page", async () => {
+      await renderAt("/categories", [
+        { label: "Dashboard", to: "/" },
+        {
+          label: "Catalog",
+          children: [
+            { label: "Products", to: "/products" },
+            { label: "Categories", to: "/categories" },
+          ],
+        },
+      ]);
+
+      await waitFor(() => expect(getRowLabel("Categories")).toBeVisible());
+      expect(link("Categories")).toHaveAttribute("aria-current", "page");
+    });
+
+    it("lets isActive name the current page, and finds it on the pages isActive names none for", async () => {
+      const items: NavigationItem[] = [
+        { id: "products", label: "Products", to: "/products" },
+        { id: "orders", label: "Orders", to: "/orders" },
+      ];
+      // The app's own rule for a page that isn't below the link of its item
+      const isOrderPage = ref(false);
+      const isActive = (item: NavigationItem) => item.id === "orders" && isOrderPage.value;
+
+      await renderAt("/products/1", items, { isActive });
+
+      expect(link("Products")).toHaveAttribute("aria-current", "page");
+
+      isOrderPage.value = true;
+
+      await waitFor(() => expect(link("Orders")).toHaveAttribute("aria-current", "page"));
+      expect(link("Products")).not.toHaveAttribute("aria-current");
     });
   });
 

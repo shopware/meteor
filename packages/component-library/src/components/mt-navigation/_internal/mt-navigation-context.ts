@@ -11,7 +11,7 @@ export type NavigationLinkComponent = string | Component;
 export type NavigationLinkTarget = string | object;
 
 /**
- * Tells whether an item is the current page, e.g. by comparing its route with the current route.
+ * Tells whether an item is the current page, for pages that `mt-navigation` can't find on its own.
  */
 export type NavigationActiveMatcher = (item: NavigationItem) => boolean;
 
@@ -31,7 +31,10 @@ interface NavigationItemBase {
    * style and in the solid style while the item is active.
    */
   icon?: string;
-  /** Whether the item is the current page. Its ancestors open and highlight accordingly. Alternative to `isActive` on `mt-navigation`. */
+  /**
+   * Marks the item as the current page, in place of the item `mt-navigation` finds from the current
+   * route. Its ancestors open and highlight accordingly.
+   */
   active?: boolean;
 }
 
