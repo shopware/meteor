@@ -16,9 +16,15 @@ const figmaApi = new FigmaApi(
 const spinner = ora('Generating artifacts').start();
 
 try {
-  await new GenerateArtifacts(fileSystem, figmaApi).execute();
+  const warnings: string[] = [];
+
+  await new GenerateArtifacts(fileSystem, figmaApi, {
+    onWarning: (message) => warnings.push(message),
+  }).execute();
 
   spinner.succeed('Artifacts generated');
+
+  [...new Set(warnings)].forEach((warning) => console.warn(warning));
 } catch (error) {
   spinner.stop();
 

@@ -1,15 +1,18 @@
 import type { FileSystem } from './common/domain/file-system/FileSystem.js';
 import { Dictionary } from './dictionary/domain/Dictionary.js';
-import { CSSDeliverable } from './deliverable/domain/CSSDeliverable.js';
-import { TailwindDeliverable } from './deliverable/domain/TailwindDeliverable.js';
-import { TailwindThemedDeliverable } from './deliverable/domain/TailwindThemedDeliverable.js';
 import { FigmaApi } from './figma/infrastructure/FigmaApi.js';
+import { GenerateDeliverables } from './GenerateDeliverables.js';
 import { env } from './env.js';
+
+type Options = {
+  onWarning?: (message: string) => void;
+};
 
 export class GenerateArtifacts {
   public constructor(
     private readonly fileSystem: FileSystem,
     private readonly figmaApi: FigmaApi,
+    private readonly options: Options = {},
   ) {}
 
   public async execute() {
@@ -24,9 +27,11 @@ export class GenerateArtifacts {
         'Failed to generate artifacts: Primitive or Admin Tokens are undefined.',
       );
 
+    const { onWarning } = this.options;
+
     const primitiveDictionary = Dictionary.fromFigmaApiResponse(
       primitiveTokenResponse,
-      { mode: 'Value' },
+      { mode: 'Value', onWarning },
     );
 
     this.fileSystem.saveFile(
@@ -34,25 +39,9 @@ export class GenerateArtifacts {
       primitiveDictionary.toJSON(),
     );
 
-    const primitiveCSSDeliverable =
-      CSSDeliverable.fromDictionary(primitiveDictionary);
-
-    this.fileSystem.saveFile(
-      './deliverables/foundation/primitives.css',
-      primitiveCSSDeliverable.toString(),
-    );
-
-    const primitiveTailwindDeliverable =
-      TailwindDeliverable.fromDictionary(primitiveDictionary);
-
-    this.fileSystem.saveFile(
-      './deliverables/tailwind.css',
-      primitiveTailwindDeliverable.toString(),
-    );
-
     const adminLightModeDictionary = Dictionary.fromFigmaApiResponse(
       adminTokenResponse,
-      { mode: 'Light mode', remoteFiles: [primitiveTokenResponse] },
+      { mode: 'Light mode', remoteFiles: [primitiveTokenResponse], onWarning },
     );
 
     this.fileSystem.saveFile(
@@ -60,22 +49,9 @@ export class GenerateArtifacts {
       adminLightModeDictionary.toJSON(),
     );
 
-    const adminLightModeCSSDeliverable = CSSDeliverable.fromDictionary(
-      adminLightModeDictionary,
-      {
-        selector: ':root',
-        additionalDictionaries: [primitiveDictionary],
-      },
-    );
-
-    this.fileSystem.saveFile(
-      './deliverables/administration/light.css',
-      adminLightModeCSSDeliverable.toString(),
-    );
-
     const adminDarkModeDictionary = Dictionary.fromFigmaApiResponse(
       adminTokenResponse,
-      { mode: 'Dark mode', remoteFiles: [primitiveTokenResponse] },
+      { mode: 'Dark mode', remoteFiles: [primitiveTokenResponse], onWarning },
     );
 
     this.fileSystem.saveFile(
@@ -83,30 +59,6 @@ export class GenerateArtifacts {
       adminDarkModeDictionary.toJSON(),
     );
 
-    const adminDarkModeCSSDeliverable = CSSDeliverable.fromDictionary(
-      adminDarkModeDictionary,
-      {
-        selector: "[data-theme='dark']",
-        additionalDictionaries: [primitiveDictionary],
-      },
-    );
-
-    this.fileSystem.saveFile(
-      './deliverables/administration/dark.css',
-      adminDarkModeCSSDeliverable.toString(),
-    );
-
-    const adminTailwindDeliverable = TailwindThemedDeliverable.fromDictionaries(
-      adminLightModeDictionary,
-      adminDarkModeDictionary,
-      {
-        additionalDictionaries: [primitiveDictionary],
-      },
-    );
-
-    this.fileSystem.saveFile(
-      './deliverables/tailwind-administration.css',
-      adminTailwindDeliverable.toString(),
-    );
+    new GenerateDeliverables(this.fileSystem).execute();
   }
 }

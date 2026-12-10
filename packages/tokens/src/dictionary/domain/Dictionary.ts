@@ -21,18 +21,26 @@ export class Dictionary {
     options: {
       mode: string;
       remoteFiles?: FigmaApiResponse[];
+      onWarning?: (message: string) => void;
     },
   ): Dictionary {
-    const modeId = Object.values(response.meta.variableCollections).reduce<
-      undefined | string
-    >((accumulator, collection) => {
-      if (accumulator) return accumulator;
+    const modeIdByCollection = new Map<string, string>();
 
-      return collection.modes.find((mode) => mode.name === options.mode)
-        ?.modeId;
-    }, undefined);
+    for (const collection of Object.values(response.meta.variableCollections)) {
+      const modeId = collection.modes.find(
+        (mode) => mode.name === options.mode,
+      )?.modeId;
 
-    if (!modeId)
+      if (modeId) {
+        modeIdByCollection.set(collection.id, modeId);
+      } else {
+        options.onWarning?.(
+          `Skipped the collection "${collection.name}"; It has no mode with the name "${options.mode}".`,
+        );
+      }
+    }
+
+    if (modeIdByCollection.size === 0)
       throw new Error(
         `Failed to create Dictionary; Could not find mode with the name "${options.mode}"`,
       );
@@ -40,6 +48,9 @@ export class Dictionary {
     const variables = Object.values(
       response.meta.variables,
     ).reduce<DictionaryTree>((accumulator, variable) => {
+      const modeId = modeIdByCollection.get(variable.variableCollectionId);
+      if (!modeId) return accumulator;
+
       const rawValue = variable.valuesByMode[modeId];
 
       const isStringValue = variable.resolvedType === 'STRING';
@@ -126,6 +137,10 @@ export class Dictionary {
     }, {});
 
     return new this(variables);
+  }
+
+  public static fromJSON(json: string): Dictionary {
+    return new this(JSON.parse(json) as DictionaryTree);
   }
 
   public toJSON() {

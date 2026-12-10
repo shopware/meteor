@@ -858,3 +858,152 @@ test('creates a dictionary with a token that has a description', () => {
     },
   });
 });
+
+function colorVariable(
+  id: string,
+  name: string,
+  collectionId: string,
+  modeId: string,
+): FigmaApiResponse['meta']['variables'][string] {
+  return {
+    id,
+    name,
+    key: id.replace(/\D/g, '').padEnd(40, '0'),
+    variableCollectionId: collectionId,
+    resolvedType: 'COLOR',
+    valuesByMode: { [modeId]: { r: 0, g: 0, b: 1, a: 1 } },
+    remote: false,
+    description: '',
+    hiddenFromPublishing: false,
+    scopes: ['ALL_SCOPES'],
+  };
+}
+
+function collection(
+  id: string,
+  name: string,
+  mode: { modeId: string; name: string },
+): FigmaApiResponse['meta']['variableCollections'][string] {
+  return {
+    id,
+    name,
+    key: id.replace(/\D/g, '').padEnd(40, '0'),
+    modes: [mode],
+    defaultModeId: mode.modeId,
+    remote: false,
+    hiddenFromPublishing: false,
+    variableIds: [],
+  };
+}
+
+test('creates a dictionary out of every collection that has the mode', () => {
+  // GIVEN
+  const response: FigmaApiResponse = {
+    status: 200,
+    error: false,
+    meta: {
+      variables: {
+        'VariableID:1:1': colorVariable(
+          'VariableID:1:1',
+          'color/zinc/50',
+          'VariableCollectionId:1:0',
+          '1:0',
+        ),
+        'VariableID:2:1': colorVariable(
+          'VariableID:2:1',
+          'color/neutral/50',
+          'VariableCollectionId:2:0',
+          '2:0',
+        ),
+      },
+      variableCollections: {
+        'VariableCollectionId:1:0': collection(
+          'VariableCollectionId:1:0',
+          'Primitives',
+          { modeId: '1:0', name: 'Value' },
+        ),
+        'VariableCollectionId:2:0': collection(
+          'VariableCollectionId:2:0',
+          'New primitives',
+          { modeId: '2:0', name: 'Value' },
+        ),
+      },
+    },
+  };
+
+  // WHEN
+  const result = Dictionary.fromFigmaApiResponse(response, {
+    mode: 'Value',
+  }).flat();
+
+  // THEN
+  expect(result).toStrictEqual({
+    'color.zinc.50': '#0000ff',
+    'color.neutral.50': '#0000ff',
+  });
+});
+
+test('skips collections without the mode and warns about them', () => {
+  // GIVEN
+  const response: FigmaApiResponse = {
+    status: 200,
+    error: false,
+    meta: {
+      variables: {
+        'VariableID:1:1': colorVariable(
+          'VariableID:1:1',
+          'color/zinc/50',
+          'VariableCollectionId:1:0',
+          '1:0',
+        ),
+        'VariableID:2:1': colorVariable(
+          'VariableID:2:1',
+          'color/neutral/50',
+          'VariableCollectionId:2:0',
+          '2:0',
+        ),
+      },
+      variableCollections: {
+        'VariableCollectionId:1:0': collection(
+          'VariableCollectionId:1:0',
+          'Primitives',
+          { modeId: '1:0', name: 'Value' },
+        ),
+        'VariableCollectionId:2:0': collection(
+          'VariableCollectionId:2:0',
+          'New primitives',
+          { modeId: '2:0', name: 'Mode 1' },
+        ),
+      },
+    },
+  };
+  const warnings: string[] = [];
+
+  // WHEN
+  const result = Dictionary.fromFigmaApiResponse(response, {
+    mode: 'Value',
+    onWarning: (message) => warnings.push(message),
+  }).flat();
+
+  // THEN
+  expect(result).toStrictEqual({ 'color.zinc.50': '#0000ff' });
+  expect(warnings).toStrictEqual([
+    'Skipped the collection "New primitives"; It has no mode with the name "Value".',
+  ]);
+});
+
+test('creates a dictionary out of its JSON representation', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    color: { neutral: { 50: { $value: '#fafafa', $type: 'color' } } },
+  });
+
+  // WHEN
+  const result = Dictionary.fromJSON(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({ 'color.neutral.50': '#fafafa' });
+  expect(Dictionary.fromJSON(result.toJSON()).value).toStrictEqual(
+    result.value,
+  );
+});
