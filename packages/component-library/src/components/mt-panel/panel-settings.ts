@@ -39,7 +39,7 @@ export interface PanelContext {
   isDrawer: Readonly<Ref<boolean>>;
   /** The label of the panel, with the default of its place. */
   label(): string;
-  /** The width of the layout next to the panel, which half of is the largest panel width. */
+  /** The width of the layout around the panel. A panel is at most half as wide. */
   layoutWidth(): number;
   /** Reports the options of the `MtPanel` until the returned function is called. */
   registerOptions(options: () => PanelOptions): () => void;
@@ -66,38 +66,6 @@ export const PANEL_SLIDE_DURATION = 200;
 export const PANEL_SLIDE_EASING = "cubic-bezier(0.3, 0, 0, 1)";
 
 export const panelContextKey = Symbol("mt-panel") as InjectionKey<PanelContext>;
-
-const defaultIcons: Record<PanelPlace, string> = {
-  navigation: "regular-bars",
-  sidebar: "regular-panel-right",
-  start: "regular-panel-left",
-  end: "regular-panel-right",
-};
-
-// The navigation blends into the shell's background, the other panels are set off by a border.
-const defaultAppearances: Record<PanelPlace, PanelAppearance> = {
-  navigation: "plain",
-  sidebar: "bordered",
-  start: "bordered",
-  end: "bordered",
-};
-
-/** The width of a panel and its limits when resizing, in pixels. */
-export interface PanelSize {
-  width: number;
-  minWidth: number;
-  maxWidth: number;
-}
-
-const leadingPanelSize: PanelSize = { width: 240, minWidth: 200, maxWidth: 400 };
-const trailingPanelSize: PanelSize = { width: 320, minWidth: 240, maxWidth: 480 };
-
-export const defaultPanelSizes: Record<PanelPlace, PanelSize> = {
-  navigation: { ...leadingPanelSize, width: 280 },
-  start: leadingPanelSize,
-  sidebar: trailingPanelSize,
-  end: trailingPanelSize,
-};
 
 /**
  * Reads a panel slot's rendered content once for both: whether it is filled, and the options of the
@@ -126,6 +94,21 @@ function optionsFromProps(panel: VNode): PanelOptions {
 function booleanProp(value: unknown) {
   return value === undefined || value === null ? undefined : value === "" || value === true;
 }
+
+const defaultIcons: Record<PanelPlace, string> = {
+  navigation: "regular-bars",
+  sidebar: "regular-panel-right",
+  start: "regular-panel-left",
+  end: "regular-panel-right",
+};
+
+// The navigation blends into the shell's background, the other panels are set off by a border.
+const defaultAppearances: Record<PanelPlace, PanelAppearance> = {
+  navigation: "plain",
+  sidebar: "bordered",
+  start: "bordered",
+  end: "bordered",
+};
 
 /** Fills in the defaults of the panel's place. The default label is translated by the layout. */
 export function resolvePanelSettings(

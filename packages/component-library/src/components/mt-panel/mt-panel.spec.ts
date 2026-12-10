@@ -130,7 +130,7 @@ describe("mt-panel", () => {
       expect(style.getPropertyValue("--mt-panel-max-width")).toBe("480px");
     });
 
-    it("takes the default width and limits of its place", async () => {
+    it("takes the same default width and limits in every place", async () => {
       // ACT
       render({
         components: { MtApp, MtPanel },
@@ -145,13 +145,14 @@ describe("mt-panel", () => {
       await flushPromises();
 
       // ASSERT
-      const [navigation, sidebar] = document.querySelectorAll<HTMLElement>(".mt-panel");
-      expect(navigation.style.getPropertyValue("--mt-panel-width")).toBe("280px");
-      expect(navigation.style.getPropertyValue("--mt-panel-min-width")).toBe("200px");
-      expect(navigation.style.getPropertyValue("--mt-panel-max-width")).toBe("400px");
-      expect(sidebar.style.getPropertyValue("--mt-panel-width")).toBe("320px");
-      expect(sidebar.style.getPropertyValue("--mt-panel-min-width")).toBe("240px");
-      expect(sidebar.style.getPropertyValue("--mt-panel-max-width")).toBe("480px");
+      const panels = document.querySelectorAll<HTMLElement>(".mt-panel");
+      expect(panels).toHaveLength(2);
+
+      panels.forEach((panel) => {
+        expect(panel.style.getPropertyValue("--mt-panel-width")).toBe("320px");
+        expect(panel.style.getPropertyValue("--mt-panel-min-width")).toBe("240px");
+        expect(panel.style.getPropertyValue("--mt-panel-max-width")).toBe("480px");
+      });
     });
   });
 

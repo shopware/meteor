@@ -182,9 +182,9 @@ const props = withDefaults(
   defineProps<{
     /**
      * The maximum width of the content, centered in the content area: `s` (680px), `m` (960px),
-     * `l` (1280px) or `full`. The panels and the header always span the page.
+     * `l` (1280px), `xl` (1440px) or `full`. The panels and the header always span the page.
      */
-    width?: "s" | "m" | "l" | "full";
+    width?: "s" | "m" | "l" | "xl" | "full";
     /** Removes the padding around the content, for full-bleed content such as an editor canvas. */
     inset?: boolean;
     /**

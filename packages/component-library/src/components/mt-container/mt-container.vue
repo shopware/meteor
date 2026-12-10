@@ -14,8 +14,10 @@ import type { Component } from "vue";
  */
 withDefaults(
   defineProps<{
-    /** The maximum width of the container: `s` (680px), `m` (960px) or `l` (1280px). */
-    width?: "s" | "m" | "l";
+    /**
+     * The maximum width of the container: `s` (680px), `m` (960px), `l` (1280px) or `xl` (1440px).
+     */
+    width?: "s" | "m" | "l" | "xl";
     /**
      * The element or component that renders the container.
      */
@@ -48,5 +50,9 @@ defineSlots<{
 
 .mt-container--width-l {
   max-width: 80rem;
+}
+
+.mt-container--width-xl {
+  max-width: 90rem;
 }
 </style>
