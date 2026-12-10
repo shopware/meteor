@@ -2,10 +2,10 @@ import { defineComponent, h, nextTick } from "vue";
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import MtAppHeader from "./mt-app-header.vue";
-import MtApp from "../mt-app/mt-app.vue";
+import MtApp from "./mt-app.vue";
 import MtPage from "../mt-page/mt-page.vue";
 import MtPanel from "../mt-panel/mt-panel.vue";
-import { stubResizeObserver } from "../mt-app/__tests__/app-test-utils";
+import { stubResizeObserver } from "./__tests__/app-test-utils";
 
 const sections = [{ items: [{ label: "Dashboard", href: "#" }] }];
 

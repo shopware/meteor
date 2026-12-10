@@ -2,9 +2,9 @@ import { defineComponent, h } from "vue";
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import MtAppSidebar from "./mt-app-sidebar.vue";
-import MtApp from "../mt-app/mt-app.vue";
-import MtAppPanelTrigger from "../mt-app/mt-app-panel-trigger.vue";
-import { stubMatchMedia } from "../mt-app/__tests__/app-test-utils";
+import MtApp from "./mt-app.vue";
+import MtAppPanelTrigger from "./mt-app-panel-trigger.vue";
+import { stubMatchMedia } from "./__tests__/app-test-utils";
 
 const sections = [{ items: [{ label: "Dashboard", href: "#" }] }];
 

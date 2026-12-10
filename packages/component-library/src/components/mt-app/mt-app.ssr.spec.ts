@@ -3,7 +3,7 @@ import { renderToString } from "vue/server-renderer";
 import { waitFor } from "@testing-library/vue";
 import { createI18n } from "vue-i18n";
 import MtApp from "./mt-app.vue";
-import MtAppHeader from "../mt-app-header/mt-app-header.vue";
+import MtAppHeader from "./mt-app-header.vue";
 import MtPage from "../mt-page/mt-page.vue";
 import MtPanel from "../mt-panel/mt-panel.vue";
 import { stubMatchMedia } from "./__tests__/app-test-utils";
