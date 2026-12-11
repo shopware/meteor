@@ -33,9 +33,9 @@
   --color-elevation-surface-frame: light-dark(#fafafa, #1c1c1e);
   --color-elevation-surface-backdrop: light-dark(#131314, #131314);
   --color-elevation-surface-floating: light-dark(#242629, #ffffff);
-  --color-elevation-backdrop-default: light-dark(#10101399, #101013e5);
+  --color-elevation-backdrop-default: light-dark(#04040466, #040404e6);
   --color-elevation-floating-default: light-dark(#242629, #ffffff);
-  --color-elevation-shadow-default: light-dark(#1010131a, #1010131a);
+  --color-elevation-shadow-default: light-dark(#0404041a, #04040466);
   --color-background-primary-default: light-dark(#ffffff, #1c1c1e);
   --color-background-primary-disabled: light-dark(#f5f6f6, #303238);
   --color-background-secondary-default: light-dark(#fafafa, #242629);

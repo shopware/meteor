@@ -192,9 +192,9 @@
         "default": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.1744, 0.0061, 285.74],
-            "alpha": 0.898,
-            "hex": "#101013"
+            "components": [0.1067, 0, 0],
+            "alpha": 0.9,
+            "hex": "#040404"
           },
           "$type": "color",
           "$description": "Use for elements that overlay large portions of the application while a modal or similar is open."
@@ -211,9 +211,9 @@
         "default": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.1744, 0.0061, 285.74],
-            "alpha": 0.1,
-            "hex": "#101013"
+            "components": [0.1067, 0, 0],
+            "alpha": 0.4,
+            "hex": "#040404"
           },
           "$type": "color",
           "$description": "Use for shadow of elevated elements like modals, popovers or similar."
