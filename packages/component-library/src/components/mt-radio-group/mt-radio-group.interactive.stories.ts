@@ -285,6 +285,38 @@ export const VisualTestMixedCardItems: Story = {
   },
 };
 
+const longItemLabel =
+  "Express delivery on the next business day for every order that is placed before 14:00, also on public holidays";
+const longCardItemLabel =
+  "Collect the order in the store that is closest to the delivery address as soon as it is ready";
+
+export const VisualTestLongLabels: Story = {
+  name: "Visual Test: Long labels wrap next to the radio",
+  args: {
+    label: "Choose a delivery method",
+    change: fn(),
+  },
+  render: (args: typeof meta.args) => ({
+    components: { MtRadioGroupRoot, MtRadioGroupList, MtRadioGroupItem, MtRadioGroupCardItem },
+    setup() {
+      const modelValue = ref("express");
+
+      return { args, modelValue, longItemLabel, longCardItemLabel };
+    },
+    template: `
+      <div style="max-width: 320px">
+        <MtRadioGroupRoot v-model="modelValue" :label="args.label" @update:modelValue="args.change">
+          <MtRadioGroupList>
+            <MtRadioGroupItem id="standard-delivery" value="standard" label="Standard delivery" />
+            <MtRadioGroupItem id="express-delivery" value="express" :label="longItemLabel" />
+            <MtRadioGroupCardItem id="store-collection" value="collection" :label="longCardItemLabel" />
+          </MtRadioGroupList>
+        </MtRadioGroupRoot>
+      </div>
+    `,
+  }),
+};
+
 export const VisualTestDefault: Story = {
   name: "Should render the default radio group",
   args: {
