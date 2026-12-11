@@ -181,11 +181,11 @@ onMounted(() => {
 
   const isDark = () => document.documentElement.classList.contains("dark");
 
-  // The dots reuse the CSS grid's ink color (zinc-900); read the token so the
+  // The dots reuse the CSS grid's ink color (neutral-1600); read the token so the
   // shader stays in sync with the palette.
   function readDotColor() {
     const raw = getComputedStyle(document.documentElement)
-      .getPropertyValue("--color-zinc-900")
+      .getPropertyValue("--color-neutral-1600")
       .trim();
     const hex = /^#([0-9a-f]{6})$/i.exec(raw)?.[1];
     if (!hex) return;

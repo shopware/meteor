@@ -52,6 +52,32 @@ const responseSchema = z.object({
   }),
 });
 
+export type FigmaVariableValue =
+  | boolean
+  | number
+  | string
+  | { r: number; g: number; b: number; a: number }
+  | { type: 'VARIABLE_ALIAS'; id: string };
+
+export type FigmaVariableChange = {
+  action: 'CREATE' | 'UPDATE' | 'DELETE';
+  id: string;
+  name?: string;
+  variableCollectionId?: string;
+  resolvedType?: 'BOOLEAN' | 'FLOAT' | 'STRING' | 'COLOR';
+  description?: string;
+  hiddenFromPublishing?: boolean;
+};
+
+export type FigmaVariablesRequest = {
+  variables: FigmaVariableChange[];
+  variableModeValues: {
+    variableId: string;
+    modeId: string;
+    value: FigmaVariableValue;
+  }[];
+};
+
 type Config = {
   apiKey: string;
 };
@@ -95,6 +121,19 @@ export class FigmaApi {
         );
 
         return response;
+      });
+  }
+
+  /** Figma applies the request as a whole or not at all. */
+  postVariables(fileKey: string, request: FigmaVariablesRequest) {
+    return this.httpClient
+      .post(`https://api.figma.com/v1/files/${fileKey}/variables`, request, {
+        'X-Figma-Token': this.config.apiKey,
+      })
+      .catch((error: unknown) => {
+        throw new Error(
+          `Failed to write the variables to Figma: ${error instanceof Error ? error.message : String(error)}`,
+        );
       });
   }
 }

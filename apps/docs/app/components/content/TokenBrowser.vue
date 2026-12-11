@@ -5,8 +5,12 @@ import {
   tokenGroups,
 } from "#shared/data/tokens";
 
+// A hex color counts only with an alpha channel of 00: an opaque color such as #aa5000 also ends in 00.
 const isTransparent = (value: string | undefined) =>
-  !!value && (value.includes("rgba") || value.endsWith("00") || value.includes("0 0 0 0"));
+  !!value &&
+  (value.includes("rgba") ||
+    /^#(?:[0-9a-f]{3}0|[0-9a-f]{6}00)$/i.test(value) ||
+    value.includes("0 0 0 0"));
 
 interface Row {
   token: string;

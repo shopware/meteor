@@ -858,3 +858,435 @@ test('creates a dictionary with a token that has a description', () => {
     },
   });
 });
+
+function colorVariable(
+  id: string,
+  name: string,
+  collectionId: string,
+  modeId: string,
+): FigmaApiResponse['meta']['variables'][string] {
+  return {
+    id,
+    name,
+    key: id.replace(/\D/g, '').padEnd(40, '0'),
+    variableCollectionId: collectionId,
+    resolvedType: 'COLOR',
+    valuesByMode: { [modeId]: { r: 0, g: 0, b: 1, a: 1 } },
+    remote: false,
+    description: '',
+    hiddenFromPublishing: false,
+    scopes: ['ALL_SCOPES'],
+  };
+}
+
+function collection(
+  id: string,
+  name: string,
+  mode: { modeId: string; name: string },
+): FigmaApiResponse['meta']['variableCollections'][string] {
+  return {
+    id,
+    name,
+    key: id.replace(/\D/g, '').padEnd(40, '0'),
+    modes: [mode],
+    defaultModeId: mode.modeId,
+    remote: false,
+    hiddenFromPublishing: false,
+    variableIds: [],
+  };
+}
+
+test('creates a dictionary out of every collection that has the mode', () => {
+  // GIVEN
+  const response: FigmaApiResponse = {
+    status: 200,
+    error: false,
+    meta: {
+      variables: {
+        'VariableID:1:1': colorVariable(
+          'VariableID:1:1',
+          'color/zinc/50',
+          'VariableCollectionId:1:0',
+          '1:0',
+        ),
+        'VariableID:2:1': colorVariable(
+          'VariableID:2:1',
+          'color/neutral/50',
+          'VariableCollectionId:2:0',
+          '2:0',
+        ),
+      },
+      variableCollections: {
+        'VariableCollectionId:1:0': collection(
+          'VariableCollectionId:1:0',
+          'Primitives',
+          { modeId: '1:0', name: 'Value' },
+        ),
+        'VariableCollectionId:2:0': collection(
+          'VariableCollectionId:2:0',
+          'New primitives',
+          { modeId: '2:0', name: 'Value' },
+        ),
+      },
+    },
+  };
+
+  // WHEN
+  const result = Dictionary.fromFigmaApiResponse(response, {
+    mode: 'Value',
+  }).flat();
+
+  // THEN
+  expect(result).toStrictEqual({
+    'color.zinc.50': '#0000ff',
+    'color.neutral.50': '#0000ff',
+  });
+});
+
+test('skips collections without the mode and warns about them', () => {
+  // GIVEN
+  const response: FigmaApiResponse = {
+    status: 200,
+    error: false,
+    meta: {
+      variables: {
+        'VariableID:1:1': colorVariable(
+          'VariableID:1:1',
+          'color/zinc/50',
+          'VariableCollectionId:1:0',
+          '1:0',
+        ),
+        'VariableID:2:1': colorVariable(
+          'VariableID:2:1',
+          'color/neutral/50',
+          'VariableCollectionId:2:0',
+          '2:0',
+        ),
+      },
+      variableCollections: {
+        'VariableCollectionId:1:0': collection(
+          'VariableCollectionId:1:0',
+          'Primitives',
+          { modeId: '1:0', name: 'Value' },
+        ),
+        'VariableCollectionId:2:0': collection(
+          'VariableCollectionId:2:0',
+          'New primitives',
+          { modeId: '2:0', name: 'Mode 1' },
+        ),
+      },
+    },
+  };
+  const warnings: string[] = [];
+
+  // WHEN
+  const result = Dictionary.fromFigmaApiResponse(response, {
+    mode: 'Value',
+    onWarning: (message) => warnings.push(message),
+  }).flat();
+
+  // THEN
+  expect(result).toStrictEqual({ 'color.zinc.50': '#0000ff' });
+  expect(warnings).toStrictEqual([
+    'Skipped the collection "New primitives"; It has no mode with the name "Value".',
+  ]);
+});
+
+test('creates a dictionary out of its JSON representation', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    color: { neutral: { 50: { $value: '#fafafa', $type: 'color' } } },
+  });
+
+  // WHEN
+  const result = Dictionary.fromJSON(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({ 'color.neutral.50': '#fafafa' });
+  expect(Dictionary.fromJSON(result.toJSON()).value).toStrictEqual(
+    result.value,
+  );
+});
+
+test('reads colors of the Design Tokens format as hex values', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    $schema: 'https://www.designtokens.org/schemas/2025.10/format.json',
+    color: {
+      brand: {
+        1000: {
+          $value: {
+            colorSpace: 'oklch',
+            components: [0.5672, 0.2338, 258.63],
+            hex: '#0069fc',
+          },
+          $type: 'color',
+        },
+      },
+      backdrop: {
+        $value: {
+          colorSpace: 'oklch',
+          components: [0.1744, 0.0061, 285.74],
+          alpha: 0.6,
+          hex: '#101013',
+        },
+        $type: 'color',
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'color.brand.1000': '#0069fc',
+    'color.backdrop': '#10101399',
+  });
+});
+
+test('converts the OKLCH components when a color has no hex value', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    color: {
+      white: {
+        $value: { colorSpace: 'oklch', components: [1, 0, 'none'] },
+        $type: 'color',
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({ 'color.white': '#ffffff' });
+});
+
+test('reads dimensions of the Design Tokens format as pixels', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    scale: {
+      size: {
+        16: { $value: { value: 16, unit: 'px' }, $type: 'dimension' },
+        32: { $value: { value: 2, unit: 'rem' }, $type: 'dimension' },
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'scale.size.16': 16,
+    'scale.size.32': 32,
+  });
+});
+
+test('keeps aliases, font weights and font families of the Design Tokens format', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    font: {
+      weight: {
+        400: { $value: 400, $type: 'fontWeight' },
+        regular: { $value: '{font.weight.400}', $type: 'fontWeight' },
+      },
+      family: {
+        body: { $value: 'Inter', $type: 'fontFamily' },
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'font.weight.400': 400,
+    'font.weight.regular': '{font.weight.400}',
+    'font.family.body': 'Inter',
+  });
+});
+
+test('inherits the type of a group and keeps description and deprecation', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    color: {
+      $type: 'color',
+      text: {
+        primary: { $value: '{color.neutral.1600}', $description: 'Use it.' },
+        tertiary: { $value: '{color.text.primary}', $deprecated: 'Gone.' },
+      },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.value).toStrictEqual({
+    color: {
+      text: {
+        primary: {
+          $value: '{color.neutral.1600}',
+          $type: 'color',
+          $description: 'Use it.',
+        },
+        tertiary: {
+          $value: '{color.text.primary}',
+          $type: 'color',
+          $deprecated: 'Gone.',
+        },
+      },
+    },
+  });
+});
+
+test('throws for a token of the Design Tokens format without a type', () => {
+  // GIVEN
+  const json = JSON.stringify({ color: { text: { $value: '#000000' } } });
+
+  // WHEN
+  const act = () => Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(act).toThrowError(
+    'Failed to create Dictionary; The token "color.text" has no type.',
+  );
+});
+
+test('throws for a value of the Design Tokens format that is not supported', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    duration: {
+      fast: { $value: { value: 100, unit: 'ms' }, $type: 'duration' },
+    },
+  });
+
+  // WHEN
+  const act = () => Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(act).toThrowError(
+    'Failed to create Dictionary; The value of the token "duration.fast" is not supported.',
+  );
+});
+
+test('merges dictionaries, with later ones replacing tokens of earlier ones', () => {
+  // GIVEN
+  const first = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        a: { $value: '#000000', $type: 'color' },
+        b: { $value: '#111111', $type: 'color' },
+      },
+    }),
+  );
+  const second = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { b: { $value: '#222222', $type: 'color' } },
+      scale: { 4: { $value: 4, $type: 'dimension' } },
+    }),
+  );
+
+  // WHEN
+  const result = Dictionary.merge(first, second);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'color.a': '#000000',
+    'color.b': '#222222',
+    'scale.4': 4,
+  });
+});
+
+test('lists every token with its path, value, type and notes', () => {
+  // GIVEN
+  const subject = Dictionary.fromDesignTokens(
+    JSON.stringify({
+      scale: {
+        size: {
+          16: { $value: { value: 16, unit: 'px' }, $type: 'dimension' },
+        },
+      },
+      color: {
+        text: {
+          $value: '{color.neutral.1600}',
+          $type: 'color',
+          $deprecated: 'Gone.',
+        },
+      },
+    }),
+  );
+
+  // WHEN
+  const result = subject.tokens();
+
+  // THEN
+  expect(result).toStrictEqual([
+    { path: 'scale.size.16', $value: 16, $type: 'dimension' },
+    {
+      path: 'color.text',
+      $value: '{color.neutral.1600}',
+      $type: 'color',
+      $deprecated: 'Gone.',
+    },
+  ]);
+});
+
+const token = (value: string) => ({ $value: value, $type: 'color' });
+
+test('picks the tokens with the given paths', () => {
+  // GIVEN
+  const subject = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        text: { default: token('#111111'), hover: token('#222222') },
+        border: { default: token('#333333') },
+      },
+    }),
+  );
+
+  // WHEN
+  const result = subject.pick(['color.text.hover', 'color.border.default']);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'color.text.hover': '#222222',
+    'color.border.default': '#333333',
+  });
+});
+
+test('names the tokens whose value differs from another dictionary', () => {
+  // GIVEN
+  const shared = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { gray: { 100: token('#111111'), 200: token('#222222') } },
+    }),
+  );
+  const subject = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        text: { default: token('{color.gray.200}') },
+        icon: { default: token('{color.text.default}') },
+        border: { default: token('{color.gray.100}') },
+      },
+    }),
+  );
+  const other = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        text: { default: token('{color.gray.100}') },
+        icon: { default: token('{color.text.default}') },
+        border: { default: token('#111111') },
+      },
+    }),
+  );
+
+  // WHEN
+  const result = subject.changedPaths(other, [shared]);
+
+  // THEN
+  expect(result).toStrictEqual(['color.text.default', 'color.icon.default']);
+});

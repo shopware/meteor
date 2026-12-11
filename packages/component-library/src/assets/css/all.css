@@ -1,9 +1,8 @@
 /* 1. CSS preflight/reset */
 @import "./preflight.css";
-/* 2. Design tokens synced from Figma */
+/* 2. Design tokens */
 @import "@shopware-ag/meteor-tokens/primitives.css";
-@import "@shopware-ag/meteor-tokens/administration/light.css";
-@import "@shopware-ag/meteor-tokens/administration/dark.css";
+@import "@shopware-ag/meteor-tokens/tokens.css";
 /* 3. Global styles applied to html, body etc. */
 @import "./global.css";
 /* 4. Utility classes */

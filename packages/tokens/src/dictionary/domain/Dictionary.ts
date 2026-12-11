@@ -4,9 +4,10 @@ import { FigmaApiResponse } from '../../figma/infrastructure/FigmaApi.js';
 import { Color } from './Color.js';
 
 type DictionaryValue = {
-  $value: string;
+  $value: string | number;
   $type: string;
   $description?: string;
+  $deprecated?: string | boolean;
 };
 
 type DictionaryTree = {
@@ -21,18 +22,26 @@ export class Dictionary {
     options: {
       mode: string;
       remoteFiles?: FigmaApiResponse[];
+      onWarning?: (message: string) => void;
     },
   ): Dictionary {
-    const modeId = Object.values(response.meta.variableCollections).reduce<
-      undefined | string
-    >((accumulator, collection) => {
-      if (accumulator) return accumulator;
+    const modeIdByCollection = new Map<string, string>();
 
-      return collection.modes.find((mode) => mode.name === options.mode)
-        ?.modeId;
-    }, undefined);
+    for (const collection of Object.values(response.meta.variableCollections)) {
+      const modeId = collection.modes.find(
+        (mode) => mode.name === options.mode,
+      )?.modeId;
 
-    if (!modeId)
+      if (modeId) {
+        modeIdByCollection.set(collection.id, modeId);
+      } else {
+        options.onWarning?.(
+          `Skipped the collection "${collection.name}"; It has no mode with the name "${options.mode}".`,
+        );
+      }
+    }
+
+    if (modeIdByCollection.size === 0)
       throw new Error(
         `Failed to create Dictionary; Could not find mode with the name "${options.mode}"`,
       );
@@ -40,6 +49,9 @@ export class Dictionary {
     const variables = Object.values(
       response.meta.variables,
     ).reduce<DictionaryTree>((accumulator, variable) => {
+      const modeId = modeIdByCollection.get(variable.variableCollectionId);
+      if (!modeId) return accumulator;
+
       const rawValue = variable.valuesByMode[modeId];
 
       const isStringValue = variable.resolvedType === 'STRING';
@@ -128,10 +140,140 @@ export class Dictionary {
     return new this(variables);
   }
 
+  public static fromJSON(json: string): Dictionary {
+    return new this(JSON.parse(json) as DictionaryTree);
+  }
+
+  /** Reads a file in the Design Tokens format 2025.10 and reduces every value to a hex color, a number of pixels or a string. */
+  public static fromDesignTokens(json: string): Dictionary {
+    function convert(
+      input: Record<string, unknown>,
+      path: string[],
+      inheritedType?: string,
+    ): DictionaryTree {
+      const groupType =
+        typeof input.$type === 'string' ? input.$type : inheritedType;
+
+      return Object.entries(input).reduce<DictionaryTree>(
+        (accumulator, [key, node]) => {
+          if (key.startsWith('$') || !isObject(node)) return accumulator;
+
+          const child = node as Record<string, unknown>;
+          const name = [...path, key];
+
+          if (!('$value' in child)) {
+            accumulator[key] = convert(child, name, groupType);
+            return accumulator;
+          }
+
+          const type =
+            typeof child.$type === 'string' ? child.$type : groupType;
+
+          if (!type) {
+            throw new Error(
+              `Failed to create Dictionary; The token "${name.join('.')}" has no type.`,
+            );
+          }
+
+          accumulator[key] = {
+            $value: toPlainValue(child.$value, name.join('.')),
+            $type: type,
+            ...(typeof child.$description === 'string' && {
+              $description: child.$description,
+            }),
+            ...((typeof child.$deprecated === 'string' ||
+              typeof child.$deprecated === 'boolean') && {
+              $deprecated: child.$deprecated,
+            }),
+          };
+
+          return accumulator;
+        },
+        {},
+      );
+    }
+
+    return new this(convert(JSON.parse(json) as Record<string, unknown>, []));
+  }
+
+  public static merge(...dictionaries: Dictionary[]): Dictionary {
+    function mergeTrees(
+      target: DictionaryTree,
+      source: DictionaryTree,
+    ): DictionaryTree {
+      return Object.entries(source).reduce<DictionaryTree>(
+        (accumulator, [key, node]) => {
+          const existing = accumulator[key];
+          const bothAreGroups =
+            existing && !('$value' in existing) && !('$value' in node);
+
+          accumulator[key] = bothAreGroups
+            ? mergeTrees(existing as DictionaryTree, node as DictionaryTree)
+            : node;
+
+          return accumulator;
+        },
+        { ...target },
+      );
+    }
+
+    return new this(
+      dictionaries.reduce<DictionaryTree>(
+        (accumulator, dictionary) => mergeTrees(accumulator, dictionary.value),
+        {},
+      ),
+    );
+  }
+
   public toJSON() {
     const EMPTY_NEW_LINE = '\n';
 
     return JSON.stringify(this.value, null, 2) + EMPTY_NEW_LINE;
+  }
+
+  /** Every token with its path, plain value, type and notes. */
+  public tokens() {
+    function collect(
+      input: DictionaryTree,
+      path: string[],
+    ): (DictionaryValue & { path: string })[] {
+      return Object.entries(input).flatMap(([key, node]) =>
+        '$value' in node
+          ? [{ ...(node as DictionaryValue), path: [...path, key].join('.') }]
+          : collect(node, [...path, key]),
+      );
+    }
+
+    return collect(this.value, []);
+  }
+
+  /** A dictionary that holds only the tokens with the given paths. */
+  public pick(paths: string[]): Dictionary {
+    const wanted = new Set(paths);
+
+    return new Dictionary(
+      this.tokens()
+        .filter((token) => wanted.has(token.path))
+        .reduce<DictionaryTree>((accumulator, { path, ...token }) => {
+          set(accumulator, path, token);
+          return accumulator;
+        }, {}),
+    );
+  }
+
+  /** The paths of the tokens whose value differs from the other dictionary, with aliases followed through the given dictionaries. */
+  public changedPaths(other: Dictionary, shared: Dictionary[] = []): string[] {
+    const sharedTokens = Object.assign(
+      {},
+      ...shared.map((dictionary) => dictionary.flat()),
+    ) as Record<string, string | number>;
+
+    const mine = { ...sharedTokens, ...this.flat() };
+    const theirs = { ...sharedTokens, ...other.flat() };
+
+    return Object.keys(this.flat()).filter(
+      (path) => resolveAlias(path, mine) !== resolveAlias(path, theirs),
+    );
   }
 
   public flat() {
@@ -169,4 +311,65 @@ export class Dictionary {
 
     return getToken(this.value, {});
   }
+}
+
+function resolveAlias(
+  path: string,
+  tokens: Record<string, string | number>,
+): string | number | undefined {
+  const value = tokens[path];
+  const alias =
+    typeof value === 'string' ? /^\{(.+)\}$/.exec(value)?.[1] : undefined;
+
+  return alias ? resolveAlias(alias, tokens) : value;
+}
+
+function toPlainValue(value: unknown, name: string): string | number {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return value.join(', ');
+
+  if (isObject(value)) {
+    const object = value as Record<string, unknown>;
+
+    if ('colorSpace' in object) return toHex(object, name);
+
+    if (typeof object.value === 'number' && object.unit === 'px') {
+      return object.value;
+    }
+
+    if (typeof object.value === 'number' && object.unit === 'rem') {
+      return object.value * 16;
+    }
+  }
+
+  throw new Error(
+    `Failed to create Dictionary; The value of the token "${name}" is not supported.`,
+  );
+}
+
+function toHex(value: Record<string, unknown>, name: string) {
+  const alpha = typeof value.alpha === 'number' ? value.alpha : 1;
+
+  if (typeof value.hex === 'string') {
+    return Color.fromHex(value.hex, alpha).toHex();
+  }
+
+  const components = value.components;
+  const isOklch =
+    value.colorSpace === 'oklch' &&
+    Array.isArray(components) &&
+    components.length === 3;
+
+  if (!isOklch) {
+    throw new Error(
+      `Failed to create Dictionary; The color of the token "${name}" needs a hex value or OKLCH components.`,
+    );
+  }
+
+  const [lightness, chroma, hue] = components.map((component) =>
+    typeof component === 'number' ? component : 0,
+  ) as [number, number, number];
+
+  return Color.fromOklch(lightness, chroma, hue, alpha).toHex();
 }

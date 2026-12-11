@@ -10,8 +10,7 @@ import { ThemeProvider } from "./ThemeProvider";
 
 // importing meteor tokens
 import "@shopware-ag/meteor-tokens/primitives.css";
-import "@shopware-ag/meteor-tokens/administration/light.css";
-import "@shopware-ag/meteor-tokens/administration/dark.css";
+import "@shopware-ag/meteor-tokens/tokens.css";
 
 const i18n = createI18n({
   // something vue-i18n options here ...
@@ -41,7 +40,9 @@ const preview: Preview = {
         dynamicTitle: true,
         items: [
           { value: "light", title: "Light" },
+          { value: "light-contrast", title: "Light (High Contrast)" },
           { value: "dark", title: "Dark" },
+          { value: "dark-contrast", title: "Dark (High Contrast)" },
         ],
       },
     },
