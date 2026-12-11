@@ -1,5 +1,5 @@
 <template>
-  <span class="mt-label" :class="labelClasses" @click.stop="$emit('selected')" tabindex="0">
+  <span class="mt-label" :class="labelClasses" @click.stop="$emit('selected')">
     <span class="mt-label__caption">
       <slot />
     </span>
@@ -7,6 +7,7 @@
     <button
       v-if="showDismissable"
       class="mt-label__dismiss"
+      tabindex="-1"
       :title="t('remove')"
       @click.prevent.stop="$emit('dismiss')"
     >
