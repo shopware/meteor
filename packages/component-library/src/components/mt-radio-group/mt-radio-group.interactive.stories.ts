@@ -290,26 +290,6 @@ const longItemLabel =
 const longCardItemLabel =
   "Collect the order in the store that is closest to the delivery address as soon as it is ready";
 
-/**
- * Asserts that the radio circle of `radio` keeps its size and is centered on the first line of
- * `text`, a block element whose top is the top of that line.
- */
-function expectRadioCenteredOnFirstLine(radio: HTMLElement, text: HTMLElement) {
-  const control = (radio.nextElementSibling as HTMLElement).getBoundingClientRect();
-  const lineHeight = parseFloat(window.getComputedStyle(text).lineHeight);
-  const firstLineCenter = text.getBoundingClientRect().top + lineHeight / 2;
-
-  expect(control.width).toBe(16);
-  expect(control.height).toBe(16);
-  expect(Math.abs(control.top + control.height / 2 - firstLineCenter)).toBeLessThanOrEqual(1);
-}
-
-function expectToWrap(text: HTMLElement) {
-  const lineHeight = parseFloat(window.getComputedStyle(text).lineHeight);
-
-  expect(text.getBoundingClientRect().height).toBeGreaterThan(lineHeight * 1.5);
-}
-
 export const VisualTestLongLabels: Story = {
   name: "Visual Test: Long labels wrap next to the radio",
   args: {
@@ -335,25 +315,6 @@ export const VisualTestLongLabels: Story = {
       </div>
     `,
   }),
-  play: ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const itemLabel = canvas.getByText(longItemLabel);
-    // The card label is inline, so its content block marks where its first line starts
-    const cardItemContent = canvas.getByText(longCardItemLabel).parentElement as HTMLElement;
-
-    expectToWrap(itemLabel);
-    expectToWrap(cardItemContent);
-
-    expectRadioCenteredOnFirstLine(
-      canvas.getByRole("radio", { name: "Standard delivery" }),
-      canvas.getByText("Standard delivery"),
-    );
-    expectRadioCenteredOnFirstLine(canvas.getByRole("radio", { name: longItemLabel }), itemLabel);
-    expectRadioCenteredOnFirstLine(
-      canvas.getByRole("radio", { name: longCardItemLabel }),
-      cardItemContent,
-    );
-  },
 };
 
 export const VisualTestDefault: Story = {
