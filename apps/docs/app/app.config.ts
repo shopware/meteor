@@ -72,6 +72,12 @@ export default defineAppConfig({
         description: "hidden",
       },
     },
+    // Hides the previous and next page cards at the bottom of every docs page.
+    contentSurround: {
+      slots: {
+        root: "hidden",
+      },
+    },
     contentToc: {
       compoundVariants: [
         {

@@ -2,6 +2,7 @@ import { within, userEvent } from "@storybook/test";
 import { expect } from "@storybook/test";
 
 import meta, { type MtBannerMeta, type MtBannerStory } from "./mt-banner.stories";
+import MtBanner from "./mt-banner.vue";
 
 export default {
   ...meta,
@@ -9,53 +10,58 @@ export default {
   tags: ["!autodocs"],
 } as MtBannerMeta;
 
-export const VisualTestBannerNeutral: MtBannerStory = {
-  name: "Banner neutral",
+export const VisualTestVariants: MtBannerStory = {
+  name: "Render variants",
+  render: (args) => ({
+    components: { MtBanner },
+    setup() {
+      const variants = ["neutral", "info", "attention", "critical", "positive", "inherited"];
+
+      return { args, variants };
+    },
+    template: `
+      <mt-banner
+        v-for="variant in variants"
+        :key="variant"
+        :variant="variant"
+        :title="args.title"
+        closable
+      >
+        {{ args.default }}
+      </mt-banner>`,
+  }),
 };
 
-export const VisualTestBannerInfo: MtBannerStory = {
-  name: "Banner info",
-  args: {
-    variant: "info",
-  },
-};
-
-export const VisualTestBannerAttention: MtBannerStory = {
-  name: "Banner attention",
-  args: {
-    variant: "attention",
-  },
-};
-
-export const VisualTestBannerCritical: MtBannerStory = {
-  name: "Banner critical",
-  args: {
-    variant: "critical",
-  },
-};
-
-export const VisualTestBannerPositive: MtBannerStory = {
-  name: "Banner positive",
-  args: {
-    variant: "positive",
-  },
-};
-
-export const VisualTestBannerInherited: MtBannerStory = {
-  name: "Banner inherited",
-  args: {
-    variant: "inherited",
-  },
-};
-
-export const VisualTestRenderWithoutIcon: MtBannerStory = {
-  name: "Render banner without icon",
+export const VisualTestWithoutIcon: MtBannerStory = {
+  name: "Render without icon",
   args: {
     hideIcon: true,
   },
 };
 
-export const VisualTestCloseBannerBox: MtBannerStory = {
+export const VisualTestWithoutTitle: MtBannerStory = {
+  name: "Render without title",
+  args: {
+    title: undefined,
+    closable: true,
+  },
+};
+
+export const VisualTestTitleOnly: MtBannerStory = {
+  name: "Render with title only",
+  args: {
+    closable: true,
+  },
+  render: (args) => ({
+    components: { MtBanner },
+    setup() {
+      return { args };
+    },
+    template: `<mt-banner v-bind="args" @close="args.close" />`,
+  }),
+};
+
+export const VisualTestClose: MtBannerStory = {
   name: "Close the banner",
   args: {
     closable: true,

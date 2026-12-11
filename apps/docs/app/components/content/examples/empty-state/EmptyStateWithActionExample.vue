@@ -7,7 +7,7 @@ import MtEmptyState from "@shopware-ag/meteor-component-library/MtEmptyState";
     icon="chart-line-arrow"
     headline="Extended Headline"
     description="Extended Description"
-    link-href="https://storybook.js.org"
+    link-href="#"
     link-text="Learn more"
     button-text="Button text"
   />

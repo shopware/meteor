@@ -53,7 +53,7 @@ function showSnackbar() {
         return action.value
           ? {
               text: "Action",
-              url: "/",
+              url: "#",
             }
           : undefined;
       });

@@ -32,10 +32,27 @@ import MtIcon from "@/components/mt-icon/mt-icon.vue";
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * The destination. A route location for `router-link`, or a URL string, which becomes the `href`
+     * of any other element such as `a`.
+     */
     to?: string | Record<string, unknown>;
+    /** The element or component to render, such as `a` for links outside of Vue Router. */
     as?: string;
+    /**
+     * The visual emphasis of the link.
+     *
+     * @values primary, critical, neutral
+     */
     variant?: "primary" | "critical" | "neutral";
+    /** Removes the destination and blocks clicks, and takes the link out of the tab order. */
     disabled?: boolean;
+    /**
+     * Adds an icon after the text that shows where the link goes: an arrow for `internal`, an
+     * external link icon for `external`. It does not change how the link opens.
+     *
+     * @values external, internal
+     */
     type?: "external" | "internal";
   }>(),
   {
