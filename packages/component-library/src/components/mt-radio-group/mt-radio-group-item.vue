@@ -6,16 +6,18 @@
     }"
     @change="onChange"
   >
-    <MtRadioGroupIndicator
-      :id="id"
-      :name="name"
-      :value="value"
-      :checked="checked"
-      :disabled="isDisabled"
-      :required="required"
-      :aria-described-by="ariaDescribedBy"
-      :error="error"
-    />
+    <div class="mt-radio-group-item__indicator">
+      <MtRadioGroupIndicator
+        :id="id"
+        :name="name"
+        :value="value"
+        :checked="checked"
+        :disabled="isDisabled"
+        :required="required"
+        :aria-described-by="ariaDescribedBy"
+        :error="error"
+      />
+    </div>
     <label :for="id" class="mt-radio-group-item__label">
       {{ label }}
     </label>
@@ -76,9 +78,17 @@ function onChange() {
   position: relative;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--scale-size-8);
   cursor: pointer;
+}
+
+/* As tall as the first line of the label, so the radio stays centered on it when the label wraps */
+.mt-radio-group-item__indicator {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: var(--font-line-height-xs);
 }
 
 .mt-radio-group-item__label {
