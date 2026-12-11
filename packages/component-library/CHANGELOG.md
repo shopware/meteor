@@ -1,5 +1,33 @@
 # Changelog
 
+## 5.13.0
+
+### Minor Changes
+
+- [#1518](https://github.com/shopware/meteor/pull/1518) [`3fef4ee`](https://github.com/shopware/meteor/commit/3fef4ee142f7e00775fca7ffde68e2ce31937a46) Thanks [@joberthel](https://github.com/joberthel)! - Add `constrainToViewport` to `mt-floating-ui`. It is disabled by default; when enabled, floating content flips and shifts to stay at least 16 pixels within the viewport. The default slot receives the available space as `availableWidth` and `availableHeight`, also set as the CSS variables `--mt-floating-ui-available-width` and `--mt-floating-ui-available-height`, so consumers can limit and scroll their own content.
+
+- [#1549](https://github.com/shopware/meteor/pull/1549) [`56a4026`](https://github.com/shopware/meteor/commit/56a40264ea7f739a94f8bde1c72efcb307bc3f7d) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add a `label` prop to `mt-help-text`. When set, the trigger shows that text with a dotted underline instead of the help icon and reveals the tooltip on hover or focus. Clicking the trigger or pressing Enter or Space on it now opens the tooltip instead of closing it. On a touch screen, a tap elsewhere closes it again. Attributes and listeners passed to `mt-help-text` now apply to the trigger only and no longer to the tooltip as well. An `id` or `aria-describedby` passed to `mt-help-text` no longer breaks its tooltip. The icon trigger now has the accessible name "Help".
+
+- [#1557](https://github.com/shopware/meteor/pull/1557) [`71753e5`](https://github.com/shopware/meteor/commit/71753e57d852dd581f231a62b98ce9c4ee9c2f3e) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add `mt-inline-alert`, a short message with a status icon in front of it. The message goes in the default slot, so it can contain links and tooltips.
+
+### Patch Changes
+
+- [#1551](https://github.com/shopware/meteor/pull/1551) [`efb1633`](https://github.com/shopware/meteor/commit/efb1633393fd6e5922c09b8eadcd3f83e721a317) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Center the icon and the close button of mt-banner on the first line of text, with or without a title. Content in the `customIcon` slot is centered the same way. A banner without default slot content no longer has extra space below its title. The padding of mt-banner is reduced from 20px to 14px, the gap between icon, text and close button from 12px to 10px, the gap between title and text from 4px to 2px, and the icon from 16px to 14px. The title of mt-banner is now semibold instead of bold. The close button of mt-banner now has a hover and pressed background that is tinted from the text color, so it fits every variant.
+
+- [#1544](https://github.com/shopware/meteor/pull/1544) [`3ab509b`](https://github.com/shopware/meteor/commit/3ab509bf36f4bb597487158b2952e39699130f21) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Increase the specificity of the mt-banner title styles so they no longer get overridden by mt-text when stylesheets load in a different order, as in the Shopware Administration
+
+- [#1539](https://github.com/shopware/meteor/pull/1539) [`5d5a868`](https://github.com/shopware/meteor/commit/5d5a868d424577b9622a0c77a79d51f9133d4b15) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Fix `mt-collapsible-content` playing its open animation again when a hidden parent, such as a closed drawer, shows it. It now only animates when it opens or closes while it is visible
+
+- [#1540](https://github.com/shopware/meteor/pull/1540) [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2) Thanks [@fabianhueske](https://github.com/fabianhueske)! - `mt-select` and `mt-tooltip` now call `preventDefault()` on the Escape `keydown` event when Escape closes their result list or tooltip. Your own Escape handlers can check `event.defaultPrevented` to leave that press alone, so one press doesn't also close a surrounding dialog.
+
+- [#1566](https://github.com/shopware/meteor/pull/1566) [`d6d256c`](https://github.com/shopware/meteor/commit/d6d256c1d4e3575e597044f61ff0936ba34b8dea) Thanks [@mstegmeyer](https://github.com/mstegmeyer)! - Keep the radio circle of mt-radio-group-item and mt-radio-group-indicator at its full size next to a label or content that wraps onto several lines. The radio circle of mt-radio-group-item is now centered on the first line of its label instead of on the whole label.
+
+- [#1549](https://github.com/shopware/meteor/pull/1549) [`56a4026`](https://github.com/shopware/meteor/commit/56a40264ea7f739a94f8bde1c72efcb307bc3f7d) Thanks [@fabianhueske](https://github.com/fabianhueske)! - `mt-tooltip` now closes when you press Escape, Enter or Space on the focused trigger while the pointer rests on the tooltip. Before, the tooltip stayed open and the Escape press was still marked as handled.
+
+- [#1540](https://github.com/shopware/meteor/pull/1540) [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Fix the unit dropdown of `mt-unit-field` opening behind modals. When Escape closes the dropdown, it now calls `preventDefault()` on the `keydown` event before other listeners see it, so a surrounding dialog can leave that press alone.
+
+- [#1541](https://github.com/shopware/meteor/pull/1541) [`e246edd`](https://github.com/shopware/meteor/commit/e246edde2698e7ea95ac725702fbc6db6dab121a) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Update `reka-ui` from `^2.6.0` to `^2.10.5`. The components built on it now use this version: `MtDropdownMenuRoot`, `MtDropdownMenuPortal`, `MtDropdownMenuTrigger`, `MtDropdownMenuSub`, `MtActionMenu`, the collapsed items menu of `MtBreadcrumb` and `MtCollapsible`.
+
 ## 5.12.0
 
 ### Minor Changes
