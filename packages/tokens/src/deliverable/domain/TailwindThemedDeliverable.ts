@@ -3,6 +3,8 @@ import { Deliverable } from './Deliverable.js';
 
 type Options = {
   additionalDictionaries?: Dictionary[];
+  /** The two themes with the tokens of the contrast mode applied. */
+  contrast?: { light: Dictionary; dark: Dictionary };
 };
 
 export class TailwindThemedDeliverable implements Deliverable {
@@ -10,7 +12,7 @@ export class TailwindThemedDeliverable implements Deliverable {
     private readonly lightDictionary: Dictionary,
     private readonly darkDictionary: Dictionary,
     private readonly options: Options = {},
-  ) { }
+  ) {}
 
   public static fromDictionaries(
     lightDictionary: Dictionary,
@@ -21,22 +23,82 @@ export class TailwindThemedDeliverable implements Deliverable {
   }
 
   toString(): string {
-    const allTokens = [
-      ...(this.options.additionalDictionaries ?? []),
-      this.lightDictionary,
-      this.darkDictionary,
-    ].reduce<Record<string, unknown>>(
-      (accumulator, dictionary) => ({
-        ...accumulator,
-        ...dictionary.flat(),
-      }),
-      {},
+    const variables = this.variables(this.lightDictionary, this.darkDictionary);
+
+    const INDENTATION = '  ';
+    const EMPTY_NEW_LINE = '\n';
+
+    return `@theme {
+${variables.map((variable) => INDENTATION + variable).join('\n')}
+}
+
+:root {
+${INDENTATION}color-scheme: light;
+}
+
+[data-theme="dark"] {
+${INDENTATION}color-scheme: dark;
+}${EMPTY_NEW_LINE}${this.contrastBlocks()}`;
+  }
+
+  /** The tokens that the contrast mode changes, for the system setting and for `data-contrast="more"`. */
+  private contrastBlocks(): string {
+    const contrast = this.options.contrast;
+    if (!contrast) return '';
+
+    const additional = this.options.additionalDictionaries ?? [];
+    const changed = [
+      ...new Set([
+        ...contrast.light.changedPaths(this.lightDictionary, additional),
+        ...contrast.dark.changedPaths(this.darkDictionary, additional),
+      ]),
+    ];
+
+    const variables = this.variables(
+      contrast.light.pick(changed),
+      contrast.dark.pick(changed),
+      [contrast.light, contrast.dark],
     );
 
-    const lightTokens = this.lightDictionary.flat();
-    const darkTokens = this.darkDictionary.flat();
+    const declarations = (indentation: string) =>
+      variables.map((variable) => indentation + variable).join('\n');
 
-    const variables = Object.entries(lightTokens).map(([key, lightValue]) => {
+    return `
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="no-preference"]) {
+${declarations('    ')}
+  }
+}
+
+:root[data-contrast="more"],
+[data-contrast="more"] {
+${declarations('  ')}
+}
+`;
+  }
+
+  private variables(
+    lightDictionary: Dictionary,
+    darkDictionary: Dictionary,
+    aliasTargets: [Dictionary, Dictionary] = [lightDictionary, darkDictionary],
+  ): string[] {
+    const flatten = (dictionaries: Dictionary[]) =>
+      dictionaries.reduce<Record<string, unknown>>(
+        (accumulator, dictionary) => ({
+          ...accumulator,
+          ...dictionary.flat(),
+        }),
+        {},
+      );
+
+    const additional = this.options.additionalDictionaries ?? [];
+    const allLightTokens = flatten([...additional, aliasTargets[0]]);
+    const allDarkTokens = flatten([...additional, aliasTargets[1]]);
+
+    const lightTokens = lightDictionary.flat();
+    const darkTokens = darkDictionary.flat();
+
+    return Object.entries(lightTokens).map(([key, lightValue]) => {
       let variableName = key.replace(/\./g, '-');
 
       if (variableName.startsWith('scale')) {
@@ -57,11 +119,11 @@ export class TailwindThemedDeliverable implements Deliverable {
 
       const resolvedLightValue = this.resolveAliasedTokenValue(
         lightValue,
-        allTokens,
+        allLightTokens,
       );
       const resolvedDarkValue = this.resolveAliasedTokenValue(
         darkValue,
-        allTokens,
+        allDarkTokens,
       );
 
       const formattedLightValue = this.formatValue(
@@ -80,21 +142,6 @@ export class TailwindThemedDeliverable implements Deliverable {
 
       return `--${variableName}: ${formattedLightValue};`;
     });
-
-    const INDENTATION = '  ';
-    const EMPTY_NEW_LINE = '\n';
-
-    return `@theme {
-${variables.map((variable) => INDENTATION + variable).join('\n')}
-}
-
-:root {
-${INDENTATION}color-scheme: light;
-}
-
-[data-theme="dark"] {
-${INDENTATION}color-scheme: dark;
-}${EMPTY_NEW_LINE}`;
   }
 
   private formatValue(value: string | number, variableName: string): string {

@@ -152,6 +152,78 @@ test('writes the value of the primitive a token points at, for the mode of each 
   ]);
 });
 
+test('leaves out a theme that has no mode in Figma', async () => {
+  // GIVEN
+  const writes: unknown[] = [];
+  useFigmaFile((body) => writes.push(body));
+  const fileSystem = fileSystemWithThemes(
+    { color: { text: { primary: color('color.black') } } },
+    { color: { text: { primary: color('color.white') } } },
+  );
+  const resolver = JSON.parse(
+    fileSystem.readFile('./tokens/meteor.resolver.json'),
+  ) as { modifiers: { theme: { contexts: Record<string, unknown> } } };
+  resolver.modifiers.theme.contexts['dark-contrast'] = [
+    { $ref: 'dark.tokens.json' },
+    { $ref: 'dark-contrast.tokens.json' },
+  ];
+  fileSystem.saveFile(
+    './tokens/meteor.resolver.json',
+    JSON.stringify(resolver),
+  );
+  fileSystem.saveFile(
+    './tokens/dark-contrast.tokens.json',
+    JSON.stringify({ color: { text: { primary: color('color.black') } } }),
+  );
+  const subject = new PushTokensToFigma(
+    fileSystem,
+    new FigmaApi({ apiKey: 'token' }, new HttpClientUsingFetch()),
+  );
+
+  // WHEN
+  await subject.execute({ fileKey: 'tokens-key', apply: true });
+
+  // THEN
+  expect(writes).toStrictEqual([
+    {
+      variables: [],
+      variableModeValues: [
+        { variableId: 'VariableID:1:1', modeId: '1:0', value: BLACK },
+        { variableId: 'VariableID:1:1', modeId: '1:1', value: WHITE },
+      ],
+    },
+  ]);
+});
+
+test('throws when the resolver has no dark theme', async () => {
+  // GIVEN
+  useFigmaFile();
+  const fileSystem = fileSystemWithThemes(
+    { color: { text: { primary: color('color.black') } } },
+    {},
+  );
+  const resolver = JSON.parse(
+    fileSystem.readFile('./tokens/meteor.resolver.json'),
+  ) as { modifiers: { theme: { contexts: Record<string, unknown> } } };
+  delete resolver.modifiers.theme.contexts.dark;
+  fileSystem.saveFile(
+    './tokens/meteor.resolver.json',
+    JSON.stringify(resolver),
+  );
+  const subject = new PushTokensToFigma(
+    fileSystem,
+    new FigmaApi({ apiKey: 'token' }, new HttpClientUsingFetch()),
+  );
+
+  // WHEN
+  const act = () => subject.execute({ fileKey: 'tokens-key' });
+
+  // THEN
+  await expect(act).rejects.toThrowError(
+    'Failed to push the tokens; The resolver needs the themes light and dark.',
+  );
+});
+
 test('keeps an alias to another semantic token as an alias', async () => {
   // GIVEN
   useFigmaFile();

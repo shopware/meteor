@@ -1,0 +1,73 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "color": {
+    "icon": {
+      "primary": {
+        "pressed": {
+          "$value": "{color.neutral.1100}",
+          "$type": "color",
+          "$description": "Use for pressed (active) icons."
+        }
+      },
+      "brand": {
+        "default": {
+          "$value": "{color.brand.1200}",
+          "$type": "color",
+          "$description": "Use for icons indicating an information state."
+        },
+        "hover": {
+          "$value": "{color.brand.1300}",
+          "$type": "color",
+          "$description": "Use for icons indicating a hovered information state."
+        },
+        "pressed": {
+          "$value": "{color.brand.1400}",
+          "$type": "color",
+          "$description": "Use for icons indicating a pressed (active) information state."
+        }
+      }
+    },
+    "border": {
+      "primary": {
+        "default": {
+          "$value": "{color.neutral.800}",
+          "$type": "color",
+          "$description": "Use for border of elements with high emphasis like secondary buttons, form fields or similar."
+        }
+      },
+      "secondary": {
+        "default": {
+          "$value": "{color.neutral.600}",
+          "$type": "color",
+          "$description": "Use for border of elements with low emphasis like sections dividers, cards, sidebars or similar."
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "pressed": {
+          "$value": "{color.neutral.1100}",
+          "$type": "color",
+          "$description": "Use for pressed (active) high-emphasis text like body copy and headlines."
+        }
+      },
+      "brand": {
+        "default": {
+          "$value": "{color.brand.1200}",
+          "$type": "color",
+          "$description": "Use for text indicating a link or action."
+        },
+        "hover": {
+          "$value": "{color.brand.1300}",
+          "$type": "color",
+          "$description": "Use for hovered text indicating a link or action."
+        },
+        "pressed": {
+          "$value": "{color.brand.1400}",
+          "$type": "color",
+          "$description": "Use for pressed (active) text indicating a link or action."
+        }
+      }
+    }
+  }
+}

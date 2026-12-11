@@ -23,6 +23,22 @@
           {
             "$ref": "dark.tokens.json"
           }
+        ],
+        "light-contrast": [
+          {
+            "$ref": "light.tokens.json"
+          },
+          {
+            "$ref": "light-contrast.tokens.json"
+          }
+        ],
+        "dark-contrast": [
+          {
+            "$ref": "dark.tokens.json"
+          },
+          {
+            "$ref": "dark-contrast.tokens.json"
+          }
         ]
       },
       "default": "light"

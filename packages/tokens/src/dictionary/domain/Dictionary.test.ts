@@ -1234,3 +1234,59 @@ test('lists every token with its path, value, type and notes', () => {
     },
   ]);
 });
+
+const token = (value: string) => ({ $value: value, $type: 'color' });
+
+test('picks the tokens with the given paths', () => {
+  // GIVEN
+  const subject = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        text: { default: token('#111111'), hover: token('#222222') },
+        border: { default: token('#333333') },
+      },
+    }),
+  );
+
+  // WHEN
+  const result = subject.pick(['color.text.hover', 'color.border.default']);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'color.text.hover': '#222222',
+    'color.border.default': '#333333',
+  });
+});
+
+test('names the tokens whose value differs from another dictionary', () => {
+  // GIVEN
+  const shared = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { gray: { 100: token('#111111'), 200: token('#222222') } },
+    }),
+  );
+  const subject = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        text: { default: token('{color.gray.200}') },
+        icon: { default: token('{color.text.default}') },
+        border: { default: token('{color.gray.100}') },
+      },
+    }),
+  );
+  const other = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        text: { default: token('{color.gray.100}') },
+        icon: { default: token('{color.text.default}') },
+        border: { default: token('#111111') },
+      },
+    }),
+  );
+
+  // WHEN
+  const result = subject.changedPaths(other, [shared]);
+
+  // THEN
+  expect(result).toStrictEqual(['color.text.default', 'color.icon.default']);
+});

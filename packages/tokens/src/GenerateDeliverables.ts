@@ -1,11 +1,15 @@
 import type { FileSystem } from './common/domain/file-system/FileSystem.js';
 import { Dictionary } from './dictionary/domain/Dictionary.js';
+import { ContrastCSSDeliverable } from './deliverable/domain/ContrastCSSDeliverable.js';
 import { CSSDeliverable } from './deliverable/domain/CSSDeliverable.js';
 import { TailwindDeliverable } from './deliverable/domain/TailwindDeliverable.js';
 import { TailwindThemedDeliverable } from './deliverable/domain/TailwindThemedDeliverable.js';
 import { Resolver } from './resolver/domain/Resolver.js';
 
 const RESOLVER_PATH = './tokens/meteor.resolver.json';
+
+/** The context `<theme>-contrast` holds the theme in the contrast mode. */
+const CONTRAST_SUFFIX = '-contrast';
 
 /** Builds every deliverable from the token files the resolver names. */
 export class GenerateDeliverables {
@@ -18,12 +22,37 @@ export class GenerateDeliverables {
     );
 
     const primitives = this.readDictionary(resolver.setFiles());
-    const themes = resolver.contexts('theme').map((context) => ({
-      name: context.name,
+    const contexts = resolver.contexts('theme').map((context) => ({
+      ...context,
       dictionary: this.readDictionary(context.files),
-      css: '',
-      selector: context.isDefault ? ':root' : `[data-theme='${context.name}']`,
     }));
+
+    const themes = contexts
+      .filter((context) => !context.name.endsWith(CONTRAST_SUFFIX))
+      .map((context) => ({
+        name: context.name,
+        isDefault: context.isDefault,
+        dictionary: context.dictionary,
+        contrast: contexts.find(
+          (candidate) => candidate.name === context.name + CONTRAST_SUFFIX,
+        )?.dictionary,
+        css: '',
+        selector: context.isDefault
+          ? ':root'
+          : `[data-theme='${context.name}']`,
+      }));
+
+    const unknownContrast = contexts.find(
+      (context) =>
+        context.name.endsWith(CONTRAST_SUFFIX) &&
+        !themes.some((theme) => theme.name + CONTRAST_SUFFIX === context.name),
+    );
+
+    if (unknownContrast) {
+      throw new Error(
+        `Failed to generate deliverables; The context "${unknownContrast.name}" has no theme it belongs to.`,
+      );
+    }
 
     this.fileSystem.saveFile(
       './deliverables/foundation/primitives.css',
@@ -48,15 +77,40 @@ export class GenerateDeliverables {
       );
     });
 
+    const contrastThemes = themes.flatMap((theme) =>
+      theme.contrast ? [{ ...theme, contrast: theme.contrast }] : [],
+    );
+    const contrastCss = contrastThemes.length
+      ? ContrastCSSDeliverable.fromThemes(contrastThemes, {
+          additionalDictionaries: [primitives],
+        }).toString()
+      : undefined;
+
+    if (contrastCss) {
+      // For everyone who loads the themes through the administration paths
+      this.fileSystem.saveFile('./deliverables/contrast.css', contrastCss);
+    }
+
     this.fileSystem.saveFile(
       './deliverables/tokens.css',
-      themes.map((theme) => theme.css).join('\n'),
+      [...themes.map((theme) => theme.css), contrastCss]
+        .filter((css) => css !== undefined)
+        .join('\n'),
     );
 
+    const light = this.theme(themes, 'light');
+    const dark = this.theme(themes, 'dark');
+
     const tailwindTheme = TailwindThemedDeliverable.fromDictionaries(
-      this.themeDictionary(themes, 'light'),
-      this.themeDictionary(themes, 'dark'),
-      { additionalDictionaries: [primitives] },
+      light.dictionary,
+      dark.dictionary,
+      {
+        additionalDictionaries: [primitives],
+        contrast:
+          light.contrast && dark.contrast
+            ? { light: light.contrast, dark: dark.contrast }
+            : undefined,
+      },
     ).toString();
 
     this.fileSystem.saveFile(
@@ -77,10 +131,7 @@ export class GenerateDeliverables {
     );
   }
 
-  private themeDictionary(
-    themes: { name: string; dictionary: Dictionary }[],
-    name: string,
-  ) {
+  private theme<Theme extends { name: string }>(themes: Theme[], name: string) {
     const theme = themes.find((candidate) => candidate.name === name);
 
     if (!theme) {
@@ -89,6 +140,6 @@ export class GenerateDeliverables {
       );
     }
 
-    return theme.dictionary;
+    return theme;
   }
 }

@@ -252,6 +252,16 @@
           "$value": "{color.brand.100}",
           "$type": "color",
           "$description": "Use for background of elements in an information state."
+        },
+        "hover": {
+          "$value": "{color.brand.200}",
+          "$type": "color",
+          "$description": "Use for background of hovered elements in an information state."
+        },
+        "pressed": {
+          "$value": "{color.brand.300}",
+          "$type": "color",
+          "$description": "Use for background of pressed (active) elements in an information state."
         }
       },
       "critical": {
@@ -259,6 +269,16 @@
           "$value": "{color.red.100}",
           "$type": "color",
           "$description": "Use for background of elements in critical or error states."
+        },
+        "hover": {
+          "$value": "{color.red.200}",
+          "$type": "color",
+          "$description": "Use for background of hovered elements in critical or error states."
+        },
+        "pressed": {
+          "$value": "{color.red.300}",
+          "$type": "color",
+          "$description": "Use for background of pressed (active) elements in critical or error states."
         },
         "dark": {
           "$value": "{color.background.critical.default}",
@@ -271,6 +291,16 @@
           "$value": "{color.orange.100}",
           "$type": "color",
           "$description": "Use for background of elements in attention or warning states."
+        },
+        "hover": {
+          "$value": "{color.orange.200}",
+          "$type": "color",
+          "$description": "Use for background of hovered elements in attention or warning states."
+        },
+        "pressed": {
+          "$value": "{color.orange.300}",
+          "$type": "color",
+          "$description": "Use for background of pressed (active) elements in attention or warning states."
         }
       },
       "positive": {
@@ -278,6 +308,16 @@
           "$value": "{color.green.100}",
           "$type": "color",
           "$description": "Use for background of elements in positive or success states."
+        },
+        "hover": {
+          "$value": "{color.green.200}",
+          "$type": "color",
+          "$description": "Use for background of hovered elements in positive or success states."
+        },
+        "pressed": {
+          "$value": "{color.green.300}",
+          "$type": "color",
+          "$description": "Use for background of pressed (active) elements in positive or success states."
         }
       },
       "accent": {
@@ -285,6 +325,16 @@
           "$value": "{color.purple.100}",
           "$type": "color",
           "$description": "Use for background of elements indicating Shopware’s inheritance behavior."
+        },
+        "hover": {
+          "$value": "{color.purple.200}",
+          "$type": "color",
+          "$description": "Use for background of hovered elements indicating Shopware’s inheritance behavior."
+        },
+        "pressed": {
+          "$value": "{color.purple.300}",
+          "$type": "color",
+          "$description": "Use for background of pressed (active) elements indicating Shopware’s inheritance behavior."
         }
       }
     },
@@ -294,6 +344,16 @@
           "$value": "{color.neutral.1600}",
           "$type": "color",
           "$description": "Use for icons."
+        },
+        "hover": {
+          "$value": "{color.neutral.1300}",
+          "$type": "color",
+          "$description": "Use for hovered icons."
+        },
+        "pressed": {
+          "$value": "{color.neutral.1000}",
+          "$type": "color",
+          "$description": "Use for pressed (active) icons."
         },
         "disabled": {
           "$value": "{color.neutral.600}",
@@ -311,6 +371,16 @@
           "$value": "{color.neutral.1000}",
           "$type": "color",
           "$description": "Use for secondary icons."
+        },
+        "hover": {
+          "$value": "{color.neutral.1100}",
+          "$type": "color",
+          "$description": "Use for hovered secondary icons."
+        },
+        "pressed": {
+          "$value": "{color.neutral.1200}",
+          "$type": "color",
+          "$description": "Use for pressed (active) secondary icons."
         },
         "disabled": {
           "$value": "{color.neutral.600}",
@@ -343,6 +413,11 @@
           "$value": "{color.brand.600}",
           "$type": "color",
           "$description": "Use for icons indicating a disabled information state."
+        },
+        "inverse": {
+          "$value": "{color.brand.700}",
+          "$type": "color",
+          "$description": "Use for icons indicating an information state on inverse backgrounds."
         }
       },
       "critical": {
@@ -365,6 +440,11 @@
           "$value": "{color.red.600}",
           "$type": "color",
           "$description": "Use for icons indicating disabled critical or error states."
+        },
+        "inverse": {
+          "$value": "{color.red.700}",
+          "$type": "color",
+          "$description": "Use for icons indicating critical or error states on inverse backgrounds."
         }
       },
       "attention": {
@@ -387,6 +467,11 @@
           "$value": "{color.orange.600}",
           "$type": "color",
           "$description": "Use for icons indicating disabled attention or warning states."
+        },
+        "inverse": {
+          "$value": "{color.orange.700}",
+          "$type": "color",
+          "$description": "Use for icons indicating attention or warning states on inverse backgrounds."
         }
       },
       "positive": {
@@ -409,6 +494,11 @@
           "$value": "{color.green.600}",
           "$type": "color",
           "$description": "Use for icons indicating disabled positive or success states."
+        },
+        "inverse": {
+          "$value": "{color.green.700}",
+          "$type": "color",
+          "$description": "Use for icons indicating positive or success states on inverse backgrounds."
         }
       },
       "accent": {
@@ -431,6 +521,11 @@
           "$value": "{color.purple.600}",
           "$type": "color",
           "$description": "Use for icons indicating Shopware’s disabled inheritance behavior."
+        },
+        "inverse": {
+          "$value": "{color.purple.700}",
+          "$type": "color",
+          "$description": "Use for icons indicating Shopware’s inheritance behavior on inverse backgrounds."
         }
       },
       "static": {
@@ -456,14 +551,14 @@
     "border": {
       "primary": {
         "default": {
-          "$value": "{color.neutral.400}",
+          "$value": "{color.neutral.300}",
           "$type": "color",
           "$description": "Use for border of elements with high emphasis like secondary buttons, form fields or similar."
         }
       },
       "secondary": {
         "default": {
-          "$value": "{color.neutral.300}",
+          "$value": "{color.neutral.200}",
           "$type": "color",
           "$description": "Use for border of elements with low emphasis like sections dividers, cards, sidebars or similar."
         }
@@ -572,6 +667,16 @@
           "$value": "{color.neutral.1000}",
           "$type": "color",
           "$description": "Use for supporting or secondary text content."
+        },
+        "hover": {
+          "$value": "{color.neutral.1100}",
+          "$type": "color",
+          "$description": "Use for hovered supporting or secondary text content."
+        },
+        "pressed": {
+          "$value": "{color.neutral.1200}",
+          "$type": "color",
+          "$description": "Use for pressed (active) supporting or secondary text content."
         },
         "disabled": {
           "$value": "{color.neutral.600}",

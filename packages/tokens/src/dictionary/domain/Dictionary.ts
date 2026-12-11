@@ -247,6 +247,35 @@ export class Dictionary {
     return collect(this.value, []);
   }
 
+  /** A dictionary that holds only the tokens with the given paths. */
+  public pick(paths: string[]): Dictionary {
+    const wanted = new Set(paths);
+
+    return new Dictionary(
+      this.tokens()
+        .filter((token) => wanted.has(token.path))
+        .reduce<DictionaryTree>((accumulator, { path, ...token }) => {
+          set(accumulator, path, token);
+          return accumulator;
+        }, {}),
+    );
+  }
+
+  /** The paths of the tokens whose value differs from the other dictionary, with aliases followed through the given dictionaries. */
+  public changedPaths(other: Dictionary, shared: Dictionary[] = []): string[] {
+    const sharedTokens = Object.assign(
+      {},
+      ...shared.map((dictionary) => dictionary.flat()),
+    ) as Record<string, string | number>;
+
+    const mine = { ...sharedTokens, ...this.flat() };
+    const theirs = { ...sharedTokens, ...other.flat() };
+
+    return Object.keys(this.flat()).filter(
+      (path) => resolveAlias(path, mine) !== resolveAlias(path, theirs),
+    );
+  }
+
   public flat() {
     function getToken(
       input: unknown,
@@ -282,6 +311,17 @@ export class Dictionary {
 
     return getToken(this.value, {});
   }
+}
+
+function resolveAlias(
+  path: string,
+  tokens: Record<string, string | number>,
+): string | number | undefined {
+  const value = tokens[path];
+  const alias =
+    typeof value === 'string' ? /^\{(.+)\}$/.exec(value)?.[1] : undefined;
+
+  return alias ? resolveAlias(alias, tokens) : value;
 }
 
 function toPlainValue(value: unknown, name: string): string | number {

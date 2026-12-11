@@ -32,11 +32,34 @@ a DOM element as far up in the DOM tree as possible.
 </body>
 ```
 
+## Contrast mode
+
+`tokens.css` also holds a contrast mode for both themes. It makes colored text
+and icons and the neutral borders stronger, and in the dark theme also the
+colored borders and the focus ring. In this mode text reaches a contrast of
+4.5:1 on every neutral fill, and the border of form controls 3:1 on every
+surface and neutral background.
+
+The mode follows the system setting (`prefers-contrast: more`). To set it
+yourself, add `data-contrast` to the root element: `more` turns the mode on,
+`no-preference` turns it off whatever the system says.
+
+```html
+<html data-contrast="more"></html>
+```
+
+`data-contrast="more"` also works on any other element, next to or inside
+`data-theme="dark"`.
+
+If you load the themes through `administration/light.css` and
+`administration/dark.css`, import `contrast.css` as well.
+
 ## Files
 
 | Path                                                  | Contents                                                  |
 | ----------------------------------------------------- | --------------------------------------------------------- |
-| `@shopware-ag/meteor-tokens/tokens.css`               | Semantic tokens, light and dark theme                     |
+| `@shopware-ag/meteor-tokens/tokens.css`               | Semantic tokens, light and dark theme, with contrast mode |
+| `@shopware-ag/meteor-tokens/contrast.css`             | The tokens that the contrast mode changes, on their own   |
 | `@shopware-ag/meteor-tokens/administration/light.css` | Semantic tokens of the light theme only                   |
 | `@shopware-ag/meteor-tokens/administration/dark.css`  | Semantic tokens of the dark theme only                    |
 | `@shopware-ag/meteor-tokens/primitives.css`           | Primitive tokens: color palettes, scale, font weights     |
@@ -55,7 +78,8 @@ The token files in `tokens/` are the source of truth. They follow the
 
 - `primitives.tokens.json` holds the primitive tokens.
 - `light.tokens.json` and `dark.tokens.json` hold the semantic tokens of each theme, as references to the primitives.
-- `meteor.resolver.json` names the themes and the files that belong to them.
+- `light-contrast.tokens.json` and `dark-contrast.tokens.json` hold only the tokens that the contrast mode changes in each theme.
+- `meteor.resolver.json` names the themes and the files that belong to them. The context `light-contrast` is the light theme with its contrast file on top, and `dark-contrast` the same for dark.
 
 Colors are stored as OKLCH with a hex value next to it. The CSS files use the hex value.
 

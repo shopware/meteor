@@ -7,7 +7,10 @@ import { Resolver } from './resolver/domain/Resolver.js';
 
 const RESOLVER_PATH = './tokens/meteor.resolver.json';
 
-/** The mode in Figma for each context of the `theme` modifier. */
+/**
+ * The mode in Figma for each context of the `theme` modifier.
+ * A context without a mode, such as the contrast themes, stays in the repo.
+ */
 const MODE_NAMES: Record<string, string> = {
   light: 'Light mode',
   dark: 'Dark mode',
@@ -43,17 +46,19 @@ export class PushTokensToFigma {
 
     const primitives = this.readTokens(resolver.setFiles());
 
-    const themes = resolver.contexts('theme').map((context) => {
+    const themes = resolver.contexts('theme').flatMap((context) => {
       const modeName = MODE_NAMES[context.name];
 
-      if (!modeName) {
-        throw new Error(
-          `Failed to push the tokens; The theme "${context.name}" has no mode in Figma.`,
-        );
-      }
-
-      return { modeName, tokens: this.readTokens(context.files) };
+      return modeName
+        ? [{ modeName, tokens: this.readTokens(context.files) }]
+        : [];
     });
+
+    if (themes.length !== Object.keys(MODE_NAMES).length) {
+      throw new Error(
+        `Failed to push the tokens; The resolver needs the themes ${Object.keys(MODE_NAMES).join(' and ')}.`,
+      );
+    }
 
     const desired = [...(themes[0]?.tokens.values() ?? [])].map((token) =>
       toDesiredVariable(
