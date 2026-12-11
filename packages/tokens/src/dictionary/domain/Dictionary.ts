@@ -231,6 +231,22 @@ export class Dictionary {
     return JSON.stringify(this.value, null, 2) + EMPTY_NEW_LINE;
   }
 
+  /** Every token with its path, plain value, type and notes. */
+  public tokens() {
+    function collect(
+      input: DictionaryTree,
+      path: string[],
+    ): (DictionaryValue & { path: string })[] {
+      return Object.entries(input).flatMap(([key, node]) =>
+        '$value' in node
+          ? [{ ...(node as DictionaryValue), path: [...path, key].join('.') }]
+          : collect(node, [...path, key]),
+      );
+    }
+
+    return collect(this.value, []);
+  }
+
   public flat() {
     function getToken(
       input: unknown,

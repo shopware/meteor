@@ -33,6 +33,7 @@
     "lint:types": "tsc --noEmit",
     "start": "tsx ./src/scripts/index.ts",
     "build:deliverables": "tsx ./src/scripts/deliverables.ts",
+    "push:figma": "tsx ./src/scripts/push.ts",
     "test:unit": "vitest --run",
     "test:unit:watch": "vitest",
     "build": "echo 'This is only used for turbo repo caching'"

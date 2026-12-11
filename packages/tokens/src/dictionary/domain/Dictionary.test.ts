@@ -1200,3 +1200,37 @@ test('merges dictionaries, with later ones replacing tokens of earlier ones', ()
     'scale.4': 4,
   });
 });
+
+test('lists every token with its path, value, type and notes', () => {
+  // GIVEN
+  const subject = Dictionary.fromDesignTokens(
+    JSON.stringify({
+      scale: {
+        size: {
+          16: { $value: { value: 16, unit: 'px' }, $type: 'dimension' },
+        },
+      },
+      color: {
+        text: {
+          $value: '{color.neutral.1600}',
+          $type: 'color',
+          $deprecated: 'Gone.',
+        },
+      },
+    }),
+  );
+
+  // WHEN
+  const result = subject.tokens();
+
+  // THEN
+  expect(result).toStrictEqual([
+    { path: 'scale.size.16', $value: 16, $type: 'dimension' },
+    {
+      path: 'color.text',
+      $value: '{color.neutral.1600}',
+      $type: 'color',
+      $deprecated: 'Gone.',
+    },
+  ]);
+});
