@@ -6,6 +6,45 @@
     </p>
 
     <section class="cm__section">
+      <h2 class="cm__title">Surfaces</h2>
+
+      <div class="cm__fills">
+        <div
+          v-for="surface in surfaces"
+          :key="surface.token"
+          class="cm__fill cm__surface"
+          :class="{ 'cm__surface--raised': surface.raised }"
+          :style="{ background: `var(${surface.token})` }"
+        >
+          <code class="cm__token" :style="{ color: `var(--color-text-secondary-${surface.text})` }">
+            {{ surface.name }}
+          </code>
+          <span :style="{ color: `var(--color-text-primary-${surface.text})` }">Primary text</span>
+          <span :style="{ color: `var(--color-text-secondary-${surface.text})` }">
+            Secondary text
+          </span>
+          <span class="cm__status" :style="{ color: `var(--color-text-brand-${surface.text})` }">
+            <mt-icon
+              name="solid-info-circle"
+              size="16"
+              :color="`var(--color-icon-brand-${surface.text})`"
+              decorative
+            />
+            Brand text
+          </span>
+          <template v-if="surface.text === 'default'">
+            <hr class="cm__divider" />
+            <span class="cm__below">Below a divider</span>
+          </template>
+        </div>
+      </div>
+      <p class="cm__hint">
+        The floating surface takes the inverse text and icons. The divider is the secondary border;
+        there is no border token for the floating surface.
+      </p>
+    </section>
+
+    <section class="cm__section">
       <h2 class="cm__title">On every neutral fill</h2>
 
       <div class="cm__fills">
@@ -290,6 +329,18 @@ import MtSegmentedControl from "../components/mt-segmented-control/mt-segmented-
 // The typed props of the slider ask for internal props of the base field
 const Slider = MtSlider as Component;
 
+const surfaces = [
+  { name: "surface-sunken", token: "--color-elevation-surface-sunken", text: "default" },
+  { name: "surface-default", token: "--color-elevation-surface-default", text: "default" },
+  {
+    name: "surface-raised",
+    token: "--color-elevation-surface-raised",
+    text: "default",
+    raised: true,
+  },
+  { name: "floating-default", token: "--color-elevation-floating-default", text: "inverse" },
+];
+
 const fills = [
   { name: "surface-default", token: "--color-elevation-surface-default" },
   { name: "background-primary", token: "--color-background-primary-default" },
@@ -390,6 +441,26 @@ function tinted(name: string) {
   padding: var(--scale-size-16);
   border: 1px solid var(--color-border-secondary-default);
   border-radius: var(--border-radius-m);
+}
+
+.cm__surface {
+  gap: var(--scale-size-8);
+  font-size: var(--font-size-xs);
+}
+
+.cm__surface--raised {
+  box-shadow: 0 var(--scale-size-4) var(--scale-size-16) var(--color-elevation-shadow-default);
+}
+
+.cm__divider {
+  width: 100%;
+  margin: var(--scale-size-4) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-secondary-default);
+}
+
+.cm__below {
+  color: var(--color-text-secondary-default);
 }
 
 .cm__token {
