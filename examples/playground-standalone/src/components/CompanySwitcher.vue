@@ -175,7 +175,7 @@ const companiesLabelId = useId();
   color: var(--color-icon-primary-default);
 }
 
-/* Like the section headers of mt-nav, with the text in line with the items. */
+/* Like the section headers of mt-navigation, with the text in line with the items. */
 .company-switcher__label {
   display: flex;
   align-items: center;

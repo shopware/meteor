@@ -414,7 +414,7 @@ const controls = computed(() => [
   padding: var(--scale-size-16);
 }
 
-/* Like the section headers of mt-nav, with the text in line with the logos. */
+/* Like the section headers of mt-navigation, with the text in line with the logos. */
 .workflow-connectors__heading {
   display: flex;
   align-items: center;

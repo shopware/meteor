@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import {
   MtActionMenuGroup,
   MtActionMenuItem,
@@ -9,18 +9,16 @@ import {
   MtBrand,
   MtText,
   MtUserMenu,
-  type NavItem,
-  type NavSection,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 import { useCurrentUser } from "../composables/useCurrentUser";
 
 const { t } = useI18n();
-const route = useRoute();
 const router = useRouter();
 const user = useCurrentUser();
 
 /** The menu of the Shopware Administration, in its order. */
-const sections = computed<NavSection[]>(() => [
+const sections = computed<NavigationSection[]>(() => [
   {
     items: [
       {
@@ -124,18 +122,10 @@ const sections = computed<NavSection[]>(() => [
     ],
   },
 ]);
-
-/** A row is active on its own page and on the pages below it, such as a product's detail page. */
-function isActive(item: NavItem) {
-  if (typeof item.to !== "string") return false;
-  if (item.to === "/") return route.path === "/";
-
-  return route.path === item.to || route.path.startsWith(`${item.to}/`);
-}
 </script>
 
 <template>
-  <mt-app-sidebar :sections="sections" :is-active="isActive">
+  <mt-app-sidebar :sections="sections">
     <template #start>
       <mt-brand title="Demostore" :subtitle="t('nav.administration')" />
     </template>

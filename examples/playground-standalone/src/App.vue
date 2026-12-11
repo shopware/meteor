@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { RouterView, useRoute } from "vue-router";
+import { RouterView } from "vue-router";
 import {
   MtActionMenuGroup,
   MtActionMenuItem,
@@ -16,7 +16,7 @@ import {
   MtPanel,
   MtUserMenu,
   useTheme,
-  type NavSection,
+  type NavigationSection,
   type Theme,
 } from "@shopware-ag/meteor-component-library";
 import AgentBar from "./components/AgentBar.vue";
@@ -24,21 +24,13 @@ import AgentChat from "./components/AgentChat.vue";
 import CompanySwitcher from "./components/CompanySwitcher.vue";
 
 const { t } = useI18n();
-const route = useRoute();
 
-// mt-app-header takes no active matcher, so each page tells whether it is the current one.
 function page(name: string, icon?: string) {
-  return {
-    id: name,
-    label: t(`${name}.title`),
-    icon,
-    to: { name },
-    active: route.matched.some((record) => record.name === name),
-  };
+  return { id: name, label: t(`${name}.title`), icon, to: { name } };
 }
 
 // The marketplace opens its pages in a dropdown, and is active while one of them is.
-const sections = computed<NavSection[]>(() => [
+const sections = computed<NavigationSection[]>(() => [
   {
     items: [
       page("overview", "regular-home"),

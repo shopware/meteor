@@ -1,28 +1,26 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { RouterView, useRoute } from "vue-router";
+import { RouterView } from "vue-router";
 import {
   MtContentHeader,
-  MtLayout,
-  MtNav,
+  MtNavigation,
   MtPage,
-  type NavSection,
+  MtPanel,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 import { settingsSections } from "../data/settings";
 
 const { t } = useI18n();
-const route = useRoute();
 
 // Each section is a route of its own, which the page shows next to the navigation.
-const navigation = computed<NavSection[]>(() => [
+const navigation = computed<NavigationSection[]>(() => [
   {
     items: settingsSections.map(({ id, icon }) => ({
       id,
       label: t(`settings.sections.${id}`),
       icon,
       to: { name: "settings-section", params: { section: id } },
-      active: route.params.section === id,
     })),
   },
 ]);
@@ -30,22 +28,29 @@ const navigation = computed<NavSection[]>(() => [
 
 <template>
   <mt-page width="m">
+    <template #start>
+      <mt-panel :label="t('settings.title')">
+        <mt-navigation
+          class="settings-navigation"
+          :sections="navigation"
+          :label="t('settings.title')"
+        />
+      </mt-panel>
+    </template>
+
     <div class="settings">
       <mt-content-header :title="t('settings.title')" />
 
-      <mt-layout>
-        <!-- Next to the settings on a wide page, above them on a narrow one. -->
-        <template #start>
-          <mt-nav :sections="navigation" :label="t('settings.title')" />
-        </template>
-
-        <RouterView />
-      </mt-layout>
+      <RouterView />
     </div>
   </mt-page>
 </template>
 
 <style scoped>
+.settings-navigation {
+  padding: var(--scale-size-16);
+}
+
 .settings {
   display: grid;
   gap: var(--scale-size-40);
