@@ -1,26 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 import {
   MtButton,
   MtCard,
   MtContentHeader,
   MtEmptyState,
   MtIcon,
-  MtLayout,
-  MtNav,
+  MtNavigation,
   MtPage,
+  MtPanel,
   MtSearch,
-  MtSelect,
   MtText,
-  type NavSection,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 import IntegrationLogo, { type Brand } from "../components/IntegrationLogo.vue";
 
 const { t } = useI18n();
 const route = useRoute();
-const router = useRouter();
 const headingId = useId();
 
 const categoryIcons = {
@@ -187,7 +185,7 @@ const counts = computed<Record<string, number>>(() => ({
 }));
 
 // The filter is part of the URL, so mt-page keeps its drawer open while it changes.
-const filterSections = computed<NavSection[]>(() => [
+const filterSections = computed<NavigationSection[]>(() => [
   {
     items: [
       {
@@ -218,27 +216,6 @@ const filterSections = computed<NavSection[]>(() => [
   },
 ]);
 
-// The same filters as a select, for when the filters sit above the cards.
-const filterItems = computed(() =>
-  filterSections.value.flatMap(({ items }) => items),
-);
-
-const filterOptions = computed(() =>
-  filterItems.value.map(({ id, label }) => ({
-    value: id,
-    label: `${label} (${counts.value[id ?? ""]})`,
-  })),
-);
-
-const activeFilter = computed(
-  () => filterItems.value.find(({ active }) => active)?.id,
-);
-
-function selectFilter(id: string) {
-  const item = filterItems.value.find((filter) => filter.id === id);
-  if (item?.to) router.push(item.to);
-}
-
 const groups = computed(() => {
   const term = search.value.trim().toLowerCase();
   const matches = integrations.filter(
@@ -261,6 +238,28 @@ const groups = computed(() => {
 
 <template>
   <mt-page width="l">
+    <template #start>
+      <mt-panel :label="t('integrations.filters')">
+        <aside
+          class="integration-filters"
+          :aria-label="t('integrations.filters')"
+        >
+          <mt-search v-model="search" size="small" />
+
+          <mt-navigation
+            :sections="filterSections"
+            :label="t('integrations.filters')"
+          >
+            <template #suffix="{ item }">
+              <mt-text as="span" size="xs" color="color-text-secondary-default">
+                {{ counts[item.id ?? ""] }}
+              </mt-text>
+            </template>
+          </mt-navigation>
+        </aside>
+      </mt-panel>
+    </template>
+
     <div class="integrations">
       <mt-content-header :title="t('integrations.title')">
         <template #actions>
@@ -277,100 +276,59 @@ const groups = computed(() => {
         </template>
       </mt-content-header>
 
-      <mt-layout>
-        <!-- Next to the cards on a wide page, above them on a narrow one. -->
-        <template #start>
-          <aside
-            class="integration-filters"
-            :aria-label="t('integrations.filters')"
+      <div class="integrations__groups">
+        <section
+          v-for="group in groups"
+          :key="group.id"
+          class="integrations__category"
+          :aria-labelledby="`${headingId}-${group.id}`"
+        >
+          <mt-text
+            :id="`${headingId}-${group.id}`"
+            as="h3"
+            size="xs"
+            weight="semibold"
+            color="color-text-secondary-default"
           >
-            <mt-search v-model="search" size="small" />
+            {{ t(`integrations.category.${group.id}`) }}
+          </mt-text>
 
-            <div class="integration-filters__nav">
-              <mt-nav
-                :sections="filterSections"
-                :label="t('integrations.filters')"
-              >
-                <template #suffix="{ item }">
-                  <mt-text
-                    as="span"
-                    size="xs"
-                    color="color-text-secondary-default"
-                  >
-                    {{ counts[item.id ?? ""] }}
-                  </mt-text>
-                </template>
-              </mt-nav>
-            </div>
-
-            <div class="integration-filters__select">
-              <mt-select
-                :model-value="activeFilter"
-                :options="filterOptions"
-                :label="t('integrations.filters')"
-                :enable-search="false"
-                hide-clearable-button
-                small
-                @update:model-value="selectFilter"
-              />
-            </div>
-          </aside>
-        </template>
-
-        <div class="integrations__groups">
-          <section
-            v-for="group in groups"
-            :key="group.id"
-            class="integrations__category"
-            :aria-labelledby="`${headingId}-${group.id}`"
-          >
-            <mt-text
-              :id="`${headingId}-${group.id}`"
-              as="h3"
-              size="xs"
-              weight="semibold"
-              color="color-text-secondary-default"
+          <div class="integrations__cards">
+            <mt-card
+              v-for="integration in group.integrations"
+              :key="integration.name"
             >
-              {{ t(`integrations.category.${group.id}`) }}
-            </mt-text>
-
-            <div class="integrations__cards">
-              <mt-card
-                v-for="integration in group.integrations"
-                :key="integration.name"
-              >
-                <div class="integration">
-                  <div class="integration__header">
-                    <IntegrationLogo
-                      :brand="integration.brand"
-                      :icon="categoryIcons[integration.category]"
-                      small
-                    />
-                    <div class="integration__name">
-                      <mt-text as="h4" size="xs" weight="semibold">
-                        {{ integration.name }}
-                      </mt-text>
-                    </div>
-                  </div>
-
-                  <div class="integration__skeleton" aria-hidden="true">
-                    <span class="integration__bar" />
-                    <span class="integration__bar" />
-                    <span class="integration__bar" />
+              <div class="integration">
+                <div class="integration__header">
+                  <IntegrationLogo
+                    :brand="integration.brand"
+                    :icon="categoryIcons[integration.category]"
+                    small
+                  />
+                  <div class="integration__name">
+                    <mt-text as="h4" size="xs" weight="semibold">
+                      {{ integration.name }}
+                    </mt-text>
                   </div>
                 </div>
-              </mt-card>
-            </div>
-          </section>
 
-          <mt-empty-state
-            v-if="!groups.length"
-            icon="regular-search"
-            :headline="t('integrations.empty.title')"
-            :description="t('integrations.empty.description')"
-          />
-        </div>
-      </mt-layout>
+                <div class="integration__skeleton" aria-hidden="true">
+                  <span class="integration__bar" />
+                  <span class="integration__bar" />
+                  <span class="integration__bar" />
+                </div>
+              </div>
+            </mt-card>
+          </div>
+        </section>
+
+        <mt-empty-state
+          v-if="!groups.length"
+          icon="regular-search"
+          :headline="t('integrations.empty.title')"
+          :description="t('integrations.empty.description')"
+        />
+      </div>
     </div>
   </mt-page>
 </template>
@@ -379,36 +337,13 @@ const groups = computed(() => {
 .integration-filters {
   display: grid;
   align-content: start;
-  gap: var(--scale-size-32);
+  gap: var(--scale-size-16);
+  padding: var(--scale-size-16);
 }
 
-.integration-filters__select {
-  display: none;
-}
-
-/* mt-layout fills it, so the query below measures the layout's width. */
 .integrations {
   display: grid;
   gap: var(--scale-size-40);
-  container: integrations / inline-size;
-}
-
-/*
- * Below the width where mt-layout moves its start column above the content, the filters become a
- * select, so the cards don't move down by the height of the whole list.
- */
-@container integrations (width < 49.75rem) {
-  .integration-filters {
-    gap: var(--scale-size-16);
-  }
-
-  .integration-filters__nav {
-    display: none;
-  }
-
-  .integration-filters__select {
-    display: block;
-  }
 }
 
 .integrations__groups {

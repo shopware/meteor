@@ -13,8 +13,8 @@ component library, set up the way the Meteor docs recommend.
   the overview shows an `mt-content-header` for workflows with its actions, a toolbar with search,
   filters and sorting, a table of example workflows built on a plain `<table>`, and `mt-card`s with
   workflow templates; the integrations show a catalog of `mt-card`s by category, filtered from a
-  search and an `mt-nav` in the start column of `mt-layout`; the settings switch between their
-  sections, each a child route, from an `mt-nav` in the start column of `mt-layout`, and show
+  search and an `mt-navigation` in the start panel of `mt-page`; the settings switch between their
+  sections, each a child route, from an `mt-navigation` in the start panel of `mt-page`, and show
   headlines and cards with switches, `mt-avatar`, `mt-progress-bar` and placeholders; the
   templates page is empty
 - a full-screen workflow editor at `/workflows/:id`, opened from a workflow or a template: the
