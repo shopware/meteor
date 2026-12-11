@@ -40,7 +40,9 @@ const preview: Preview = {
         dynamicTitle: true,
         items: [
           { value: "light", title: "Light" },
+          { value: "light-contrast", title: "Light (High Contrast)" },
           { value: "dark", title: "Dark" },
+          { value: "dark-contrast", title: "Dark (High Contrast)" },
         ],
       },
     },

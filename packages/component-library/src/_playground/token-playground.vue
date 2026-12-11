@@ -10,10 +10,9 @@
       <p class="pg__hint">{{ section.hint }}</p>
 
       <div
-        v-for="group in groups"
+        v-for="group in groupsOf(section.kind)"
         :key="group.name"
         class="pg__row"
-        :class="`pg__row--${section.kind}`"
         :style="variables(group)"
       >
         <div class="pg__name">{{ group.name }}</div>
@@ -27,7 +26,7 @@
               :class="[`pg-button--${section.kind}`, `is-${state}`]"
               :disabled="state === 'disabled'"
             >
-              <mt-icon :name="group.icon" size="12" />
+              <mt-icon class="pg-button__icon" :name="group.icon" size="12" />
               <span>{{ group.label }}</span>
             </button>
 
@@ -42,12 +41,24 @@
             </span>
           </div>
 
-          <ul class="pg__tokens">
-            <li v-for="token in tokensOf(section.kind, group, state)" :key="token">
-              <span v-if="!used.has(token)" class="pg__dot" title="Not used by a component yet" />
-              {{ token.replace("--color-", "") }}
-            </li>
-          </ul>
+          <token-list :tokens="tokensOf(section.kind, group, state)" :used="used" />
+        </div>
+      </div>
+    </section>
+
+    <section class="pg__section">
+      <h2 class="pg__title">Focus ring</h2>
+      <p class="pg__hint">The brand border that components use for focus, on the neutral fills.</p>
+
+      <div v-for="ring in rings" :key="ring.token" class="pg__row">
+        <div class="pg__name">{{ ring.name }}</div>
+
+        <div v-for="fill in fills" :key="fill" class="pg__cell">
+          <div class="pg__stage pg__stage--fill" :style="{ background: `var(${fill})` }">
+            <span class="pg-ring" :style="{ outlineColor: `var(${ring.token})` }">Focused</span>
+          </div>
+
+          <token-list :tokens="[ring.token, fill]" :used="used" />
         </div>
       </div>
     </section>
@@ -55,13 +66,14 @@
 </template>
 
 <script setup lang="ts">
+import { defineComponent, h, type PropType } from "vue";
 import MtIcon from "../components/mt-icon/mt-icon.vue";
 
 type Kind = "fill" | "ghost" | "surface" | "tinted" | "inverse";
 type State = "live" | "default" | "hover" | "pressed" | "disabled";
-type Group = { name: string; interaction: string; icon: string; label: string };
+type Group = { name: string; icon: string; label: string; interaction?: string };
 
-const groups: Group[] = [
+const statusGroups: Group[] = [
   { name: "brand", interaction: "primary", icon: "solid-info-circle", label: "Info" },
   { name: "critical", interaction: "critical", icon: "solid-times-circle", label: "Critical" },
   {
@@ -72,6 +84,11 @@ const groups: Group[] = [
   },
   { name: "positive", interaction: "positive", icon: "solid-check-circle", label: "Positive" },
   { name: "accent", interaction: "accent", icon: "solid-sparkles", label: "Accent" },
+];
+
+const neutralGroups: Group[] = [
+  { name: "primary", icon: "solid-cog", label: "Primary" },
+  { name: "secondary", icon: "solid-cog", label: "Secondary" },
 ];
 
 const allStates: State[] = ["live", "default", "hover", "pressed", "disabled"];
@@ -85,28 +102,38 @@ const sections: { title: string; hint: string; kind: Kind; states: State[] }[] =
   },
   {
     title: "Ghost",
-    hint: "Text and border on the surface. Hover fills it with the status background.",
+    hint: "Text and border on the surface. Hover and press fill it with the status background of the same state.",
     kind: "ghost",
-    states: ["live", "default", "hover", "disabled"],
+    states: allStates,
   },
   {
     title: "Text and icon on the surface",
-    hint: "Colored text next to its icon on the default surface.",
+    hint: "Text next to its icon on the default surface.",
     kind: "surface",
     states: allStates,
   },
   {
     title: "Text and icon on the status background",
-    hint: "The same on the tinted background, with the status border.",
+    hint: "The background, the text and the icon take the same state.",
     kind: "tinted",
     states: allStates,
   },
   {
     title: "Inverse",
-    hint: "Colored text on the floating surface, as in a tooltip or snackbar.",
+    hint: "Text and icon on the floating surface, as in a tooltip or snackbar.",
     kind: "inverse",
     states: ["default"],
   },
+];
+
+const rings = [{ name: "brand border", token: "--color-border-brand-default" }];
+
+const fills = [
+  "--color-elevation-surface-default",
+  "--color-background-primary-default",
+  "--color-background-secondary-default",
+  "--color-background-tertiary-default",
+  "--color-interaction-secondary-pressed",
 ];
 
 const sources = import.meta.glob("../components/**/*.vue", {
@@ -121,21 +148,56 @@ const used = new Set(
     .match(/--color-[a-z0-9-]+/g) ?? [],
 );
 
+const TokenList = defineComponent({
+  props: {
+    tokens: { type: Array as PropType<string[]>, required: true },
+    used: { type: Object as PropType<Set<string>>, required: true },
+  },
+  setup(props) {
+    return () =>
+      h(
+        "ul",
+        { class: "pg-tokens" },
+        props.tokens.map((token) =>
+          h("li", { key: token }, [
+            props.used.has(token)
+              ? null
+              : h("span", { class: "pg-dot", title: "Not used by a component yet" }),
+            token.replace("--color-", ""),
+          ]),
+        ),
+      );
+  },
+});
+
+function groupsOf(kind: Kind) {
+  return kind === "surface" || kind === "inverse"
+    ? [...neutralGroups, ...statusGroups]
+    : statusGroups;
+}
+
 function variables(group: Group) {
   const token = (role: string, name: string, state: string) =>
     `var(--color-${role}-${name}-${state})`;
   const entries: [string, string][] = [];
 
-  for (const state of ["default", "hover", "pressed", "disabled"]) {
-    entries.push([`--pg-fill-${state}`, token("interaction", group.interaction, state)]);
+  for (const state of ["default", "hover", "pressed", "disabled", "inverse"]) {
     entries.push([`--pg-text-${state}`, token("text", group.name, state)]);
     entries.push([`--pg-icon-${state}`, token("icon", group.name, state)]);
   }
 
-  entries.push(["--pg-text-inverse", token("text", group.name, "inverse")]);
+  if (!group.interaction) return Object.fromEntries(entries);
+
+  for (const state of ["default", "hover", "pressed", "disabled"]) {
+    entries.push([`--pg-fill-${state}`, token("interaction", group.interaction, state)]);
+  }
+
+  for (const state of ["default", "hover", "pressed"]) {
+    entries.push([`--pg-background-${state}`, token("background", group.name, state)]);
+  }
+
   entries.push(["--pg-border-default", token("border", group.name, "default")]);
   entries.push(["--pg-border-disabled", token("border", group.name, "disabled")]);
-  entries.push(["--pg-background", token("background", group.name, "default")]);
 
   return Object.fromEntries(entries);
 }
@@ -148,29 +210,21 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
     return states.map((item) => `--color-interaction-${interaction}-${item}`);
   }
 
-  if (kind === "inverse") return [`--color-text-${name}-inverse`];
+  if (kind === "inverse") return [`--color-text-${name}-inverse`, `--color-icon-${name}-inverse`];
 
-  if (kind === "ghost") {
-    if (state === "disabled") {
-      return [`--color-text-${name}-disabled`, `--color-border-${name}-disabled`];
-    }
+  const foreground = states.flatMap((item) => [
+    `--color-text-${name}-${item}`,
+    `--color-icon-${name}-${item}`,
+  ]);
 
-    return [
-      `--color-text-${name}-default`,
-      `--color-border-${name}-default`,
-      ...(state === "default" ? [] : [`--color-background-${name}-default`]),
-    ];
-  }
+  if (kind === "surface") return foreground;
 
-  return [
-    ...states.flatMap((item) => [`--color-text-${name}-${item}`, `--color-icon-${name}-${item}`]),
-    ...(kind === "tinted"
-      ? [
-          `--color-background-${name}-default`,
-          `--color-border-${name}-${state === "disabled" ? "disabled" : "default"}`,
-        ]
-      : []),
-  ];
+  const border = `--color-border-${name}-${state === "disabled" ? "disabled" : "default"}`;
+  const backgrounds = states
+    .filter((item) => kind === "tinted" || item === "hover" || item === "pressed")
+    .map((item) => `--color-background-${name}-${item === "disabled" ? "default" : item}`);
+
+  return [...foreground, ...backgrounds, border];
 }
 </script>
 
@@ -201,7 +255,7 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
 
 .pg__row {
   display: grid;
-  grid-template-columns: 88px repeat(5, minmax(0, 1fr));
+  grid-template-columns: var(--scale-size-96) repeat(5, minmax(0, 1fr));
   gap: var(--scale-size-12);
   align-items: start;
   padding: var(--scale-size-12) 0;
@@ -227,7 +281,13 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
   background: var(--color-elevation-floating-default);
 }
 
-.pg__tokens {
+.pg__stage--fill {
+  justify-content: center;
+  border: 1px solid var(--color-border-secondary-default);
+  border-radius: var(--border-radius-xs);
+}
+
+.pg :deep(.pg-tokens) {
   margin: var(--scale-size-4) 0 0;
   padding: 0;
   list-style: none;
@@ -237,13 +297,22 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
   overflow-wrap: anywhere;
 }
 
-.pg__dot {
+.pg__dot,
+.pg :deep(.pg-dot) {
   display: inline-block;
   width: var(--scale-size-6);
   height: var(--scale-size-6);
   margin-right: var(--scale-size-2);
   border-radius: var(--border-radius-round);
   background: var(--color-icon-accent-default);
+}
+
+.pg-ring {
+  padding: var(--scale-size-4) var(--scale-size-12);
+  border-radius: var(--border-radius-button);
+  font-size: var(--font-size-xs);
+  outline: var(--scale-size-2) solid;
+  outline-offset: var(--scale-size-2);
 }
 
 .pg-button {
@@ -295,15 +364,38 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
   background: transparent;
 }
 
+.pg-button--ghost .pg-button__icon {
+  color: var(--pg-icon-default);
+}
+
 .pg-button--ghost.is-hover,
 .pg-button--ghost.is-live:hover {
-  background: var(--pg-background);
+  color: var(--pg-text-hover);
+  background: var(--pg-background-hover);
+}
+
+.pg-button--ghost:is(.is-hover, .is-live:hover) .pg-button__icon {
+  color: var(--pg-icon-hover);
+}
+
+.pg-button--ghost.is-pressed,
+.pg-button--ghost.is-live:active {
+  color: var(--pg-text-pressed);
+  background: var(--pg-background-pressed);
+}
+
+.pg-button--ghost:is(.is-pressed, .is-live:active) .pg-button__icon {
+  color: var(--pg-icon-pressed);
 }
 
 .pg-button--ghost.is-disabled {
   color: var(--pg-text-disabled);
   border-color: var(--pg-border-disabled);
   cursor: not-allowed;
+}
+
+.pg-button--ghost.is-disabled .pg-button__icon {
+  color: var(--pg-icon-disabled);
 }
 
 .pg-text {
@@ -313,7 +405,9 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--pg-text-default);
-  transition: color 0.15s ease-out;
+  transition:
+    color 0.15s ease-out,
+    background-color 0.15s ease-out;
 }
 
 .pg-text__icon {
@@ -355,7 +449,17 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
   padding: var(--scale-size-8) var(--scale-size-12);
   border: 1px solid var(--pg-border-default);
   border-radius: var(--border-radius-xs);
-  background: var(--pg-background);
+  background: var(--pg-background-default);
+}
+
+.pg-text--tinted.is-hover,
+.pg-text--tinted.is-live:hover {
+  background: var(--pg-background-hover);
+}
+
+.pg-text--tinted.is-pressed,
+.pg-text--tinted.is-live:active {
+  background: var(--pg-background-pressed);
 }
 
 .pg-text--tinted.is-disabled {
@@ -367,6 +471,6 @@ function tokensOf(kind: Kind, group: Group, state: State): string[] {
 }
 
 .pg-text--inverse .pg-text__icon {
-  color: var(--pg-text-inverse);
+  color: var(--pg-icon-inverse);
 }
 </style>
