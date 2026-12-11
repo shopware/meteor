@@ -2,13 +2,6 @@
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "color": {
     "icon": {
-      "primary": {
-        "pressed": {
-          "$value": "{color.neutral.1100}",
-          "$type": "color",
-          "$description": "Use for pressed (active) icons."
-        }
-      },
       "brand": {
         "default": {
           "$value": "{color.brand.1200}",
@@ -44,13 +37,6 @@
       }
     },
     "text": {
-      "primary": {
-        "pressed": {
-          "$value": "{color.neutral.1100}",
-          "$type": "color",
-          "$description": "Use for pressed (active) high-emphasis text like body copy and headlines."
-        }
-      },
       "brand": {
         "default": {
           "$value": "{color.brand.1200}",

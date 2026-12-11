@@ -351,7 +351,7 @@
           "$description": "Use for hovered icons."
         },
         "pressed": {
-          "$value": "{color.neutral.1000}",
+          "$value": "{color.neutral.1100}",
           "$type": "color",
           "$description": "Use for pressed (active) icons."
         },
@@ -647,7 +647,7 @@
           "$description": "Use for hovered high-emphasis text like body copy and headlines."
         },
         "pressed": {
-          "$value": "{color.neutral.1000}",
+          "$value": "{color.neutral.1100}",
           "$type": "color",
           "$description": "Use for pressed (active) high-emphasis text like body copy and headlines."
         },

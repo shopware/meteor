@@ -58,7 +58,7 @@
   --color-background-accent-pressed: #e4e1fd;
   --color-icon-primary-default: #1c1c1e;
   --color-icon-primary-hover: #3c4047;
-  --color-icon-primary-pressed: #616a78;
+  --color-icon-primary-pressed: #5b6270;
   --color-icon-primary-disabled: #a9aeb6;
   --color-icon-primary-inverse: #e3e4e6;
   --color-icon-secondary-default: #616a78;
@@ -110,7 +110,7 @@
   --color-border-accent-disabled: #b1a4fd;
   --color-text-primary-default: #1c1c1e;
   --color-text-primary-hover: #3c4047;
-  --color-text-primary-pressed: #616a78;
+  --color-text-primary-pressed: #5b6270;
   --color-text-primary-disabled: #a9aeb6;
   --color-text-primary-inverse: #e3e4e6;
   --color-text-secondary-default: #616a78;

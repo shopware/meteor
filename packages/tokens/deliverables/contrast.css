@@ -1,6 +1,5 @@
 @media (prefers-contrast: more) {
   :root:not([data-contrast='no-preference']) {
-    --color-icon-primary-pressed: #5b6270;
     --color-icon-brand-default: #1851b4;
     --color-icon-brand-hover: #1a3d8d;
     --color-icon-brand-pressed: #1b3369;
@@ -24,7 +23,6 @@
     --color-border-attention-default: #aa5000;
     --color-border-positive-default: #37773b;
     --color-border-accent-default: #7837ff;
-    --color-text-primary-pressed: #5b6270;
     --color-text-brand-default: #1851b4;
     --color-text-brand-hover: #1a3d8d;
     --color-text-brand-pressed: #1b3369;
@@ -45,7 +43,6 @@
 
   :root:not([data-contrast='no-preference'])[data-theme='dark'],
   :root:not([data-contrast='no-preference']) [data-theme='dark'] {
-    --color-icon-primary-pressed: #bec1c7;
     --color-icon-brand-default: #6b9efa;
     --color-icon-brand-hover: #88b1fa;
     --color-icon-brand-pressed: #a5c4fa;
@@ -69,7 +66,6 @@
     --color-border-attention-default: #ec7d08;
     --color-border-positive-default: #56b15c;
     --color-border-accent-default: #a08efe;
-    --color-text-primary-pressed: #bec1c7;
     --color-text-brand-default: #6b9efa;
     --color-text-brand-hover: #88b1fa;
     --color-text-brand-pressed: #a5c4fa;
@@ -91,7 +87,6 @@
 
 :root[data-contrast='more'],
 [data-contrast='more'] {
-  --color-icon-primary-pressed: #5b6270;
   --color-icon-brand-default: #1851b4;
   --color-icon-brand-hover: #1a3d8d;
   --color-icon-brand-pressed: #1b3369;
@@ -115,7 +110,6 @@
   --color-border-attention-default: #aa5000;
   --color-border-positive-default: #37773b;
   --color-border-accent-default: #7837ff;
-  --color-text-primary-pressed: #5b6270;
   --color-text-brand-default: #1851b4;
   --color-text-brand-hover: #1a3d8d;
   --color-text-brand-pressed: #1b3369;
@@ -137,7 +131,6 @@
 [data-theme='dark'][data-contrast='more'],
 [data-contrast='more'] [data-theme='dark'],
 [data-theme='dark'] [data-contrast='more'] {
-  --color-icon-primary-pressed: #bec1c7;
   --color-icon-brand-default: #6b9efa;
   --color-icon-brand-hover: #88b1fa;
   --color-icon-brand-pressed: #a5c4fa;
@@ -161,7 +154,6 @@
   --color-border-attention-default: #ec7d08;
   --color-border-positive-default: #56b15c;
   --color-border-accent-default: #a08efe;
-  --color-text-primary-pressed: #bec1c7;
   --color-text-brand-default: #6b9efa;
   --color-text-brand-hover: #88b1fa;
   --color-text-brand-pressed: #a5c4fa;

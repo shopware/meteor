@@ -24,8 +24,8 @@
   --color-interaction-accent-hover: light-dark(#7221fc, #7221fc);
   --color-interaction-accent-pressed: light-dark(#5a2ac3, #5a2ac3);
   --color-interaction-accent-disabled: light-dark(#b1a4fd, #382b6e);
-  --color-elevation-surface-sunken: light-dark(#fafafa, #0a0a0a);
-  --color-elevation-surface-default: light-dark(#ffffff, #131314);
+  --color-elevation-surface-sunken: light-dark(#fafafa, #040404);
+  --color-elevation-surface-default: light-dark(#ffffff, #0a0a0a);
   --color-elevation-surface-selected: light-dark(#e9eaeb, #303238);
   --color-elevation-surface-hover: light-dark(#f5f6f6, #242629);
   --color-elevation-surface-raised: light-dark(#ffffff, #131314);
@@ -58,7 +58,7 @@
   --color-background-accent-pressed: light-dark(#e4e1fd, #482d97);
   --color-icon-primary-default: light-dark(#1c1c1e, #e3e4e6);
   --color-icon-primary-hover: light-dark(#3c4047, #d1d4d8);
-  --color-icon-primary-pressed: light-dark(#616a78, #bec1c7);
+  --color-icon-primary-pressed: light-dark(#5b6270, #bec1c7);
   --color-icon-primary-disabled: light-dark(#a9aeb6, #494e58);
   --color-icon-primary-inverse: light-dark(#e3e4e6, #1c1c1e);
   --color-icon-secondary-default: light-dark(#616a78, #a9aeb6);
@@ -110,7 +110,7 @@
   --color-border-accent-disabled: light-dark(#b1a4fd, #5a2ac3);
   --color-text-primary-default: light-dark(#1c1c1e, #e3e4e6);
   --color-text-primary-hover: light-dark(#3c4047, #d1d4d8);
-  --color-text-primary-pressed: light-dark(#616a78, #bec1c7);
+  --color-text-primary-pressed: light-dark(#5b6270, #bec1c7);
   --color-text-primary-disabled: light-dark(#a9aeb6, #494e58);
   --color-text-primary-inverse: light-dark(#e3e4e6, #1c1c1e);
   --color-text-secondary-default: light-dark(#616a78, #a9aeb6);
@@ -199,7 +199,6 @@
 
 @media (prefers-contrast: more) {
   :root:not([data-contrast="no-preference"]) {
-    --color-icon-primary-pressed: light-dark(#5b6270, #bec1c7);
     --color-icon-brand-default: light-dark(#1851b4, #6b9efa);
     --color-icon-brand-hover: light-dark(#1a3d8d, #88b1fa);
     --color-icon-brand-pressed: light-dark(#1b3369, #a5c4fa);
@@ -223,7 +222,6 @@
     --color-border-attention-default: light-dark(#aa5000, #ec7d08);
     --color-border-positive-default: light-dark(#37773b, #56b15c);
     --color-border-accent-default: light-dark(#7837ff, #a08efe);
-    --color-text-primary-pressed: light-dark(#5b6270, #bec1c7);
     --color-text-brand-default: light-dark(#1851b4, #6b9efa);
     --color-text-brand-hover: light-dark(#1a3d8d, #88b1fa);
     --color-text-brand-pressed: light-dark(#1b3369, #a5c4fa);
@@ -245,7 +243,6 @@
 
 :root[data-contrast="more"],
 [data-contrast="more"] {
-  --color-icon-primary-pressed: light-dark(#5b6270, #bec1c7);
   --color-icon-brand-default: light-dark(#1851b4, #6b9efa);
   --color-icon-brand-hover: light-dark(#1a3d8d, #88b1fa);
   --color-icon-brand-pressed: light-dark(#1b3369, #a5c4fa);
@@ -269,7 +266,6 @@
   --color-border-attention-default: light-dark(#aa5000, #ec7d08);
   --color-border-positive-default: light-dark(#37773b, #56b15c);
   --color-border-accent-default: light-dark(#7837ff, #a08efe);
-  --color-text-primary-pressed: light-dark(#5b6270, #bec1c7);
   --color-text-brand-default: light-dark(#1851b4, #6b9efa);
   --color-text-brand-hover: light-dark(#1a3d8d, #88b1fa);
   --color-text-brand-pressed: light-dark(#1b3369, #a5c4fa);

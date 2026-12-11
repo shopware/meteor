@@ -143,12 +143,12 @@
     "elevation": {
       "surface": {
         "sunken": {
-          "$value": "{color.neutral.1800}",
+          "$value": "{color.neutral.1900}",
           "$type": "color",
           "$description": "Use for surfaces of visually sunken elements like highlighted or separated areas within other surfaces."
         },
         "default": {
-          "$value": "{color.neutral.1700}",
+          "$value": "{color.neutral.1800}",
           "$type": "color",
           "$description": "Use for main application or page backgrounds."
         },

@@ -348,6 +348,18 @@ describe.each(['light', 'dark', 'light-contrast', 'dark-contrast'] as const)(
       expect(belowMinimum(pairs, TEXT, tokens)).toStrictEqual([]);
     });
 
+    test('holds 4.5:1 for neutral text on the status background of the same state', () => {
+      expect(
+        belowMinimum(neutralSameStatePairs('text'), TEXT, tokens),
+      ).toStrictEqual([]);
+    });
+
+    test('holds 3:1 for neutral icons on the status background of the same state', () => {
+      expect(
+        belowMinimum(neutralSameStatePairs('icon'), GRAPHIC, tokens),
+      ).toStrictEqual([]);
+    });
+
     test('holds 4.5:1 for status text where the theme promises it', () => {
       expect(statusText.strict).not.toHaveLength(0);
       expect(belowMinimum(statusText.strict, TEXT, tokens)).toStrictEqual([]);
@@ -458,18 +470,6 @@ describe.each(['light-contrast', 'dark-contrast'] as const)(
     const tokens = themes[theme];
     const base = themes[contrastThemes[theme]];
     const changed = overrides[theme].flat();
-
-    test('holds 4.5:1 for neutral text on the status background of the same state', () => {
-      expect(
-        belowMinimum(neutralSameStatePairs('text'), TEXT, tokens),
-      ).toStrictEqual([]);
-    });
-
-    test('holds 3:1 for neutral icons on the status background of the same state', () => {
-      expect(
-        belowMinimum(neutralSameStatePairs('icon'), GRAPHIC, tokens),
-      ).toStrictEqual([]);
-    });
 
     // The pressed fill of the secondary button is left out: it is the inside of the
     // button, and its border is measured against the fill around it.
