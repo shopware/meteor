@@ -291,6 +291,33 @@
         </div>
       </mt-card>
     </section>
+
+    <section class="cm__section">
+      <h2 class="cm__title">Modal</h2>
+
+      <mt-modal-root>
+        <mt-modal title="Modal title" subtitle="Modal subtitle" width="s">
+          <mt-text>Body text in a modal, with a <mt-link href="#">link</mt-link>.</mt-text>
+          <div class="cm__grid">
+            <mt-text-field label="Field in a modal" placeholder="Placeholder" />
+            <mt-select label="Select in a modal" :options="options" />
+          </div>
+          <div class="cm__line">
+            <mt-checkbox label="Checkbox" />
+            <mt-switch label="Switch" remove-top-margin />
+          </div>
+
+          <template #footer>
+            <div class="cm__footer">
+              <mt-modal-close :as="MtButton" variant="secondary">Cancel</mt-modal-close>
+              <mt-modal-close :as="MtButton" variant="primary">Save</mt-modal-close>
+            </div>
+          </template>
+        </mt-modal>
+
+        <mt-modal-trigger :as="MtButton" variant="secondary">Open modal</mt-modal-trigger>
+      </mt-modal-root>
+    </section>
   </div>
 </template>
 
@@ -306,6 +333,10 @@ import {
   MtIcon,
   MtInlineAlert,
   MtLink,
+  MtModal,
+  MtModalClose,
+  MtModalRoot,
+  MtModalTrigger,
   MtNumberField,
   MtPagination,
   MtPasswordField,
@@ -320,6 +351,7 @@ import {
   MtStepper,
   MtSwitch,
   MtTabs,
+  MtText,
   MtTextarea,
   MtTextField,
   MtUnitField,
@@ -480,6 +512,12 @@ function tinted(name: string) {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--scale-size-16);
+}
+
+.cm__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--scale-size-8);
 }
 
 .cm__status {
