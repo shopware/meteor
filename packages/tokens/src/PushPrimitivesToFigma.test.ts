@@ -230,6 +230,6 @@ test('throws for a token type that Figma does not know', async () => {
 
   // THEN
   await expect(act).rejects.toThrowError(
-    'Failed to push the primitives; The type "duration" of "duration.fast" has no counterpart in Figma.',
+    'Failed to push to Figma; The type "duration" of "duration.fast" has no counterpart in Figma.',
   );
 });

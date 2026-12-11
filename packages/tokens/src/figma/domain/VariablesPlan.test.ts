@@ -3,11 +3,12 @@ import type {
   FigmaApiResponse,
   FigmaVariable,
 } from '../infrastructure/FigmaApi.js';
-import { VariablesPlan, type DesiredVariable } from './VariablesPlan.js';
+import type { DesiredValue, DesiredVariable } from './DesiredVariable.js';
+import { VariablesPlan } from './VariablesPlan.js';
 
 const COLLECTION_ID = 'VariableCollectionId:1:0';
 const MODE_ID = '1:0';
-const OPTIONS = { collectionName: 'Primitives', modeName: 'Value' };
+const OPTIONS = { collectionName: 'Primitives' };
 
 function variable(
   id: number,
@@ -15,7 +16,7 @@ function variable(
   value: FigmaVariable['valuesByMode'][string],
   overrides: Partial<FigmaVariable> = {},
 ): FigmaVariable {
-  const isColor = typeof value === 'object' && 'r' in value;
+  const isColor = typeof value === 'object';
 
   return {
     id: `VariableID:1:${id}`,
@@ -56,13 +57,13 @@ function response(variables: FigmaVariable[]): FigmaApiResponse {
 
 function token(
   path: string,
-  value: string | number,
+  value: DesiredValue,
   overrides: Partial<DesiredVariable> = {},
 ): DesiredVariable {
   return {
     path,
     type: typeof value === 'number' ? 'FLOAT' : 'COLOR',
-    value,
+    values: { Value: value },
     description: '',
     hidden: false,
     ...overrides,
@@ -341,10 +342,7 @@ test('throws when a token has another type than its variable', () => {
 test('throws when the collection does not exist', () => {
   // WHEN
   const act = () =>
-    VariablesPlan.create(response([]), [], {
-      collectionName: 'Tokens',
-      modeName: 'Value',
-    });
+    VariablesPlan.create(response([]), [], { collectionName: 'Tokens' });
 
   // THEN
   expect(act).toThrowError(
@@ -355,10 +353,11 @@ test('throws when the collection does not exist', () => {
 test('throws when the mode does not exist', () => {
   // WHEN
   const act = () =>
-    VariablesPlan.create(response([]), [], {
-      collectionName: 'Primitives',
-      modeName: 'Dark mode',
-    });
+    VariablesPlan.create(
+      response([]),
+      [token('color.white', '#ffffff', { values: { 'Dark mode': '#000000' } })],
+      OPTIONS,
+    );
 
   // THEN
   expect(act).toThrowError(
@@ -389,4 +388,160 @@ test('reports the number of changes with the first names', () => {
     unchanged              1   scale/size/16
     only in Figma, kept    0"
   `);
+});
+
+const TWO_MODES = [
+  { modeId: MODE_ID, name: 'Light mode' },
+  { modeId: '1:1', name: 'Dark mode' },
+];
+
+function withModes(figma: FigmaApiResponse): FigmaApiResponse {
+  const collection = figma.meta.variableCollections[COLLECTION_ID];
+  if (collection) collection.modes = TWO_MODES;
+
+  return figma;
+}
+
+const black = { r: 0, g: 0, b: 0, a: 1 };
+
+test('creates a variable with a value for every mode', () => {
+  // GIVEN
+  const figma = withModes(response([]));
+
+  // WHEN
+  const plan = VariablesPlan.create(
+    figma,
+    [
+      token('color.text', '', {
+        values: { 'Light mode': '#000000', 'Dark mode': '#ffffff' },
+      }),
+    ],
+    OPTIONS,
+  );
+
+  // THEN
+  expect(plan.toRequests()[0]?.variableModeValues).toStrictEqual([
+    { variableId: 'new:color.text', modeId: MODE_ID, value: black },
+    { variableId: 'new:color.text', modeId: '1:1', value: white },
+  ]);
+});
+
+test('writes only the mode whose value differs', () => {
+  // GIVEN
+  const figma = withModes(
+    response([
+      variable(1, 'color/text', black, {
+        valuesByMode: { [MODE_ID]: black, '1:1': black },
+      }),
+    ]),
+  );
+
+  // WHEN
+  const plan = VariablesPlan.create(
+    figma,
+    [
+      token('color.text', '', {
+        values: { 'Light mode': '#000000', 'Dark mode': '#ffffff' },
+      }),
+    ],
+    OPTIONS,
+  );
+
+  // THEN
+  expect(plan.toRequests()).toStrictEqual([
+    {
+      variables: [],
+      variableModeValues: [
+        { variableId: 'VariableID:1:1', modeId: '1:1', value: white },
+      ],
+    },
+  ]);
+});
+
+test('points an alias at the variable of the collection with the path of the alias', () => {
+  // GIVEN
+  const figma = response([variable(1, 'color/text', white)]);
+
+  // WHEN
+  const plan = VariablesPlan.create(
+    figma,
+    [
+      token('color.text', '#ffffff'),
+      token('color.icon', { alias: 'color.text' }),
+      token('color.border', { alias: 'color.icon' }),
+    ],
+    OPTIONS,
+  );
+
+  // THEN
+  expect(plan.toRequests()[0]?.variableModeValues).toStrictEqual([
+    {
+      variableId: 'new:color.icon',
+      modeId: MODE_ID,
+      value: { type: 'VARIABLE_ALIAS', id: 'VariableID:1:1' },
+    },
+    {
+      variableId: 'new:color.border',
+      modeId: MODE_ID,
+      value: { type: 'VARIABLE_ALIAS', id: 'new:color.icon' },
+    },
+  ]);
+});
+
+test('treats an alias as unchanged when the variable already points at its target', () => {
+  // GIVEN
+  const figma = response([
+    variable(1, 'color/text', white),
+    variable(2, 'color/icon', { type: 'VARIABLE_ALIAS', id: 'VariableID:1:1' }),
+  ]);
+
+  // WHEN
+  const plan = VariablesPlan.create(
+    figma,
+    [
+      token('color.text', '#ffffff'),
+      token('color.icon', { alias: 'color.text' }),
+    ],
+    OPTIONS,
+  );
+
+  // THEN
+  expect(plan.isEmpty).toBe(true);
+});
+
+test('replaces an alias by a value when the token holds a value', () => {
+  // GIVEN
+  const figma = response([
+    variable(1, 'color/text', {
+      type: 'VARIABLE_ALIAS',
+      id: `VariableID:${'a'.repeat(40)}/2:2`,
+    }),
+  ]);
+
+  // WHEN
+  const plan = VariablesPlan.create(
+    figma,
+    [token('color.text', '#ffffff')],
+    OPTIONS,
+  );
+
+  // THEN
+  expect(plan.toRequests()[0]?.variableModeValues).toStrictEqual([
+    { variableId: 'VariableID:1:1', modeId: MODE_ID, value: white },
+  ]);
+});
+
+test('throws when an alias points at a variable that does not exist', () => {
+  // WHEN
+  const act = () =>
+    VariablesPlan.create(
+      response([]),
+      [token('color.text', { alias: 'color.neutral.1600' })],
+      OPTIONS,
+    );
+
+  // THEN
+  expect(act).toThrowError(
+    'Failed to plan the push; 1 aliases point at variables the collection does not have: {color.neutral.1600} in "color.text".',
+  );
 });

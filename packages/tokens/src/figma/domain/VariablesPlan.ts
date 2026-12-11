@@ -1,5 +1,6 @@
 import { kebabCase } from '../../common/domain/utils/string.js';
 import { Color } from '../../dictionary/domain/Color.js';
+import type { DesiredValue, DesiredVariable } from './DesiredVariable.js';
 import type {
   FigmaApiResponse,
   FigmaVariable,
@@ -8,19 +9,8 @@ import type {
   FigmaVariablesRequest,
 } from '../infrastructure/FigmaApi.js';
 
-export type DesiredVariable = {
-  /** The token path, such as `color.brand.1000`. */
-  path: string;
-  type: 'COLOR' | 'FLOAT' | 'STRING';
-  /** A hex color, a number or a string. */
-  value: string | number;
-  description: string;
-  hidden: boolean;
-};
-
 type Options = {
   collectionName: string;
-  modeName: string;
   /**
    * Token groups, such as `color`, whose variables in Figma are moved to `legacy/`
    * and created again. Their ids stay, so aliases keep the old values.
@@ -34,6 +24,8 @@ type Update = {
   variable: FigmaVariable;
   desired: DesiredVariable;
   changes: ('value' | 'description' | 'hidden')[];
+  /** The names of the modes whose value differs. */
+  modes: string[];
 };
 
 const LEGACY_PREFIX = 'legacy/';
@@ -42,7 +34,8 @@ const LEGACY_PREFIX = 'legacy/';
 export class VariablesPlan {
   private constructor(
     private readonly collectionId: string,
-    private readonly modeId: string,
+    private readonly modeIds: Map<string, string>,
+    private readonly aliasIds: Map<string, string>,
     public readonly moves: FigmaVariable[],
     public readonly creates: DesiredVariable[],
     public readonly updates: Update[],
@@ -63,16 +56,6 @@ export class VariablesPlan {
     if (!collection) {
       throw new Error(
         `Failed to plan the push; The file has no collection with the name "${options.collectionName}".`,
-      );
-    }
-
-    const modeId = collection.modes.find(
-      (mode) => mode.name === options.modeName,
-    )?.modeId;
-
-    if (!modeId) {
-      throw new Error(
-        `Failed to plan the push; The collection "${collection.name}" has no mode with the name "${options.modeName}".`,
       );
     }
 
@@ -104,6 +87,48 @@ export class VariablesPlan {
         .map((variable) => [kebabCase(variable.name), variable]),
     );
 
+    const modeIds = new Map<string, string>();
+    for (const modeName of new Set(
+      desired.flatMap((token) => Object.keys(token.values)),
+    )) {
+      const mode = collection.modes.find(({ name }) => name === modeName);
+
+      if (!mode) {
+        throw new Error(
+          `Failed to plan the push; The collection "${collection.name}" has no mode with the name "${modeName}".`,
+        );
+      }
+
+      modeIds.set(modeName, mode.modeId);
+    }
+
+    const aliasIds = new Map(
+      desired.map((token) => [
+        token.path,
+        byPath.get(token.path)?.id ?? temporaryId(token),
+      ]),
+    );
+
+    const unknownAliases = [
+      ...new Set(
+        desired.flatMap((token) =>
+          Object.values(token.values)
+            .filter(isAlias)
+            .filter(({ alias }) => !aliasIds.has(alias))
+            .map(({ alias }) => `{${alias}} in "${token.path}"`),
+        ),
+      ),
+    ];
+
+    if (unknownAliases.length > 0) {
+      const LIMIT = 5;
+      const more = unknownAliases.length - LIMIT;
+
+      throw new Error(
+        `Failed to plan the push; ${unknownAliases.length} aliases point at variables the collection does not have: ${unknownAliases.slice(0, LIMIT).join(', ')}${more > 0 ? ` and ${more} more` : ''}.`,
+      );
+    }
+
     const creates: DesiredVariable[] = [];
     const updates: Update[] = [];
     const unchanged: FigmaVariable[] = [];
@@ -122,9 +147,16 @@ export class VariablesPlan {
         );
       }
 
+      const modes = Object.entries(token.values)
+        .filter(([modeName, value]) => {
+          const current = variable.valuesByMode[modeIds.get(modeName) ?? ''];
+
+          return !hasValue(current, toFigmaValue(token.type, value, aliasIds));
+        })
+        .map(([modeName]) => modeName);
+
       const changes: Update['changes'] = [];
-      if (!hasValue(variable.valuesByMode[modeId], token))
-        changes.push('value');
+      if (modes.length > 0) changes.push('value');
       if (variable.description !== token.description) {
         changes.push('description');
       }
@@ -132,7 +164,7 @@ export class VariablesPlan {
         changes.push('hidden');
 
       if (changes.length === 0) unchanged.push(variable);
-      else updates.push({ variable, desired: token, changes });
+      else updates.push({ variable, desired: token, changes, modes });
     }
 
     const desiredPaths = new Set(desired.map((token) => token.path));
@@ -144,7 +176,8 @@ export class VariablesPlan {
 
     return new this(
       collection.id,
-      modeId,
+      modeIds,
+      aliasIds,
       moves,
       creates,
       updates,
@@ -169,7 +202,20 @@ export class VariablesPlan {
    * So the moves go first in a request of their own, to free the names the new variables take.
    */
   public toRequests(): FigmaVariablesRequest[] {
-    const temporaryId = (token: DesiredVariable) => `new:${token.path}`;
+    const modeValues = (
+      variableId: string,
+      token: DesiredVariable,
+      modeNames = Object.keys(token.values),
+    ) =>
+      modeNames.map((modeName) => ({
+        variableId,
+        modeId: this.modeIds.get(modeName) ?? '',
+        value: toFigmaValue(
+          token.type,
+          token.values[modeName] ?? '',
+          this.aliasIds,
+        ),
+      }));
 
     const moves: FigmaVariableChange[] = this.moves.map((variable) => ({
       action: 'UPDATE' as const,
@@ -206,18 +252,10 @@ export class VariablesPlan {
     ];
 
     const variableModeValues = [
-      ...this.creates.map((token) => ({
-        variableId: temporaryId(token),
-        modeId: this.modeId,
-        value: toFigmaValue(token),
-      })),
-      ...this.updates
-        .filter(({ changes }) => changes.includes('value'))
-        .map(({ variable, desired }) => ({
-          variableId: variable.id,
-          modeId: this.modeId,
-          value: toFigmaValue(desired),
-        })),
+      ...this.creates.flatMap((token) => modeValues(temporaryId(token), token)),
+      ...this.updates.flatMap(({ variable, desired, modes }) =>
+        modeValues(variable.id, desired, modes),
+      ),
     ];
 
     return [
@@ -265,31 +303,43 @@ export class VariablesPlan {
   }
 }
 
-function hasValue(
-  current: FigmaVariable['valuesByMode'][string] | undefined,
-  token: DesiredVariable,
-) {
-  if (token.type !== 'COLOR') return current === token.value;
-
-  const isColor =
-    typeof current === 'object' && current !== null && 'r' in current;
-  if (!isColor) return false;
-
-  // Figma stores channels as 32 bit floats, so colors are compared as hex values
-  return (
-    Color.fromRGB(
-      current.r * 255,
-      current.g * 255,
-      current.b * 255,
-      current.a,
-    ).toHex() === token.value
-  );
+function temporaryId(token: DesiredVariable) {
+  return `new:${token.path}`;
 }
 
-function toFigmaValue(token: DesiredVariable): FigmaVariableValue {
-  if (token.type !== 'COLOR') return token.value;
+function isAlias(value: DesiredValue): value is { alias: string } {
+  return typeof value === 'object';
+}
 
-  const hex = String(token.value);
+function hasValue(
+  current: FigmaVariable['valuesByMode'][string] | undefined,
+  desired: FigmaVariableValue,
+) {
+  if (typeof desired !== 'object') return current === desired;
+  if (typeof current !== 'object') return false;
+
+  if ('id' in desired) return 'id' in current && current.id === desired.id;
+  if (!('r' in current)) return false;
+
+  // Figma stores channels as 32 bit floats, so colors are compared as hex values
+  const toHex = (color: { r: number; g: number; b: number; a: number }) =>
+    Color.fromRGB(color.r * 255, color.g * 255, color.b * 255, color.a).toHex();
+
+  return toHex(current) === toHex(desired);
+}
+
+function toFigmaValue(
+  type: DesiredVariable['type'],
+  value: DesiredValue,
+  aliasIds: Map<string, string>,
+): FigmaVariableValue {
+  if (isAlias(value)) {
+    return { type: 'VARIABLE_ALIAS', id: aliasIds.get(value.alias) ?? '' };
+  }
+
+  if (type !== 'COLOR') return value;
+
+  const hex = String(value);
   const channel = (start: number) =>
     parseInt(hex.slice(start, start + 2), 16) / 255;
 
