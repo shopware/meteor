@@ -907,7 +907,7 @@ label {
 
 :deep(.mt-text-editor__content-editor) {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   padding: var(--scale-size-16);
 
   /* List styles */
@@ -934,6 +934,11 @@ label {
 
   /* WYSIWYG styles */
   outline: 0 solid transparent;
+
+  &:focus-visible {
+    outline: var(--scale-size-2) solid var(--color-border-brand-default);
+    outline-offset: calc(-1 * var(--scale-size-2));
+  }
 
   & h1,
   & h2,
