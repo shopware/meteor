@@ -1670,6 +1670,43 @@ export const VisualTestTableCellSelectionShowsContent: MtTextEditorStory = defin
   },
 });
 
+// ------------------------------
+// Focus indicator tests
+// ------------------------------
+
+export const TestFocusOutline: MtTextEditorStory = defineStory({
+  name: "Should show a focus outline on the content when it is focused with the keyboard",
+  args: {
+    modelValue: Array.from({ length: 30 }, (_, index) => `<p>Paragraph ${index + 1}</p>`).join(""),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitUntil(() => canvas.queryByText("Paragraph 30"));
+
+    const content = canvasElement.querySelector(".mt-text-editor__content") as HTMLElement;
+    const editor = canvasElement.querySelector(".mt-text-editor__content-editor") as HTMLElement;
+
+    for (let i = 0; i < 50 && document.activeElement !== editor; i++) {
+      await userEvent.tab();
+    }
+    expect(editor).toHaveFocus();
+
+    const editorStyles = window.getComputedStyle(editor);
+    expect(editorStyles.outlineStyle).toBe("solid");
+    expect(editorStyles.outlineWidth).toBe("2px");
+
+    // The outline must stay in view when the content is scrolled
+    content.scrollTop = content.scrollHeight;
+    await waitUntil(() => content.scrollTop > 0);
+
+    const contentRect = content.getBoundingClientRect();
+    const editorRect = editor.getBoundingClientRect();
+    expect(editorRect.top).toBeLessThanOrEqual(contentRect.top);
+    expect(editorRect.bottom).toBeGreaterThanOrEqual(contentRect.bottom);
+  },
+});
+
 export const SearchableCustomButtonChildren: MtTextEditorStory = defineStory({
   name: "Should filter the children of a searchable custom button",
   args: {
