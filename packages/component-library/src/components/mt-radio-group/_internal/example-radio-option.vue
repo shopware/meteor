@@ -91,10 +91,6 @@ withDefaults(
   overflow: clip;
 }
 
-.example-radio-option:hover:not(.example-radio-option--disabled) {
-  box-shadow: 0px 6px 34px 0px var(--color-elevation-shadow-hover, rgba(16, 16, 19, 0.15));
-}
-
 .example-radio-option--checked {
   outline: 2px solid var(--color-border-brand-default, #0870ff);
   outline-offset: 2px;
