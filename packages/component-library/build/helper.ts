@@ -34,7 +34,8 @@ export function getAllComponents() {
       const filePath = path.join(dir, file);
       const stat = fs.statSync(filePath);
       if (stat.isDirectory()) {
-        walk(filePath);
+        // The playground holds pages for Storybook only, they are not part of the library
+        if (file !== "_playground") walk(filePath);
       } else if (file.endsWith(".vue")) {
         // Get component name without extension and convert to PascalCase
         const compNameRaw = path.basename(file, ".vue");
