@@ -118,6 +118,7 @@ function buildGroups(): TokenGroup[] {
 export function previewType(token: string) {
   if (token.startsWith("--color-")) return "color";
   if (token.startsWith("--border-radius-")) return "radius";
+  if (token.startsWith("--shadow-")) return "shadow";
   if (token.startsWith("--scale-size-")) return "scale-size";
   if (token.startsWith("--font-size-")) return "font-size";
   if (token.startsWith("--font-weight-")) return "font-weight";

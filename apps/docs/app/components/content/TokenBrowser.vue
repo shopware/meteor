@@ -141,6 +141,11 @@ const { copy } = useCopyToClipboard();
             class="tb-radius"
             :style="{ borderRadius: row.isRound ? '50%' : `var(${row.token})` }"
           />
+          <span
+            v-else-if="row.type === 'shadow'"
+            class="tb-shadow"
+            :style="{ boxShadow: `var(${row.token})` }"
+          />
           <span v-else-if="row.type === 'scale-size'" class="tb-scale">
             <span class="tb-scale__bar" :style="{ width: `var(${row.token})` }" />
           </span>
@@ -174,7 +179,7 @@ const { copy } = useCopyToClipboard();
           <span v-if="row.description" class="tb-desc">{{ row.description }}</span>
         </div>
 
-        <div v-if="row.type !== 'color'" class="tb-values">
+        <div v-if="row.type !== 'color' && row.type !== 'shadow'" class="tb-values">
           <span
             v-for="value in badgesByToken[row.token]"
             :key="value"
@@ -264,6 +269,15 @@ const { copy } = useCopyToClipboard();
   height: 32px;
   background-color: var(--color-background-brand-default);
   border: 2px solid var(--color-border-brand-default);
+  flex-shrink: 0;
+}
+
+.tb-shadow {
+  width: 32px;
+  height: 32px;
+  margin: 0 8px;
+  background-color: var(--color-elevation-surface-raised);
+  border-radius: var(--border-radius-xs);
   flex-shrink: 0;
 }
 
