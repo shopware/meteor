@@ -102,7 +102,7 @@ withDefaults(
 
 .example-radio-option--disabled {
   cursor: not-allowed;
-  background: var(--color-background-primary-disabled);
+  background: var(--color-background-tertiary-default);
   opacity: 0.6;
 }
 

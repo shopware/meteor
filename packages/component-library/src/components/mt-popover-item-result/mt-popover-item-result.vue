@@ -270,12 +270,12 @@ export default defineComponent({
 
 .mt-popover-item-result__option_drop_before {
   inset-block-start: 0;
-  box-shadow: inset 0px 4px 4px -4px var(--color-border-brand-selected);
+  box-shadow: inset 0px 4px 4px -4px var(--color-border-brand-default);
 }
 
 .mt-popover-item-result__option_drop_after {
   inset-block-end: 0;
-  box-shadow: inset 0px -4px 4px -4px var(--color-border-brand-selected);
+  box-shadow: inset 0px -4px 4px -4px var(--color-border-brand-default);
 }
 
 .mt-popover-item-result .mt-popover-item {

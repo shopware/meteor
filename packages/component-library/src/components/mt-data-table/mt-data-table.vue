@@ -2405,11 +2405,11 @@ export default defineComponent({
 }
 .mt-data-table .mt-data-table__table-head-dropzone-before {
   left: 0;
-  box-shadow: inset 8px 0px 8px -8px var(--color-border-brand-selected);
+  box-shadow: inset 8px 0px 8px -8px var(--color-border-brand-default);
 }
 .mt-data-table .mt-data-table__table-head-dropzone-after {
   right: 0;
-  box-shadow: inset -8px 0px 8px -8px var(--color-border-brand-selected);
+  box-shadow: inset -8px 0px 8px -8px var(--color-border-brand-default);
 }
 .mt-data-table .mt-data-table__table-head-column-settings {
   position: absolute;
@@ -2629,7 +2629,7 @@ export default defineComponent({
   border-radius: 0 0 var(--border-radius-xs) var(--border-radius-xs);
 }
 .mt-data-table__table-head-dragzone-indicator #meteor-icon-kit__regular-grip-horizontal-s {
-  color: var(--color-icon-static-default);
+  color: var(--color-static-white);
   width: 9px;
 }
 

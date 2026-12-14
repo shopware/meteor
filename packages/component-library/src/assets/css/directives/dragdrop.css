@@ -4,7 +4,7 @@
   touch-action: none;
   user-select: none;
   z-index: 1400; /* above modals and notifications, below toasts */
-  box-shadow: 0 0 4px 0 var(--color-border-brand-selected);
+  box-shadow: 0 0 4px 0 var(--color-border-brand-default);
   overflow: hidden;
   cursor: grab;
 

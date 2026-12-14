@@ -881,6 +881,6 @@ onMounted(() => {
 
 .mt-datepicker__wrapper.has-error .dp__input {
   border: 1px solid var(--color-border-critical-default);
-  background: var(--color-background-critical-dark);
+  background: var(--color-background-critical-default);
 }
 </style>
