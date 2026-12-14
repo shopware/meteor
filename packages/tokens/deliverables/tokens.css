@@ -187,6 +187,18 @@
   --border-radius-3xl: 1.5rem;
   --border-radius-4xl: 2rem;
   --border-radius-round: 624.9375rem;
+  --shadow-card: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405;
+  --shadow-card-hover: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405, 0 8px 16px -4px #0404040a;
+  --shadow-popover: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405, 0 8px 16px -4px #0404040a;
+  --shadow-modal: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405, 0 8px 16px -4px #0404040a, 0 16px 32px -8px #0404040d, 0 32px 64px -16px #04040414;
+  --shadow-dragged: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405, 0 8px 16px -4px #0404040a, 0 16px 32px -8px #0404040d;
+  --shadow-ring: 0 0 0 0.5px #04040417;
+  --shadow-xs: 0 1px 2px 0 #0404040d;
+  --shadow-s: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405;
+  --shadow-m: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405;
+  --shadow-l: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405, 0 8px 16px -4px #0404040a;
+  --shadow-xl: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405, 0 8px 16px -4px #0404040a, 0 16px 32px -8px #0404040d;
+  --shadow-2xl: 0 1px 2px 0 #0404040d, 0 2px 2px -1px #04040405, 0 4px 8px -2px #04040405, 0 8px 16px -4px #0404040a, 0 16px 32px -8px #0404040d, 0 32px 64px -16px #04040414;
 }
 
 [data-theme='dark'] {
@@ -378,6 +390,18 @@
   --border-radius-3xl: 1.5rem;
   --border-radius-4xl: 2rem;
   --border-radius-round: 624.9375rem;
+  --shadow-card: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414;
+  --shadow-card-hover: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414, 0 8px 16px -4px #04040429;
+  --shadow-popover: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414, 0 8px 16px -4px #04040429;
+  --shadow-modal: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414, 0 8px 16px -4px #04040429, 0 16px 32px -8px #04040433, 0 32px 64px -16px #04040452;
+  --shadow-dragged: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414, 0 8px 16px -4px #04040429, 0 16px 32px -8px #04040433;
+  --shadow-ring: 0 0 0 1px #242629;
+  --shadow-xs: 0 1px 2px 0 #04040433;
+  --shadow-s: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414;
+  --shadow-m: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414;
+  --shadow-l: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414, 0 8px 16px -4px #04040429;
+  --shadow-xl: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414, 0 8px 16px -4px #04040429, 0 16px 32px -8px #04040433;
+  --shadow-2xl: 0 1px 2px 0 #04040433, 0 2px 2px -1px #04040414, 0 4px 8px -2px #04040414, 0 8px 16px -4px #04040429, 0 16px 32px -8px #04040433, 0 32px 64px -16px #04040452;
 }
 
 @media (prefers-contrast: more) {
@@ -422,6 +446,7 @@
     --color-text-accent-default: #7837ff;
     --color-text-accent-hover: #7221fc;
     --color-text-accent-pressed: #5a2ac3;
+    --shadow-ring: 0 0 0 1px #a9aeb6;
   }
 
   :root:not([data-contrast='no-preference'])[data-theme='dark'],
@@ -466,6 +491,7 @@
     --color-text-accent-default: #a08efe;
     --color-text-accent-hover: #b1a4fd;
     --color-text-accent-pressed: #c2bbfd;
+    --shadow-ring: 0 0 0 1px #494e58;
   }
 }
 
@@ -511,6 +537,7 @@
   --color-text-accent-default: #7837ff;
   --color-text-accent-hover: #7221fc;
   --color-text-accent-pressed: #5a2ac3;
+  --shadow-ring: 0 0 0 1px #a9aeb6;
 }
 
 [data-theme='dark'][data-contrast='more'],
@@ -556,4 +583,5 @@
   --color-text-accent-default: #a08efe;
   --color-text-accent-hover: #b1a4fd;
   --color-text-accent-pressed: #c2bbfd;
+  --shadow-ring: 0 0 0 1px #494e58;
 }

@@ -316,3 +316,30 @@ test('throws when a token is missing in one theme', async () => {
     'Failed to push the tokens; "color.text.primary" has no value for "Dark mode".',
   );
 });
+
+test('leaves shadows out, because Figma has no variable for them', async () => {
+  // GIVEN
+  useFigmaFile();
+  const shadow = {
+    m: {
+      $value: {
+        color: '{color.black}',
+        offsetX: { value: 0, unit: 'px' },
+        offsetY: { value: 1, unit: 'px' },
+        blur: { value: 2, unit: 'px' },
+        spread: { value: 0, unit: 'px' },
+      },
+      $type: 'shadow',
+    },
+  };
+  const subject = createSubject(
+    { color: { text: { primary: color('color.black') } }, shadow },
+    { color: { text: { primary: color('color.white') } }, shadow },
+  );
+
+  // WHEN
+  const result = await subject.execute({ fileKey: 'tokens-key' });
+
+  // THEN
+  expect(JSON.stringify(result.plan.toRequests())).not.toContain('shadow');
+});

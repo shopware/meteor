@@ -1290,3 +1290,143 @@ test('names the tokens whose value differs from another dictionary', () => {
   // THEN
   expect(result).toStrictEqual(['color.text.default', 'color.icon.default']);
 });
+
+test('reads a shadow of the Design Tokens format as the value of box-shadow', () => {
+  // GIVEN
+  const px = (value: number) => ({ value, unit: 'px' });
+  const black = (alpha: number) => ({
+    colorSpace: 'oklch',
+    components: [0, 0, 0],
+    alpha,
+    hex: '#000000',
+  });
+  const json = JSON.stringify({
+    shadow: {
+      $type: 'shadow',
+      m: {
+        $value: [
+          {
+            color: black(0.2),
+            offsetX: px(0),
+            offsetY: px(1),
+            blur: px(2),
+            spread: px(0),
+          },
+          {
+            color: black(0.4),
+            offsetX: px(0),
+            offsetY: px(4),
+            blur: px(8),
+            spread: px(-2),
+          },
+        ],
+      },
+      ring: {
+        $value: {
+          color: '{color.border.default}',
+          offsetX: px(0),
+          offsetY: px(0),
+          blur: px(0),
+          spread: px(0.5),
+        },
+      },
+      pressed: {
+        $value: {
+          color: black(1),
+          offsetX: px(0),
+          offsetY: px(1),
+          blur: px(0),
+          spread: px(0),
+          inset: true,
+        },
+      },
+      card: { $value: '{shadow.m}' },
+    },
+  });
+
+  // WHEN
+  const result = Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result.flat()).toStrictEqual({
+    'shadow.m': '0 1px 2px 0 #00000033, 0 4px 8px -2px #00000066',
+    'shadow.ring': '0 0 0 0.5px {color.border.default}',
+    'shadow.pressed': 'inset 0 1px 0 0 #000000',
+    'shadow.card': '{shadow.m}',
+  });
+});
+
+test('throws for a shadow with a length that is not a dimension', () => {
+  // GIVEN
+  const json = JSON.stringify({
+    shadow: {
+      m: {
+        $value: {
+          color: '{color.black}',
+          offsetX: { value: 0, unit: 'px' },
+          offsetY: '{scale.size.4}',
+          blur: { value: 0, unit: 'px' },
+          spread: { value: 0, unit: 'px' },
+        },
+        $type: 'shadow',
+      },
+    },
+  });
+
+  // WHEN
+  const result = () => Dictionary.fromDesignTokens(json);
+
+  // THEN
+  expect(result).toThrowError(
+    'Failed to create Dictionary; The shadow of the token "shadow.m" needs a length for "offsetY".',
+  );
+});
+
+test('names a shadow as changed when a token inside one of its layers differs', () => {
+  // GIVEN
+  const shadows = {
+    shadow: {
+      ring: { $value: '0 0 0 1px {color.border.default}', $type: 'shadow' },
+      card: { $value: '{shadow.ring}', $type: 'shadow' },
+      m: { $value: '0 1px 2px 0 #00000033', $type: 'shadow' },
+    },
+  };
+  const subject = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { border: { default: token('#222222') } },
+      ...shadows,
+    }),
+  );
+  const other = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { border: { default: token('#111111') } },
+      ...shadows,
+    }),
+  );
+
+  // WHEN
+  const result = subject.changedPaths(other);
+
+  // THEN
+  expect(result).toStrictEqual([
+    'color.border.default',
+    'shadow.ring',
+    'shadow.card',
+  ]);
+});
+
+test('leaves out the tokens of a type', () => {
+  // GIVEN
+  const subject = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { text: { default: token('#111111') } },
+      shadow: { m: { $value: '0 1px 2px 0 #00000033', $type: 'shadow' } },
+    }),
+  );
+
+  // WHEN
+  const result = subject.withoutType('shadow');
+
+  // THEN
+  expect(result.flat()).toStrictEqual({ 'color.text.default': '#111111' });
+});

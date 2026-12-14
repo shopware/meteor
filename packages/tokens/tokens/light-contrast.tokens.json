@@ -55,5 +55,30 @@
         }
       }
     }
+  },
+  "shadow": {
+    "ring": {
+      "$value": {
+        "color": "{color.border.secondary.default}",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "$type": "shadow",
+      "$description": "Use together with a shadow in place of a border, to give an element a thin edge."
+    }
   }
 }

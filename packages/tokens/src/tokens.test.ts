@@ -566,3 +566,82 @@ describe('themes', () => {
     );
   });
 });
+
+type ShadowLayer = {
+  color: ColorValue | string;
+  offsetX: unknown;
+  offsetY: unknown;
+  blur: unknown;
+  spread: unknown;
+};
+type ShadowToken = { $value: ShadowLayer[] | ShadowLayer | string };
+
+function shadows(name: string) {
+  return (JSON.parse(readFile(name)) as { shadow: Record<string, ShadowToken> })
+    .shadow;
+}
+
+describe('shadows', () => {
+  const sizes = ['xs', 's', 'm', 'l', 'xl', '2xl'];
+  const ofLight = shadows('light.tokens.json');
+  const ofDark = shadows('dark.tokens.json');
+
+  const layers = (tokens: Record<string, ShadowToken>, size: string) =>
+    tokens[size]?.$value as ShadowLayer[];
+  const withoutColor = (items: ShadowLayer[]) =>
+    items.map((layer) => ({ ...layer, color: undefined }));
+  const alphas = (items: ShadowLayer[]) =>
+    items.map((layer) => (layer.color as ColorValue).alpha ?? 1);
+
+  test('build every size from the size below it and one more layer', () => {
+    const largest = layers(ofLight, '2xl');
+
+    expect(largest).toHaveLength(sizes.length);
+    expect(sizes.map((size) => layers(ofLight, size))).toStrictEqual(
+      sizes.map((_, index) => largest.slice(0, index + 1)),
+    );
+  });
+
+  test('use the same layers in dark, four times as strong', () => {
+    sizes.forEach((size) => {
+      expect(withoutColor(layers(ofDark, size))).toStrictEqual(
+        withoutColor(layers(ofLight, size)),
+      );
+      expect(alphas(layers(ofDark, size))).toStrictEqual(
+        alphas(layers(ofLight, size)).map(
+          (alpha) => Math.round(alpha * 4 * 1000) / 1000,
+        ),
+      );
+    });
+  });
+
+  test.each(['light', 'dark'] as const)(
+    'point every role at a size in %s',
+    (theme) => {
+      const roles = Object.entries(themes[theme])
+        .filter(([token]) => token.startsWith('shadow.'))
+        .filter(
+          ([token]) =>
+            !sizes.includes(token.replace('shadow.', '')) &&
+            token !== 'shadow.ring',
+        );
+
+      expect(Object.fromEntries(roles)).toStrictEqual({
+        'shadow.card': '{shadow.m}',
+        'shadow.card-hover': '{shadow.l}',
+        'shadow.popover': '{shadow.l}',
+        'shadow.modal': '{shadow.2xl}',
+        'shadow.dragged': '{shadow.xl}',
+      });
+    },
+  );
+
+  test('draw the ring as a translucent hairline in light only', () => {
+    const border = '0 0 0 1px {color.border.secondary.default}';
+
+    expect(themes.light['shadow.ring']).toBe('0 0 0 0.5px #04040417');
+    expect(themes.dark['shadow.ring']).toBe(border);
+    expect(themes['light-contrast']['shadow.ring']).toBe(border);
+    expect(themes['dark-contrast']['shadow.ring']).toBe(border);
+  });
+});

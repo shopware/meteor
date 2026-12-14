@@ -7,6 +7,12 @@ type Options = {
   contrast?: { light: Dictionary; dark: Dictionary };
 };
 
+type Variable = {
+  declaration: string;
+  /** Tailwind copies a shadow of the theme into its utility, where no later block can change it. */
+  outsideTheme: boolean;
+};
+
 export class TailwindThemedDeliverable implements Deliverable {
   constructor(
     private readonly lightDictionary: Dictionary,
@@ -28,12 +34,17 @@ export class TailwindThemedDeliverable implements Deliverable {
     const INDENTATION = '  ';
     const EMPTY_NEW_LINE = '\n';
 
+    const declarations = (outsideTheme: boolean) =>
+      variables
+        .filter((variable) => variable.outsideTheme === outsideTheme)
+        .map((variable) => INDENTATION + variable.declaration);
+
     return `@theme {
-${variables.map((variable) => INDENTATION + variable).join('\n')}
+${declarations(false).join('\n')}
 }
 
 :root {
-${INDENTATION}color-scheme: light;
+${[`${INDENTATION}color-scheme: light;`, ...declarations(true)].join('\n')}
 }
 
 [data-theme="dark"] {
@@ -46,13 +57,7 @@ ${INDENTATION}color-scheme: dark;
     const contrast = this.options.contrast;
     if (!contrast) return '';
 
-    const additional = this.options.additionalDictionaries ?? [];
-    const changed = [
-      ...new Set([
-        ...contrast.light.changedPaths(this.lightDictionary, additional),
-        ...contrast.dark.changedPaths(this.darkDictionary, additional),
-      ]),
-    ];
+    const changed = this.pathsChangedByContrast();
 
     const variables = this.variables(
       contrast.light.pick(changed),
@@ -61,7 +66,9 @@ ${INDENTATION}color-scheme: dark;
     );
 
     const declarations = (indentation: string) =>
-      variables.map((variable) => indentation + variable).join('\n');
+      variables
+        .map((variable) => indentation + variable.declaration)
+        .join('\n');
 
     return `
 @media (prefers-contrast: more) {
@@ -77,11 +84,25 @@ ${declarations('  ')}
 `;
   }
 
+  private pathsChangedByContrast(): string[] {
+    const contrast = this.options.contrast;
+    if (!contrast) return [];
+
+    const additional = this.options.additionalDictionaries ?? [];
+
+    return [
+      ...new Set([
+        ...contrast.light.changedPaths(this.lightDictionary, additional),
+        ...contrast.dark.changedPaths(this.darkDictionary, additional),
+      ]),
+    ];
+  }
+
   private variables(
     lightDictionary: Dictionary,
     darkDictionary: Dictionary,
     aliasTargets: [Dictionary, Dictionary] = [lightDictionary, darkDictionary],
-  ): string[] {
+  ): Variable[] {
     const flatten = (dictionaries: Dictionary[]) =>
       dictionaries.reduce<Record<string, unknown>>(
         (accumulator, dictionary) => ({
@@ -97,6 +118,10 @@ ${declarations('  ')}
 
     const lightTokens = lightDictionary.flat();
     const darkTokens = darkDictionary.flat();
+    const types = new Map(
+      lightDictionary.tokens().map((token) => [token.path, token.$type]),
+    );
+    const changedByContrast = this.pathsChangedByContrast();
 
     return Object.entries(lightTokens).map(([key, lightValue]) => {
       let variableName = key.replace(/\./g, '-');
@@ -126,6 +151,18 @@ ${declarations('  ')}
         allDarkTokens,
       );
 
+      if (types.get(key) === 'shadow') {
+        const shadow = this.shadow(
+          resolvedLightValue.toString(),
+          resolvedDarkValue.toString(),
+        );
+
+        return {
+          declaration: `--${variableName}: ${shadow.value};`,
+          outsideTheme: !shadow.sameLengths || changedByContrast.includes(key),
+        };
+      }
+
       const formattedLightValue = this.formatValue(
         resolvedLightValue,
         variableName,
@@ -137,11 +174,72 @@ ${declarations('  ')}
           variableName,
         );
 
-        return `--${variableName}: light-dark(${formattedLightValue}, ${formattedDarkValue});`;
+        return {
+          declaration: `--${variableName}: light-dark(${formattedLightValue}, ${formattedDarkValue});`,
+          outsideTheme: false,
+        };
       }
 
-      return `--${variableName}: ${formattedLightValue};`;
+      return {
+        declaration: `--${variableName}: ${formattedLightValue};`,
+        outsideTheme: false,
+      };
     });
+  }
+
+  /**
+   * One shadow for both themes. light-dark() only takes colors, so it switches the color
+   * of each layer. When the themes differ in more than the colors, every theme gets
+   * its own layers, which are transparent in the other theme.
+   */
+  private shadow(
+    light: string,
+    dark: string,
+  ): { value: string; sameLengths: boolean } {
+    const layers = (value: string) =>
+      value.split(', ').map((layer) => {
+        const startOfColor = layer.lastIndexOf(' ') + 1;
+
+        return {
+          lengths: layer.slice(0, startOfColor),
+          color: layer.slice(startOfColor),
+        };
+      });
+
+    const ofLight = layers(light);
+    const ofDark = layers(dark);
+
+    const sameLengths =
+      ofLight.length === ofDark.length &&
+      ofLight.every((layer, index) => layer.lengths === ofDark[index]?.lengths);
+
+    if (sameLengths) {
+      const value = ofLight
+        .map((layer, index) => {
+          const darkColor = ofDark[index]?.color ?? layer.color;
+
+          return (
+            layer.lengths +
+            (layer.color === darkColor
+              ? layer.color
+              : `light-dark(${layer.color}, ${darkColor})`)
+          );
+        })
+        .join(', ');
+
+      return { value, sameLengths };
+    }
+
+    const value = [
+      ...ofLight.map(
+        (layer) => `${layer.lengths}light-dark(${layer.color}, transparent)`,
+      ),
+      ...ofDark.map(
+        (layer) => `${layer.lengths}light-dark(transparent, ${layer.color})`,
+      ),
+    ].join(', ');
+
+    return { value, sameLengths };
   }
 
   private formatValue(value: string | number, variableName: string): string {
@@ -165,7 +263,7 @@ ${declarations('  ')}
     tokens: Record<string, unknown>,
   ): string | number {
     const itIsAnAliasedToken =
-      typeof value === 'string' && /^\{.+\}$/gi.test(value);
+      typeof value === 'string' && /^\{[^{}]+\}$/.test(value);
 
     if (itIsAnAliasedToken) {
       const pathToAliasedTokenValue = value.replace('{', '').replace('}', '');
@@ -180,16 +278,14 @@ ${declarations('  ')}
         );
       }
 
-      const itResolvedToAnAlias =
-        typeof resolvedValue === 'string' &&
-        resolvedValue.startsWith('{') &&
-        resolvedValue.endsWith('}');
+      // The value can be an alias again, or a shadow with an alias in one of its layers
+      return this.resolveAliasedTokenValue(resolvedValue, tokens);
+    }
 
-      if (itResolvedToAnAlias) {
-        return this.resolveAliasedTokenValue(resolvedValue, tokens);
-      }
-
-      return resolvedValue;
+    if (typeof value === 'string') {
+      return value.replace(/\{([^{}]+)\}/g, (alias) =>
+        this.resolveAliasedTokenValue(alias, tokens).toString(),
+      );
     }
 
     return value;

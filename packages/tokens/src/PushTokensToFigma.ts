@@ -31,6 +31,8 @@ type Options = {
  * A token that points at a primitive is written with the value of the primitive:
  * the REST API refuses an alias to a library variable that the file does not use yet.
  * An alias to another semantic token stays an alias.
+ *
+ * Shadows stay in the repo: Figma holds them as effect styles, not as variables.
  */
 export class PushTokensToFigma {
   public constructor(
@@ -103,7 +105,9 @@ export class PushTokensToFigma {
       ...paths.map((path) =>
         Dictionary.fromDesignTokens(this.fileSystem.readFile(path)),
       ),
-    ).tokens();
+    )
+      .withoutType('shadow')
+      .tokens();
 
     return new Map(tokens.map((token) => [token.path, token]));
   }

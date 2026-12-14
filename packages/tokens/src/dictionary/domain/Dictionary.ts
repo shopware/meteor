@@ -144,7 +144,10 @@ export class Dictionary {
     return new this(JSON.parse(json) as DictionaryTree);
   }
 
-  /** Reads a file in the Design Tokens format 2025.10 and reduces every value to a hex color, a number of pixels or a string. */
+  /**
+   * Reads a file in the Design Tokens format 2025.10 and reduces every value to a hex color, a number of pixels or a string.
+   * A shadow becomes the value of `box-shadow`; an alias inside one of its layers stays an alias.
+   */
   public static fromDesignTokens(json: string): Dictionary {
     function convert(
       input: Record<string, unknown>,
@@ -261,6 +264,15 @@ export class Dictionary {
     );
   }
 
+  /** A dictionary without the tokens of the given type. */
+  public withoutType(type: string): Dictionary {
+    return this.pick(
+      this.tokens()
+        .filter((token) => token.$type !== type)
+        .map((token) => token.path),
+    );
+  }
+
   /** The paths of the tokens whose value differs from the other dictionary, with aliases followed through the given dictionaries. */
   public changedPaths(other: Dictionary, shared: Dictionary[] = []): string[] {
     const sharedTokens = Object.assign(
@@ -318,21 +330,38 @@ function resolveAlias(
   tokens: Record<string, string | number>,
 ): string | number | undefined {
   const value = tokens[path];
-  const alias =
-    typeof value === 'string' ? /^\{(.+)\}$/.exec(value)?.[1] : undefined;
+  if (typeof value !== 'string') return value;
 
-  return alias ? resolveAlias(alias, tokens) : value;
+  const alias = WHOLE_ALIAS.exec(value)?.[1];
+  if (alias) return resolveAlias(alias, tokens);
+
+  // A shadow can point at another token from inside one of its layers
+  return value.replace(EMBEDDED_ALIAS, (match, embedded: string) =>
+    String(resolveAlias(embedded, tokens) ?? match),
+  );
 }
+
+const WHOLE_ALIAS = /^\{([^{}]+)\}$/;
+const EMBEDDED_ALIAS = /\{([^{}]+)\}/g;
 
 function toPlainValue(value: unknown, name: string): string | number {
   if (typeof value === 'number') return value;
   if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.join(', ');
+  if (Array.isArray(value)) {
+    return value
+      .map((item: unknown) =>
+        isShadowLayer(item)
+          ? toShadow(item as Record<string, unknown>, name)
+          : item,
+      )
+      .join(', ');
+  }
 
   if (isObject(value)) {
     const object = value as Record<string, unknown>;
 
     if ('colorSpace' in object) return toHex(object, name);
+    if (isShadowLayer(object)) return toShadow(object, name);
 
     if (typeof object.value === 'number' && object.unit === 'px') {
       return object.value;
@@ -346,6 +375,39 @@ function toPlainValue(value: unknown, name: string): string | number {
   throw new Error(
     `Failed to create Dictionary; The value of the token "${name}" is not supported.`,
   );
+}
+
+function isShadowLayer(value: unknown): boolean {
+  return isObject(value) && 'offsetX' in value && 'offsetY' in value;
+}
+
+/** One layer of a shadow as CSS writes it: the lengths in pixels, then the color. */
+function toShadow(layer: Record<string, unknown>, name: string) {
+  const length = (key: string) => {
+    const pixels = toPlainValue(layer[key], `${name}.${key}`);
+
+    if (typeof pixels !== 'number') {
+      throw new Error(
+        `Failed to create Dictionary; The shadow of the token "${name}" needs a length for "${key}".`,
+      );
+    }
+
+    return pixels === 0 ? '0' : `${pixels.toString()}px`;
+  };
+
+  const isAlias = typeof layer.color === 'string';
+  const color = isAlias
+    ? (layer.color as string)
+    : toPlainValue(layer.color, `${name}.color`);
+
+  return [
+    ...(layer.inset === true ? ['inset'] : []),
+    length('offsetX'),
+    length('offsetY'),
+    length('blur'),
+    length('spread'),
+    color,
+  ].join(' ');
 }
 
 function toHex(value: Record<string, unknown>, name: string) {

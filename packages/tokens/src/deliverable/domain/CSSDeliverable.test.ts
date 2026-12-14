@@ -754,3 +754,46 @@ test('resolves an aliased token from the same dictionary', () => {
   "
 `);
 });
+
+test('writes a shadow as it is and resolves the aliases in it', () => {
+  // GIVEN
+  const primitives = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { gray: { 200: { $value: '#e5e5e5', $type: 'color' } } },
+    }),
+  );
+  const dictionary = Dictionary.fromJSON(
+    JSON.stringify({
+      color: {
+        border: { default: { $value: '{color.gray.200}', $type: 'color' } },
+      },
+      shadow: {
+        ring: { $value: '0 0 0 1px {color.border.default}', $type: 'shadow' },
+        m: {
+          $value: '0 1px 2px 0 #0000000d, 0 4px 8px -2px #00000005',
+          $type: 'shadow',
+        },
+        card: { $value: '{shadow.m}', $type: 'shadow' },
+        edge: { $value: '{shadow.ring}', $type: 'shadow' },
+      },
+    }),
+  );
+
+  // WHEN
+  const result = CSSDeliverable.fromDictionary(dictionary, {
+    selector: ':root',
+    additionalDictionaries: [primitives],
+  }).toString();
+
+  // THEN
+  expect(result).toMatchInlineSnapshot(`
+    ":root {
+      --color-border-default: #e5e5e5;
+      --shadow-ring: 0 0 0 1px #e5e5e5;
+      --shadow-m: 0 1px 2px 0 #0000000d, 0 4px 8px -2px #00000005;
+      --shadow-card: 0 1px 2px 0 #0000000d, 0 4px 8px -2px #00000005;
+      --shadow-edge: 0 0 0 1px #e5e5e5;
+    }
+    "
+  `);
+});

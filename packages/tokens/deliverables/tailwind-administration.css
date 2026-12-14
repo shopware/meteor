@@ -187,10 +187,22 @@
   --border-radius-3xl: 1.5rem;
   --border-radius-4xl: 2rem;
   --border-radius-round: 624.9375rem;
+  --shadow-card: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414);
+  --shadow-card-hover: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414), 0 8px 16px -4px light-dark(#0404040a, #04040429);
+  --shadow-popover: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414), 0 8px 16px -4px light-dark(#0404040a, #04040429);
+  --shadow-modal: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414), 0 8px 16px -4px light-dark(#0404040a, #04040429), 0 16px 32px -8px light-dark(#0404040d, #04040433), 0 32px 64px -16px light-dark(#04040414, #04040452);
+  --shadow-dragged: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414), 0 8px 16px -4px light-dark(#0404040a, #04040429), 0 16px 32px -8px light-dark(#0404040d, #04040433);
+  --shadow-xs: 0 1px 2px 0 light-dark(#0404040d, #04040433);
+  --shadow-s: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414);
+  --shadow-m: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414);
+  --shadow-l: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414), 0 8px 16px -4px light-dark(#0404040a, #04040429);
+  --shadow-xl: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414), 0 8px 16px -4px light-dark(#0404040a, #04040429), 0 16px 32px -8px light-dark(#0404040d, #04040433);
+  --shadow-2xl: 0 1px 2px 0 light-dark(#0404040d, #04040433), 0 2px 2px -1px light-dark(#04040405, #04040414), 0 4px 8px -2px light-dark(#04040405, #04040414), 0 8px 16px -4px light-dark(#0404040a, #04040429), 0 16px 32px -8px light-dark(#0404040d, #04040433), 0 32px 64px -16px light-dark(#04040414, #04040452);
 }
 
 :root {
   color-scheme: light;
+  --shadow-ring: 0 0 0 0.5px light-dark(#04040417, transparent), 0 0 0 1px light-dark(transparent, #242629);
 }
 
 [data-theme="dark"] {
@@ -239,6 +251,7 @@
     --color-text-accent-default: light-dark(#7837ff, #a08efe);
     --color-text-accent-hover: light-dark(#7221fc, #b1a4fd);
     --color-text-accent-pressed: light-dark(#5a2ac3, #c2bbfd);
+    --shadow-ring: 0 0 0 1px light-dark(#a9aeb6, #494e58);
   }
 }
 
@@ -284,4 +297,5 @@
   --color-text-accent-default: light-dark(#7837ff, #a08efe);
   --color-text-accent-hover: light-dark(#7221fc, #b1a4fd);
   --color-text-accent-pressed: light-dark(#5a2ac3, #c2bbfd);
+  --shadow-ring: 0 0 0 1px light-dark(#a9aeb6, #494e58);
 }
