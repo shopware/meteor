@@ -58,9 +58,8 @@ const meta: MtFloatingUiMeta = {
           </template>
 
           <div style="padding: 16px; width: 320px; border-radius: var(--border-radius-m, 8px);
-border: 1px solid var(--color-border-secondary-default, #E2E3E9);
 background: var(--color-elevation-surface-raised, #FFF);
-box-shadow: 0 6px 24px -8px var(--color-elevation-shadow-default, rgba(16, 16, 19, 0.10));">
+box-shadow: var(--shadow-ring), var(--shadow-popover);">
             <strong style="display: block; margin-bottom: 10px;">Adjust size</strong>
             <div style="display: flex; gap: 12px; margin-bottom: 10px;">
               <mt-number-field
@@ -227,9 +226,8 @@ export const MultipleAnchors: MtFloatingUiStory = {
           <div
             v-if="activeButton"
             style="padding: 16px; width: 320px; border-radius: var(--border-radius-m, 8px);
-              border: 1px solid var(--color-border-secondary-default, #E2E3E9);
               background: var(--color-elevation-surface-raised, #FFF);
-              box-shadow: 0 6px 24px -8px var(--color-elevation-shadow-default, rgba(16, 16, 19, 0.10));"
+              box-shadow: var(--shadow-ring), var(--shadow-popover);"
             @mouseenter="cancelClose"
             @mouseleave="scheduleClose"
           >
