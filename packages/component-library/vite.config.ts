@@ -37,13 +37,7 @@ export default defineConfig({
         "src/**/*.js",
         "src/**/*.json",
       ],
-      exclude: [
-        "node_modules",
-        "**/*.stories.ts",
-        "**/*.spec.ts",
-        "**/*.spec.js",
-        "src/_playground/**",
-      ],
+      exclude: ["node_modules", "**/*.stories.ts", "**/*.spec.ts", "**/*.spec.js"],
       beforeWriteFile: (filePath, content) => {
         // Check if this is a component .d.ts file that needs to be flattened
         // filePath is an absolute path, so we need to handle it accordingly
