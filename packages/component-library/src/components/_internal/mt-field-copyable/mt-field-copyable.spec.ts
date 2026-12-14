@@ -53,8 +53,24 @@ describe("mt-field-copyable", () => {
     expect(wrapper.vm.wasCopied).toBe(false);
   });
 
-  it("does not say the text was copied when the clipboard refuses it", async () => {
+  it("falls back to execCommand when the Clipboard API refuses", async () => {
     mockClipboard(() => Promise.reject(new Error("not allowed")));
+    const execCommand = vi.fn(() => true);
+    document.execCommand = execCommand;
+    const wrapper = mount(MtFieldCopyable, {
+      props: { copyableText: "the-secret", tooltip: true },
+    });
+
+    await wrapper.find(".mt-field-copyable").trigger("click");
+    await flushPromises();
+
+    expect(execCommand).toHaveBeenCalledWith("copy");
+    expect(wrapper.vm.wasCopied).toBe(true);
+  });
+
+  it("does not say the text was copied when the clipboard and execCommand both refuse", async () => {
+    mockClipboard(() => Promise.reject(new Error("not allowed")));
+    document.execCommand = vi.fn(() => false);
     const wrapper = mount(MtFieldCopyable, {
       props: { copyableText: "the-secret", tooltip: true },
     });
