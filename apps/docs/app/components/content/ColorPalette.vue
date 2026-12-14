@@ -7,17 +7,21 @@ import primitives from "@tokens-dict/primitives.tokens.json";
 // progressive enhancement filled in after mount.
 const palettes = Object.entries(
   (primitives as { color: Record<string, Record<string, unknown>> }).color,
-).map(([name, steps]) => ({
-  name: name.charAt(0).toUpperCase() + name.slice(1),
-  // A color without steps, such as white, is a token of its own
-  swatches:
-    "$value" in steps
-      ? [{ token: `--color-${name}`, step: name }]
-      : Object.keys(steps).map((step) => ({
-          token: `--color-${name}-${step}`,
-          step,
-        })),
-}));
+)
+  .map(([name, steps]) => ({
+    name: name.charAt(0).toUpperCase() + name.slice(1),
+    // A color without steps, such as white, is a token of its own
+    single: "$value" in steps,
+    swatches:
+      "$value" in steps
+        ? [{ token: `--color-${name}`, step: name }]
+        : Object.keys(steps).map((step) => ({
+            token: `--color-${name}-${step}`,
+            step,
+          })),
+  }))
+  // The palettes come first, the single colors after them
+  .sort((a, b) => Number(a.single) - Number(b.single));
 
 const allTokens = palettes.flatMap((palette) =>
   palette.swatches.map((swatch) => swatch.token),
