@@ -137,4 +137,98 @@ describe("src/app/component/navigation/mt-tabs", () => {
       wrapper.find('.mt-tabs__item[data-item-name="baz"]').element,
     );
   });
+
+  describe("more menu", () => {
+    const tabNames = () =>
+      wrapper!
+        .findAll(".mt-tabs__item[data-priority-plus]")
+        .map((tab) => tab.attributes("data-item-name"));
+
+    const moreButton = () => wrapper!.findComponent({ name: "MtContextButton" });
+
+    beforeEach(() => {
+      // jsdom has no layout: the tab list is 500px wide and every tab takes 10px per character
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.getAttribute("role") === "tablist") return 500;
+        if (this.hasAttribute("data-priority-plus")) return (this.dataset.text ?? "").length * 10;
+
+        return 0;
+      });
+
+      const getComputedStyle = window.getComputedStyle.bind(window);
+      vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudoElement) => {
+        return new Proxy(getComputedStyle(element, pseudoElement), {
+          get(styles, property) {
+            if (property === "marginLeft" || property === "marginRight") return "0px";
+
+            const value = Reflect.get(styles, property);
+            return typeof value === "function" ? value.bind(styles) : value;
+          },
+        });
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    const longItems = [
+      { name: "general", label: "General settings" },
+      { name: "products", label: "Products overview" },
+      { name: "theme", label: "Theme configuration" },
+      { name: "analytics", label: "Analytics dashboard" },
+    ];
+
+    const shortItems = [
+      { name: "general", label: "General" },
+      { name: "products", label: "Products" },
+      { name: "theme", label: "Theme" },
+      { name: "analytics", label: "Analytics" },
+    ];
+
+    it("should move tabs that do not fit into the more menu", async () => {
+      wrapper = await createWrapper({ attachTo: document.body }, { items: longItems });
+      await flushPromises();
+
+      expect(tabNames()).toEqual(["general"]);
+      expect(moreButton().exists()).toBe(true);
+    });
+
+    it("should show all tabs again when shorter labels fit after the items change", async () => {
+      wrapper = await createWrapper({ attachTo: document.body }, { items: longItems });
+      await flushPromises();
+
+      await wrapper.setProps({ items: shortItems });
+      await flushPromises();
+
+      expect(tabNames()).toEqual(["general", "products", "theme", "analytics"]);
+      expect(moreButton().exists()).toBe(false);
+    });
+
+    it("should move tabs into the more menu when longer labels no longer fit after the items change", async () => {
+      wrapper = await createWrapper({ attachTo: document.body }, { items: shortItems });
+      await flushPromises();
+
+      expect(tabNames()).toEqual(["general", "products", "theme", "analytics"]);
+
+      await wrapper.setProps({ items: longItems });
+      await flushPromises();
+
+      expect(tabNames()).toEqual(["general"]);
+      expect(moreButton().exists()).toBe(true);
+    });
+
+    it("should show all tabs when the list gets shorter", async () => {
+      wrapper = await createWrapper({ attachTo: document.body }, { items: longItems });
+      await flushPromises();
+
+      await wrapper.setProps({ items: longItems.slice(0, 2) });
+      await flushPromises();
+
+      expect(tabNames()).toEqual(["general", "products"]);
+      expect(moreButton().exists()).toBe(false);
+    });
+  });
 });

@@ -303,3 +303,33 @@ export const VisualTestRenderTabsWithDisabledItem: MtTabsStory = {
     expect(canvas.getByRole("tab", { name: /item 1/i })).toHaveAttribute("aria-selected", "true");
   },
 };
+
+export const TestShowAllTabsAfterLabelsShrink: MtTabsStory = {
+  name: "Should show all tabs again after the labels get shorter",
+  args: {
+    defaultItem: "general",
+    items: [
+      { label: "General settings with a very long label", name: "general" },
+      { label: "Products with a very long label", name: "products" },
+      { label: "Theme configuration with a very long label", name: "theme" },
+      { label: "Analytics configuration with a very long label", name: "analytics" },
+    ],
+  },
+  async play({ args, canvasElement }) {
+    const canvas = within(canvasElement);
+
+    // The long labels do not fit next to each other, so the more button is shown
+    await waitUntil(() => canvasElement.querySelector(".mt-context-button__button"));
+
+    args.items = [
+      { label: "General", name: "general" },
+      { label: "Products", name: "products" },
+      { label: "Theme", name: "theme" },
+      { label: "Analytics", name: "analytics" },
+    ];
+
+    await waitUntil(() => !canvasElement.querySelector(".mt-context-button__button"));
+
+    expect(canvas.getAllByRole("tab")).toHaveLength(4);
+  },
+};
