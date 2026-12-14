@@ -51,7 +51,7 @@
         </button>
       </div>
 
-      <div class="mt-card__titles-right-slot">
+      <div v-if="!!$slots.headerRight" class="mt-card__titles-right-slot">
         <!-- @slot Slot for adding additional things on the right side of the card header -->
         <slot name="headerRight" />
       </div>
@@ -368,6 +368,14 @@ const cardClasses = computed(() => ({
 .mt-card__titles-right-slot {
   color: var(--color-text-primary-default);
   margin-left: auto;
+}
+
+.mt-card__context-menu {
+  margin-left: auto;
+}
+
+.mt-card__titles-right-slot + .mt-card__context-menu {
+  margin-left: 0;
 }
 
 .mt-card__footer {
