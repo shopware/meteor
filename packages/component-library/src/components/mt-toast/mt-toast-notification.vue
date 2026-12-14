@@ -244,10 +244,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   height: var(--scale-size-56);
-  box-shadow:
-    0px 1px 3px 0px rgba(0, 0, 0, 0.1),
-    0px 2px 1px 0px rgba(0, 0, 0, 0.06),
-    0px 1px 1px 0px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-xl);
   outline: none;
 
   &:hover {

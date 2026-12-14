@@ -374,11 +374,10 @@ onBeforeUnmount(() => {
   max-width: 360px;
   width: fit-content;
   padding: var(--scale-size-12);
-  border: 1px solid var(--color-border-secondary-default);
   border-radius: var(--border-radius-m);
   pointer-events: auto;
   background: var(--color-elevation-surface-raised);
-  box-shadow: 0px 8px 20px 0px var(--color-elevation-shadow-default);
+  box-shadow: var(--shadow-ring), var(--shadow-xl);
 }
 
 .mt-snackbar-notification__content {

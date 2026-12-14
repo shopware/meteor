@@ -584,11 +584,8 @@ watch(
 }
 
 .mt-text-editor--inline-edit .mt-text-editor-toolbar {
-  border: none;
   border-radius: var(--border-radius-xs);
-  box-shadow:
-    0 1px 1px var(--color-elevation-shadow-default),
-    0 2px 1px var(--color-elevation-shadow-default),
-    0 1px 3px var(--color-elevation-shadow-default);
+  box-shadow: var(--shadow-ring), var(--shadow-popover);
+  border: none;
 }
 </style>

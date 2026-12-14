@@ -238,6 +238,7 @@ function useSanitizedHtml(html: MaybeRefOrGetter<string>): ComputedRef<string> {
   background: var(--color-elevation-floating-default);
   padding: var(--scale-size-12);
   border-radius: var(--border-radius-xs);
+  box-shadow: var(--shadow-m);
   width: max-content;
   overflow-wrap: break-word;
 }

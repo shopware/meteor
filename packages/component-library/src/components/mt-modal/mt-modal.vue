@@ -289,7 +289,7 @@ onUnmounted(() => {
   border-radius: var(--border-radius-card);
   overflow: hidden;
   width: min(var(--mt-modal-width), calc(100vw - 2rem));
-  border: 1px solid var(--color-border-secondary-default);
+  box-shadow: var(--shadow-ring), var(--shadow-modal);
   max-height: calc(100dvh - 2rem);
   display: flex;
   flex-direction: column;

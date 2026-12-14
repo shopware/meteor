@@ -1559,10 +1559,9 @@ export default defineComponent({
 .mt-colorpicker__colorpicker {
   width: 260px;
   padding: var(--scale-size-10);
-  border: 1px solid var(--color-border-secondary-default);
   background-color: var(--color-elevation-surface-raised);
   border-radius: var(--border-radius-xs);
-  box-shadow: 0 3px 6px 0 var(--color-elevation-shadow-default);
+  box-shadow: var(--shadow-ring), var(--shadow-popover);
 }
 
 .mt-colorpicker__colorpicker::before {
@@ -1572,11 +1571,11 @@ export default defineComponent({
   height: var(--scale-size-12);
   top: -6px;
   left: var(--scale-size-20);
-  border: 1px solid var(--color-border-secondary-default);
-  border-bottom: none;
-  border-right: none;
   background: var(--color-elevation-surface-raised);
+  box-shadow: var(--shadow-ring);
   transform: rotate(45deg);
+  /* Only the half above the panel shows, so the ring of the arrow ends where the ring of the panel starts. */
+  clip-path: polygon(-2px -2px, calc(100% + 2px) -2px, -2px calc(100% + 2px));
 }
 
 .mt-colorpicker__colorpicker--compact {

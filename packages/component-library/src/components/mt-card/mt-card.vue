@@ -181,8 +181,8 @@ const cardClasses = computed(() => ({
   margin: 0 auto var(--scale-size-40);
   position: relative;
   background: var(--color-elevation-surface-raised);
-  border: 1px solid var(--color-border-secondary-default);
   border-radius: var(--border-radius-card);
+  box-shadow: var(--shadow-ring), var(--shadow-card);
   overflow: hidden;
 
   &:not(:has(.mt-card__tabs:empty)) .mt-card__header {

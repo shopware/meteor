@@ -674,8 +674,6 @@ onMounted(() => {
   border-radius: var(--border-radius-s) !important;
   font-family: inherit;
   font-weight: inherit;
-  filter: drop-shadow(0px 1px 3px #0000000f);
-  filter: drop-shadow(0px 1px 3px #0000001a);
   left: 0 !important;
   overflow: visible !important;
 }
@@ -686,6 +684,8 @@ onMounted(() => {
 
 .dp__menu {
   overflow: visible !important;
+  box-shadow: var(--shadow-ring), var(--shadow-popover);
+  border: none;
 }
 
 .dp__menu_inner,
@@ -701,9 +701,10 @@ onMounted(() => {
   width: var(--scale-size-10);
   height: var(--scale-size-10);
   transform: rotate(45deg);
-  border-top: 1px solid var(--color-border-secondary-default);
-  border-left: 1px solid var(--color-border-secondary-default);
   background: var(--color-elevation-surface-raised);
+  box-shadow: var(--shadow-ring);
+  /* Only the half above the panel shows, so the ring of the arrow ends where the ring of the panel starts. */
+  clip-path: polygon(-2px -2px, calc(100% + 2px) -2px, -2px calc(100% + 2px));
   border-top-right-radius: 3px;
   z-index: 3;
   pointer-events: none;

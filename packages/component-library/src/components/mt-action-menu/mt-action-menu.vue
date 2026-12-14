@@ -33,8 +33,7 @@ withDefaults(
 /* Find out why we can't scope styles */
 .mt-action-menu {
   background-color: var(--color-elevation-surface-raised);
-  border: 1px solid var(--color-border-secondary-default);
-  box-shadow: 0px 6px 24px -8px var(--color-elevation-shadow-default);
+  box-shadow: var(--shadow-ring), var(--shadow-popover);
   border-radius: var(--border-radius-m);
   padding: var(--scale-size-4);
   min-width: 200px;
