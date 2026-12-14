@@ -221,8 +221,9 @@ export default defineComponent({
   padding: var(--scale-size-16);
   padding-top: var(--scale-size-4);
   padding-bottom: var(--scale-size-4);
-  background-color: var(--color-background-primary-default);
+  background-color: var(--color-elevation-surface-raised);
   overflow: auto;
+  border: 1px solid var(--color-border-secondary-default);
   border-radius: var(--border-radius-xs);
   box-shadow:
     0 1px 1px var(--color-elevation-shadow-default),

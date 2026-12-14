@@ -567,7 +567,7 @@ watch(
   top: 0;
   z-index: 2;
   padding: var(--scale-size-8) 0 var(--scale-size-4);
-  background-color: var(--color-background-primary-default);
+  background-color: var(--color-elevation-surface-raised);
 }
 
 .mt-text-editor-toolbar__children-empty {

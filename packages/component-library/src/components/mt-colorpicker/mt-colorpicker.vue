@@ -1560,7 +1560,7 @@ export default defineComponent({
   width: 260px;
   padding: var(--scale-size-10);
   border: 1px solid var(--color-border-secondary-default);
-  background-color: var(--color-background-primary-default);
+  background-color: var(--color-elevation-surface-raised);
   border-radius: var(--border-radius-xs);
   box-shadow: 0 3px 6px 0 var(--color-elevation-shadow-default);
 }
@@ -1575,7 +1575,7 @@ export default defineComponent({
   border: 1px solid var(--color-border-secondary-default);
   border-bottom: none;
   border-right: none;
-  background: var(--color-background-primary-default);
+  background: var(--color-elevation-surface-raised);
   transform: rotate(45deg);
 }
 

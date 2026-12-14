@@ -562,7 +562,7 @@ onMounted(() => {
 
 /* || Datepicker theme  */
 .dp__theme_light {
-  --dp-background-color: var(--color-background-primary-default);
+  --dp-background-color: var(--color-elevation-surface-raised);
   --dp-text-color: var(--color-text-primary-default);
   --dp-hover-color: var(--color-interaction-secondary-hover);
   --dp-hover-text-color: var(--color-text-primary-default);
@@ -576,7 +576,7 @@ onMounted(() => {
   --dp-border-color-hover: var(--color-border-primary-default);
   --dp-border-color-focus: var(--color-border-primary-default);
   --dp-disabled-color: var(--color-background-tertiary-default);
-  --dp-scroll-bar-background: var(--color-background-primary-default);
+  --dp-scroll-bar-background: var(--color-elevation-surface-raised);
   --dp-scroll-bar-color: var(--color-border-secondary-default);
   --dp-success-color: #76d275;
   --dp-success-color-disabled: #a3d9b1;
@@ -703,7 +703,7 @@ onMounted(() => {
   transform: rotate(45deg);
   border-top: 1px solid var(--color-border-secondary-default);
   border-left: 1px solid var(--color-border-secondary-default);
-  background: var(--color-background-primary-default);
+  background: var(--color-elevation-surface-raised);
   border-top-right-radius: 3px;
   z-index: 3;
   pointer-events: none;

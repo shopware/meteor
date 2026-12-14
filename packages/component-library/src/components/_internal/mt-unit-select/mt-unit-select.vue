@@ -205,7 +205,7 @@ onUnmounted(() => {
   padding: var(--scale-size-4);
   border: 1px solid var(--color-border-secondary-default);
   border-radius: var(--border-radius-xs);
-  background-color: var(--color-background-primary-default);
+  background-color: var(--color-elevation-surface-raised);
   color: var(--color-text-primary-default);
   font-size: var(--font-size-xs);
   line-height: var(--font-line-height-xs);

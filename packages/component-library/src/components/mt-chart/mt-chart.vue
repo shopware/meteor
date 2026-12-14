@@ -106,7 +106,7 @@ watch([() => props.type, () => props.width, () => props.height], init);
 }
 
 .mt-chart-area :deep(.apexcharts-tooltip) {
-  background-color: var(--color-elevation-surface-overlay);
+  background-color: var(--color-elevation-surface-raised);
   border: 1px solid var(--color-border-primary-default);
   border-radius: var(--border-radius-l);
   box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 10%);
