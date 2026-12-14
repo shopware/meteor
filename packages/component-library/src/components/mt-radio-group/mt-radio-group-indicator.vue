@@ -60,6 +60,7 @@ onBeforeUnmount(() => customItem?.registerInput(null));
 }
 
 .mt-radio-group-indicator__control {
+  flex-shrink: 0;
   width: var(--scale-size-16);
   height: var(--scale-size-16);
   border-radius: var(--border-radius-round);
