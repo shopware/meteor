@@ -9,6 +9,7 @@
       class="mt-progress-bar__progress-label"
       as="span"
       size="xs"
+      color="color-text-secondary-default"
       aria-hidden="true"
     >
       {{ progressLabel }}
@@ -80,7 +81,6 @@ const id = useId();
 }
 
 .mt-progress-bar__progress-label {
-  color: var(--color-text-secondary);
   justify-self: end;
 }
 
@@ -95,10 +95,10 @@ const id = useId();
 .mt-progress-bar__fill {
   border-radius: var(--border-radius-round);
   height: 100%;
-  background: var(--color-interaction-primary-default);
+  background: var(--color-border-brand-default);
 }
 
 .mt-progress-bar__fill--with-error {
-  background: var(--color-interaction-critical-default);
+  background: var(--color-border-critical-default);
 }
 </style>
