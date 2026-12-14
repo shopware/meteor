@@ -61,7 +61,7 @@
 
       <input
         :id="id"
-        :value="decodeURI(currentValue || '')"
+        :value="typedValue ?? decodeURI(currentValue || '')"
         type="url"
         :placeholder="placeholder"
         :name="name"
@@ -71,11 +71,13 @@
         class="mt-url-field__input"
         @input="
           (event: Event) => {
-            const result = checkInput((event.target as HTMLInputElement).value);
+            typedValue = (event.target as HTMLInputElement).value;
+            const result = checkInput(typedValue);
             currentValue = result;
             modelValue = url;
           }
         "
+        @blur="typedValue = null"
         @change.stop="$emit('change', ($event.target as HTMLInputElement).value || '')"
       />
 
@@ -192,6 +194,7 @@ const showFieldHint = () =>
   !!slots.hint || (props.hint != null && String(props.hint).trim() !== "");
 
 const currentValue = ref(modelValue.value);
+const typedValue = ref<string | null>(null);
 const sslActive = ref(true);
 
 const urlPrefix = computed(() => {

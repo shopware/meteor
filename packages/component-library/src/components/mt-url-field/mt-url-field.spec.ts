@@ -146,6 +146,24 @@ describe("mt-url-field", () => {
     expect(screen.getByRole("textbox")).toHaveValue("[2001:db8::");
   });
 
+  it("keeps internationalized domain names intact while typing", async () => {
+    // ARRANGE
+    const handler = vi.fn();
+    render(MtUrlField, {
+      props: {
+        modelValue: "",
+        "onUpdate:modelValue": handler,
+      },
+    });
+
+    // ACT
+    await userEvent.type(screen.getByRole("textbox"), "müller-test.de");
+
+    // ASSERT
+    expect(screen.getByRole("textbox")).toHaveValue("müller-test.de");
+    expect(handler).toHaveBeenLastCalledWith("https://xn--mller-test-9db.de");
+  });
+
   it("updates the domain when the user types and then focuses another element", async () => {
     // ARRANGE
     const handler = vi.fn();
