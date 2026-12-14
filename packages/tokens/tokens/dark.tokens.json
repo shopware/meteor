@@ -41,7 +41,7 @@
           "$description": "Use for pressed (active) secondary interactive elements."
         },
         "disabled": {
-          "$value": "{color.neutral.1300}",
+          "$value": "{color.neutral.1500}",
           "$type": "color",
           "$description": "Use for disabled secondary interactive elements."
         },
@@ -168,7 +168,7 @@
           "$description": "Use for surfaces of visually raised elements like cards or similar."
         },
         "overlay": {
-          "$value": "{color.neutral.1500}",
+          "$value": "{color.elevation.surface.raised}",
           "$type": "color",
           "$deprecated": "Please use `color/elevation/surface/raised` for large elements and `color/background/primary/default` for small and form elements instead."
         },
@@ -242,7 +242,7 @@
       },
       "tertiary": {
         "default": {
-          "$value": "{color.neutral.1400}",
+          "$value": "{color.neutral.1500}",
           "$type": "color",
           "$description": "Use for background of neutral elements or for elements in a disabled state."
         }
@@ -592,7 +592,7 @@
           "$description": "Use for border of elements in disabled, critical or error states."
         },
         "dark": {
-          "$value": "{color.red.1400}",
+          "$value": "{color.border.critical.default}",
           "$type": "color",
           "$deprecated": "Please use `color/border/critical/default` instead."
         }
@@ -863,7 +863,7 @@
         "$description": "Use for elements unaffected by theme changes with white color."
       },
       "black": {
-        "$value": "{color.neutral.1800}",
+        "$value": "{color.neutral.1900}",
         "$type": "color",
         "$description": "Use for elements unaffected by theme changes with almost black color."
       }

@@ -9,3 +9,5 @@ Every status group (brand, critical, attention, positive, accent) now has the sa
 The neutral icons and the secondary text get `hover` and `pressed` as well.
 
 The backdrop and the shadow are based on neutral 1900. The backdrop (`--color-elevation-backdrop-default`) is lighter in light mode, 40% instead of 60%, and the shadow (`--color-elevation-shadow-default`) is stronger in dark mode, 40% instead of 10%, so it stays visible on dark surfaces.
+
+The deprecated `--color-elevation-surface-overlay` and `--color-border-critical-dark` now hold the value of their replacements, `--color-elevation-surface-raised` and `--color-border-critical-default`.

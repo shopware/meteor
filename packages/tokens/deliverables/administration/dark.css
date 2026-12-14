@@ -6,7 +6,7 @@
   --color-interaction-secondary-default: #1c1c1e;
   --color-interaction-secondary-hover: #242629;
   --color-interaction-secondary-pressed: #303238;
-  --color-interaction-secondary-disabled: #3c4047;
+  --color-interaction-secondary-disabled: #242629;
   --color-interaction-secondary-dark: #303238;
   --color-interaction-critical-default: #d60010;
   --color-interaction-critical-hover: #c70b11;
@@ -29,7 +29,7 @@
   --color-elevation-surface-selected: #303238;
   --color-elevation-surface-hover: #242629;
   --color-elevation-surface-raised: #131314;
-  --color-elevation-surface-overlay: #242629;
+  --color-elevation-surface-overlay: #131314;
   --color-elevation-surface-frame: #1c1c1e;
   --color-elevation-surface-backdrop: #131314;
   --color-elevation-surface-floating: #ffffff;
@@ -37,9 +37,9 @@
   --color-elevation-floating-default: #ffffff;
   --color-elevation-shadow-default: #04040466;
   --color-background-primary-default: #1c1c1e;
-  --color-background-primary-disabled: #303238;
+  --color-background-primary-disabled: #242629;
   --color-background-secondary-default: #242629;
-  --color-background-tertiary-default: #303238;
+  --color-background-tertiary-default: #242629;
   --color-background-brand-default: #1a2847;
   --color-background-brand-hover: #1b3369;
   --color-background-brand-pressed: #1a3d8d;
@@ -92,7 +92,7 @@
   --color-icon-accent-disabled: #5a2ac3;
   --color-icon-accent-inverse: #7837ff;
   --color-icon-static-default: #ffffff;
-  --color-icon-static-dark: #0a0a0a;
+  --color-icon-static-dark: #040404;
   --color-icon-inverse-default: #1c1c1e;
   --color-border-primary-default: #303238;
   --color-border-secondary-default: #242629;
@@ -101,7 +101,7 @@
   --color-border-brand-selected: #4f8afa;
   --color-border-critical-default: #ff3e39;
   --color-border-critical-disabled: #9a231c;
-  --color-border-critical-dark: #5b261f;
+  --color-border-critical-dark: #ff3e39;
   --color-border-attention-default: #d66d00;
   --color-border-attention-disabled: #7c3e19;
   --color-border-positive-default: #4b9d50;
@@ -146,10 +146,10 @@
   --color-text-accent-disabled: #5a2ac3;
   --color-text-accent-inverse: #7837ff;
   --color-text-static-default: #ffffff;
-  --color-text-static-dark: #0a0a0a;
+  --color-text-static-dark: #040404;
   --color-text-inverse-default: #1c1c1e;
   --color-static-white: #ffffff;
-  --color-static-black: #0a0a0a;
+  --color-static-black: #040404;
   --font-family-headings: 'Inter';
   --font-family-body: 'Inter';
   --font-size-2xs: 0.75rem;

@@ -91,7 +91,7 @@
     "border": {
       "primary": {
         "default": {
-          "$value": "{color.neutral.800}",
+          "$value": "{color.neutral.900}",
           "$type": "color",
           "$description": "Use for border of elements with high emphasis like secondary buttons, form fields or similar."
         }

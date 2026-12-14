@@ -20,6 +20,7 @@
     --color-border-brand-default: #0069fc;
     --color-border-brand-selected: #0069fc;
     --color-border-critical-default: #d60010;
+    --color-border-critical-dark: #d60010;
     --color-border-attention-default: #aa5000;
     --color-border-positive-default: #37773b;
     --color-border-accent-default: #7837ff;
@@ -58,11 +59,12 @@
     --color-icon-accent-default: #a08efe;
     --color-icon-accent-hover: #b1a4fd;
     --color-icon-accent-pressed: #c2bbfd;
-    --color-border-primary-default: #848a96;
+    --color-border-primary-default: #707886;
     --color-border-secondary-default: #494e58;
     --color-border-brand-default: #6b9efa;
     --color-border-brand-selected: #6b9efa;
     --color-border-critical-default: #fe6c61;
+    --color-border-critical-dark: #fe6c61;
     --color-border-attention-default: #ec7d08;
     --color-border-positive-default: #56b15c;
     --color-border-accent-default: #a08efe;
@@ -107,6 +109,7 @@
   --color-border-brand-default: #0069fc;
   --color-border-brand-selected: #0069fc;
   --color-border-critical-default: #d60010;
+  --color-border-critical-dark: #d60010;
   --color-border-attention-default: #aa5000;
   --color-border-positive-default: #37773b;
   --color-border-accent-default: #7837ff;
@@ -146,11 +149,12 @@
   --color-icon-accent-default: #a08efe;
   --color-icon-accent-hover: #b1a4fd;
   --color-icon-accent-pressed: #c2bbfd;
-  --color-border-primary-default: #848a96;
+  --color-border-primary-default: #707886;
   --color-border-secondary-default: #494e58;
   --color-border-brand-default: #6b9efa;
   --color-border-brand-selected: #6b9efa;
   --color-border-critical-default: #fe6c61;
+  --color-border-critical-dark: #fe6c61;
   --color-border-attention-default: #ec7d08;
   --color-border-positive-default: #56b15c;
   --color-border-accent-default: #a08efe;

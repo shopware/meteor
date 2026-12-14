@@ -6,7 +6,7 @@
   --color-interaction-secondary-default: #ffffff;
   --color-interaction-secondary-hover: #f5f6f6;
   --color-interaction-secondary-pressed: #e9eaeb;
-  --color-interaction-secondary-disabled: #e3e4e6;
+  --color-interaction-secondary-disabled: #e9eaeb;
   --color-interaction-secondary-dark: #f5f6f6;
   --color-interaction-critical-default: #d60010;
   --color-interaction-critical-hover: #c70b11;
@@ -92,7 +92,7 @@
   --color-icon-accent-disabled: #b1a4fd;
   --color-icon-accent-inverse: #a08efe;
   --color-icon-static-default: #ffffff;
-  --color-icon-static-dark: #0a0a0a;
+  --color-icon-static-dark: #040404;
   --color-icon-inverse-default: #e3e4e6;
   --color-border-primary-default: #e3e4e6;
   --color-border-secondary-default: #e9eaeb;
@@ -101,7 +101,7 @@
   --color-border-brand-selected: #0069fc;
   --color-border-critical-default: #d60010;
   --color-border-critical-disabled: #fe8e84;
-  --color-border-critical-dark: #5b261f;
+  --color-border-critical-dark: #d60010;
   --color-border-attention-default: #aa5000;
   --color-border-attention-disabled: #fd912b;
   --color-border-positive-default: #37773b;
@@ -146,10 +146,10 @@
   --color-text-accent-disabled: #b1a4fd;
   --color-text-accent-inverse: #a08efe;
   --color-text-static-default: #ffffff;
-  --color-text-static-dark: #0a0a0a;
+  --color-text-static-dark: #040404;
   --color-text-inverse-default: #e3e4e6;
   --color-static-white: #ffffff;
-  --color-static-black: #0a0a0a;
+  --color-static-black: #040404;
   --font-family-headings: 'Inter';
   --font-family-body: 'Inter';
   --font-size-2xs: 0.75rem;
@@ -197,7 +197,7 @@
   --color-interaction-secondary-default: #1c1c1e;
   --color-interaction-secondary-hover: #242629;
   --color-interaction-secondary-pressed: #303238;
-  --color-interaction-secondary-disabled: #3c4047;
+  --color-interaction-secondary-disabled: #242629;
   --color-interaction-secondary-dark: #303238;
   --color-interaction-critical-default: #d60010;
   --color-interaction-critical-hover: #c70b11;
@@ -220,7 +220,7 @@
   --color-elevation-surface-selected: #303238;
   --color-elevation-surface-hover: #242629;
   --color-elevation-surface-raised: #131314;
-  --color-elevation-surface-overlay: #242629;
+  --color-elevation-surface-overlay: #131314;
   --color-elevation-surface-frame: #1c1c1e;
   --color-elevation-surface-backdrop: #131314;
   --color-elevation-surface-floating: #ffffff;
@@ -228,9 +228,9 @@
   --color-elevation-floating-default: #ffffff;
   --color-elevation-shadow-default: #04040466;
   --color-background-primary-default: #1c1c1e;
-  --color-background-primary-disabled: #303238;
+  --color-background-primary-disabled: #242629;
   --color-background-secondary-default: #242629;
-  --color-background-tertiary-default: #303238;
+  --color-background-tertiary-default: #242629;
   --color-background-brand-default: #1a2847;
   --color-background-brand-hover: #1b3369;
   --color-background-brand-pressed: #1a3d8d;
@@ -283,7 +283,7 @@
   --color-icon-accent-disabled: #5a2ac3;
   --color-icon-accent-inverse: #7837ff;
   --color-icon-static-default: #ffffff;
-  --color-icon-static-dark: #0a0a0a;
+  --color-icon-static-dark: #040404;
   --color-icon-inverse-default: #1c1c1e;
   --color-border-primary-default: #303238;
   --color-border-secondary-default: #242629;
@@ -292,7 +292,7 @@
   --color-border-brand-selected: #4f8afa;
   --color-border-critical-default: #ff3e39;
   --color-border-critical-disabled: #9a231c;
-  --color-border-critical-dark: #5b261f;
+  --color-border-critical-dark: #ff3e39;
   --color-border-attention-default: #d66d00;
   --color-border-attention-disabled: #7c3e19;
   --color-border-positive-default: #4b9d50;
@@ -337,10 +337,10 @@
   --color-text-accent-disabled: #5a2ac3;
   --color-text-accent-inverse: #7837ff;
   --color-text-static-default: #ffffff;
-  --color-text-static-dark: #0a0a0a;
+  --color-text-static-dark: #040404;
   --color-text-inverse-default: #1c1c1e;
   --color-static-white: #ffffff;
-  --color-static-black: #0a0a0a;
+  --color-static-black: #040404;
   --font-family-headings: 'Inter';
   --font-family-body: 'Inter';
   --font-size-2xs: 0.75rem;
@@ -402,6 +402,7 @@
     --color-border-brand-default: #0069fc;
     --color-border-brand-selected: #0069fc;
     --color-border-critical-default: #d60010;
+    --color-border-critical-dark: #d60010;
     --color-border-attention-default: #aa5000;
     --color-border-positive-default: #37773b;
     --color-border-accent-default: #7837ff;
@@ -440,11 +441,12 @@
     --color-icon-accent-default: #a08efe;
     --color-icon-accent-hover: #b1a4fd;
     --color-icon-accent-pressed: #c2bbfd;
-    --color-border-primary-default: #848a96;
+    --color-border-primary-default: #707886;
     --color-border-secondary-default: #494e58;
     --color-border-brand-default: #6b9efa;
     --color-border-brand-selected: #6b9efa;
     --color-border-critical-default: #fe6c61;
+    --color-border-critical-dark: #fe6c61;
     --color-border-attention-default: #ec7d08;
     --color-border-positive-default: #56b15c;
     --color-border-accent-default: #a08efe;
@@ -489,6 +491,7 @@
   --color-border-brand-default: #0069fc;
   --color-border-brand-selected: #0069fc;
   --color-border-critical-default: #d60010;
+  --color-border-critical-dark: #d60010;
   --color-border-attention-default: #aa5000;
   --color-border-positive-default: #37773b;
   --color-border-accent-default: #7837ff;
@@ -528,11 +531,12 @@
   --color-icon-accent-default: #a08efe;
   --color-icon-accent-hover: #b1a4fd;
   --color-icon-accent-pressed: #c2bbfd;
-  --color-border-primary-default: #848a96;
+  --color-border-primary-default: #707886;
   --color-border-secondary-default: #494e58;
   --color-border-brand-default: #6b9efa;
   --color-border-brand-selected: #6b9efa;
   --color-border-critical-default: #fe6c61;
+  --color-border-critical-dark: #fe6c61;
   --color-border-attention-default: #ec7d08;
   --color-border-positive-default: #56b15c;
   --color-border-accent-default: #a08efe;

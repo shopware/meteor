@@ -6,7 +6,7 @@
   --color-interaction-secondary-default: light-dark(#ffffff, #1c1c1e);
   --color-interaction-secondary-hover: light-dark(#f5f6f6, #242629);
   --color-interaction-secondary-pressed: light-dark(#e9eaeb, #303238);
-  --color-interaction-secondary-disabled: light-dark(#e3e4e6, #3c4047);
+  --color-interaction-secondary-disabled: light-dark(#e9eaeb, #242629);
   --color-interaction-secondary-dark: light-dark(#f5f6f6, #303238);
   --color-interaction-critical-default: light-dark(#d60010, #d60010);
   --color-interaction-critical-hover: light-dark(#c70b11, #c70b11);
@@ -29,7 +29,7 @@
   --color-elevation-surface-selected: light-dark(#e9eaeb, #303238);
   --color-elevation-surface-hover: light-dark(#f5f6f6, #242629);
   --color-elevation-surface-raised: light-dark(#ffffff, #131314);
-  --color-elevation-surface-overlay: light-dark(#ffffff, #242629);
+  --color-elevation-surface-overlay: light-dark(#ffffff, #131314);
   --color-elevation-surface-frame: light-dark(#fafafa, #1c1c1e);
   --color-elevation-surface-backdrop: light-dark(#131314, #131314);
   --color-elevation-surface-floating: light-dark(#242629, #ffffff);
@@ -37,9 +37,9 @@
   --color-elevation-floating-default: light-dark(#242629, #ffffff);
   --color-elevation-shadow-default: light-dark(#0404041a, #04040466);
   --color-background-primary-default: light-dark(#ffffff, #1c1c1e);
-  --color-background-primary-disabled: light-dark(#f5f6f6, #303238);
+  --color-background-primary-disabled: light-dark(#f5f6f6, #242629);
   --color-background-secondary-default: light-dark(#fafafa, #242629);
-  --color-background-tertiary-default: light-dark(#f5f6f6, #303238);
+  --color-background-tertiary-default: light-dark(#f5f6f6, #242629);
   --color-background-brand-default: light-dark(#f1f6fe, #1a2847);
   --color-background-brand-hover: light-dark(#e8f1ff, #1b3369);
   --color-background-brand-pressed: light-dark(#d8e6fb, #1a3d8d);
@@ -92,7 +92,7 @@
   --color-icon-accent-disabled: light-dark(#b1a4fd, #5a2ac3);
   --color-icon-accent-inverse: light-dark(#a08efe, #7837ff);
   --color-icon-static-default: light-dark(#ffffff, #ffffff);
-  --color-icon-static-dark: light-dark(#0a0a0a, #0a0a0a);
+  --color-icon-static-dark: light-dark(#040404, #040404);
   --color-icon-inverse-default: light-dark(#e3e4e6, #1c1c1e);
   --color-border-primary-default: light-dark(#e3e4e6, #303238);
   --color-border-secondary-default: light-dark(#e9eaeb, #242629);
@@ -101,7 +101,7 @@
   --color-border-brand-selected: light-dark(#0069fc, #4f8afa);
   --color-border-critical-default: light-dark(#d60010, #ff3e39);
   --color-border-critical-disabled: light-dark(#fe8e84, #9a231c);
-  --color-border-critical-dark: light-dark(#5b261f, #5b261f);
+  --color-border-critical-dark: light-dark(#d60010, #ff3e39);
   --color-border-attention-default: light-dark(#aa5000, #d66d00);
   --color-border-attention-disabled: light-dark(#fd912b, #7c3e19);
   --color-border-positive-default: light-dark(#37773b, #4b9d50);
@@ -146,10 +146,10 @@
   --color-text-accent-disabled: light-dark(#b1a4fd, #5a2ac3);
   --color-text-accent-inverse: light-dark(#a08efe, #7837ff);
   --color-text-static-default: light-dark(#ffffff, #ffffff);
-  --color-text-static-dark: light-dark(#0a0a0a, #0a0a0a);
+  --color-text-static-dark: light-dark(#040404, #040404);
   --color-text-inverse-default: light-dark(#e3e4e6, #1c1c1e);
   --color-static-white: light-dark(#ffffff, #ffffff);
-  --color-static-black: light-dark(#0a0a0a, #0a0a0a);
+  --color-static-black: light-dark(#040404, #040404);
   --font-family-headings: 'Inter';
   --font-family-body: 'Inter';
   --font-size-2xs: 0.75rem;
@@ -214,11 +214,12 @@
     --color-icon-accent-default: light-dark(#7837ff, #a08efe);
     --color-icon-accent-hover: light-dark(#7221fc, #b1a4fd);
     --color-icon-accent-pressed: light-dark(#5a2ac3, #c2bbfd);
-    --color-border-primary-default: light-dark(#848a96, #848a96);
+    --color-border-primary-default: light-dark(#848a96, #707886);
     --color-border-secondary-default: light-dark(#a9aeb6, #494e58);
     --color-border-brand-default: light-dark(#0069fc, #6b9efa);
     --color-border-brand-selected: light-dark(#0069fc, #6b9efa);
     --color-border-critical-default: light-dark(#d60010, #fe6c61);
+    --color-border-critical-dark: light-dark(#d60010, #fe6c61);
     --color-border-attention-default: light-dark(#aa5000, #ec7d08);
     --color-border-positive-default: light-dark(#37773b, #56b15c);
     --color-border-accent-default: light-dark(#7837ff, #a08efe);
@@ -258,11 +259,12 @@
   --color-icon-accent-default: light-dark(#7837ff, #a08efe);
   --color-icon-accent-hover: light-dark(#7221fc, #b1a4fd);
   --color-icon-accent-pressed: light-dark(#5a2ac3, #c2bbfd);
-  --color-border-primary-default: light-dark(#848a96, #848a96);
+  --color-border-primary-default: light-dark(#848a96, #707886);
   --color-border-secondary-default: light-dark(#a9aeb6, #494e58);
   --color-border-brand-default: light-dark(#0069fc, #6b9efa);
   --color-border-brand-selected: light-dark(#0069fc, #6b9efa);
   --color-border-critical-default: light-dark(#d60010, #fe6c61);
+  --color-border-critical-dark: light-dark(#d60010, #fe6c61);
   --color-border-attention-default: light-dark(#aa5000, #ec7d08);
   --color-border-positive-default: light-dark(#37773b, #56b15c);
   --color-border-accent-default: light-dark(#7837ff, #a08efe);
