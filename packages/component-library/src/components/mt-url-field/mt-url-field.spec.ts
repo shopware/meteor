@@ -164,6 +164,79 @@ describe("mt-url-field", () => {
     expect(handler).toHaveBeenLastCalledWith("https://xn--mller-test-9db.de");
   });
 
+  it("keeps the port while typing", async () => {
+    // ARRANGE
+    const handler = vi.fn();
+    render(MtUrlField, {
+      props: {
+        modelValue: "",
+        "onUpdate:modelValue": handler,
+      },
+    });
+
+    // ACT — `localhost:443` is the default https port, which the URL parser drops mid-typing
+    await userEvent.type(screen.getByRole("textbox"), "localhost:4433");
+
+    // ASSERT
+    expect(screen.getByRole("textbox")).toHaveValue("localhost:4433");
+    expect(handler).toHaveBeenLastCalledWith("https://localhost:4433");
+  });
+
+  it("shows the normalized value after the input loses focus", async () => {
+    // ARRANGE
+    render(MtUrlField, {
+      props: {
+        modelValue: "",
+      },
+    });
+
+    // ACT
+    await userEvent.type(screen.getByRole("textbox"), "http://www.shopware.com/");
+    await userEvent.tab();
+
+    // ASSERT
+    expect(screen.getByRole("textbox")).toHaveValue("www.shopware.com");
+    expect(screen.getByRole("button")).toHaveTextContent("http://");
+  });
+
+  it("emits the normalized value with the change event", async () => {
+    // ARRANGE
+    const handler = vi.fn();
+    render(MtUrlField, {
+      props: {
+        modelValue: "",
+        onChange: handler,
+      },
+    });
+
+    // ACT
+    await userEvent.type(screen.getByRole("textbox"), "http://www.shopware.com/");
+    await userEvent.tab();
+
+    // ASSERT
+    expect(handler).toHaveBeenCalledOnce();
+    expect(handler).toHaveBeenCalledWith("www.shopware.com");
+  });
+
+  it("shows a value set from outside while the user is typing", async () => {
+    // ARRANGE
+    const { rerender } = render(MtUrlField, {
+      props: {
+        modelValue: "",
+      },
+    });
+
+    await userEvent.type(screen.getByRole("textbox"), "www.shopware.com");
+
+    // ACT
+    await rerender({
+      modelValue: "https://www.example.com",
+    });
+
+    // ASSERT
+    expect(screen.getByRole("textbox")).toHaveValue("www.example.com");
+  });
+
   it("updates the domain when the user types and then focuses another element", async () => {
     // ARRANGE
     const handler = vi.fn();

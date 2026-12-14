@@ -78,7 +78,7 @@
           }
         "
         @blur="typedValue = null"
-        @change.stop="$emit('change', ($event.target as HTMLInputElement).value || '')"
+        @change.stop="$emit('change', decodeURI(currentValue || ''))"
       />
 
       <mt-tooltip v-if="copyable" :content="t('copyTooltip')">
@@ -210,7 +210,11 @@ const url = computed(() => {
 
 watch(
   () => modelValue.value,
-  () => {
+  (newValue) => {
+    // A value set from outside replaces whatever the user is typing. Values the field emitted
+    // itself match `url`, so the typed text stays in the input until it loses focus.
+    if ((newValue || "") !== url.value) typedValue.value = null;
+
     const result = checkInput(modelValue.value || "");
 
     currentValue.value = result;
