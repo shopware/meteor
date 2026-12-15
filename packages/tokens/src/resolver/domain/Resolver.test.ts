@@ -33,6 +33,12 @@ test('returns the files of the sets relative to the resolver file', () => {
   expect(subject.setFiles()).toStrictEqual(['./tokens/primitives.tokens.json']);
 });
 
+test('returns the files of a resolver file that has no directory in its path', () => {
+  const subject = Resolver.fromJSON(resolverFile(), 'meteor.resolver.json');
+
+  expect(subject.setFiles()).toStrictEqual(['./primitives.tokens.json']);
+});
+
 test('returns the files of the sets in resolution order', () => {
   const subject = Resolver.fromJSON(
     resolverFile({

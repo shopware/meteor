@@ -1,3 +1,4 @@
+import { dirname } from 'node:path';
 import { z } from 'zod';
 
 const reference = z.object({ $ref: z.string() });
@@ -40,7 +41,7 @@ export class Resolver {
       );
     }
 
-    return new this(result.data, path.slice(0, path.lastIndexOf('/')));
+    return new this(result.data, dirname(path));
   }
 
   /** The files of every set, in the order the resolver applies them. */

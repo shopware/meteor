@@ -56,6 +56,10 @@ const target = Object.hasOwn(targets, targetName)
 try {
   if (!target) throw new Error(USAGE);
 
+  if (targetName === 'tokens' && values['replace-group']?.length) {
+    throw new Error('--replace-group only works with the primitives target.');
+  }
+
   const { plan, applied } = await target.push(target.fileKey);
 
   console.log(`${targetName} -> Figma file ${target.fileKey}\n`);
