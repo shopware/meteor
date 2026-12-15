@@ -83,13 +83,49 @@ The token files in `tokens/` are the source of truth. They follow the
 
 Colors are stored as OKLCH with a hex value next to it. The CSS files use the hex value.
 
-After a change to the token files, rebuild the CSS files and run the tests,
-which check the contrast of the color tokens:
+After a change to the token files, rebuild the CSS files and run the tests.
+They check the contrast of the color tokens and fail if the committed CSS files
+do not match the token files:
 
 ```sh
 pnpm --filter @shopware-ag/meteor-tokens build:deliverables
 pnpm --filter @shopware-ag/meteor-tokens test:unit
 ```
+
+## Push to Figma
+
+Figma follows the token files. `push:figma` writes them to the variables of the
+Primitives file or of the Tokens file:
+
+```sh
+pnpm --filter @shopware-ag/meteor-tokens push:figma primitives
+pnpm --filter @shopware-ag/meteor-tokens push:figma tokens
+```
+
+Without `--apply` the command only prints what it would change.
+
+1. Check out an up-to-date `main`. A push from another state overwrites Figma with values that are not released.
+2. Create `packages/tokens/.env`. You need edit access to both Figma files. The key of a file is the part after `/design/` in its URL.
+
+   ```sh
+   FIGMA_TOKEN=<personal access token with the scope file_variables:write>
+   PRIMITIVE_TOKENS_FILE_KEY=<key of the Primitives file>
+   ADMIN_TOKENS_FILE_KEY=<key of the Tokens file>
+   ```
+
+3. Run the command and read the report.
+4. Run it again with `--apply`.
+5. Publish the library in Figma. The command cannot do that.
+
+What the push does:
+
+- It matches variables by name, so a variable keeps its id, its scopes and every place it is used in.
+- It hides a deprecated token from publishing and starts its description with `Deprecated:`.
+- It keeps a variable that exists only in Figma. `--delete-removed` deletes it.
+- It writes a semantic token that points at a primitive with the value of that primitive, so the Tokens file does not depend on the Primitives library.
+- It writes the light and the dark theme. The contrast mode and the shadow tokens are not in Figma.
+
+To try a change first, create a branch of the Figma file and pass its key with `--file-key <key>`.
 
 ## License
 
