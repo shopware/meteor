@@ -61,6 +61,7 @@ Tools this section include:
 - [Get](./data/get.md)
 - [Subscribe](./data/subscribe.md)
 - [Update](./data/update.md)
+- [Notify entities changed](./data/notifyEntitiesChanged.md)
 
 ## Composable APIs
 
