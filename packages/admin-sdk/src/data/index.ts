@@ -126,25 +126,35 @@ export type datasetGet = {
   selectors?: string[],
 }
 
+/**
+ * `upsert` for created or updated records, `delete` for deleted ones.
+ */
+export type EntityChangeOperation = 'upsert' | 'delete';
+
+/**
+ * The changed records of one entity, as reported with `notifyEntitiesChanged`.
+ */
+export type EntityChange = {
+  /**
+   * The DAL entity name, e.g. `product` or `product_manufacturer`.
+   *
+   * A plain `string` on purpose: any DAL entity name is accepted, including custom and app entities.
+   * The Administration validates the name against its entity definitions and drops unknown ones.
+   */
+  entity: string,
+
+  /**
+   * The IDs of all changed records of this entity.
+   */
+  ids: string[],
+
+  operation: EntityChangeOperation,
+}
+
 export type dataNotifyEntitiesChanged = {
   responseType: void,
 
-  changes: Array<{
-    /**
-     * The DAL entity name, e.g. `product` or `product_manufacturer`.
-     */
-    entity: string,
-
-    /**
-     * The IDs of all changed entities of this type.
-     */
-    ids: string[],
-
-    /**
-     * `upsert` for created or updated entities, `delete` for deleted ones.
-     */
-    operation: 'upsert' | 'delete',
-  }>,
+  changes: EntityChange[],
 }
 
 const Classes: {
