@@ -6,11 +6,9 @@ nav:
 
 # Notify entities changed
 
-<!-- TODO: confirm the version once the Administration handler ships in Shopware core. -->
+With `data.notifyEntitiesChanged` you tell the Shopware Administration which entities your extension changed, for example after your app backend wrote them through the Admin API. Administration views that show one of the changed records can then load it again, so the merchant sees the new data without reloading the page.
 
-> Available since Shopware v6.7.18.0
-
-With `data.notifyEntitiesChanged` you tell the Shopware Administration which entities your extension changed, for example after your app backend wrote them through the Admin API. Views of the Administration that show one of the changed records load it again, so the merchant sees the new data without reloading the page.
+The Administration handles this message from the Shopware version that ships its entity-change handler. Older versions never answer it, and the promise rejects after the send timeout of 7 seconds. Gate the call by that version with [`context.compareIsShopwareVersion()`](../context.md#compareisshopwareversion), as in the example below.
 
 ## data.notifyEntitiesChanged()
 
@@ -21,8 +19,8 @@ With `data.notifyEntitiesChanged` you tell the Shopware Administration which ent
 ```ts
 import { context, data } from "@shopware-ag/meteor-admin-sdk";
 
-// Administrations without a handler for this message don't answer it
-if (await context.compareIsShopwareVersion(">=", "6.7.18.0")) {
+// MIN_SHOPWARE_VERSION: the first Shopware version with the entity-change handler
+if (await context.compareIsShopwareVersion(">=", MIN_SHOPWARE_VERSION)) {
   await data.notifyEntitiesChanged({
     changes: [
       {
@@ -49,22 +47,23 @@ if (await context.compareIsShopwareVersion(">=", "6.7.18.0")) {
 | :-------- | :------- | :------------------------------------------ |
 | `options` | true     | An object with `changes`, a list of changes |
 
-Each change has these properties:
+Each change (type `EntityChange`) has these properties:
 
 | Name        | Required | Description                                                                         |
 | :---------- | :------- | :---------------------------------------------------------------------------------- |
-| `entity`    | true     | The DAL entity name, for example `product` or `product_manufacturer`                |
+| `entity`    | true     | The DAL entity name, for example `product`. Custom and app entities work as well    |
 | `ids`       | true     | The IDs of all changed records of this entity                                       |
 | `operation` | true     | `upsert` for created or updated records, `delete` for deleted ones. No other values |
 
 #### Return value
 
-Returns a promise without data.
+Returns a promise without data. It resolves once the Administration has accepted the changes, not after its views have loaded them again.
 
-#### Privileges
+#### How the Administration reacts
 
-The Administration decides which changes it accepts. It accepts a change only for entities your app holds at least one privilege on (`read`, `create`, `update` or `delete`) and ignores changes to all other entities. This way, no app can make the Administration load data the app has no access to.
-
-#### Shopware versions without a handler
-
-Shopware versions before 6.7.18.0 have no handler for this message and never answer it. The promise then rejects after the send timeout of 7 seconds. Check the Shopware version with [`context.compareIsShopwareVersion()`](../context.md#compareisshopwareversion) before you call `notifyEntitiesChanged()`, as in the example above.
+- **Privileges:** the Administration accepts a change only for entities your app holds any privilege on (`read`, `create`, `update` or `delete`) and drops all others. No app can make the Administration load data it has no access to.
+- **Invalid entries** are dropped and logged: unknown entities, IDs that aren't strings, and operations other than `upsert` and `delete`.
+- **Views:** only built-in Administration views that opted in react. A listing reacts to any change of its entity type. A detail page reacts to changes of its own record, matched by entity type and ID.
+- **Child entities:** a change to a child entity counts as a change of its parent, so report the parent as well, as Shopware's write results do: a changed `product_price` also reports its `product`.
+- **Unsaved edits:** a view with unsaved edits doesn't load the record again. It shows a notification with a Reload action instead, so the merchant decides whether to discard their edits.
+- **Deleted records:** if the record of an open detail page is deleted (`delete`), the Administration shows a notification and navigates to the module's listing.
