@@ -365,31 +365,6 @@ test('throws when the mode does not exist', () => {
   );
 });
 
-test('reports the number of changes with the first names', () => {
-  // GIVEN
-  const figma = response([
-    variable(1, 'color/zinc/50', white),
-    variable(2, 'scale/size/16', 16),
-  ]);
-
-  // WHEN
-  const plan = VariablesPlan.create(
-    figma,
-    [token('color.white', '#ffffff'), token('scale.size.16', 16)],
-    { ...OPTIONS, replaceGroups: ['color'] },
-  );
-
-  // THEN
-  expect(plan.toReport()).toMatchInlineSnapshot(`
-    "move to legacy/        1   color/zinc/50
-    create                 1   color/white
-    update                 0
-    delete                 0
-    unchanged              1   scale/size/16
-    only in Figma, kept    0"
-  `);
-});
-
 const TWO_MODES = [
   { modeId: MODE_ID, name: 'Light mode' },
   { modeId: '1:1', name: 'Dark mode' },

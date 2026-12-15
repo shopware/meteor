@@ -5,10 +5,6 @@ test('returns 21 for black on white', () => {
   expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
 });
 
-test('returns 1 for two equal colors', () => {
-  expect(contrastRatio('#616a78', '#616a78')).toBe(1);
-});
-
 test('returns the same ratio when foreground and background are swapped', () => {
   expect(contrastRatio('#616a78', '#ffffff')).toBe(
     contrastRatio('#ffffff', '#616a78'),

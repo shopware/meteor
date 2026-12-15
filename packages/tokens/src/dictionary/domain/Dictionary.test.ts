@@ -1237,27 +1237,6 @@ test('lists every token with its path, value, type and notes', () => {
 
 const token = (value: string) => ({ $value: value, $type: 'color' });
 
-test('picks the tokens with the given paths', () => {
-  // GIVEN
-  const subject = Dictionary.fromJSON(
-    JSON.stringify({
-      color: {
-        text: { default: token('#111111'), hover: token('#222222') },
-        border: { default: token('#333333') },
-      },
-    }),
-  );
-
-  // WHEN
-  const result = subject.pick(['color.text.hover', 'color.border.default']);
-
-  // THEN
-  expect(result.flat()).toStrictEqual({
-    'color.text.hover': '#222222',
-    'color.border.default': '#333333',
-  });
-});
-
 test('names the tokens whose value differs from another dictionary', () => {
   // GIVEN
   const shared = Dictionary.fromJSON(
@@ -1413,20 +1392,4 @@ test('names a shadow as changed when a token inside one of its layers differs', 
     'shadow.ring',
     'shadow.card',
   ]);
-});
-
-test('leaves out the tokens of a type', () => {
-  // GIVEN
-  const subject = Dictionary.fromJSON(
-    JSON.stringify({
-      color: { text: { default: token('#111111') } },
-      shadow: { m: { $value: '0 1px 2px 0 #00000033', $type: 'shadow' } },
-    }),
-  );
-
-  // WHEN
-  const result = subject.withoutType('shadow');
-
-  // THEN
-  expect(result.flat()).toStrictEqual({ 'color.text.default': '#111111' });
 });

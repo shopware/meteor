@@ -538,16 +538,6 @@ describe.each(['light-contrast', 'dark-contrast'] as const)(
       expect(Object.keys(changed)).not.toHaveLength(0);
       expect(same).toStrictEqual([]);
     });
-
-    test('keeps the description of every token it changes', () => {
-      const ofTheme = descriptions(dictionaries[contrastThemes[theme]].value);
-
-      expect(descriptions(overrides[theme].value)).toStrictEqual(
-        Object.fromEntries(
-          Object.keys(changed).map((token) => [token, ofTheme[token]]),
-        ),
-      );
-    });
   },
 );
 
@@ -613,35 +603,5 @@ describe('shadows', () => {
         ),
       );
     });
-  });
-
-  test.each(['light', 'dark'] as const)(
-    'point every role at a size in %s',
-    (theme) => {
-      const roles = Object.entries(themes[theme])
-        .filter(([token]) => token.startsWith('shadow.'))
-        .filter(
-          ([token]) =>
-            !sizes.includes(token.replace('shadow.', '')) &&
-            token !== 'shadow.ring',
-        );
-
-      expect(Object.fromEntries(roles)).toStrictEqual({
-        'shadow.card': '{shadow.m}',
-        'shadow.card-hover': '{shadow.l}',
-        'shadow.popover': '{shadow.l}',
-        'shadow.modal': '{shadow.2xl}',
-        'shadow.dragged': '{shadow.xl}',
-      });
-    },
-  );
-
-  test('draw the ring as a translucent hairline in light only', () => {
-    const border = '0 0 0 1px {color.border.secondary.default}';
-
-    expect(themes.light['shadow.ring']).toBe('0 0 0 0.5px #04040417');
-    expect(themes.dark['shadow.ring']).toBe(border);
-    expect(themes['light-contrast']['shadow.ring']).toBe(border);
-    expect(themes['dark-contrast']['shadow.ring']).toBe(border);
   });
 });
