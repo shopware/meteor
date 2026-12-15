@@ -46,8 +46,14 @@ export class Resolver {
   /** The files of every set, in the order the resolver applies them. */
   public setFiles(): string[] {
     return this.value.resolutionOrder.flatMap(({ $ref }) => {
+      if ($ref.startsWith('#/modifiers/')) return [];
+
       const name = /^#\/sets\/(.+)$/.exec($ref)?.[1];
-      if (!name) return [];
+      if (!name) {
+        throw new Error(
+          `Failed to read Resolver; The resolution order names "${$ref}", which is neither a set nor a modifier.`,
+        );
+      }
 
       const set = this.value.sets[name];
       if (!set) {
@@ -72,6 +78,12 @@ export class Resolver {
 
     const names = Object.keys(modifier.contexts);
     const defaultName = modifier.default ?? names[0];
+
+    if (defaultName !== undefined && !names.includes(defaultName)) {
+      throw new Error(
+        `Failed to read Resolver; The default context "${defaultName}" of the modifier "${modifierName}" does not exist.`,
+      );
+    }
 
     return names
       .map((name) => ({

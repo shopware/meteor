@@ -49,8 +49,9 @@ const targets = {
 };
 
 const targetName = positionals[0] ?? '';
-const target =
-  targetName in targets ? targets[targetName as keyof typeof targets] : null;
+const target = Object.hasOwn(targets, targetName)
+  ? targets[targetName as keyof typeof targets]
+  : null;
 
 try {
   if (!target) throw new Error(USAGE);

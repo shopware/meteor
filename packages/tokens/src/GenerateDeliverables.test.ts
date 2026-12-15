@@ -374,6 +374,29 @@ test('adds the contrast mode to the Tailwind theme', () => {
   `);
 });
 
+test('adds the contrast mode to the Tailwind theme when only one theme has it', () => {
+  // GIVEN
+  const withBoth = fileSystemWithContrast();
+  const withLightOnly = fileSystemWithContrast();
+  const resolver = JSON.parse(
+    withLightOnly.readFile('./tokens/meteor.resolver.json'),
+  ) as { modifiers: { theme: { contexts: Record<string, unknown> } } };
+  delete resolver.modifiers.theme.contexts['dark-contrast'];
+  withLightOnly.saveFile(
+    './tokens/meteor.resolver.json',
+    JSON.stringify(resolver),
+  );
+
+  // WHEN
+  new GenerateDeliverables(withBoth).execute();
+  new GenerateDeliverables(withLightOnly).execute();
+
+  // THEN
+  expect(withLightOnly.readFile('./deliverables/tailwind-tokens.css')).toBe(
+    withBoth.readFile('./deliverables/tailwind-tokens.css'),
+  );
+});
+
 test('throws when a contrast context has no theme', () => {
   // GIVEN
   const fileSystem = fileSystemWithTokens(['light', 'dark', 'sepia-contrast']);

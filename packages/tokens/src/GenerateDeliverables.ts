@@ -11,7 +11,6 @@ const RESOLVER_PATH = './tokens/meteor.resolver.json';
 /** The context `<theme>-contrast` holds the theme in the contrast mode. */
 const CONTRAST_SUFFIX = '-contrast';
 
-/** Builds every deliverable from the token files the resolver names. */
 export class GenerateDeliverables {
   public constructor(private readonly fileSystem: FileSystem) {}
 
@@ -106,9 +105,13 @@ export class GenerateDeliverables {
       dark.dictionary,
       {
         additionalDictionaries: [primitives],
+        // A theme without a contrast context stays as it is in the contrast mode
         contrast:
-          light.contrast && dark.contrast
-            ? { light: light.contrast, dark: dark.contrast }
+          light.contrast || dark.contrast
+            ? {
+                light: light.contrast ?? light.dictionary,
+                dark: dark.contrast ?? dark.dictionary,
+              }
             : undefined,
       },
     ).toString();

@@ -105,6 +105,35 @@ test('throws for a set that the resolution order names but that does not exist',
   );
 });
 
+test('throws for a default context that does not exist', () => {
+  const subject = Resolver.fromJSON(
+    resolverFile({
+      modifiers: {
+        theme: {
+          contexts: { light: [{ $ref: 'light.tokens.json' }] },
+          default: 'lihgt',
+        },
+      },
+    }),
+    './tokens/meteor.resolver.json',
+  );
+
+  expect(() => subject.contexts('theme')).toThrowError(
+    'Failed to read Resolver; The default context "lihgt" of the modifier "theme" does not exist.',
+  );
+});
+
+test('throws for an entry of the resolution order that is neither a set nor a modifier', () => {
+  const subject = Resolver.fromJSON(
+    resolverFile({ resolutionOrder: [{ $ref: '#/set/primitives' }] }),
+    './tokens/meteor.resolver.json',
+  );
+
+  expect(() => subject.setFiles()).toThrowError(
+    'Failed to read Resolver; The resolution order names "#/set/primitives", which is neither a set nor a modifier.',
+  );
+});
+
 test('throws for a file that is not a resolver of version 2025.10', () => {
   expect(() =>
     Resolver.fromJSON(
