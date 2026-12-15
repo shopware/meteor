@@ -22,3 +22,4 @@ Typical data workflows follow this pattern:
 - [Get](./get.md): Retrieve entity data from the Administration data layer.
 - [Subscribe](./subscribe.md): React to changes in entity data.
 - [Update](./update.md): Modify and persist entity data.
+- [Notify entities changed](./notifyEntitiesChanged.md): Tell the Administration which entities your extension changed, so its views load them again.
