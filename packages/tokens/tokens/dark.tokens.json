@@ -216,7 +216,7 @@
             "hex": "#040404"
           },
           "$type": "color",
-          "$description": "Use for shadow of elevated elements like modals, popovers or similar."
+          "$description": "Use as the color of a shadow you write yourself. For a complete shadow, use the shadow tokens."
         }
       }
     },

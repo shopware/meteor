@@ -5,7 +5,7 @@ import MtCard from "@shopware-ag/meteor-component-library/MtCard";
 <template>
   <mt-card title="Title" subtitle="Subtitle">
     <p>
-      Group related content, metadata, and local actions inside a bordered
+      Group related content, metadata, and local actions inside a raised
       surface so the section reads as one connected area.
     </p>
   </mt-card>
