@@ -16,7 +16,6 @@ type Options = {
    * and created again. Their ids stay, so aliases keep the old values.
    */
   replaceGroups?: string[];
-  /** Deletes the variables that only exist in Figma. Without it they are kept. */
   deleteRemoved?: boolean;
 };
 
@@ -24,7 +23,6 @@ type Update = {
   variable: FigmaVariable;
   desired: DesiredVariable;
   changes: ('value' | 'description' | 'hidden')[];
-  /** The names of the modes whose value differs. */
   modes: string[];
 };
 

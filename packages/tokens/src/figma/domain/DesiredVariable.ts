@@ -5,7 +5,6 @@ export type DesiredValue = string | number | { alias: string };
 
 /** A variable as the token files want it in Figma. */
 export type DesiredVariable = {
-  /** The token path, such as `color.brand.1000`. */
   path: string;
   type: 'COLOR' | 'FLOAT' | 'STRING';
   /** The value for each mode, by the name of the mode in Figma. */

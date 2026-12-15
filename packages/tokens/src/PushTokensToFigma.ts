@@ -20,19 +20,14 @@ type Token = ReturnType<Dictionary['tokens']>[number];
 
 type Options = {
   fileKey: string;
-  /** Writes the changes. Without it the plan is only returned. */
   apply?: boolean;
   deleteRemoved?: boolean;
 };
 
 /**
- * Brings the semantic variables of a Figma file in line with the token files of the themes.
- *
  * A token that points at a primitive is written with the value of the primitive:
  * the REST API refuses an alias to a library variable that the file does not use yet.
  * An alias to another semantic token stays an alias.
- *
- * Shadows stay in the repo: Figma holds them as effect styles, not as variables.
  */
 export class PushTokensToFigma {
   public constructor(
@@ -106,6 +101,7 @@ export class PushTokensToFigma {
         Dictionary.fromDesignTokens(this.fileSystem.readFile(path)),
       ),
     )
+      // Figma holds shadows as effect styles, not as variables
       .withoutType('shadow')
       .tokens();
 

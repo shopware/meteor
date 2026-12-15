@@ -148,7 +148,6 @@ defineEmits<{
   border-radius: var(--border-radius-round);
   height: var(--scale-size-16);
   width: var(--scale-size-24);
-  /* The track follows the border of form fields, which reaches 3:1 in the contrast mode. */
   background: var(--color-border-primary-default);
   position: relative;
 

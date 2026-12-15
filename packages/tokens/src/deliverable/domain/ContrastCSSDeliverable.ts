@@ -17,10 +17,6 @@ type Options = {
 const MORE = `[data-contrast='more']`;
 const NOT_OPTED_OUT = `:root:not([data-contrast='no-preference'])`;
 
-/**
- * The tokens that the contrast mode changes, once for `data-contrast="more"`
- * and once for the system setting `prefers-contrast: more`.
- */
 export class ContrastCSSDeliverable implements Deliverable {
   private constructor(
     private readonly themes: Theme[],

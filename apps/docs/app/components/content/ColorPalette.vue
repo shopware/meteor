@@ -20,7 +20,6 @@ const palettes = Object.entries(
             step,
           })),
   }))
-  // The palettes come first, the single colors after them
   .sort((a, b) => Number(a.single) - Number(b.single));
 
 const allTokens = palettes.flatMap((palette) =>

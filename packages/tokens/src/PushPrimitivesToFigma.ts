@@ -11,7 +11,6 @@ const MODE_NAME = 'Value';
 
 type Options = {
   fileKey: string;
-  /** Writes the changes. Without it the plan is only returned. */
   apply?: boolean;
   replaceGroups?: string[];
   deleteRemoved?: boolean;
