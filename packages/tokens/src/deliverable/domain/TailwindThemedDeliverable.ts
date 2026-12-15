@@ -52,7 +52,6 @@ ${INDENTATION}color-scheme: dark;
 }${EMPTY_NEW_LINE}${this.contrastBlocks()}`;
   }
 
-  /** The tokens that the contrast mode changes, for the system setting and for `data-contrast="more"`. */
   private contrastBlocks(): string {
     const contrast = this.options.contrast;
     if (!contrast) return '';

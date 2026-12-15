@@ -234,7 +234,6 @@ export class Dictionary {
     return JSON.stringify(this.value, null, 2) + EMPTY_NEW_LINE;
   }
 
-  /** Every token with its path, plain value, type and notes. */
   public tokens() {
     function collect(
       input: DictionaryTree,
@@ -250,7 +249,6 @@ export class Dictionary {
     return collect(this.value, []);
   }
 
-  /** A dictionary that holds only the tokens with the given paths. */
   public pick(paths: string[]): Dictionary {
     const wanted = new Set(paths);
 
@@ -264,7 +262,6 @@ export class Dictionary {
     );
   }
 
-  /** A dictionary without the tokens of the given type. */
   public withoutType(type: string): Dictionary {
     return this.pick(
       this.tokens()

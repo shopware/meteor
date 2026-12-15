@@ -17,7 +17,6 @@ type Options = {
   deleteRemoved?: boolean;
 };
 
-/** Brings the primitive variables of a Figma file in line with the primitive token files. */
 export class PushPrimitivesToFigma {
   public constructor(
     private readonly fileSystem: FileSystem,

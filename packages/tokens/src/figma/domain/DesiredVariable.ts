@@ -24,7 +24,6 @@ const FIGMA_TYPES: Record<string, DesiredVariable['type']> = {
   fontFamily: 'STRING',
 };
 
-/** Describes a token as a Figma variable. Its `values` hold one value for each mode. */
 export function toDesiredVariable(
   token: Token,
   values: Record<string, Token['$value']>,

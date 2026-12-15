@@ -113,7 +113,6 @@ export class PushTokensToFigma {
   }
 }
 
-/** The value of the token, with an alias to a primitive replaced by the value of that primitive. */
 function withPrimitiveValue(
   token: Token,
   semantic: Map<string, Token>,
