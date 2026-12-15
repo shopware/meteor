@@ -29,7 +29,7 @@ Pick the variant by how urgent the message is. Each variant tints the background
 
 ### Links
 
-Links in the message take its text color and wrap with the text, so they stay readable on every variant.
+Links in the message take its text color, keep their underline and wrap with the text, so they stay readable on every variant.
 
 ::component-example{name="announcement-links-example" fullWidth}
 ::
@@ -110,11 +110,9 @@ function close() {
 - **Announcement** fills the width of its container.
 - Long text wraps onto more lines and is never cut off. Long words and links break instead of making the page wider.
 - On wide screens, the text is centered. Below 640px of viewport width, it is aligned to the start, so wrapped lines are easier to read.
-- The icon is part of the first line and stays there when the text wraps.
-- The icon takes the color of the variant.
+- The icon takes the color of the variant. It is part of the first line and stays there when the text wraps.
 - The icon always shows in the solid style. Pass the name without a style, such as `tools`. A name with a style, such as `regular-tools`, still works and shows as `solid-tools`.
-- Links take the text color and keep their underline.
-- With `closable`, a close button sits at the end of the first line, and the text stays centered on the whole width. The announcement doesn't hide itself when it is closed.
+- With `closable`, the close button sits at the end of the first line, and the text stays centered on the whole width.
 
 ## Accessibility
 

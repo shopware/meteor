@@ -37,12 +37,24 @@ function requestLink() {
       <form v-if="!isSent" class="reset__form" @submit.prevent="requestLink">
         <mt-text as="h1" size="2xl" weight="semibold">Reset password</mt-text>
         <mt-text size="xs" color="color-text-secondary-default">
-          Enter the email address of your account, and we send you a link to set a new password.
+          Enter the email address of your account, and we send you a link to set
+          a new password.
         </mt-text>
 
-        <mt-email-field v-model="email" label="Email address" autocomplete="email" required />
+        <mt-email-field
+          v-model="email"
+          label="Email address"
+          autocomplete="email"
+          required
+        />
 
-        <mt-button variant="primary" size="default" type="submit" block :disabled="!email">
+        <mt-button
+          variant="primary"
+          size="default"
+          type="submit"
+          block
+          :disabled="!email"
+        >
           Send link
         </mt-button>
       </form>
@@ -51,11 +63,16 @@ function requestLink() {
       <div v-else class="reset__form" role="status">
         <mt-text as="h1" size="2xl" weight="semibold">Check your inbox</mt-text>
         <mt-text size="xs" color="color-text-secondary-default">
-          If an account exists for {{ email }}, a link to set a new password is on its way. It can
-          take a few minutes to arrive.
+          If an account exists for {{ email }}, a link to set a new password is
+          on its way. It can take a few minutes to arrive.
         </mt-text>
 
-        <mt-button variant="secondary" size="default" block @click="isSent = false">
+        <mt-button
+          variant="secondary"
+          size="default"
+          block
+          @click="isSent = false"
+        >
           Use another email address
         </mt-button>
       </div>

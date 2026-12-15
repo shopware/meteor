@@ -22,5 +22,9 @@ import { MtContainer } from "@shopware-ag/meteor-component-library";
     <mt-container width="l">
       <placeholder-slot name="l (1280px)" />
     </mt-container>
+
+    <mt-container width="xl">
+      <placeholder-slot name="xl (1440px)" />
+    </mt-container>
   </div>
 </template>

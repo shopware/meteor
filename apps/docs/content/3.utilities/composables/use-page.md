@@ -12,6 +12,13 @@ description: A composable for reading and controlling the surrounding Page from 
 `usePage` gives any component inside [**Page**](/components/page) the state and the controls of the page: whether it uses the mobile layout and which panels are open, and ways to open and close them. `usePage` only works in components inside **Page**, such as its content and its panels. In the component that renders `<mt-page>`, use a template ref instead, which has the same members.
 
 ```vue
+<script setup lang="ts">
+import { useTemplateRef } from "vue";
+import { MtButton, MtPage, MtPanel } from "@shopware-ag/meteor-component-library";
+
+const page = useTemplateRef("page");
+</script>
+
 <template>
   <mt-page ref="page" :breadcrumb="breadcrumb">
     <mt-button variant="secondary" @click="page?.open('end')">Show details</mt-button>
@@ -23,13 +30,6 @@ description: A composable for reading and controlling the surrounding Page from 
     </template>
   </mt-page>
 </template>
-
-<script setup lang="ts">
-import { useTemplateRef } from "vue";
-import { MtButton, MtPage, MtPanel } from "@shopware-ag/meteor-component-library";
-
-const page = useTemplateRef("page");
-</script>
 ```
 
 In a component inside the page:

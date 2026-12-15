@@ -18,7 +18,7 @@ description: The main navigation of an application in its header, which moves in
 import { MtAppHeader } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the navigation as `sections` with their `items`, the same way as for [**Nav**](/components/nav). Mark the current page with `active` on its item, or pass `is-active` to compare the items with the current route, so the sections can stay static. `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Nav**. The `start` slot suits a [**Brand**](/components/brand), the `actions` slot buttons such as the notifications, and the `end` slot a [**User Menu**](/components/user-menu).
+Pass the navigation as `sections` with their `items`, the same way as for [**Navigation**](/components/navigation). The navigation highlights the current page on its own. `is-active`, `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Navigation**. The `start` slot suits a [**Brand**](/components/brand), the `actions` slot buttons such as the notifications, and the `end` slot a [**User Menu**](/components/user-menu).
 
 When the header is narrower than `breakpoint` (1024px by default), it switches to the mobile layout: it shows a button at its start and the actions. The start, the navigation and the end move into a drawer that the button opens.
 
@@ -29,6 +29,11 @@ When the header is narrower than `breakpoint` (1024px by default), it switches t
 Each slot receives `isMobile`, which is `true` in the mobile layout. Use it to show the content differently in the drawer, for example a compact user menu in the header and the full one in the drawer:
 
 ```vue
+<script setup lang="ts">
+import { MtAppHeader, MtBrand, MtUserMenu } from "@shopware-ag/meteor-component-library";
+import { sections } from "./navigation";
+</script>
+
 <template>
   <mt-app-header :sections="sections">
     <template #start>
@@ -88,4 +93,4 @@ The actions stay in the header, but they also receive `isMobile`, for example to
 
 - [**App**](/components/app): for the shell whose `header` slot holds **App Header**.
 - [**App Sidebar**](/components/app-sidebar): for the main navigation in a sidebar instead.
-- [**Nav**](/components/nav): for the navigation that **App Header** shows.
+- [**Navigation**](/components/navigation): for the navigation that **App Header** shows.

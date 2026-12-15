@@ -10,7 +10,6 @@ import {
   MtButton,
   MtCard,
   MtContentHeader,
-  MtLayout,
   MtNumberField,
   MtPage,
   MtPanel,
@@ -22,25 +21,26 @@ import {
   MtUserMenu,
   useUnsavedChanges,
   type BreadcrumbItem,
-  type NavSection,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
-// The main navigation of the application. Mark the current page with `active`.
-const sections: NavSection[] = [
+// The main navigation of the application. `active` marks the current page in
+// this preview. With Vue Router, leave it out: the navigation finds the page.
+const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "regular-dashboard", to: "/" },
-      { label: "Orders", icon: "regular-shopping-bag", to: "/orders" },
+      { label: "Dashboard", icon: "dashboard", to: "/" },
+      { label: "Orders", icon: "shopping-bag", to: "/orders" },
       {
         label: "Products",
-        icon: "regular-products",
+        icon: "products",
         children: [
           { label: "Overview", to: "/products", active: true },
           { label: "Categories", to: "/categories" },
         ],
       },
-      { label: "Customers", icon: "regular-users", to: "/customers" },
-      { label: "Settings", icon: "regular-cog", to: "/settings" },
+      { label: "Customers", icon: "users", to: "/customers" },
+      { label: "Settings", icon: "cog", to: "/settings" },
     ],
   },
 ];
@@ -69,7 +69,9 @@ const savedProduct = {
 
 const product = ref(structuredClone(savedProduct));
 const savedState = ref(JSON.stringify(product.value));
-const isDirty = computed(() => JSON.stringify(product.value) !== savedState.value);
+const isDirty = computed(
+  () => JSON.stringify(product.value) !== savedState.value,
+);
 const isSaving = ref(false);
 
 // Inside mt-app, this asks before a navigation or a reload discards the changes.
@@ -110,7 +112,7 @@ function save() {
 <template>
   <mt-app>
     <template #navigation>
-      <mt-panel label="Navigation" resizable :min-width="200" :max-width="320">
+      <mt-panel resizable>
         <mt-app-sidebar :sections="sections">
           <template #start>
             <mt-brand title="Shopware" subtitle="Meteor" />
@@ -119,7 +121,7 @@ function save() {
           <template #end>
             <mt-user-menu name="Max Mustermann" subtitle="Administrator">
               <mt-action-menu-group>
-                <mt-action-menu-item icon="regular-sign-out" variant="critical">
+                <mt-action-menu-item icon="sign-out" variant="critical">
                   Log out
                 </mt-action-menu-item>
               </mt-action-menu-group>
@@ -132,7 +134,12 @@ function save() {
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page width="l" :breadcrumb="breadcrumb">
       <template #actions>
-        <mt-button variant="secondary" size="default" :disabled="!isDirty" @click="discard">
+        <mt-button
+          variant="secondary"
+          size="default"
+          :disabled="!isDirty"
+          @click="discard"
+        >
           Cancel
         </mt-button>
         <mt-button
@@ -153,9 +160,13 @@ function save() {
           </mt-badge>
         </mt-content-header>
 
-        <mt-tabs :items="tabs" :default-item="activeTab" @new-item-active="activeTab = $event" />
+        <mt-tabs
+          :items="tabs"
+          :default-item="activeTab"
+          @new-item-active="activeTab = $event"
+        />
 
-        <mt-layout v-if="activeTab === 'general'">
+        <template v-if="activeTab === 'general'">
           <mt-card title="General information">
             <div class="stack">
               <div class="grid">
@@ -166,7 +177,11 @@ function save() {
                   :options="manufacturerOptions"
                 />
               </div>
-              <mt-text-field v-model="product.productNumber" label="Product number" required />
+              <mt-text-field
+                v-model="product.productNumber"
+                label="Product number"
+                required
+              />
               <mt-textarea v-model="product.description" label="Description" />
             </div>
           </mt-card>
@@ -181,10 +196,19 @@ function save() {
                 hide-clearable-button
                 required
               />
-              <mt-number-field v-model="product.price" label="Price (gross)" :min="0" required>
+              <mt-number-field
+                v-model="product.price"
+                label="Price (gross)"
+                :min="0"
+                required
+              >
                 <template #suffix><mt-text size="xs">€</mt-text></template>
               </mt-number-field>
-              <mt-number-field v-model="product.purchasePrice" label="Purchase price" :min="0">
+              <mt-number-field
+                v-model="product.purchasePrice"
+                label="Purchase price"
+                :min="0"
+              >
                 <template #suffix><mt-text size="xs">€</mt-text></template>
               </mt-number-field>
             </div>
@@ -192,7 +216,11 @@ function save() {
 
           <mt-card title="Stock">
             <div class="grid">
-              <mt-number-field v-model="product.stock" label="Stock" number-type="int" />
+              <mt-number-field
+                v-model="product.stock"
+                label="Stock"
+                number-type="int"
+              />
               <mt-number-field
                 v-model="product.minPurchase"
                 label="Minimum order quantity"
@@ -201,21 +229,24 @@ function save() {
               />
             </div>
           </mt-card>
+        </template>
 
-          <template #end>
-            <placeholder-slot style="height: 16rem" />
-          </template>
-        </mt-layout>
-
-        <mt-layout v-else>
-          <mt-card title="Search engines">
-            <div class="stack">
-              <mt-text-field v-model="product.metaTitle" label="Meta title" />
-              <mt-textarea v-model="product.metaDescription" label="Meta description" />
-            </div>
-          </mt-card>
-        </mt-layout>
+        <mt-card v-else title="Search engines">
+          <div class="stack">
+            <mt-text-field v-model="product.metaTitle" label="Meta title" />
+            <mt-textarea
+              v-model="product.metaDescription"
+              label="Meta description"
+            />
+          </div>
+        </mt-card>
       </div>
+
+      <template #end>
+        <mt-panel label="Details">
+          <placeholder-slot inset />
+        </mt-panel>
+      </template>
     </mt-page>
   </mt-app>
 </template>

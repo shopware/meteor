@@ -8,9 +8,9 @@ import {
   MtCheckbox,
   MtContentHeader,
   MtIcon,
-  MtLayout,
   MtNumberField,
   MtPage,
+  MtPanel,
   MtSelect,
   MtSwitch,
   MtText,
@@ -53,7 +53,9 @@ const savedProduct = {
 
 const product = ref(structuredClone(savedProduct));
 const savedState = ref(JSON.stringify(product.value));
-const isDirty = computed(() => JSON.stringify(product.value) !== savedState.value);
+const isDirty = computed(
+  () => JSON.stringify(product.value) !== savedState.value,
+);
 const isSaving = ref(false);
 
 // Inside mt-app, this asks before a navigation or a reload discards the changes.
@@ -89,11 +91,18 @@ const sizeOptions = ["39", "40", "41", "42", "43", "44", "45"].map((size) => ({
 }));
 
 function addVariant() {
-  product.value.variants.push({ id: Date.now(), size: "44", price: product.value.price, stock: 0 });
+  product.value.variants.push({
+    id: Date.now(),
+    size: "44",
+    price: product.value.price,
+    stock: 0,
+  });
 }
 
 function removeVariant(id: number) {
-  product.value.variants = product.value.variants.filter((variant) => variant.id !== id);
+  product.value.variants = product.value.variants.filter(
+    (variant) => variant.id !== id,
+  );
 }
 
 function removeImage(name: string) {
@@ -118,13 +127,18 @@ function save() {
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page width="l" :breadcrumb="breadcrumb">
       <template #actions>
-        <mt-button variant="secondary" size="default" :disabled="!isDirty" @click="discard">
+        <mt-button
+          variant="secondary"
+          size="default"
+          :disabled="!isDirty"
+          @click="discard"
+        >
           Cancel
         </mt-button>
         <mt-button
@@ -140,102 +154,160 @@ function save() {
 
       <div class="stack">
         <mt-content-header :title="product.name">
-          <mt-badge :variant="product.status === 'active' ? 'positive' : 'neutral'">
-            {{ statusOptions.find(({ value }) => value === product.status)?.label }}
+          <mt-badge
+            :variant="product.status === 'active' ? 'positive' : 'neutral'"
+          >
+            {{
+              statusOptions.find(({ value }) => value === product.status)?.label
+            }}
           </mt-badge>
         </mt-content-header>
 
-        <mt-layout>
-          <mt-card title="General information">
-            <div class="stack">
-              <div class="grid">
-                <mt-text-field v-model="product.name" label="Name" required />
-                <mt-text-field v-model="product.productNumber" label="Product number" required />
-              </div>
-              <mt-text-editor v-model="product.description" label="Description" />
+        <mt-card title="General information">
+          <div class="stack">
+            <div class="grid">
+              <mt-text-field v-model="product.name" label="Name" required />
+              <mt-text-field
+                v-model="product.productNumber"
+                label="Product number"
+                required
+              />
             </div>
-          </mt-card>
+            <mt-text-editor v-model="product.description" label="Description" />
+          </div>
+        </mt-card>
 
-          <mt-card title="Media" subtitle="The first image is the cover of the product.">
-            <missing-feature title="Upload and gallery">
-              No component to upload files or to show, order and remove images. The tiles stand
-              in for both.
+        <mt-card
+          title="Media"
+          subtitle="The first image is the cover of the product."
+        >
+          <missing-feature title="Upload and gallery">
+            No component to upload files or to show, order and remove images.
+            The tiles stand in for both.
 
-              <template #stand-in>
-                <ul class="gallery">
-                  <li v-for="(image, index) in product.media" :key="image" class="gallery__tile">
-                    <mt-icon name="regular-image" size="var(--scale-size-24)" decorative />
-                    <mt-text size="2xs" color="color-text-secondary-default" as="span">
-                      {{ index === 0 ? `${image} (cover)` : image }}
-                    </mt-text>
-                    <mt-button
-                      variant="tertiary"
-                      size="x-small"
-                      square
-                      class="gallery__remove"
-                      :aria-label="`Remove ${image}`"
-                      @click="removeImage(image)"
-                    >
-                      <template #iconFront>
-                        <mt-icon name="regular-times-xs" size="var(--scale-size-10)" decorative />
-                      </template>
-                    </mt-button>
-                  </li>
-                  <li class="gallery__tile gallery__tile--drop">
-                    <mt-icon name="regular-cloud-upload" size="var(--scale-size-24)" decorative />
-                    <mt-text size="2xs" color="color-text-secondary-default" as="span">
-                      Drop images here
-                    </mt-text>
-                  </li>
-                </ul>
-              </template>
-            </missing-feature>
-          </mt-card>
-
-          <mt-card title="Variants" subtitle="One row per size, with its own price and stock.">
-            <div class="stack">
-              <div v-for="variant in product.variants" :key="variant.id" class="variant">
-                <mt-select
-                  v-model="variant.size"
-                  label="Size"
-                  :options="sizeOptions"
-                  :enable-search="false"
-                  hide-clearable-button
-                />
-                <mt-number-field v-model="variant.price" label="Price" :min="0">
-                  <template #suffix><mt-text size="xs">€</mt-text></template>
-                </mt-number-field>
-                <mt-number-field v-model="variant.stock" label="Stock" number-type="int" :min="0" />
-                <mt-button
-                  variant="tertiary"
-                  size="default"
-                  square
-                  class="variant__remove"
-                  :aria-label="`Remove size ${variant.size}`"
-                  @click="removeVariant(variant.id)"
+            <template #stand-in>
+              <ul class="gallery">
+                <li
+                  v-for="(image, index) in product.media"
+                  :key="image"
+                  class="gallery__tile"
                 >
-                  <template #iconFront>
-                    <mt-icon name="regular-trash" size="var(--scale-size-16)" decorative />
-                  </template>
-                </mt-button>
-              </div>
+                  <mt-icon
+                    name="regular-image"
+                    size="var(--scale-size-24)"
+                    decorative
+                  />
+                  <mt-text
+                    size="2xs"
+                    color="color-text-secondary-default"
+                    as="span"
+                  >
+                    {{ index === 0 ? `${image} (cover)` : image }}
+                  </mt-text>
+                  <mt-button
+                    variant="tertiary"
+                    size="x-small"
+                    square
+                    class="gallery__remove"
+                    :aria-label="`Remove ${image}`"
+                    @click="removeImage(image)"
+                  >
+                    <template #iconFront>
+                      <mt-icon
+                        name="regular-times-xs"
+                        size="var(--scale-size-10)"
+                        decorative
+                      />
+                    </template>
+                  </mt-button>
+                </li>
+                <li class="gallery__tile gallery__tile--drop">
+                  <mt-icon
+                    name="regular-cloud-upload"
+                    size="var(--scale-size-24)"
+                    decorative
+                  />
+                  <mt-text
+                    size="2xs"
+                    color="color-text-secondary-default"
+                    as="span"
+                  >
+                    Drop images here
+                  </mt-text>
+                </li>
+              </ul>
+            </template>
+          </missing-feature>
+        </mt-card>
 
-              <div class="row">
-                <mt-button variant="secondary" size="default" @click="addVariant">
-                  Add variant
-                </mt-button>
-                <missing-feature title="Editable table" inline>
-                  No table with editable cells or a repeater that can reorder its rows, so each
-                  variant is a row of fields.
-                </missing-feature>
-              </div>
+        <mt-card
+          title="Variants"
+          subtitle="One row per size, with its own price and stock."
+        >
+          <div class="stack">
+            <div
+              v-for="variant in product.variants"
+              :key="variant.id"
+              class="variant"
+            >
+              <mt-select
+                v-model="variant.size"
+                label="Size"
+                :options="sizeOptions"
+                :enable-search="false"
+                hide-clearable-button
+              />
+              <mt-number-field v-model="variant.price" label="Price" :min="0">
+                <template #suffix><mt-text size="xs">€</mt-text></template>
+              </mt-number-field>
+              <mt-number-field
+                v-model="variant.stock"
+                label="Stock"
+                number-type="int"
+                :min="0"
+              />
+              <mt-button
+                variant="tertiary"
+                size="default"
+                square
+                class="variant__remove"
+                :aria-label="`Remove size ${variant.size}`"
+                @click="removeVariant(variant.id)"
+              >
+                <template #iconFront>
+                  <mt-icon
+                    name="regular-trash"
+                    size="var(--scale-size-16)"
+                    decorative
+                  />
+                </template>
+              </mt-button>
             </div>
-          </mt-card>
 
-          <template #end>
+            <div class="row">
+              <mt-button variant="secondary" size="default" @click="addVariant">
+                Add variant
+              </mt-button>
+              <missing-feature title="Editable table" inline>
+                No table with editable cells or a repeater that can reorder its
+                rows, so each variant is a row of fields.
+              </missing-feature>
+            </div>
+          </div>
+        </mt-card>
+      </div>
+
+      <template #end>
+        <mt-panel label="Details">
+          <aside class="stack details" aria-label="Details">
             <mt-card title="Pricing">
               <div class="stack">
-                <mt-number-field v-model="product.price" label="Price (gross)" :min="0" required>
+                <mt-number-field
+                  v-model="product.price"
+                  label="Price (gross)"
+                  :min="0"
+                  required
+                >
                   <template #suffix><mt-text size="xs">€</mt-text></template>
                 </mt-number-field>
                 <mt-number-field
@@ -246,7 +318,10 @@ function save() {
                 >
                   <template #suffix><mt-text size="xs">€</mt-text></template>
                 </mt-number-field>
-                <mt-checkbox v-model="product.chargeTax" label="Charge tax on this product" />
+                <mt-checkbox
+                  v-model="product.chargeTax"
+                  label="Charge tax on this product"
+                />
                 <mt-switch v-model="product.inStock" label="In stock" />
               </div>
             </mt-card>
@@ -276,8 +351,8 @@ function save() {
                   enable-multi-selection
                 />
                 <missing-feature title="Tag input" inline>
-                  Select can only choose existing options. A field that creates new tags while
-                  typing is missing.
+                  Select can only choose existing options. A field that creates
+                  new tags while typing is missing.
                 </missing-feature>
               </div>
             </mt-card>
@@ -290,9 +365,9 @@ function save() {
                 measurement-type="mass"
               />
             </mt-card>
-          </template>
-        </mt-layout>
-      </div>
+          </aside>
+        </mt-panel>
+      </template>
     </mt-page>
   </mt-app>
 </template>
@@ -303,6 +378,10 @@ function save() {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--scale-size-16);
   align-content: start;
+}
+
+.details {
+  padding: var(--scale-size-16);
 }
 
 .grid {
@@ -320,7 +399,9 @@ function save() {
 
 .variant {
   display: grid;
-  grid-template-columns: minmax(6rem, 1fr) minmax(7rem, 1fr) minmax(6rem, 1fr) auto;
+  grid-template-columns:
+    minmax(6rem, 1fr) minmax(7rem, 1fr) minmax(6rem, 1fr)
+    auto;
   align-items: end;
   gap: var(--scale-size-12);
 }

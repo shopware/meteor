@@ -18,7 +18,9 @@ const keepLoggedIn = ref(false);
 const isLoading = ref(false);
 const errorMessage = ref("");
 
-const canSubmit = computed(() => username.value.length > 0 && password.value.length > 0);
+const canSubmit = computed(
+  () => username.value.length > 0 && password.value.length > 0,
+);
 
 function login() {
   isLoading.value = true;
@@ -45,7 +47,12 @@ function login() {
       <form class="login__form" @submit.prevent="login">
         <mt-text as="h1" size="2xl" weight="semibold">Log in</mt-text>
 
-        <mt-text-field v-model="username" label="Username" autocomplete="username" required />
+        <mt-text-field
+          v-model="username"
+          label="Username"
+          autocomplete="username"
+          required
+        />
 
         <mt-password-field
           v-model="password"
@@ -54,11 +61,19 @@ function login() {
           required
         />
 
-        <mt-banner v-if="errorMessage" variant="critical">{{ errorMessage }}</mt-banner>
+        <mt-banner v-if="errorMessage" variant="critical">{{
+          errorMessage
+        }}</mt-banner>
 
         <mt-checkbox v-model="keepLoggedIn" label="Keep me logged in" />
 
-        <mt-button variant="primary" size="default" type="submit" block :disabled="!canSubmit">
+        <mt-button
+          variant="primary"
+          size="default"
+          type="submit"
+          block
+          :disabled="!canSubmit"
+        >
           Log in
         </mt-button>
       </form>

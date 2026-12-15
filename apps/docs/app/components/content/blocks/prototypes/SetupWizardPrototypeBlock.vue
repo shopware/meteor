@@ -6,12 +6,12 @@ import {
   MtCard,
   MtCheckbox,
   MtContentHeader,
-  MtIcon,
   MtPage,
   MtRadioGroupCardItem,
   MtRadioGroupList,
   MtRadioGroupRoot,
   MtSelect,
+  MtStepper,
   MtSwitch,
   MtText,
   MtTextField,
@@ -21,7 +21,9 @@ import {
 
 // The shell as a full-screen route shows it. In your application, keep the shell with its
 // navigation in the root component and hide its regions in the meta of the route.
-const breadcrumb: BreadcrumbItem[] = [{ label: "Set up your shop", icon: "rocket" }];
+const breadcrumb: BreadcrumbItem[] = [
+  { label: "Set up your shop", icon: "rocket" },
+];
 
 const steps = [
   { name: "shop", label: "Your shop" },
@@ -50,7 +52,9 @@ const countryOptions = [
 ];
 
 const canContinue = computed(
-  () => step.value !== 0 || (setup.value.shopName.trim() !== "" && setup.value.email.includes("@")),
+  () =>
+    step.value !== 0 ||
+    (setup.value.shopName.trim() !== "" && setup.value.email.includes("@")),
 );
 
 const { addSnackbar } = useSnackbar();
@@ -72,41 +76,24 @@ function finish() {
           </mt-text>
         </mt-content-header>
 
-        <missing-feature title="Stepper">
-          No component shows the steps of a flow with the done, the current and the next steps.
-          The list stands in for it.
-
-          <template #stand-in>
-            <ol class="steps">
-              <li
-                v-for="(item, index) in steps"
-                :key="item.name"
-                class="steps__item"
-                :class="{
-                  'steps__item--done': index < step,
-                  'steps__item--current': index === step,
-                }"
-                :aria-current="index === step ? 'step' : undefined"
-              >
-                <span class="steps__marker">
-                  <mt-icon
-                    v-if="index < step"
-                    name="regular-checkmark-xs"
-                    size="var(--scale-size-10)"
-                    decorative
-                  />
-                  <template v-else>{{ index + 1 }}</template>
-                </span>
-                <mt-text size="xs" as="span">{{ item.label }}</mt-text>
-              </li>
-            </ol>
-          </template>
-        </missing-feature>
+        <mt-stepper
+          :steps="steps"
+          :current-step="step"
+          orientation="horizontal"
+        />
 
         <mt-card v-if="current.name === 'shop'" title="Tell us about your shop">
           <div class="stack">
-            <mt-text-field v-model="setup.shopName" label="Shop name" required />
-            <mt-text-field v-model="setup.email" label="Email address for orders" required />
+            <mt-text-field
+              v-model="setup.shopName"
+              label="Shop name"
+              required
+            />
+            <mt-text-field
+              v-model="setup.email"
+              label="Email address for orders"
+              required
+            />
             <mt-select
               v-model="setup.country"
               label="Country"
@@ -117,9 +104,15 @@ function finish() {
           </div>
         </mt-card>
 
-        <mt-card v-else-if="current.name === 'payment'" title="How do customers pay?">
+        <mt-card
+          v-else-if="current.name === 'payment'"
+          title="How do customers pay?"
+        >
           <div class="stack">
-            <mt-radio-group-root v-model="setup.payment" label="Main payment method">
+            <mt-radio-group-root
+              v-model="setup.payment"
+              label="Main payment method"
+            >
               <mt-radio-group-list>
                 <mt-radio-group-card-item
                   id="payment-paypal"
@@ -135,13 +128,22 @@ function finish() {
                 />
               </mt-radio-group-list>
             </mt-radio-group-root>
-            <mt-checkbox v-model="setup.invoice" label="Also offer payment by invoice" />
+            <mt-checkbox
+              v-model="setup.invoice"
+              label="Also offer payment by invoice"
+            />
           </div>
         </mt-card>
 
-        <mt-card v-else-if="current.name === 'shipping'" title="How do you ship?">
+        <mt-card
+          v-else-if="current.name === 'shipping'"
+          title="How do you ship?"
+        >
           <div class="stack">
-            <mt-radio-group-root v-model="setup.shipping" label="Shipping method">
+            <mt-radio-group-root
+              v-model="setup.shipping"
+              label="Shipping method"
+            >
               <mt-radio-group-list>
                 <mt-radio-group-card-item
                   id="shipping-standard"
@@ -157,28 +159,42 @@ function finish() {
                 />
               </mt-radio-group-list>
             </mt-radio-group-root>
-            <mt-switch v-model="setup.freeShipping" label="Free shipping from €50" />
+            <mt-switch
+              v-model="setup.freeShipping"
+              label="Free shipping from €50"
+            />
           </div>
         </mt-card>
 
         <mt-card v-else title="Check your settings">
           <div class="stack">
             <missing-feature title="Description list" inline>
-              No component for label and value pairs, so the settings are a plain description
-              list.
+              No component for label and value pairs, so the settings are a
+              plain description list.
             </missing-feature>
             <dl class="facts">
-              <mt-text as="dt" size="xs" color="color-text-secondary-default">Shop</mt-text>
-              <mt-text as="dd" size="xs">{{ setup.shopName || "Not set" }}</mt-text>
-              <mt-text as="dt" size="xs" color="color-text-secondary-default">Email address</mt-text>
-              <mt-text as="dd" size="xs">{{ setup.email || "Not set" }}</mt-text>
-              <mt-text as="dt" size="xs" color="color-text-secondary-default">Payment</mt-text>
-              <mt-text as="dd" size="xs">
-                {{ setup.payment === "paypal" ? "PayPal" : "Credit card" }}{{
-                  setup.invoice ? ", invoice" : ""
-                }}
+              <mt-text as="dt" size="xs" color="color-text-secondary-default">
+                Shop
               </mt-text>
-              <mt-text as="dt" size="xs" color="color-text-secondary-default">Shipping</mt-text>
+              <mt-text as="dd" size="xs">{{
+                setup.shopName || "Not set"
+              }}</mt-text>
+              <mt-text as="dt" size="xs" color="color-text-secondary-default">
+                Email address
+              </mt-text>
+              <mt-text as="dd" size="xs">{{
+                setup.email || "Not set"
+              }}</mt-text>
+              <mt-text as="dt" size="xs" color="color-text-secondary-default">
+                Payment
+              </mt-text>
+              <mt-text as="dd" size="xs">
+                {{ setup.payment === "paypal" ? "PayPal" : "Credit card"
+                }}{{ setup.invoice ? ", invoice" : "" }}
+              </mt-text>
+              <mt-text as="dt" size="xs" color="color-text-secondary-default">
+                Shipping
+              </mt-text>
               <mt-text as="dd" size="xs">
                 {{ setup.shipping === "standard" ? "Standard" : "Express"
                 }}{{ setup.freeShipping ? ", free from €50" : "" }}
@@ -188,7 +204,12 @@ function finish() {
         </mt-card>
 
         <div class="actions">
-          <mt-button v-if="step > 0" variant="secondary" size="default" @click="step--">
+          <mt-button
+            v-if="step > 0"
+            variant="secondary"
+            size="default"
+            @click="step--"
+          >
             Back
           </mt-button>
           <mt-button
@@ -215,47 +236,6 @@ function finish() {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--scale-size-16);
   align-content: start;
-}
-
-.steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--scale-size-16);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps__item {
-  display: flex;
-  align-items: center;
-  gap: var(--scale-size-8);
-  color: var(--color-text-secondary-default);
-}
-
-.steps__marker {
-  display: grid;
-  place-items: center;
-  width: var(--scale-size-24);
-  height: var(--scale-size-24);
-  font-size: var(--font-size-2xs);
-  border: 1px solid var(--color-border-primary-default);
-  border-radius: 50%;
-}
-
-.steps__item--current {
-  color: var(--color-text-primary-default);
-}
-
-.steps__item--current .steps__marker {
-  color: var(--color-text-static-default);
-  background-color: var(--color-interaction-primary-default);
-  border-color: var(--color-interaction-primary-default);
-}
-
-.steps__item--done .steps__marker {
-  color: var(--color-icon-positive-default);
-  border-color: var(--color-border-positive-default);
 }
 
 .facts {

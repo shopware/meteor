@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/vue3";
 import { markRaw } from "vue";
 import MtApp from "./mt-app.vue";
-import MtNav, { type NavSection } from "../mt-nav/mt-nav.vue";
+import MtNavigation, { type NavigationSection } from "../mt-navigation/mt-navigation.vue";
 import MtPage from "../mt-page/mt-page.vue";
 import MtPanel from "../mt-panel/mt-panel.vue";
 import MtText from "../mt-text/mt-text.vue";
-import { StoryLink } from "../mt-nav/mt-nav.story-helper";
+import { StoryLink } from "../mt-navigation/mt-navigation.story-helper";
 import { useTheme } from "@/composables/useTheme";
 
 export type MtAppMeta = Meta<typeof MtApp>;
 
-const sections: NavSection[] = [
+const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "regular-home", to: { name: "dashboard" } },
-      { label: "Products", icon: "regular-products", to: { name: "products" }, active: true },
-      { label: "Orders", icon: "regular-shopping-bag", to: { name: "orders" } },
+      { label: "Dashboard", icon: "home", to: { name: "dashboard" } },
+      { label: "Products", icon: "products", to: { name: "products" }, active: true },
+      { label: "Orders", icon: "shopping-bag", to: { name: "orders" } },
     ],
   },
 ];
@@ -42,7 +42,7 @@ const meta: MtAppMeta = {
     loadingBar: false,
   },
   render: (args, { globals }) => ({
-    components: { MtApp, MtNav, MtPage, MtPanel, MtText },
+    components: { MtApp, MtNavigation, MtPage, MtPanel, MtText },
     setup() {
       // The shell applies the stored theme preference, so it gets the theme of the toolbar.
       useTheme().setTheme(globals.theme ?? "light");
@@ -56,7 +56,7 @@ const meta: MtAppMeta = {
       >
         <template #navigation>
           <mt-panel>
-            <mt-nav :sections="sections" :link-component="linkComponent" />
+            <mt-navigation :sections="sections" :link-component="linkComponent" />
           </mt-panel>
         </template>
 

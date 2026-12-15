@@ -17,7 +17,9 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }];
+const breadcrumb: BreadcrumbItem[] = [
+  { label: "Dashboard", icon: "dashboard" },
+];
 
 const term = ref("");
 </script>
@@ -29,8 +31,8 @@ const term = ref("");
         <!-- The brand opens the menu of the account, so the header needs no user menu. -->
         <mt-dropdown-menu-root>
           <mt-dropdown-menu-trigger as-child>
-            <button type="button" class="brand-menu" aria-label="Open the menu">
-              <mt-brand title="Custom header" />
+            <button type="button" class="brand-menu">
+              <mt-brand title="Shopware" subtitle="Meteor" />
 
               <mt-icon
                 name="regular-chevron-down-xs"
@@ -45,26 +47,36 @@ const term = ref("");
             <mt-action-menu>
               <mt-action-menu-group>
                 <mt-user
-                  name="John Doe"
-                  subtitle="john.doe@example.com"
+                  name="Max Mustermann"
+                  subtitle="Administrator"
                   class="brand-menu__account"
                 />
               </mt-action-menu-group>
 
               <mt-action-menu-group>
                 <mt-action-menu-item icon="cog">Settings</mt-action-menu-item>
-                <mt-action-menu-item icon="user-plus">Invite members</mt-action-menu-item>
-                <mt-action-menu-item icon="question-circle">Help center</mt-action-menu-item>
+                <mt-action-menu-item icon="user-plus">
+                  Invite members
+                </mt-action-menu-item>
+                <mt-action-menu-item icon="question-circle">
+                  Help center
+                </mt-action-menu-item>
               </mt-action-menu-group>
 
               <mt-action-menu-group>
-                <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
+                <mt-action-menu-item icon="sign-out" variant="critical">
+                  Log out
+                </mt-action-menu-item>
               </mt-action-menu-group>
             </mt-action-menu>
           </mt-dropdown-menu-portal>
         </mt-dropdown-menu-root>
 
-        <mt-search v-model="term" size="small" placeholder="Search everything" />
+        <mt-search
+          v-model="term"
+          size="small"
+          placeholder="Search everything"
+        />
 
         <div class="header__actions">
           <mt-button variant="primary" size="small" class="header__create">
@@ -74,9 +86,18 @@ const term = ref("");
             Create
           </mt-button>
 
-          <mt-button variant="tertiary" size="default" square aria-label="Notifications">
+          <mt-button
+            variant="tertiary"
+            size="default"
+            square
+            aria-label="Notifications"
+          >
             <template #iconFront>
-              <mt-icon name="regular-bell" size="var(--scale-size-16)" decorative />
+              <mt-icon
+                name="regular-bell"
+                size="var(--scale-size-16)"
+                decorative
+              />
             </template>
           </mt-button>
         </div>
@@ -105,7 +126,8 @@ const term = ref("");
   align-items: center;
   gap: var(--scale-size-8);
   min-width: 0;
-  padding: var(--scale-size-4) var(--scale-size-12) var(--scale-size-4) var(--scale-size-4);
+  padding: var(--scale-size-4) var(--scale-size-12) var(--scale-size-4)
+    var(--scale-size-4);
   border: none;
   border-radius: var(--border-radius-l);
   color: var(--color-text-primary-default);

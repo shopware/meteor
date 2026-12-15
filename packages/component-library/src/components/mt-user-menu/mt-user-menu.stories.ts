@@ -31,12 +31,12 @@ const meta: MtUserMenuMeta = {
 <div :style="frameStyle">
   <mt-user-menu v-bind="args">
     <mt-action-menu-group>
-      <mt-action-menu-item icon="regular-user">Your profile</mt-action-menu-item>
-      <mt-action-menu-item icon="regular-cog">Settings</mt-action-menu-item>
+      <mt-action-menu-item icon="user">Your profile</mt-action-menu-item>
+      <mt-action-menu-item icon="cog">Settings</mt-action-menu-item>
     </mt-action-menu-group>
 
     <mt-action-menu-group>
-      <mt-action-menu-item icon="regular-sign-out" variant="critical">Log out</mt-action-menu-item>
+      <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
     </mt-action-menu-group>
   </mt-user-menu>
 </div>`,
@@ -53,12 +53,12 @@ export const Default: MtUserMenuStory = {
         language: "html",
         code: `<mt-user-menu name="Max Mustermann" subtitle="Administrator">
   <mt-action-menu-group>
-    <mt-action-menu-item icon="regular-user">Your profile</mt-action-menu-item>
-    <mt-action-menu-item icon="regular-cog">Settings</mt-action-menu-item>
+    <mt-action-menu-item icon="user">Your profile</mt-action-menu-item>
+    <mt-action-menu-item icon="cog">Settings</mt-action-menu-item>
   </mt-action-menu-group>
 
   <mt-action-menu-group>
-    <mt-action-menu-item icon="regular-sign-out" variant="critical" @select="logout">
+    <mt-action-menu-item icon="sign-out" variant="critical" @select="logout">
       Log out
     </mt-action-menu-item>
   </mt-action-menu-group>

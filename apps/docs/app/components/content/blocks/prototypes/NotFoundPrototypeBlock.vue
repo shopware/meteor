@@ -8,7 +8,9 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Page not found", icon: "search" }];
+const breadcrumb: BreadcrumbItem[] = [
+  { label: "Page not found", icon: "search" },
+];
 
 const { addSnackbar } = useSnackbar();
 
@@ -25,7 +27,7 @@ function goHome() {
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: render it for routes that match nothing, inside the shell. -->
@@ -39,7 +41,9 @@ function goHome() {
         >
           <template #button>
             <div class="actions">
-              <mt-button variant="secondary" size="default" @click="goBack">Go back</mt-button>
+              <mt-button variant="secondary" size="default" @click="goBack">
+                Go back
+              </mt-button>
               <mt-button variant="primary" size="default" @click="goHome">
                 Go to the dashboard
               </mt-button>

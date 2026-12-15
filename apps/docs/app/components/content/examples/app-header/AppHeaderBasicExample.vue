@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defineComponent, h } from "vue";
 import {
   MtActionMenuGroup,
   MtActionMenuItem,
@@ -7,23 +8,36 @@ import {
   MtButton,
   MtIcon,
   MtUserMenu,
-  type NavSection,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
-const sections: NavSection[] = [
+// Stands in for router-link, so the example stays on this page.
+const DemoLink = defineComponent({
+  props: { to: { type: String, required: true } },
+  setup(_, { slots }) {
+    return () =>
+      h(
+        "a",
+        { href: "#", onClick: (event: MouseEvent) => event.preventDefault() },
+        slots.default?.(),
+      );
+  },
+});
+
+const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "regular-home", href: "#", active: true },
-      { label: "Orders", icon: "regular-shopping-bag", href: "#" },
+      { label: "Dashboard", icon: "home", to: "/", active: true },
+      { label: "Orders", icon: "shopping-bag", to: "/orders" },
       {
         label: "Products",
-        icon: "regular-products",
+        icon: "products",
         children: [
-          { label: "Overview", href: "#" },
-          { label: "Categories", href: "#" },
+          { label: "Overview", to: "/products" },
+          { label: "Categories", to: "/categories" },
         ],
       },
-      { label: "Customers", icon: "regular-users", href: "#" },
+      { label: "Customers", icon: "users", to: "/customers" },
     ],
   },
 ];
@@ -31,7 +45,7 @@ const sections: NavSection[] = [
 
 <template>
   <div style="background-color: var(--color-elevation-surface-sunken)">
-    <mt-app-header :sections="sections">
+    <mt-app-header :sections="sections" :link-component="DemoLink">
       <template #start>
         <mt-brand title="Demo shop" subtitle="Shopware" />
       </template>
@@ -60,7 +74,7 @@ const sections: NavSection[] = [
           :compact="!isMobile"
         >
           <mt-action-menu-group>
-            <mt-action-menu-item icon="regular-sign-out" variant="critical">
+            <mt-action-menu-item icon="sign-out" variant="critical">
               Log out
             </mt-action-menu-item>
           </mt-action-menu-group>

@@ -24,7 +24,7 @@ const meta: MtPageMeta = {
   argTypes: {
     width: {
       control: { type: "select" },
-      options: ["s", "m", "l", "full"],
+      options: ["s", "m", "l", "xl", "full"],
     },
   },
   render: (args) => ({

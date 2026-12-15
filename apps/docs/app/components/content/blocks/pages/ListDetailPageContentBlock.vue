@@ -6,14 +6,14 @@ import {
   MtButton,
   MtCard,
   MtContentHeader,
-  MtNav,
+  MtNavigation,
   MtPage,
   MtPanel,
   MtSearch,
   MtText,
   type BreadcrumbItem,
-  type NavItem,
-  type NavSection,
+  type NavigationItem,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
 // Sample data. Replace it with the records your page loads.
@@ -58,13 +58,17 @@ const customers = [
 
 const term = ref("");
 const selectedId = ref("1");
-const customer = computed(() => customers.find(({ id }) => id === selectedId.value)!);
+const customer = computed(
+  () => customers.find(({ id }) => id === selectedId.value)!,
+);
 
 // The list of the panel, filtered by the search.
-const list = computed<NavSection[]>(() => [
+const list = computed<NavigationSection[]>(() => [
   {
     items: customers
-      .filter(({ name }) => name.toLowerCase().includes(term.value.trim().toLowerCase()))
+      .filter(({ name }) =>
+        name.toLowerCase().includes(term.value.trim().toLowerCase()),
+      )
       .map(({ id, name }) => ({ id, label: name, to: `/customers/${id}` })),
   },
 ]);
@@ -74,13 +78,13 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
   { label: customer.value.name },
 ]);
 
-// With Vue Router, each record is a route: remove `select()` and compare the item with the
-// current route in `isActive` instead.
-function isActive(item: NavItem) {
+// With Vue Router, each record is a route: remove `select()` and `isActive()`,
+// the navigation finds the current record on its own.
+function isActive(item: NavigationItem) {
   return item.id === selectedId.value;
 }
 
-function select(item: NavItem) {
+function select(item: NavigationItem) {
   if (item.id) selectedId.value = item.id;
 }
 </script>
@@ -88,7 +92,7 @@ function select(item: NavItem) {
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
@@ -99,10 +103,19 @@ function select(item: NavItem) {
 
       <template #start>
         <mt-panel label="Customers" resizable>
-          <aside class="list" aria-label="Customers">
-            <mt-search v-model="term" size="small" placeholder="Search customers" />
-            <mt-nav :sections="list" label="Customers" :is-active="isActive" @navigate="select" />
-          </aside>
+          <div class="list">
+            <mt-search
+              v-model="term"
+              size="small"
+              placeholder="Search customers"
+            />
+            <mt-navigation
+              :sections="list"
+              label="Customers"
+              :is-active="isActive"
+              @navigate="select"
+            />
+          </div>
         </mt-panel>
       </template>
 
@@ -115,13 +128,21 @@ function select(item: NavItem) {
 
         <mt-card title="Contact">
           <dl class="facts">
-            <mt-text as="dt" size="xs" color="color-text-secondary-default">Email address</mt-text>
+            <mt-text as="dt" size="xs" color="color-text-secondary-default">
+              Email address
+            </mt-text>
             <mt-text as="dd" size="xs">{{ customer.email }}</mt-text>
-            <mt-text as="dt" size="xs" color="color-text-secondary-default">Phone</mt-text>
+            <mt-text as="dt" size="xs" color="color-text-secondary-default">
+              Phone
+            </mt-text>
             <mt-text as="dd" size="xs">{{ customer.phone }}</mt-text>
-            <mt-text as="dt" size="xs" color="color-text-secondary-default">City</mt-text>
+            <mt-text as="dt" size="xs" color="color-text-secondary-default">
+              City
+            </mt-text>
             <mt-text as="dd" size="xs">{{ customer.city }}</mt-text>
-            <mt-text as="dt" size="xs" color="color-text-secondary-default">Customer since</mt-text>
+            <mt-text as="dt" size="xs" color="color-text-secondary-default">
+              Customer since
+            </mt-text>
             <mt-text as="dd" size="xs">{{ customer.since }}</mt-text>
           </dl>
         </mt-card>

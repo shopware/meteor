@@ -18,7 +18,7 @@ description: The main navigation of an application in a sidebar, with a fixed st
 import { MtAppSidebar } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the navigation as `sections` with their `items`, the same way as for [**Nav**](/components/nav). Mark the current page with `active` on its item, or pass `is-active` to compare the items with the current route, so the sections can stay static. `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Nav**. The `start` slot suits a [**Brand**](/components/brand) and the `end` slot a [**User Menu**](/components/user-menu). The `actions` slot sits below the start, for example for a button that opens the notifications.
+Pass the navigation as `sections` with their `items`, the same way as for [**Navigation**](/components/navigation). The navigation highlights the current page on its own. `is-active`, `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Navigation**. The `start` slot suits a [**Brand**](/components/brand) and the `end` slot a [**User Menu**](/components/user-menu). The `actions` slot sits below the start, for example for a button that opens the notifications.
 
 A **Brand** in the `start` slot is indented to line up with the icons of the navigation. Other content in the slots gets no inner spacing and decides its own.
 
@@ -38,7 +38,7 @@ A **Brand** in the `start` slot is indented to line up with the icons of the nav
 
 ## Behavior
 
-- **App Sidebar** is 300px wide, or as wide as the [**Panel**](/components/panel) around it when that sets a width, also while it is resized. It only gets narrower when its container is narrower.
+- **App Sidebar** is 320px wide on its own. Inside a [**Panel**](/components/panel), it is as wide as the panel, also while it is resized. It only gets narrower when its container is narrower.
 - It fills the height of its container, so outside of [**App**](/components/app), give the container a height. Start, actions and end keep their height, and the navigation gets the space in between.
 - When the navigation is taller than the space, the area between the actions and the end scrolls, and its edges fade while there is more to scroll.
 
@@ -51,4 +51,4 @@ A **Brand** in the `start` slot is indented to line up with the icons of the nav
 
 - [**App**](/components/app): for the shell whose `navigation` slot holds **App Sidebar**.
 - [**App Header**](/components/app-header): for the main navigation in the header instead.
-- [**Nav**](/components/nav): for the navigation that **App Sidebar** shows.
+- [**Navigation**](/components/navigation): for the navigation that **App Sidebar** shows.

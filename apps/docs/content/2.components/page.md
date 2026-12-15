@@ -18,7 +18,7 @@ description: The frame of a page in an application, with a header for the breadc
 import { MtPage, type BreadcrumbItem } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the trail from the root to the page as `breadcrumb`. The last item is the page itself: its label becomes the `<h1>` of the page. `width` limits the content to a centered maximum width: `s` (680px) for forms and settings, `m` (960px) for regular pages and `l` (1280px) for wide content. Put a [**Content Header**](/components/content-header) at the top of the content for the title of what the page shows.
+Pass the trail from the root to the page as `breadcrumb`. The last item is the page itself: its label becomes the `<h1>` of the page. `width` limits the content to a centered maximum width: `s` (680px) for forms and settings, `m` (960px) for regular pages, and `l` (1280px) or `xl` (1440px) for wide content. Put a [**Content Header**](/components/content-header) at the top of the content for the title of what the page shows.
 
 ## Examples
 
@@ -63,6 +63,7 @@ The `start` and `end` slots add panels next to the content. A page narrower than
 - While `is-loading` is set, the header renders right away, with a placeholder until the breadcrumb has a label, so it doesn't appear late and push the content down. The content is marked busy for assistive technology.
 - While the title of a [**Content Header**](/components/content-header) is on screen, the breadcrumb hides its current page, so the name isn't shown twice.
 - On a page narrower than 640px, such as on a phone, the header shows only the current page instead of the whole breadcrumb.
+- With a [**Content Header**](/components/content-header) in the content, a header that would only repeat its title is left out: a header that holds nothing but a breadcrumb with the current page, and on a page narrower than 640px a header that holds nothing but the breadcrumb. Actions, a close button or a trigger keep the header.
 - Inside [**App**](/components/app), the header also shows the triggers of the navigation and the sidebar of the shell, when they have one: at its very start and end, each separated from the rest of the header by a divider. When [**App Header**](/components/app-header) or an [**App Panel Trigger**](/components/app#triggers-in-a-custom-header) shows a trigger, the page leaves it out.
 - The bottom border of the header fades in as the content starts to scroll. With panels, a close button or the triggers of the shell, the border is always shown.
 - The breakpoint for the mobile layout is measured on the width of the page, not of the viewport, so the page also uses the mobile layout next to an open sidebar on a large screen. While a panel of the shell is being resized, the page keeps its layout until the drag ends.
@@ -85,5 +86,4 @@ The `start` and `end` slots add panels next to the content. A page narrower than
 - [**App**](/components/app): for the shell around the pages.
 - [**Panel**](/components/panel): for the label, the trigger icon and the width of the panels.
 - [**Content Header**](/components/content-header): for the title, the actions and the details of what the page shows.
-- [**Layout**](/components/layout): for columns that scroll with the content instead of panels.
 - [**Breadcrumb**](/components/breadcrumb): for the trail in the header.

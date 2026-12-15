@@ -5,6 +5,7 @@ import MtButton from "../mt-button/mt-button.vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import {
   demoComponents,
+  demoLinkComponent,
   demoSections,
   shortDemoSections,
   demoStartTemplate,
@@ -37,10 +38,10 @@ const meta: MtAppSidebarMeta = {
   },
   render: (args) => ({
     components: demoComponents,
-    setup: () => ({ args }),
+    setup: () => ({ args, linkComponent: demoLinkComponent }),
     template: `
 <div style="height: 480px; display: flex;">
-  <mt-app-sidebar :sections="args.sections">
+  <mt-app-sidebar :sections="args.sections" :link-component="linkComponent">
     <template v-if="args.start" #start>
       <div v-html="args.start"></div>
     </template>
@@ -79,7 +80,7 @@ export const Default: MtAppSidebarStory = {
   <template #end>
     <mt-user-menu name="Max Mustermann" subtitle="Administrator">
       <mt-action-menu-group>
-        <mt-action-menu-item icon="regular-sign-out" variant="critical" @select="logout">
+        <mt-action-menu-item icon="sign-out" variant="critical" @select="logout">
           Log out
         </mt-action-menu-item>
       </mt-action-menu-group>
@@ -110,10 +111,10 @@ export const WithActions: MtAppSidebarStory = {
   name: "With actions",
   render: () => ({
     components: { ...demoComponents, MtButton, MtIcon },
-    setup: () => ({ sections: demoSections }),
+    setup: () => ({ sections: demoSections, linkComponent: demoLinkComponent }),
     template: `
 <div style="height: 480px; display: flex;">
-  <mt-app-sidebar :sections="sections">
+  <mt-app-sidebar :sections="sections" :link-component="linkComponent">
     <template #start>
       ${demoStartTemplate}
     </template>

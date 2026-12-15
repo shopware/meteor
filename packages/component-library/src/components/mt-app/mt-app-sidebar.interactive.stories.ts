@@ -6,7 +6,7 @@ import meta, {
   type MtAppSidebarMeta,
   type MtAppSidebarStory,
 } from "./mt-app-sidebar.stories";
-import { demoComponents, demoSections } from "./_mocks/demo-navigation";
+import { demoComponents, demoLinkComponent, demoSections } from "./_mocks/demo-navigation";
 
 export default {
   ...meta,
@@ -76,10 +76,10 @@ export const TestKeepsWidthNextToWideContent: MtAppSidebarStory = {
   name: "Keeps its width next to wide content",
   render: () => ({
     components: demoComponents,
-    setup: () => ({ sections: demoSections }),
+    setup: () => ({ sections: demoSections, linkComponent: demoLinkComponent }),
     template: `
 <div style="height: 480px; display: flex;">
-  <mt-app-sidebar :sections="sections" />
+  <mt-app-sidebar :sections="sections" :link-component="linkComponent" />
 
   <div style="min-width: 2000px;">Wide content</div>
 </div>`,
@@ -88,6 +88,6 @@ export const TestKeepsWidthNextToWideContent: MtAppSidebarStory = {
     const sidebar = canvasElement.querySelector<HTMLElement>(".mt-app-sidebar");
     if (!sidebar) throw new Error("Sidebar not found");
 
-    expect(sidebar.getBoundingClientRect().width).toBe(300);
+    expect(sidebar.getBoundingClientRect().width).toBe(320);
   },
 };

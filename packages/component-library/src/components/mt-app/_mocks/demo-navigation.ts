@@ -1,9 +1,11 @@
+import { markRaw } from "vue";
 import MtAppSidebar from "../mt-app-sidebar.vue";
 import MtUserMenu from "../../mt-user-menu/mt-user-menu.vue";
 import MtBrand from "../../mt-brand/mt-brand.vue";
 import MtActionMenuGroup from "../../mt-action-menu-group/mt-action-menu-group.vue";
 import MtActionMenuItem from "../../mt-action-menu-item/mt-action-menu-item.vue";
-import type { NavItem, NavSection } from "../../mt-nav/mt-nav.vue";
+import type { NavigationItem, NavigationSection } from "../../mt-navigation/mt-navigation.vue";
+import { StoryLink } from "../../mt-navigation/mt-navigation.story-helper";
 
 export const demoComponents = {
   MtAppSidebar,
@@ -13,57 +15,57 @@ export const demoComponents = {
   MtActionMenuItem,
 };
 
-const shopItems: NavItem[] = [
-  { label: "Dashboard", icon: "regular-home", href: "#dashboard", active: true },
-  { label: "Orders", icon: "regular-shopping-bag", href: "#orders" },
+const shopItems: NavigationItem[] = [
+  { label: "Dashboard", icon: "home", to: { name: "dashboard" }, active: true },
+  { label: "Orders", icon: "shopping-bag", to: { name: "orders" } },
   {
     label: "Products",
-    icon: "regular-products",
+    icon: "products",
     children: [
-      { label: "Overview", href: "#products" },
-      { label: "Categories", href: "#categories" },
-      { label: "Manufacturers", href: "#manufacturers" },
+      { label: "Overview", to: { name: "products" } },
+      { label: "Categories", to: { name: "categories" } },
+      { label: "Manufacturers", to: { name: "manufacturers" } },
     ],
   },
-  { label: "Customers", icon: "regular-users", href: "#customers" },
+  { label: "Customers", icon: "users", to: { name: "customers" } },
   {
     label: "Content",
-    icon: "regular-content",
+    icon: "content",
     children: [
-      { label: "Shopping Experiences", href: "#cms" },
-      { label: "Media", href: "#media" },
+      { label: "Shopping Experiences", to: { name: "cms" } },
+      { label: "Media", to: { name: "media" } },
     ],
   },
   {
     label: "Marketing",
-    icon: "regular-megaphone",
+    icon: "megaphone",
     children: [
-      { label: "Promotions", href: "#promotions" },
-      { label: "Newsletter recipients", href: "#newsletter" },
+      { label: "Promotions", to: { name: "promotions" } },
+      { label: "Newsletter recipients", to: { name: "newsletter" } },
     ],
   },
-  { label: "Analytics", icon: "regular-chart-line", href: "#analytics" },
-  { label: "Sales channels", icon: "regular-storefront", href: "#sales-channels" },
-  { label: "Shipping", icon: "regular-truck", href: "#shipping" },
-  { label: "Payments", icon: "regular-credit-card", href: "#payments" },
+  { label: "Analytics", icon: "chart-line", to: { name: "analytics" } },
+  { label: "Sales channels", icon: "storefront", to: { name: "sales-channels" } },
+  { label: "Shipping", icon: "truck", to: { name: "shipping" } },
+  { label: "Payments", icon: "credit-card", to: { name: "payments" } },
 ];
 
-const systemItems: NavItem[] = [
+const systemItems: NavigationItem[] = [
   {
     label: "Extensions",
-    icon: "regular-plug",
+    icon: "plug",
     children: [
-      { label: "My extensions", href: "#my-extensions" },
-      { label: "Store", href: "#store" },
+      { label: "My extensions", to: { name: "my-extensions" } },
+      { label: "Store", to: { name: "store" } },
     ],
   },
-  { label: "Settings", icon: "regular-cog", href: "#settings" },
+  { label: "Settings", icon: "cog", to: { name: "settings" } },
 ];
 
 /**
  * A navigation tall enough to scroll inside the sidebar of the stories.
  */
-export const demoSections: NavSection[] = [
+export const demoSections: NavigationSection[] = [
   { items: shopItems },
   { header: "System", items: systemItems },
 ];
@@ -71,7 +73,10 @@ export const demoSections: NavSection[] = [
 /**
  * A navigation short enough to fit into the sidebar of the stories without scrolling.
  */
-export const shortDemoSections: NavSection[] = [{ items: shopItems.slice(0, 4) }];
+export const shortDemoSections: NavigationSection[] = [{ items: shopItems.slice(0, 4) }];
+
+/** Stands in for `router-link`, as Storybook has no router. */
+export const demoLinkComponent = markRaw(StoryLink);
 
 /** A brand in the start slot. */
 export const demoStartTemplate = `
@@ -81,6 +86,6 @@ export const demoStartTemplate = `
 export const demoEndTemplate = `
 <mt-user-menu name="Max Mustermann" subtitle="Administrator">
   <mt-action-menu-group>
-    <mt-action-menu-item icon="regular-sign-out" variant="critical">Log out</mt-action-menu-item>
+    <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
   </mt-action-menu-group>
 </mt-user-menu>`;

@@ -97,13 +97,26 @@ const menus = computed(() => [
   <mt-app>
     <mt-page :breadcrumb="breadcrumb" closable>
       <template #actions>
-        <mt-text size="xs" color="color-text-secondary-default" as="span" aria-live="polite">
+        <mt-text
+          size="xs"
+          color="color-text-secondary-default"
+          as="span"
+          aria-live="polite"
+        >
           {{ savedAt }}
         </mt-text>
 
-        <mt-button variant="primary" size="default" @click="run('Sharing settings would open')">
+        <mt-button
+          variant="primary"
+          size="default"
+          @click="run('Sharing settings would open')"
+        >
           <template #iconFront>
-            <mt-icon name="regular-share" size="var(--scale-size-16)" decorative />
+            <mt-icon
+              name="regular-share"
+              size="var(--scale-size-16)"
+              decorative
+            />
           </template>
           Share
         </mt-button>
@@ -113,12 +126,17 @@ const menus = computed(() => [
         <div class="menus">
           <mt-dropdown-menu-root v-for="menu in menus" :key="menu.label">
             <mt-dropdown-menu-trigger as-child>
-              <mt-button variant="tertiary" size="small">{{ menu.label }}</mt-button>
+              <mt-button variant="tertiary" size="small">{{
+                menu.label
+              }}</mt-button>
             </mt-dropdown-menu-trigger>
 
             <mt-dropdown-menu-portal>
               <mt-action-menu>
-                <mt-action-menu-group v-for="(group, index) in menu.groups" :key="index">
+                <mt-action-menu-group
+                  v-for="(group, index) in menu.groups"
+                  :key="index"
+                >
                   <mt-action-menu-item
                     v-for="item in group"
                     :key="item.label"
@@ -133,34 +151,40 @@ const menus = computed(() => [
           </mt-dropdown-menu-root>
 
           <missing-feature title="Menu bar" inline>
-            The menus are separate dropdowns. A menu bar that moves between them with the arrow
-            keys is missing.
+            The menus are separate dropdowns. A menu bar that moves between them
+            with the arrow keys is missing.
           </missing-feature>
 
-            <missing-feature title="Avatar group" inline class="menus__people">
-              Avatar shows one person. A stack of the people editing the document is missing.
+          <missing-feature title="Avatar group" inline class="menus__people">
+            Avatar shows one person. A stack of the people editing the document
+            is missing.
 
-              <template #stand-in>
-                <span class="collaborators" aria-label="Editing now">
-                  <mt-avatar
-                    v-for="name in collaborators"
-                    :key="name"
-                    :first-name="name.split(' ')[0]"
-                    :last-name="name.split(' ')[1]"
-                    size="xs"
-                  />
-                </span>
-              </template>
-            </missing-feature>
+            <template #stand-in>
+              <span class="collaborators" aria-label="Editing now">
+                <mt-avatar
+                  v-for="name in collaborators"
+                  :key="name"
+                  :first-name="name.split(' ')[0]"
+                  :last-name="name.split(' ')[1]"
+                  size="xs"
+                />
+              </span>
+            </template>
+          </missing-feature>
         </div>
 
         <missing-feature title="Document toolbar" kind="prop">
-          Text Editor keeps its toolbar inside its frame and has a fixed height. With inline edit, as
-          here, it grows with the text but shows its toolbar only on a selection. A toolbar fixed
-          below the page header is missing.
+          Text Editor keeps its toolbar inside its frame and has a fixed height.
+          With inline edit, as here, it grows with the text but shows its
+          toolbar only on a selection. A toolbar fixed below the page header is
+          missing.
         </missing-feature>
 
-        <mt-text-editor v-model="content" is-inline-edit class="document__editor" />
+        <mt-text-editor
+          v-model="content"
+          is-inline-edit
+          class="document__editor"
+        />
       </div>
     </mt-page>
   </mt-app>

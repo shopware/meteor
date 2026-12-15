@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { MtApp, MtPage, MtPanel, type BreadcrumbItem } from "@shopware-ag/meteor-component-library";
+import {
+  MtApp,
+  MtPage,
+  MtPanel,
+  type BreadcrumbItem,
+} from "@shopware-ag/meteor-component-library";
 
 // The shell as a full-screen route shows it. In your application, keep the shell with its
 // navigation in the root component and hide its regions in the meta of the route:
 // meta: { mtAppRegions: { header: false, navigation: false, sidebar: false, contentFrame: false } }
 const breadcrumb: BreadcrumbItem[] = [
-  { label: "Shopping Experiences", to: "/shopping-experiences", icon: "image-text" },
+  {
+    label: "Shopping Experiences",
+    to: "/shopping-experiences",
+    icon: "image-text",
+  },
   { label: "Homepage" },
 ];
 </script>
@@ -26,7 +35,12 @@ const breadcrumb: BreadcrumbItem[] = [
       <placeholder-slot name="Page: default" inset />
 
       <template #end>
-        <mt-panel label="Properties" icon="regular-sliders-v" closable resizable>
+        <mt-panel
+          label="Properties"
+          icon="regular-sliders-v"
+          closable
+          resizable
+        >
           <placeholder-slot name="Page: end" inset />
         </mt-panel>
       </template>

@@ -24,7 +24,7 @@ The shell fills the viewport. The example above gives it a fixed height with `--
 
 ### Application setup
 
-Fill the slots you need, with either the `header` or the `navigation`, and render the router view as the main content, in the default slot. Mounting the app after the router has resolved the first route lets the shell apply the [regions of that route](/utilities/composables/use-app-regions) from the first render.
+Fill the slots you need and render the router view as the main content, in the default slot. Mounting the app after the router has resolved the first route lets the shell apply the [regions of that route](/utilities/composables/use-app-regions) from the first render.
 
 ```vue [App.vue]
 <script setup lang="ts">
@@ -56,7 +56,7 @@ A [**Panel**](/components/panel) in the `navigation` or `sidebar` slot sets the 
 
 ### Announcement
 
-The `announcement` slot shows a message about the whole application above the header, such as planned downtime or an upcoming event. Put an [**Announcement**](/components/announcement) into it. Alerts don't belong here: a [**Banner**](/components/banner) goes into the content of the page it is about.
+The `announcement` slot shows a message about the whole application above the header, such as planned downtime or an upcoming event. Put an [**Announcement**](/components/announcement) into it.
 
 ```vue [App.vue]
 <script setup lang="ts">
@@ -103,9 +103,9 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 
 ## Anatomy
 
-- `announcement`: a full-width strip above the header for messages about the whole application, such as planned downtime or an upcoming event, usually an [**Announcement**](/components/announcement). It isn't meant for alerts, such as a [**Banner**](/components/banner), which belong in the content of their page.
+- `announcement`: a full-width strip above the header for messages about the whole application, such as planned downtime or an upcoming event, usually an [**Announcement**](/components/announcement).
 - `header`: the application's own bar above the other regions, for example [**App Header**](/components/app-header). The triggers of the navigation and the sidebar sit in it when its content shows them, as **App Header** does, and otherwise in the header of the page. While a view hides the header, the pages show them.
-- `navigation`: the main navigation, such as [**App Sidebar**](/components/app-sidebar), next to the content, usually in a [**Panel**](/components/panel). Use either a navigation here or [**App Header**](/components/app-header) in the `header` slot, not both.
+- `navigation`: the main navigation, such as [**App Sidebar**](/components/app-sidebar), next to the content, usually in a [**Panel**](/components/panel).
 - default slot: the scrollable main content in a frame, usually a [**Page**](/components/page). It fills the shell without the frame when no slot other than `announcement` is filled, or when no header, navigation or sidebar is visible and a view sets `contentFrame: false`.
 - `sidebar`: a panel next to the content, for example an assistant, usually in a [**Panel**](/components/panel). It is framed like the content unless its `appearance` is `plain`.
 
@@ -118,11 +118,9 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 ::do-dont{vertical}
 #do
 
-- Fill either the `header` or the `navigation`.
 - Put a [**Panel**](/components/panel) directly into the `navigation` and `sidebar` slots to set their labels and widths.
 - Make sure every view shows the triggers of the navigation and the sidebar: through [**App Header**](/components/app-header) in the header, through [**Page**](/components/page), or with **App Panel Trigger**.
 - Set the `label` of each panel in languages other than English and German.
-- Use an [**Announcement**](/components/announcement) in the `announcement` slot for short messages about the whole application.
 
 #dont
 
@@ -148,7 +146,7 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 ## Accessibility
 
 - The announcement comes before the header in the reading order and adds no landmark of its own.
-- The header is a `<header>` landmark and the content a `<main>` landmark. The navigation and the sidebar add no landmark of their own, so their content brings one, such as the `<nav>` of [**Nav**](/components/nav) or an `<aside>` named after its content.
+- The header is a `<header>` landmark and the content a `<main>` landmark. The navigation and the sidebar add no landmark of their own, so their content brings one, such as the `<nav>` of [**Navigation**](/components/navigation) or an `<aside>` named after its content.
 - The first focusable element of the shell is a "Skip to content" button. It becomes visible when it receives the focus and moves the focus to the content.
 - When a region hides or unmounts while it holds the focus, the focus moves to the content. From the announcement, it moves to the header while one shows.
 - After a navigation, screen readers announce the new document title, as after a full page load.
@@ -162,5 +160,5 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 - [**Panel**](/components/panel): for the label, the trigger icon and the width of the navigation and the sidebar.
 - [**App Sidebar**](/components/app-sidebar): for the main navigation in the `navigation` slot.
 - [**App Header**](/components/app-header): for the main navigation in the `header` slot.
-- [**Nav**](/components/nav): for the navigation that both of them show.
+- [**Navigation**](/components/navigation): for the navigation that both of them show.
 - [**Theme Provider**](/utilities/components/theme-provider): for theming Meteor components in an application or extension without the shell.

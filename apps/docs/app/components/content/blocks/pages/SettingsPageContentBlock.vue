@@ -5,7 +5,7 @@ import {
   MtButton,
   MtCard,
   MtContentHeader,
-  MtNav,
+  MtNavigation,
   MtPage,
   MtPanel,
   MtSelect,
@@ -13,16 +13,20 @@ import {
   MtTextField,
   useUnsavedChanges,
   type BreadcrumbItem,
-  type NavSection,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
-// The groups of the settings. Mark the current one with `active`, or pass `is-active` to mt-nav
-// to compare the items with the current route.
-const groups: NavSection[] = [
+// The groups of the settings. `active` marks the current one in this preview.
+// With Vue Router, leave it out: the navigation finds the group on its own.
+const groups: NavigationSection[] = [
   {
     header: "Shop",
     items: [
-      { label: "Basic information", to: "/settings/basic-information", active: true },
+      {
+        label: "Basic information",
+        to: "/settings/basic-information",
+        active: true,
+      },
       { label: "Languages", to: "/settings/languages" },
       { label: "Currencies", to: "/settings/currencies" },
     ],
@@ -50,7 +54,9 @@ const settings = ref({
 });
 
 const savedState = ref(JSON.stringify(settings.value));
-const isDirty = computed(() => JSON.stringify(settings.value) !== savedState.value);
+const isDirty = computed(
+  () => JSON.stringify(settings.value) !== savedState.value,
+);
 const isSaving = ref(false);
 
 // Inside mt-app, this asks before a navigation or a reload discards the changes.
@@ -79,13 +85,18 @@ function save() {
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page width="s" :breadcrumb="breadcrumb">
       <template #actions>
-        <mt-button variant="secondary" size="default" :disabled="!isDirty" @click="discard">
+        <mt-button
+          variant="secondary"
+          size="default"
+          :disabled="!isDirty"
+          @click="discard"
+        >
           Cancel
         </mt-button>
         <mt-button
@@ -101,9 +112,9 @@ function save() {
 
       <template #start>
         <mt-panel label="Settings">
-          <aside class="groups" aria-label="Settings">
-            <mt-nav :sections="groups" label="Settings" />
-          </aside>
+          <div class="groups">
+            <mt-navigation :sections="groups" label="Settings" />
+          </div>
         </mt-panel>
       </template>
 
@@ -112,8 +123,16 @@ function save() {
 
         <mt-card title="Shop">
           <div class="stack">
-            <mt-text-field v-model="settings.shopName" label="Shop name" required />
-            <mt-text-field v-model="settings.email" label="Email address" required />
+            <mt-text-field
+              v-model="settings.shopName"
+              label="Shop name"
+              required
+            />
+            <mt-text-field
+              v-model="settings.email"
+              label="Email address"
+              required
+            />
             <mt-select
               v-model="settings.language"
               label="Default language"

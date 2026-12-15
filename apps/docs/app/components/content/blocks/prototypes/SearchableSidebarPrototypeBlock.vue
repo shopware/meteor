@@ -5,6 +5,7 @@ import {
   MtActionMenuItem,
   MtApp,
   MtAppSidebar,
+  MtBadge,
   MtBrand,
   MtPage,
   MtPanel,
@@ -12,48 +13,49 @@ import {
   MtText,
   MtUserMenu,
   type BreadcrumbItem,
-  type NavItem,
-  type NavSection,
+  type NavigationItem,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
-// The main navigation of the application. Mark the current page with `active`.
-const sections: NavSection[] = [
+// The main navigation of the application. `active` marks the current page in
+// this preview. With Vue Router, leave it out: the navigation finds the page.
+const sections: NavigationSection[] = [
   {
     header: "Shop",
     items: [
-      { label: "Dashboard", icon: "regular-dashboard", to: "/", active: true },
-      { label: "Orders", icon: "regular-shopping-bag", to: "/orders" },
+      { label: "Dashboard", icon: "dashboard", to: "/", active: true },
+      { id: "orders", label: "Orders", icon: "shopping-bag", to: "/orders" },
       {
         label: "Products",
-        icon: "regular-products",
+        icon: "products",
         children: [
           { label: "Overview", to: "/products" },
           { label: "Categories", to: "/categories" },
           { label: "Reviews", to: "/reviews" },
         ],
       },
-      { label: "Customers", icon: "regular-users", to: "/customers" },
+      { label: "Customers", icon: "users", to: "/customers" },
     ],
   },
   {
     header: "Content",
     items: [
-      { label: "Shopping Experiences", icon: "regular-image-text", to: "/cms" },
-      { label: "Media", icon: "regular-image", to: "/media" },
+      { label: "Shopping Experiences", icon: "image-text", to: "/cms" },
+      { label: "Media", icon: "image", to: "/media" },
     ],
   },
   {
     header: "Marketing",
     items: [
-      { label: "Promotions", icon: "regular-discount", to: "/promotions" },
-      { label: "Newsletter", icon: "regular-envelope", to: "/newsletter" },
+      { label: "Promotions", icon: "discount", to: "/promotions" },
+      { label: "Newsletter", icon: "envelope", to: "/newsletter" },
     ],
   },
   {
     header: "System",
     items: [
-      { label: "Extensions", icon: "regular-plug", to: "/extensions" },
-      { label: "Settings", icon: "regular-cog", to: "/settings" },
+      { label: "Extensions", icon: "plug", to: "/extensions" },
+      { label: "Settings", icon: "cog", to: "/settings" },
     ],
   },
 ];
@@ -61,7 +63,7 @@ const sections: NavSection[] = [
 const term = ref("");
 
 // Keeps the items whose label matches the search, and the groups with a matching child.
-function filterItems(items: NavItem[]): NavItem[] {
+function filterItems(items: NavigationItem[]): NavigationItem[] {
   const needle = term.value.trim().toLowerCase();
 
   return items.flatMap((item) => {
@@ -73,7 +75,7 @@ function filterItems(items: NavItem[]): NavItem[] {
   });
 }
 
-const visibleSections = computed<NavSection[]>(() =>
+const visibleSections = computed<NavigationSection[]>(() =>
   term.value.trim()
     ? sections
         .map((section) => ({ ...section, items: filterItems(section.items) }))
@@ -81,13 +83,15 @@ const visibleSections = computed<NavSection[]>(() =>
     : sections,
 );
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }];
+const breadcrumb: BreadcrumbItem[] = [
+  { label: "Dashboard", icon: "dashboard" },
+];
 </script>
 
 <template>
   <mt-app>
     <template #navigation>
-      <mt-panel label="Navigation" closable resizable :min-width="200" :max-width="320">
+      <mt-panel closable resizable>
         <mt-app-sidebar :sections="visibleSections">
           <template #start>
             <mt-brand title="Shopware" subtitle="Meteor" />
@@ -95,7 +99,11 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }]
 
           <template #actions>
             <div class="sidebar-actions">
-              <mt-search v-model="term" size="small" placeholder="Search pages" />
+              <mt-search
+                v-model="term"
+                size="small"
+                placeholder="Search pages"
+              />
 
               <mt-text
                 v-if="visibleSections.length === 0"
@@ -106,33 +114,37 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }]
               </mt-text>
 
               <missing-feature title="Open groups" kind="prop" inline>
-                Nav only opens the group of the active page. A group with a match for the search
-                stays closed, as there is no prop to open it.
-              </missing-feature>
-              <missing-feature title="Counters" kind="slot" inline>
-                App Sidebar does not pass on the suffix slot of Nav, so items can't show a count
-                such as twelve open orders.
+                Navigation only opens the group of the active page. A group with
+                a match for the search stays closed, as there is no prop to open
+                it.
               </missing-feature>
               <missing-feature title="Disabled items" kind="prop" inline>
-                Nav items have no disabled state, for pages people can see but not open.
+                Navigation items have no disabled state, for pages people can
+                see but not open.
               </missing-feature>
               <missing-feature title="Section actions" kind="slot" inline>
-                Section headers are plain text. A button next to a header, such as one to add a
-                page, has no place.
+                Section headers are plain text. A button next to a header, such
+                as one to add a page, has no place.
               </missing-feature>
             </div>
+          </template>
+
+          <template #suffix="{ item }">
+            <mt-badge v-if="item.id === 'orders'" variant="neutral">
+              12
+            </mt-badge>
           </template>
 
           <template #end>
             <div class="sidebar-end">
               <missing-feature title="Icon-only mode" kind="prop" inline>
-                The panel can only close completely. A narrow mode that keeps the icons of the
-                navigation is missing.
+                The panel can only close completely. A narrow mode that keeps
+                the icons of the navigation is missing.
               </missing-feature>
 
               <mt-user-menu name="Max Mustermann" subtitle="Administrator">
                 <mt-action-menu-group>
-                  <mt-action-menu-item icon="regular-sign-out" variant="critical">
+                  <mt-action-menu-item icon="sign-out" variant="critical">
                     Log out
                   </mt-action-menu-item>
                 </mt-action-menu-group>

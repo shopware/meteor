@@ -2,8 +2,8 @@
 import {
   MtApp,
   MtContentHeader,
-  MtLayout,
   MtPage,
+  MtPanel,
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
@@ -16,7 +16,7 @@ const breadcrumb: BreadcrumbItem[] = [
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
@@ -34,14 +34,14 @@ const breadcrumb: BreadcrumbItem[] = [
           <placeholder-slot name="Content Header: default" />
         </mt-content-header>
 
-        <mt-layout>
-          <placeholder-slot name="Layout: default" style="height: 24rem" />
-
-          <template #end>
-            <placeholder-slot name="Layout: end" style="height: 16rem" />
-          </template>
-        </mt-layout>
+        <placeholder-slot name="Page: default" style="height: 24rem" />
       </div>
+
+      <template #end>
+        <mt-panel label="Details">
+          <placeholder-slot name="Page: end" inset />
+        </mt-panel>
+      </template>
     </mt-page>
   </mt-app>
 </template>

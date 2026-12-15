@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { defineComponent, h, ref } from "vue";
 import {
-  MtNav,
-  type NavItem,
-  type NavSection,
+  MtNavigation,
+  type NavigationItem,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
 // Stands in for router-link, so the example stays on this page.
@@ -19,38 +19,39 @@ const DemoLink = defineComponent({
   },
 });
 
-const sections: NavSection[] = [
+const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "regular-home", to: "/" },
+      { label: "Dashboard", icon: "home", to: "/" },
       {
         label: "Products",
-        icon: "regular-products",
+        icon: "products",
         children: [
           { label: "Overview", to: "/products" },
           { label: "Categories", to: "/categories" },
         ],
       },
-      { label: "Orders", icon: "regular-shopping-bag", to: "/orders" },
-      { label: "Settings", icon: "regular-cog", to: "/settings" },
+      { label: "Orders", icon: "shopping-bag", to: "/orders" },
+      { label: "Settings", icon: "cog", to: "/settings" },
     ],
   },
 ];
 
-// The current route of the example, which follows the clicked item.
+// The example has no routes, so it keeps the current page itself and marks it
+// with `is-active`. With Vue Router, the navigation finds the page on its own.
 const currentPath = ref("/products");
 
-function isActive(item: NavItem) {
+function isActive(item: NavigationItem) {
   return item.to === currentPath.value;
 }
 
-function onNavigate(item: NavItem) {
+function onNavigate(item: NavigationItem) {
   currentPath.value = item.to as string;
 }
 </script>
 
 <template>
-  <mt-nav
+  <mt-navigation
     style="width: 15rem; height: 320px"
     :sections="sections"
     :link-component="DemoLink"

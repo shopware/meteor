@@ -14,7 +14,9 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }];
+const breadcrumb: BreadcrumbItem[] = [
+  { label: "Dashboard", icon: "dashboard" },
+];
 
 // Sample data. Replace it with the figures of the selected period.
 const kpis = [
@@ -32,12 +34,19 @@ const periodOptions = [
 ];
 
 const revenue = [
-  { name: "Revenue", data: [31200, 35800, 33400, 39100, 41700, 40200, 44900, 48290] },
+  {
+    name: "Revenue",
+    data: [31200, 35800, 33400, 39100, 41700, 40200, 44900, 48290],
+  },
 ];
 
 const chartOptions = {
-  xaxis: { categories: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"] },
-  yaxis: { labels: { formatter: (value: number) => `€${Math.round(value / 1000)}k` } },
+  xaxis: {
+    categories: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+  },
+  yaxis: {
+    labels: { formatter: (value: number) => `€${Math.round(value / 1000)}k` },
+  },
 };
 
 const topProducts = [
@@ -48,14 +57,70 @@ const topProducts = [
 ];
 
 const orders = [
-  { id: "10482", number: "10482", customer: "Anna Schmidt", date: "Nov 24", status: "Paid", total: "€129.95" },
-  { id: "10481", number: "10481", customer: "Jonas Becker", date: "Nov 24", status: "Open", total: "€64.00" },
-  { id: "10480", number: "10480", customer: "Lea Hoffmann", date: "Nov 23", status: "Paid", total: "€219.40" },
-  { id: "10479", number: "10479", customer: "Paul Wagner", date: "Nov 23", status: "Cancelled", total: "€39.90" },
-  { id: "10478", number: "10478", customer: "Mia Schulz", date: "Nov 22", status: "Paid", total: "€89.00" },
-  { id: "10477", number: "10477", customer: "Felix Koch", date: "Nov 22", status: "Open", total: "€154.20" },
-  { id: "10476", number: "10476", customer: "Emma Richter", date: "Nov 21", status: "Paid", total: "€72.50" },
-  { id: "10475", number: "10475", customer: "Leon Klein", date: "Nov 21", status: "Paid", total: "€310.00" },
+  {
+    id: "10482",
+    number: "10482",
+    customer: "Anna Schmidt",
+    date: "Nov 24",
+    status: "Paid",
+    total: "€129.95",
+  },
+  {
+    id: "10481",
+    number: "10481",
+    customer: "Jonas Becker",
+    date: "Nov 24",
+    status: "Open",
+    total: "€64.00",
+  },
+  {
+    id: "10480",
+    number: "10480",
+    customer: "Lea Hoffmann",
+    date: "Nov 23",
+    status: "Paid",
+    total: "€219.40",
+  },
+  {
+    id: "10479",
+    number: "10479",
+    customer: "Paul Wagner",
+    date: "Nov 23",
+    status: "Cancelled",
+    total: "€39.90",
+  },
+  {
+    id: "10478",
+    number: "10478",
+    customer: "Mia Schulz",
+    date: "Nov 22",
+    status: "Paid",
+    total: "€89.00",
+  },
+  {
+    id: "10477",
+    number: "10477",
+    customer: "Felix Koch",
+    date: "Nov 22",
+    status: "Open",
+    total: "€154.20",
+  },
+  {
+    id: "10476",
+    number: "10476",
+    customer: "Emma Richter",
+    date: "Nov 21",
+    status: "Paid",
+    total: "€72.50",
+  },
+  {
+    id: "10475",
+    number: "10475",
+    customer: "Leon Klein",
+    date: "Nov 21",
+    status: "Paid",
+    total: "€310.00",
+  },
 ];
 
 const statusVariants = {
@@ -65,8 +130,18 @@ const statusVariants = {
 } as const;
 
 const columns = [
-  { label: "Order", property: "number", renderer: "text" as const, position: 0 },
-  { label: "Customer", property: "customer", renderer: "text" as const, position: 100 },
+  {
+    label: "Order",
+    property: "number",
+    renderer: "text" as const,
+    position: 0,
+  },
+  {
+    label: "Customer",
+    property: "customer",
+    renderer: "text" as const,
+    position: 100,
+  },
   { label: "Date", property: "date", renderer: "text" as const, position: 200 },
   {
     label: "Status",
@@ -80,20 +155,28 @@ const columns = [
       }),
     },
   },
-  { label: "Total", property: "total", renderer: "text" as const, position: 400 },
+  {
+    label: "Total",
+    property: "total",
+    renderer: "text" as const,
+    position: 400,
+  },
 ];
 
 const currentPage = ref(1);
 const limit = ref(5);
 const pagedOrders = computed(() =>
-  orders.slice((currentPage.value - 1) * limit.value, currentPage.value * limit.value),
+  orders.slice(
+    (currentPage.value - 1) * limit.value,
+    currentPage.value * limit.value,
+  ),
 );
 </script>
 
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
@@ -112,20 +195,23 @@ const pagedOrders = computed(() =>
           </template>
 
           <missing-feature title="Segmented control" inline>
-            A segmented control for the period exists inside Data Table but is not exported, so the
-            period is a select.
+            The segmented control of the library is not exported, so the period
+            is a select.
           </missing-feature>
         </mt-content-header>
 
         <missing-feature title="Stat tile">
-          No component shows a key figure with its change and a sparkline. The tiles below are
-          built from Card, Text and Badge, without the sparkline.
+          No component shows a key figure with its change and a sparkline. The
+          tiles below are built from Card, Text and Badge, without the
+          sparkline.
         </missing-feature>
 
         <div class="kpis">
           <mt-card v-for="kpi in kpis" :key="kpi.label" :title="kpi.label">
             <div class="kpi">
-              <mt-text size="2xl" weight="semibold" as="p">{{ kpi.value }}</mt-text>
+              <mt-text size="2xl" weight="semibold" as="p">{{
+                kpi.value
+              }}</mt-text>
               <mt-badge :variant="kpi.up ? 'positive' : 'critical'" size="s">
                 {{ kpi.change }}
               </mt-badge>
@@ -135,11 +221,16 @@ const pagedOrders = computed(() =>
 
         <div class="charts">
           <mt-card title="Revenue" subtitle="Gross revenue per month">
-            <mt-chart type="area" :series="revenue" :options="chartOptions" :height="280" />
+            <mt-chart
+              type="area"
+              :series="revenue"
+              :options="chartOptions"
+              :height="280"
+            />
 
             <missing-feature title="Chart theming" kind="prop" inline>
-              Only the area chart has Meteor styling. Other chart types and further series fall
-              back to the colors of ApexCharts.
+              Only the area chart has Meteor styling. Other chart types and
+              further series fall back to the colors of ApexCharts.
             </missing-feature>
           </mt-card>
 
@@ -180,8 +271,9 @@ const pagedOrders = computed(() =>
         />
 
         <missing-feature title="Compact table" kind="prop">
-          Data Table always shows its pagination footer and items-per-page select. A short list of
-          recent orders with a "View all" link has no compact mode.
+          Data Table always shows its pagination footer and items-per-page
+          select. A short list of recent orders with a "View all" link has no
+          compact mode.
         </missing-feature>
       </div>
     </mt-page>

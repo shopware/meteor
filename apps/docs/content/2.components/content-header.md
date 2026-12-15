@@ -50,4 +50,3 @@ import { MtContentHeader } from "@shopware-ag/meteor-component-library";
 ## Related components
 
 - [**Page**](/components/page): for the frame around the content.
-- [**Layout**](/components/layout): for the blocks below the header.

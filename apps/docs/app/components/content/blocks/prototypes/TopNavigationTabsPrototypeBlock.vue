@@ -6,36 +6,40 @@ import {
   MtApp,
   MtAppHeader,
   MtBrand,
-  MtNav,
+  MtNavigation,
   MtPage,
   MtScrollArea,
   MtUserMenu,
   type BreadcrumbItem,
-  type NavItem,
-  type NavSection,
+  type NavigationItem,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
 // The sections of the application. Each one has pages of its own in the second row.
-const sections: NavSection[] = [
+const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "regular-dashboard", to: "/" },
-      { label: "Orders", icon: "regular-shopping-bag", to: "/orders" },
-      { label: "Products", icon: "regular-products", to: "/products", active: true },
-      { label: "Customers", icon: "regular-users", to: "/customers" },
-      { label: "Marketing", icon: "regular-megaphone", to: "/marketing" },
+      { label: "Dashboard", icon: "dashboard", to: "/" },
+      { label: "Orders", icon: "shopping-bag", to: "/orders" },
+      { label: "Products", icon: "products", to: "/products", active: true },
+      { label: "Customers", icon: "users", to: "/customers" },
+      { label: "Marketing", icon: "megaphone", to: "/marketing" },
     ],
   },
 ];
 
 // The pages of the current section.
-const subpages: NavSection[] = [
+const subpages: NavigationSection[] = [
   {
     items: [
       { id: "overview", label: "Overview", to: "/products" },
       { id: "categories", label: "Categories", to: "/products/categories" },
       { id: "reviews", label: "Reviews", to: "/products/reviews" },
-      { id: "manufacturers", label: "Manufacturers", to: "/products/manufacturers" },
+      {
+        id: "manufacturers",
+        label: "Manufacturers",
+        to: "/products/manufacturers",
+      },
       { id: "properties", label: "Properties", to: "/products/properties" },
     ],
   },
@@ -43,12 +47,18 @@ const subpages: NavSection[] = [
 
 const subpage = ref("overview");
 
-// With Vue Router, compare the item with the current route instead.
-const isActive = (item: NavItem) => item.id === subpage.value;
+// With Vue Router, each subpage is a route: remove `isActive`, the navigation
+// finds the current one on its own.
+const isActive = (item: NavigationItem) => item.id === subpage.value;
 
 const breadcrumb = computed<BreadcrumbItem[]>(() => [
   { label: "Products", to: "/products", icon: "products" },
-  { label: subpages[0]!.items.find((item: NavItem) => item.id === subpage.value)?.label ?? "" },
+  {
+    label:
+      subpages[0]!.items.find(
+        (item: NavigationItem) => item.id === subpage.value,
+      )?.label ?? "",
+  },
 ]);
 </script>
 
@@ -61,9 +71,13 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
         </template>
 
         <template #end="{ isMobile }">
-          <mt-user-menu name="Max Mustermann" subtitle="Administrator" :compact="!isMobile">
+          <mt-user-menu
+            name="Max Mustermann"
+            subtitle="Administrator"
+            :compact="!isMobile"
+          >
             <mt-action-menu-group>
-              <mt-action-menu-item icon="regular-sign-out" variant="critical">
+              <mt-action-menu-item icon="sign-out" variant="critical">
                 Log out
               </mt-action-menu-item>
             </mt-action-menu-group>
@@ -76,18 +90,20 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
       <div class="stack">
         <div class="subnav">
           <mt-scroll-area orientation="horizontal">
-            <mt-nav
+            <mt-navigation
               orientation="horizontal"
               :sections="subpages"
               label="Products"
               :is-active="isActive"
-              @navigate="(item: NavItem) => (subpage = item.id ?? subpage)"
+              @navigate="
+                (item: NavigationItem) => (subpage = item.id ?? subpage)
+              "
             />
           </mt-scroll-area>
 
           <missing-feature title="Second header row" kind="slot" inline>
-            App and App Header have no row below the header for the pages of a section, so they
-            sit at the top of the page and scroll with it.
+            App and App Header have no row below the header for the pages of a
+            section, so they sit at the top of the page and scroll with it.
           </missing-feature>
         </div>
 

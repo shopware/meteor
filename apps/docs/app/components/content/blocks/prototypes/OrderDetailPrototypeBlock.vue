@@ -8,9 +8,9 @@ import {
   MtContentHeader,
   MtDataTable,
   MtIcon,
-  MtLayout,
   MtLink,
   MtPage,
+  MtPanel,
   MtSelect,
   MtText,
   MtUser,
@@ -25,17 +25,65 @@ const breadcrumb: BreadcrumbItem[] = [
 
 // Sample data. Replace it with the order your page loads.
 const items = [
-  { id: "1", product: "Running shoe Aero", number: "SW-10042", quantity: "1", price: "€129.95", total: "€129.95" },
-  { id: "2", product: "Merino base layer", number: "SW-10318", quantity: "2", price: "€59.90", total: "€119.80" },
-  { id: "3", product: "Hiking socks, 3 pack", number: "SW-10511", quantity: "1", price: "€19.95", total: "€19.95" },
+  {
+    id: "1",
+    product: "Running shoe Aero",
+    number: "SW-10042",
+    quantity: "1",
+    price: "€129.95",
+    total: "€129.95",
+  },
+  {
+    id: "2",
+    product: "Merino base layer",
+    number: "SW-10318",
+    quantity: "2",
+    price: "€59.90",
+    total: "€119.80",
+  },
+  {
+    id: "3",
+    product: "Hiking socks, 3 pack",
+    number: "SW-10511",
+    quantity: "1",
+    price: "€19.95",
+    total: "€19.95",
+  },
 ];
 
 const columns = [
-  { label: "Product", property: "product", renderer: "text" as const, position: 0, width: 220 },
-  { label: "Product number", property: "number", renderer: "text" as const, position: 100 },
-  { label: "Quantity", property: "quantity", renderer: "text" as const, position: 200, width: 110 },
-  { label: "Unit price", property: "price", renderer: "text" as const, position: 300 },
-  { label: "Total", property: "total", renderer: "text" as const, position: 400 },
+  {
+    label: "Product",
+    property: "product",
+    renderer: "text" as const,
+    position: 0,
+    width: 220,
+  },
+  {
+    label: "Product number",
+    property: "number",
+    renderer: "text" as const,
+    position: 100,
+  },
+  {
+    label: "Quantity",
+    property: "quantity",
+    renderer: "text" as const,
+    position: 200,
+    width: 110,
+  },
+  {
+    label: "Unit price",
+    property: "price",
+    renderer: "text" as const,
+    position: 300,
+  },
+  {
+    label: "Total",
+    property: "total",
+    renderer: "text" as const,
+    position: 400,
+  },
 ];
 
 const summary = [
@@ -66,8 +114,16 @@ const deliveryOptions = [
 ];
 
 const history = ref([
-  { status: "Payment received", detail: "PayPal, €274.65", when: "Nov 24, 9:12" },
-  { status: "Order placed", detail: "Storefront, by Anna Schmidt", when: "Nov 24, 9:10" },
+  {
+    status: "Payment received",
+    detail: "PayPal, €274.65",
+    when: "Nov 24, 9:12",
+  },
+  {
+    status: "Order placed",
+    detail: "Storefront, by Anna Schmidt",
+    when: "Nov 24, 9:10",
+  },
 ]);
 
 const labelOf = (options: { value: string; label: string }[], value: string) =>
@@ -80,7 +136,11 @@ const { addSnackbar } = useSnackbar();
 // Replace it with the request that ships the order.
 function ship() {
   deliveryStatus.value = "shipped";
-  history.value.unshift({ status: "Shipped", detail: "DHL, tracking 00340434161094", when: "Just now" });
+  history.value.unshift({
+    status: "Shipped",
+    detail: "DHL, tracking 00340434161094",
+    when: "Just now",
+  });
   addSnackbar({ message: "Order marked as shipped" });
 }
 </script>
@@ -88,19 +148,32 @@ function ship() {
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page width="l" :breadcrumb="breadcrumb">
       <template #actions>
-        <mt-button variant="secondary" size="default" @click="addSnackbar({ message: 'Invoice would print' })">
+        <mt-button
+          variant="secondary"
+          size="default"
+          @click="addSnackbar({ message: 'Invoice would print' })"
+        >
           <template #iconFront>
-            <mt-icon name="regular-printer" size="var(--scale-size-16)" decorative />
+            <mt-icon
+              name="regular-printer"
+              size="var(--scale-size-16)"
+              decorative
+            />
           </template>
           Print invoice
         </mt-button>
-        <mt-button variant="primary" size="default" :disabled="isShipped" @click="ship">
+        <mt-button
+          variant="primary"
+          size="default"
+          :disabled="isShipped"
+          @click="ship"
+        >
           Mark as shipped
         </mt-button>
       </template>
@@ -108,7 +181,9 @@ function ship() {
       <div class="stack">
         <mt-content-header title="Order 10482">
           <div class="meta">
-            <mt-badge :variant="paymentStatus === 'paid' ? 'positive' : 'attention'">
+            <mt-badge
+              :variant="paymentStatus === 'paid' ? 'positive' : 'attention'"
+            >
               Payment: {{ labelOf(paymentOptions, paymentStatus) }}
             </mt-badge>
             <mt-badge :variant="isShipped ? 'positive' : 'info'">
@@ -120,70 +195,103 @@ function ship() {
           </div>
         </mt-content-header>
 
-        <mt-layout>
-          <mt-data-table
-            title="Line items"
-            layout="full"
-            caption="Line items"
-            :data-source="items"
-            :columns="columns"
-            :current-page="1"
-            :pagination-limit="10"
-            :pagination-total-items="items.length"
-            disable-search
-            disable-edit
-            disable-delete
-            disable-settings-table
-          />
+        <mt-data-table
+          title="Line items"
+          layout="full"
+          caption="Line items"
+          :data-source="items"
+          :columns="columns"
+          :current-page="1"
+          :pagination-limit="10"
+          :pagination-total-items="items.length"
+          disable-search
+          disable-edit
+          disable-delete
+          disable-settings-table
+        />
 
-          <missing-feature title="Compact table" kind="prop" inline>
-            Data Table always shows its pagination footer, also for three line items.
-          </missing-feature>
+        <missing-feature title="Compact table" kind="prop" inline>
+          Data Table always shows its pagination footer, also for three line
+          items.
+        </missing-feature>
 
-          <mt-card title="Summary">
-            <missing-feature title="Price summary">
-              No component lists the parts of a price with their amounts and the total below a
-              line. The rows stand in for it.
+        <mt-card title="Summary">
+          <missing-feature title="Price summary">
+            No component lists the parts of a price with their amounts and the
+            total below a line. The rows stand in for it.
 
-              <template #stand-in>
-                <dl class="summary">
-                  <template v-for="row in summary" :key="row.label">
-                    <mt-text as="dt" size="xs" color="color-text-secondary-default">
-                      {{ row.label }}
-                    </mt-text>
-                    <mt-text as="dd" size="xs">{{ row.value }}</mt-text>
-                  </template>
-                  <mt-text as="dt" size="s" weight="semibold" class="summary__total">Total</mt-text>
-                  <mt-text as="dd" size="s" weight="semibold" class="summary__total">
-                    €274.65
+            <template #stand-in>
+              <dl class="summary">
+                <template v-for="row in summary" :key="row.label">
+                  <mt-text
+                    as="dt"
+                    size="xs"
+                    color="color-text-secondary-default"
+                  >
+                    {{ row.label }}
                   </mt-text>
-                </dl>
-              </template>
-            </missing-feature>
-          </mt-card>
+                  <mt-text as="dd" size="xs">{{ row.value }}</mt-text>
+                </template>
+                <mt-text
+                  as="dt"
+                  size="s"
+                  weight="semibold"
+                  class="summary__total"
+                >
+                  Total
+                </mt-text>
+                <mt-text
+                  as="dd"
+                  size="s"
+                  weight="semibold"
+                  class="summary__total"
+                >
+                  €274.65
+                </mt-text>
+              </dl>
+            </template>
+          </missing-feature>
+        </mt-card>
 
-          <mt-card title="History">
-            <missing-feature title="Timeline">
-              No component shows the events of a record in order, with a marker for each. The
-              entries stand in for it.
+        <mt-card title="History">
+          <missing-feature title="Timeline">
+            No component shows the events of a record in order, with a marker
+            for each. The entries stand in for it.
 
-              <template #stand-in>
-                <ol class="timeline">
-                  <li v-for="entry in history" :key="entry.status + entry.when" class="timeline__entry">
-                    <mt-text size="xs" weight="semibold" as="span">{{ entry.status }}</mt-text>
-                    <mt-text size="xs" color="color-text-secondary-default" as="span">
-                      {{ entry.detail }}
-                    </mt-text>
-                    <mt-text size="2xs" color="color-text-secondary-default" as="span">
-                      {{ entry.when }}
-                    </mt-text>
-                  </li>
-                </ol>
-              </template>
-            </missing-feature>
-          </mt-card>
+            <template #stand-in>
+              <ol class="timeline">
+                <li
+                  v-for="entry in history"
+                  :key="entry.status + entry.when"
+                  class="timeline__entry"
+                >
+                  <mt-text size="xs" weight="semibold" as="span">{{
+                    entry.status
+                  }}</mt-text>
+                  <mt-text
+                    size="xs"
+                    color="color-text-secondary-default"
+                    as="span"
+                  >
+                    {{ entry.detail }}
+                  </mt-text>
+                  <mt-text
+                    size="2xs"
+                    color="color-text-secondary-default"
+                    as="span"
+                  >
+                    {{ entry.when }}
+                  </mt-text>
+                </li>
+              </ol>
+            </template>
+          </missing-feature>
+        </mt-card>
+      </div>
 
-          <template #end>
+      <template #end>
+        <mt-panel label="Details">
+          <aside class="stack details" aria-label="Details">
             <mt-card title="Status">
               <div class="stack">
                 <mt-select
@@ -212,7 +320,10 @@ function ship() {
 
             <mt-card title="Customer">
               <div class="stack">
-                <mt-user name="Anna Schmidt" subtitle="anna.schmidt@example.com" />
+                <mt-user
+                  name="Anna Schmidt"
+                  subtitle="anna.schmidt@example.com"
+                />
                 <mt-link to="/customers/1">View customer</mt-link>
               </div>
             </mt-card>
@@ -225,9 +336,9 @@ function ship() {
                 <mt-text size="xs" as="span">Germany</mt-text>
               </address>
             </mt-card>
-          </template>
-        </mt-layout>
-      </div>
+          </aside>
+        </mt-panel>
+      </template>
     </mt-page>
   </mt-app>
 </template>
@@ -238,6 +349,10 @@ function ship() {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--scale-size-16);
   align-content: start;
+}
+
+.details {
+  padding: var(--scale-size-16);
 }
 
 .meta {

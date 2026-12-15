@@ -25,21 +25,100 @@ interface Customer {
 
 // Sample data. Replace it with the customers your page loads.
 const customers = ref<Customer[]>([
-  { id: "1", name: "Anna Schmidt", email: "anna.schmidt@example.com", group: "B2B", city: "Berlin", active: true },
-  { id: "2", name: "Jonas Becker", email: "jonas.becker@example.com", group: "Standard", city: "Hamburg", active: true },
-  { id: "3", name: "Lea Hoffmann", email: "lea.hoffmann@example.com", group: "Standard", city: "Munich", active: false },
-  { id: "4", name: "Paul Wagner", email: "paul.wagner@example.com", group: "VIP", city: "Cologne", active: true },
-  { id: "5", name: "Mia Schulz", email: "mia.schulz@example.com", group: "Standard", city: "Frankfurt", active: true },
-  { id: "6", name: "Felix Koch", email: "felix.koch@example.com", group: "B2B", city: "Stuttgart", active: true },
-  { id: "7", name: "Emma Richter", email: "emma.richter@example.com", group: "VIP", city: "Leipzig", active: true },
-  { id: "8", name: "Leon Klein", email: "leon.klein@example.com", group: "Standard", city: "Dresden", active: false },
+  {
+    id: "1",
+    name: "Anna Schmidt",
+    email: "anna.schmidt@example.com",
+    group: "B2B",
+    city: "Berlin",
+    active: true,
+  },
+  {
+    id: "2",
+    name: "Jonas Becker",
+    email: "jonas.becker@example.com",
+    group: "Standard",
+    city: "Hamburg",
+    active: true,
+  },
+  {
+    id: "3",
+    name: "Lea Hoffmann",
+    email: "lea.hoffmann@example.com",
+    group: "Standard",
+    city: "Munich",
+    active: false,
+  },
+  {
+    id: "4",
+    name: "Paul Wagner",
+    email: "paul.wagner@example.com",
+    group: "VIP",
+    city: "Cologne",
+    active: true,
+  },
+  {
+    id: "5",
+    name: "Mia Schulz",
+    email: "mia.schulz@example.com",
+    group: "Standard",
+    city: "Frankfurt",
+    active: true,
+  },
+  {
+    id: "6",
+    name: "Felix Koch",
+    email: "felix.koch@example.com",
+    group: "B2B",
+    city: "Stuttgart",
+    active: true,
+  },
+  {
+    id: "7",
+    name: "Emma Richter",
+    email: "emma.richter@example.com",
+    group: "VIP",
+    city: "Leipzig",
+    active: true,
+  },
+  {
+    id: "8",
+    name: "Leon Klein",
+    email: "leon.klein@example.com",
+    group: "Standard",
+    city: "Dresden",
+    active: false,
+  },
 ]);
 
 const columns = [
-  { label: "Name", property: "name", renderer: "text" as const, position: 0, sortable: true },
-  { label: "Email address", property: "email", renderer: "text" as const, position: 100 },
-  { label: "Group", property: "group", renderer: "text" as const, position: 200, sortable: true },
-  { label: "City", property: "city", renderer: "text" as const, position: 300, sortable: true },
+  {
+    label: "Name",
+    property: "name",
+    renderer: "text" as const,
+    position: 0,
+    sortable: true,
+  },
+  {
+    label: "Email address",
+    property: "email",
+    renderer: "text" as const,
+    position: 100,
+  },
+  {
+    label: "Group",
+    property: "group",
+    renderer: "text" as const,
+    position: 200,
+    sortable: true,
+  },
+  {
+    label: "City",
+    property: "city",
+    renderer: "text" as const,
+    position: 300,
+    sortable: true,
+  },
   {
     label: "Status",
     property: "active",
@@ -75,7 +154,10 @@ const matches = computed(() =>
 );
 
 const rows = computed(() =>
-  matches.value.slice((currentPage.value - 1) * limit.value, currentPage.value * limit.value),
+  matches.value.slice(
+    (currentPage.value - 1) * limit.value,
+    currentPage.value * limit.value,
+  ),
 );
 
 // The customer in the panel, as a copy, so Cancel can drop the changes.
@@ -109,7 +191,7 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
@@ -118,9 +200,9 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
         <mt-content-header title="Customers" />
 
         <missing-feature title="Sheet and row link">
-          No sheet that opens over the content, so the editor is the end panel of the page and
-          pushes the table aside. Rows can't be links either; the Edit action of each row opens
-          the panel.
+          No sheet that opens over the content, so the editor is the end panel
+          of the page and pushes the table aside. Rows can't be links either;
+          the Edit action of each row opens the panel.
         </missing-feature>
 
         <mt-data-table
@@ -160,11 +242,20 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
       </div>
 
       <template v-if="draft" #end>
-        <mt-panel label="Edit customer" icon="regular-pencil-s" resizable :min-width="320">
+        <mt-panel
+          label="Edit customer"
+          icon="regular-pencil-s"
+          resizable
+          :min-width="320"
+        >
           <aside class="editor" aria-label="Edit customer">
             <form class="stack" @submit.prevent="save">
               <mt-text-field v-model="draft.name" label="Name" required />
-              <mt-text-field v-model="draft.email" label="Email address" required />
+              <mt-text-field
+                v-model="draft.email"
+                label="Email address"
+                required
+              />
               <mt-select
                 v-model="draft.group"
                 label="Customer group"
@@ -176,10 +267,16 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
               <mt-switch v-model="draft.active" label="Active" />
 
               <div class="actions">
-                <mt-button variant="secondary" size="default" @click="draft = null">
+                <mt-button
+                  variant="secondary"
+                  size="default"
+                  @click="draft = null"
+                >
                   Cancel
                 </mt-button>
-                <mt-button variant="primary" size="default" type="submit">Save</mt-button>
+                <mt-button variant="primary" size="default" type="submit">
+                  Save
+                </mt-button>
               </div>
             </form>
           </aside>

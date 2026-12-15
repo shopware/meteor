@@ -107,7 +107,11 @@ function onCodeKeydown(event: KeyboardEvent) {
         :content="false"
         variant="pill"
         size="md"
-        :ui="{ list: 'p-0.5', indicator: 'inset-y-0.5', trigger: 'py-1 data-[state=active]:text-white' }"
+        :ui="{
+          list: 'p-0.5',
+          indicator: 'inset-y-0.5',
+          trigger: 'py-1 data-[state=active]:text-white',
+        }"
       />
 
       <div class="flex items-center gap-2">

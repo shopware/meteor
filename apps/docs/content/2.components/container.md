@@ -22,7 +22,7 @@ import { MtContainer } from "@shopware-ag/meteor-component-library";
 
 ### Widths
 
-`width` sets the maximum width: `s` (680px), `m` (960px, the default) or `l` (1280px). When less space is available, every width takes the full width.
+`width` sets the maximum width: `s` (680px), `m` (960px, the default), `l` (1280px) or `xl` (1440px). When less space is available, every width takes the full width.
 
 ::component-example{name="container-widths-example" fullWidth}
 ::
@@ -36,7 +36,7 @@ import { MtContainer } from "@shopware-ag/meteor-component-library";
 ::do-dont{vertical}
 #do
 
-- Use `s` for forms and settings, `m` for regular pages and `l` for wide content such as tables or dashboards.
+- Use `s` for forms and settings, `m` for regular pages, and `l` or `xl` for wide content such as tables or dashboards.
 - Keep padding and gaps on the layout around the container.
 
 #dont

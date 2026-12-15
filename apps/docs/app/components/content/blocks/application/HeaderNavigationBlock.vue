@@ -10,29 +10,32 @@ import {
   MtPage,
   MtUserMenu,
   type BreadcrumbItem,
-  type NavSection,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
-// The main navigation of the application. Mark the current page with `active`.
-const sections: NavSection[] = [
+// The main navigation of the application. `active` marks the current page in
+// this preview. With Vue Router, leave it out: the navigation finds the page.
+const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "regular-dashboard", to: "/", active: true },
-      { label: "Orders", icon: "regular-shopping-bag", to: "/orders" },
+      { label: "Dashboard", icon: "dashboard", to: "/", active: true },
+      { label: "Orders", icon: "shopping-bag", to: "/orders" },
       {
         label: "Products",
-        icon: "regular-products",
+        icon: "products",
         children: [
           { label: "Overview", to: "/products" },
           { label: "Categories", to: "/categories" },
         ],
       },
-      { label: "Customers", icon: "regular-users", to: "/customers" },
+      { label: "Customers", icon: "users", to: "/customers" },
     ],
   },
 ];
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }];
+const breadcrumb: BreadcrumbItem[] = [
+  { label: "Dashboard", icon: "dashboard" },
+];
 </script>
 
 <template>
@@ -46,21 +49,38 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }]
         <template #actions>
           <mt-button variant="tertiary" size="default" square aria-label="Help">
             <template #iconFront>
-              <mt-icon name="regular-question-circle" size="var(--scale-size-16)" decorative />
+              <mt-icon
+                name="regular-question-circle"
+                size="var(--scale-size-16)"
+                decorative
+              />
             </template>
           </mt-button>
 
-          <mt-button variant="tertiary" size="default" square aria-label="Notifications">
+          <mt-button
+            variant="tertiary"
+            size="default"
+            square
+            aria-label="Notifications"
+          >
             <template #iconFront>
-              <mt-icon name="regular-bell" size="var(--scale-size-16)" decorative />
+              <mt-icon
+                name="regular-bell"
+                size="var(--scale-size-16)"
+                decorative
+              />
             </template>
           </mt-button>
         </template>
 
         <template #end="{ isMobile }">
-          <mt-user-menu name="Max Mustermann" subtitle="Administrator" :compact="!isMobile">
+          <mt-user-menu
+            name="Max Mustermann"
+            subtitle="Administrator"
+            :compact="!isMobile"
+          >
             <mt-action-menu-group>
-              <mt-action-menu-item icon="regular-sign-out" variant="critical">
+              <mt-action-menu-item icon="sign-out" variant="critical">
                 Log out
               </mt-action-menu-item>
             </mt-action-menu-group>

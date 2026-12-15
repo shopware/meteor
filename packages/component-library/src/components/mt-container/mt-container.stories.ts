@@ -22,7 +22,7 @@ const meta: MtContainerMeta = {
   argTypes: {
     width: {
       control: { type: "select" },
-      options: ["s", "m", "l"],
+      options: ["s", "m", "l", "xl"],
     },
   },
   render: (args) => ({

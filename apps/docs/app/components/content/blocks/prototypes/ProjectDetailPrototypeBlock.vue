@@ -9,8 +9,8 @@ import {
   MtContentHeader,
   MtDataTable,
   MtIcon,
-  MtLayout,
   MtPage,
+  MtPanel,
   MtProgressBar,
   MtTabs,
   MtText,
@@ -26,7 +26,12 @@ const breadcrumb: BreadcrumbItem[] = [
 
 // Sample data. Replace it with the project your page loads.
 const stats = [
-  { label: "Timeline health", value: "On track", detail: "34 days left", progress: 60 },
+  {
+    label: "Timeline health",
+    value: "On track",
+    detail: "34 days left",
+    progress: 60,
+  },
   { label: "Due date", value: "Feb 14, 2027", detail: "in 12 weeks" },
   { label: "Issues closed", value: "18 / 42", detail: "24 open", progress: 43 },
   { label: "Files", value: "6", detail: "2 updated this week" },
@@ -71,43 +76,144 @@ interface Issue {
 }
 
 const issues: Issue[] = [
-  { id: "1", key: "SR-101", title: "Define the new navigation", status: "Done", assignee: "Anna Schmidt", due: "Dec 2", start: 0, length: 3 },
-  { id: "2", key: "SR-102", title: "Design the product page", status: "In progress", assignee: "Lea Hoffmann", due: "Dec 16", start: 2, length: 4 },
-  { id: "3", key: "SR-103", title: "Migrate the CMS content", status: "In progress", assignee: "Jonas Becker", due: "Jan 9", start: 4, length: 5 },
-  { id: "4", key: "SR-104", title: "Set up redirects", status: "To do", assignee: "Paul Wagner", due: "Jan 23", start: 7, length: 2 },
-  { id: "5", key: "SR-105", title: "Load test the checkout", status: "To do", assignee: "Mia Schulz", due: "Feb 6", start: 8, length: 3 },
-  { id: "6", key: "SR-106", title: "Train the support team", status: "To do", assignee: "Felix Koch", due: "Feb 13", start: 10, length: 2 },
+  {
+    id: "1",
+    key: "SR-101",
+    title: "Define the new navigation",
+    status: "Done",
+    assignee: "Anna Schmidt",
+    due: "Dec 2",
+    start: 0,
+    length: 3,
+  },
+  {
+    id: "2",
+    key: "SR-102",
+    title: "Design the product page",
+    status: "In progress",
+    assignee: "Lea Hoffmann",
+    due: "Dec 16",
+    start: 2,
+    length: 4,
+  },
+  {
+    id: "3",
+    key: "SR-103",
+    title: "Migrate the CMS content",
+    status: "In progress",
+    assignee: "Jonas Becker",
+    due: "Jan 9",
+    start: 4,
+    length: 5,
+  },
+  {
+    id: "4",
+    key: "SR-104",
+    title: "Set up redirects",
+    status: "To do",
+    assignee: "Paul Wagner",
+    due: "Jan 23",
+    start: 7,
+    length: 2,
+  },
+  {
+    id: "5",
+    key: "SR-105",
+    title: "Load test the checkout",
+    status: "To do",
+    assignee: "Mia Schulz",
+    due: "Feb 6",
+    start: 8,
+    length: 3,
+  },
+  {
+    id: "6",
+    key: "SR-106",
+    title: "Train the support team",
+    status: "To do",
+    assignee: "Felix Koch",
+    due: "Feb 13",
+    start: 10,
+    length: 2,
+  },
 ];
 
-const statusVariants = { "To do": "default", "In progress": "info", Done: "positive" } as const;
+const statusVariants = {
+  "To do": "default",
+  "In progress": "info",
+  Done: "positive",
+} as const;
 
 const columns = [
-  { label: "Key", property: "key", renderer: "text" as const, position: 0, width: 110 },
-  { label: "Title", property: "title", renderer: "text" as const, position: 100 },
+  {
+    label: "Key",
+    property: "key",
+    renderer: "text" as const,
+    position: 0,
+    width: 110,
+  },
+  {
+    label: "Title",
+    property: "title",
+    renderer: "text" as const,
+    position: 100,
+  },
   {
     label: "Status",
     property: "status",
     renderer: "badge" as const,
     position: 200,
     rendererOptions: {
-      renderItemBadge: (data: Issue) => ({ label: data.status, variant: statusVariants[data.status] }),
+      renderItemBadge: (data: Issue) => ({
+        label: data.status,
+        variant: statusVariants[data.status],
+      }),
     },
   },
-  { label: "Assignee", property: "assignee", renderer: "text" as const, position: 300 },
+  {
+    label: "Assignee",
+    property: "assignee",
+    renderer: "text" as const,
+    position: 300,
+  },
   { label: "Due", property: "due", renderer: "text" as const, position: 400 },
 ];
 
 const currentPage = ref(1);
 const limit = ref(10);
 const pagedIssues = computed(() =>
-  issues.slice((currentPage.value - 1) * limit.value, currentPage.value * limit.value),
+  issues.slice(
+    (currentPage.value - 1) * limit.value,
+    currentPage.value * limit.value,
+  ),
 );
 
-const weeks = ["W48", "W49", "W50", "W51", "W52", "W1", "W2", "W3", "W4", "W5", "W6", "W7"];
+const weeks = [
+  "W48",
+  "W49",
+  "W50",
+  "W51",
+  "W52",
+  "W1",
+  "W2",
+  "W3",
+  "W4",
+  "W5",
+  "W6",
+  "W7",
+];
 
 const activity = [
-  { who: "Lea Hoffmann", what: "moved SR-102 to In progress", when: "2 hours ago" },
-  { who: "Jonas Becker", what: "uploaded Content plan.xlsx", when: "Yesterday" },
+  {
+    who: "Lea Hoffmann",
+    what: "moved SR-102 to In progress",
+    when: "2 hours ago",
+  },
+  {
+    who: "Jonas Becker",
+    what: "uploaded Content plan.xlsx",
+    when: "Yesterday",
+  },
   { who: "Anna Schmidt", what: "closed SR-101", when: "Nov 21" },
   { who: "Max Mustermann", what: "created the project", when: "Nov 3" },
 ];
@@ -123,7 +229,7 @@ function share() {
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
@@ -131,7 +237,11 @@ function share() {
       <template #actions>
         <mt-button variant="secondary" size="default" @click="share">
           <template #iconFront>
-            <mt-icon name="regular-link" size="var(--scale-size-16)" decorative />
+            <mt-icon
+              name="regular-link"
+              size="var(--scale-size-16)"
+              decorative
+            />
           </template>
           Copy link
         </mt-button>
@@ -146,8 +256,8 @@ function share() {
               SR · Updated today
             </mt-text>
             <missing-feature title="Description and avatar" kind="slot" inline>
-              Content Header has no slots for a description, an icon or avatar next to the title,
-              or a back link.
+              Content Header has no slots for a description, an icon or avatar
+              next to the title, or a back link.
             </missing-feature>
           </div>
         </mt-content-header>
@@ -158,14 +268,21 @@ function share() {
               <mt-text size="xs" color="color-text-secondary-default" as="span">
                 {{ stat.label }}
               </mt-text>
-              <mt-text size="xl" weight="semibold" as="span">{{ stat.value }}</mt-text>
+              <mt-text size="xl" weight="semibold" as="span">{{
+                stat.value
+              }}</mt-text>
               <mt-progress-bar
                 v-if="stat.progress !== undefined"
                 :model-value="stat.progress"
                 :max-value="100"
                 :label="stat.detail"
               />
-              <mt-text v-else size="xs" color="color-text-secondary-default" as="span">
+              <mt-text
+                v-else
+                size="xs"
+                color="color-text-secondary-default"
+                as="span"
+              >
                 {{ stat.detail }}
               </mt-text>
             </div>
@@ -173,32 +290,52 @@ function share() {
         </mt-card>
 
         <div class="tab-row">
-          <mt-tabs :items="tabs" :default-item="tab" @new-item-active="tab = $event" />
+          <mt-tabs
+            :items="tabs"
+            :default-item="tab"
+            @new-item-active="tab = $event"
+          />
           <missing-feature title="Sticky tabs" kind="slot" inline>
-            Page has no slot below its header, so the tabs scroll away with the content.
+            Page has no slot below its header, so the tabs scroll away with the
+            content.
           </missing-feature>
         </div>
 
-        <mt-layout v-if="tab === 'overview'">
+        <template v-if="tab === 'overview'">
           <mt-card title="Brief">
             <mt-text size="s">
-              Relaunch the storefront on the new theme before the spring season. The project
-              covers the navigation, the product page and the CMS content, and ends with the
-              training of the support team.
+              Relaunch the storefront on the new theme before the spring season.
+              The project covers the navigation, the product page and the CMS
+              content, and ends with the training of the support team.
             </mt-text>
           </mt-card>
 
           <mt-card title="Files">
             <missing-feature title="File card">
-              No component shows a file with its type, size and actions. The cards stand in for it.
+              No component shows a file with its type, size and actions. The
+              cards stand in for it.
 
               <template #stand-in>
                 <ul class="files">
-                  <li v-for="file in files" :key="file.name" class="files__card">
-                    <mt-icon :name="file.icon" size="var(--scale-size-24)" decorative />
+                  <li
+                    v-for="file in files"
+                    :key="file.name"
+                    class="files__card"
+                  >
+                    <mt-icon
+                      :name="file.icon"
+                      size="var(--scale-size-24)"
+                      decorative
+                    />
                     <span class="files__text">
-                      <mt-text size="xs" weight="semibold" as="span">{{ file.name }}</mt-text>
-                      <mt-text size="2xs" color="color-text-secondary-default" as="span">
+                      <mt-text size="xs" weight="semibold" as="span">{{
+                        file.name
+                      }}</mt-text>
+                      <mt-text
+                        size="2xs"
+                        color="color-text-secondary-default"
+                        as="span"
+                      >
                         {{ file.size }}
                       </mt-text>
                     </span>
@@ -207,49 +344,7 @@ function share() {
               </template>
             </missing-feature>
           </mt-card>
-
-          <template #end>
-            <mt-card title="Status">
-              <div class="stack">
-                <missing-feature title="Description list" inline>
-                  No component for label and value pairs, so the facts are a plain description
-                  list.
-                </missing-feature>
-                <dl class="facts">
-                  <mt-text as="dt" size="xs" color="color-text-secondary-default">Owner</mt-text>
-                  <mt-text as="dd" size="xs">Max Mustermann</mt-text>
-                  <mt-text as="dt" size="xs" color="color-text-secondary-default">Team</mt-text>
-                  <mt-text as="dd" size="xs">Storefront</mt-text>
-                  <mt-text as="dt" size="xs" color="color-text-secondary-default">Started</mt-text>
-                  <mt-text as="dd" size="xs">Nov 3, 2026</mt-text>
-                  <mt-text as="dt" size="xs" color="color-text-secondary-default">Estimate</mt-text>
-                  <mt-text as="dd" size="xs">14 weeks</mt-text>
-                </dl>
-              </div>
-            </mt-card>
-
-            <mt-card :title="`Contributors (${contributors.length})`">
-              <missing-feature title="Avatar group">
-                Avatar shows one person. A stack of avatars with an overflow count is missing.
-
-                <template #stand-in>
-                  <div class="avatars">
-                    <mt-avatar
-                      v-for="name in contributors.slice(0, 4)"
-                      :key="name"
-                      :first-name="name.split(' ')[0]"
-                      :last-name="name.split(' ')[1]"
-                      size="s"
-                    />
-                    <mt-text size="xs" color="color-text-secondary-default" as="span">
-                      +{{ contributors.length - 4 }}
-                    </mt-text>
-                  </div>
-                </template>
-              </missing-feature>
-            </mt-card>
-          </template>
-        </mt-layout>
+        </template>
 
         <mt-data-table
           v-else-if="tab === 'issues'"
@@ -279,7 +374,8 @@ function share() {
 
         <mt-card v-else-if="tab === 'timeline'" title="Timeline">
           <missing-feature title="Timeline">
-            No component shows tasks as bars over time. The rows below stand in for a Gantt chart.
+            No component shows tasks as bars over time. The rows below stand in
+            for a Gantt chart.
 
             <template #stand-in>
               <div class="gantt" :style="{ '--weeks': weeks.length }">
@@ -294,11 +390,15 @@ function share() {
                   {{ week }}
                 </mt-text>
                 <template v-for="issue in issues" :key="issue.id">
-                  <mt-text size="xs" as="span" class="gantt__label">{{ issue.title }}</mt-text>
+                  <mt-text size="xs" as="span" class="gantt__label">{{
+                    issue.title
+                  }}</mt-text>
                   <span
                     class="gantt__bar"
                     :class="`gantt__bar--${issue.status === 'Done' ? 'done' : 'open'}`"
-                    :style="{ gridColumn: `${issue.start + 2} / span ${issue.length}` }"
+                    :style="{
+                      gridColumn: `${issue.start + 2} / span ${issue.length}`,
+                    }"
                   />
                 </template>
               </div>
@@ -307,19 +407,27 @@ function share() {
         </mt-card>
 
         <missing-feature v-else-if="tab === 'board'" title="Board">
-          No component for columns of cards that can be dragged between them. The columns stand in
-          for a board, without dragging.
+          No component for columns of cards that can be dragged between them.
+          The columns stand in for a board, without dragging.
 
           <template #stand-in>
             <div class="board">
               <section
-                v-for="status in ['To do', 'In progress', 'Done'] as IssueStatus[]"
+                v-for="status in [
+                  'To do',
+                  'In progress',
+                  'Done',
+                ] as IssueStatus[]"
                 :key="status"
                 class="board__column"
               >
-                <mt-text size="xs" weight="semibold" as="h3">{{ status }}</mt-text>
+                <mt-text size="xs" weight="semibold" as="h3">{{
+                  status
+                }}</mt-text>
                 <mt-card
-                  v-for="issue in issues.filter((item) => item.status === status)"
+                  v-for="issue in issues.filter(
+                    (item) => item.status === status,
+                  )"
                   :key="issue.id"
                   :title="issue.title"
                   :subtitle="`${issue.key} · ${issue.assignee}`"
@@ -331,11 +439,16 @@ function share() {
 
         <mt-card v-else title="Activity">
           <missing-feature title="Activity feed">
-            No component for a list of events with who, what and when. The entries stand in for it.
+            No component for a list of events with who, what and when. The
+            entries stand in for it.
 
             <template #stand-in>
               <ol class="feed">
-                <li v-for="entry in activity" :key="entry.what" class="feed__entry">
+                <li
+                  v-for="entry in activity"
+                  :key="entry.what"
+                  class="feed__entry"
+                >
                   <mt-avatar
                     :first-name="entry.who.split(' ')[0]"
                     :last-name="entry.who.split(' ')[1]"
@@ -344,7 +457,11 @@ function share() {
                   <mt-text size="xs" as="span">
                     <strong>{{ entry.who }}</strong> {{ entry.what }}
                   </mt-text>
-                  <mt-text size="2xs" color="color-text-secondary-default" as="span">
+                  <mt-text
+                    size="2xs"
+                    color="color-text-secondary-default"
+                    as="span"
+                  >
                     {{ entry.when }}
                   </mt-text>
                 </li>
@@ -353,6 +470,81 @@ function share() {
           </missing-feature>
         </mt-card>
       </div>
+
+      <template v-if="tab === 'overview'" #end>
+        <mt-panel label="Details">
+          <aside class="stack details" aria-label="Details">
+            <mt-card title="Status">
+              <div class="stack">
+                <missing-feature title="Description list" inline>
+                  No component for label and value pairs, so the facts are a
+                  plain description list.
+                </missing-feature>
+                <dl class="facts">
+                  <mt-text
+                    as="dt"
+                    size="xs"
+                    color="color-text-secondary-default"
+                  >
+                    Owner
+                  </mt-text>
+                  <mt-text as="dd" size="xs">Max Mustermann</mt-text>
+                  <mt-text
+                    as="dt"
+                    size="xs"
+                    color="color-text-secondary-default"
+                  >
+                    Team
+                  </mt-text>
+                  <mt-text as="dd" size="xs">Storefront</mt-text>
+                  <mt-text
+                    as="dt"
+                    size="xs"
+                    color="color-text-secondary-default"
+                  >
+                    Started
+                  </mt-text>
+                  <mt-text as="dd" size="xs">Nov 3, 2026</mt-text>
+                  <mt-text
+                    as="dt"
+                    size="xs"
+                    color="color-text-secondary-default"
+                  >
+                    Estimate
+                  </mt-text>
+                  <mt-text as="dd" size="xs">14 weeks</mt-text>
+                </dl>
+              </div>
+            </mt-card>
+
+            <mt-card :title="`Contributors (${contributors.length})`">
+              <missing-feature title="Avatar group">
+                Avatar shows one person. A stack of avatars with an overflow
+                count is missing.
+
+                <template #stand-in>
+                  <div class="avatars">
+                    <mt-avatar
+                      v-for="name in contributors.slice(0, 4)"
+                      :key="name"
+                      :first-name="name.split(' ')[0]"
+                      :last-name="name.split(' ')[1]"
+                      size="s"
+                    />
+                    <mt-text
+                      size="xs"
+                      color="color-text-secondary-default"
+                      as="span"
+                    >
+                      +{{ contributors.length - 4 }}
+                    </mt-text>
+                  </div>
+                </template>
+              </missing-feature>
+            </mt-card>
+          </aside>
+        </mt-panel>
+      </template>
     </mt-page>
   </mt-app>
 </template>
@@ -363,6 +555,10 @@ function share() {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--scale-size-16);
   align-content: start;
+}
+
+.details {
+  padding: var(--scale-size-16);
 }
 
 .meta,
@@ -439,7 +635,10 @@ function share() {
 
 .gantt {
   display: grid;
-  grid-template-columns: minmax(10rem, 14rem) repeat(var(--weeks), minmax(2rem, 1fr));
+  grid-template-columns: minmax(10rem, 14rem) repeat(
+      var(--weeks),
+      minmax(2rem, 1fr)
+    );
   align-items: center;
   gap: var(--scale-size-8) 0;
   overflow-x: auto;

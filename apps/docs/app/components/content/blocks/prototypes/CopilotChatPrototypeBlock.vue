@@ -8,7 +8,7 @@ import {
   MtCard,
   MtContentHeader,
   MtIcon,
-  MtNav,
+  MtNavigation,
   MtPage,
   MtPanel,
   MtSearch,
@@ -16,8 +16,8 @@ import {
   MtText,
   MtTextarea,
   type BreadcrumbItem,
-  type NavItem,
-  type NavSection,
+  type NavigationItem,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
 interface Message {
@@ -32,7 +32,7 @@ interface Conversation {
   messages: Message[];
 }
 
-// Sample data. Replace it with the conversations of the signed-in user.
+// Sample data. Replace it with the conversations of the logged-in user.
 const conversations = ref<Conversation[]>([
   {
     id: "1",
@@ -46,37 +46,61 @@ const conversations = ref<Conversation[]>([
       },
     ],
   },
-  { id: "2", title: "Product description for the new jacket", day: "Today", messages: [] },
+  {
+    id: "2",
+    title: "Product description for the new jacket",
+    day: "Today",
+    messages: [],
+  },
   { id: "3", title: "Why did returns go up?", day: "Earlier", messages: [] },
-  { id: "4", title: "Newsletter for the spring sale", day: "Earlier", messages: [] },
+  {
+    id: "4",
+    title: "Newsletter for the spring sale",
+    day: "Earlier",
+    messages: [],
+  },
 ]);
 
 const term = ref("");
 const selectedId = ref("1");
-const conversation = computed(() => conversations.value.find(({ id }) => id === selectedId.value)!);
+const conversation = computed(
+  () => conversations.value.find(({ id }) => id === selectedId.value)!,
+);
 
-const list = computed<NavSection[]>(() =>
+const list = computed<NavigationSection[]>(() =>
   (["Today", "Earlier"] as const)
     .map((day) => ({
       header: day,
       items: conversations.value
         .filter((item) => item.day === day)
-        .filter((item) => item.title.toLowerCase().includes(term.value.trim().toLowerCase()))
-        .map((item) => ({ id: item.id, label: item.title, to: `/copilot/${item.id}` })),
+        .filter((item) =>
+          item.title.toLowerCase().includes(term.value.trim().toLowerCase()),
+        )
+        .map((item) => ({
+          id: item.id,
+          label: item.title,
+          to: `/copilot/${item.id}`,
+        })),
     }))
     .filter((section) => section.items.length > 0),
 );
 
-// With Vue Router, each conversation is a route: compare the item with the current route instead.
-const isActive = (item: NavItem) => item.id === selectedId.value;
+// With Vue Router, each conversation is a route: remove `select()` and
+// `isActive`, the navigation finds the current conversation on its own.
+const isActive = (item: NavigationItem) => item.id === selectedId.value;
 
-function select(item: NavItem) {
+function select(item: NavigationItem) {
   if (item.id) selectedId.value = item.id;
 }
 
 function startConversation() {
   const id = String(Date.now());
-  conversations.value.unshift({ id, title: "New conversation", day: "Today", messages: [] });
+  conversations.value.unshift({
+    id,
+    title: "New conversation",
+    day: "Today",
+    messages: [],
+  });
   selectedId.value = id;
 }
 
@@ -101,7 +125,8 @@ async function ask(text = prompt.value) {
   if (!question || isAnswering.value) return;
 
   conversation.value.messages.push({ author: "user", text: question });
-  if (conversation.value.title === "New conversation") conversation.value.title = question;
+  if (conversation.value.title === "New conversation")
+    conversation.value.title = question;
   prompt.value = "";
   isAnswering.value = true;
   await nextTick();
@@ -120,15 +145,23 @@ async function ask(text = prompt.value) {
 <template>
   <mt-app>
     <template #navigation>
-      <placeholder-slot name="App: navigation" style="width: 280px" />
+      <placeholder-slot name="App: navigation" style="width: 320px" />
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page width="m" :breadcrumb="breadcrumb">
       <template #actions>
-        <mt-button variant="secondary" size="default" @click="startConversation">
+        <mt-button
+          variant="secondary"
+          size="default"
+          @click="startConversation"
+        >
           <template #iconFront>
-            <mt-icon name="regular-plus-xs" size="var(--scale-size-12)" decorative />
+            <mt-icon
+              name="regular-plus-xs"
+              size="var(--scale-size-12)"
+              decorative
+            />
           </template>
           New conversation
         </mt-button>
@@ -136,10 +169,19 @@ async function ask(text = prompt.value) {
 
       <template #start>
         <mt-panel label="Conversations" icon="regular-comments" resizable>
-          <aside class="list" aria-label="Conversations">
-            <mt-search v-model="term" size="small" placeholder="Search conversations" />
-            <mt-nav :sections="list" label="Conversations" :is-active="isActive" @navigate="select" />
-          </aside>
+          <div class="list">
+            <mt-search
+              v-model="term"
+              size="small"
+              placeholder="Search conversations"
+            />
+            <mt-navigation
+              :sections="list"
+              label="Conversations"
+              :is-active="isActive"
+              @navigate="select"
+            />
+          </div>
         </mt-panel>
       </template>
 
@@ -147,7 +189,11 @@ async function ask(text = prompt.value) {
         <mt-content-header :title="conversation.title" />
 
         <div v-if="conversation.messages.length === 0" class="welcome">
-          <mt-brand title="Copilot" subtitle="Ask anything about your shop" variant="copilot" />
+          <mt-brand
+            title="Copilot"
+            subtitle="Ask anything about your shop"
+            variant="copilot"
+          />
           <div class="suggestions">
             <mt-button
               v-for="suggestion in suggestions"
@@ -162,8 +208,9 @@ async function ask(text = prompt.value) {
         </div>
 
         <missing-feature v-else title="Chat message">
-          No component for the messages of a conversation, with the question on one side and the
-          answer on the other, and actions such as copying an answer. The bubbles stand in for it.
+          No component for the messages of a conversation, with the question on
+          one side and the answer on the other, and actions such as copying an
+          answer. The bubbles stand in for it.
 
           <template #stand-in>
             <ol class="messages" aria-live="polite">
@@ -180,15 +227,17 @@ async function ask(text = prompt.value) {
                   size="xs"
                 />
                 <mt-brand v-else title="Copilot" variant="copilot" compact />
-                <mt-text size="s" as="p" class="message__text">{{ message.text }}</mt-text>
+                <mt-text size="s" as="p" class="message__text">{{
+                  message.text
+                }}</mt-text>
               </li>
             </ol>
           </template>
         </missing-feature>
 
         <missing-feature v-if="isAnswering" title="Answer in progress">
-          No state for an answer that streams in word by word, with a button to stop it. A skeleton
-          stands in for it.
+          No state for an answer that streams in word by word, with a button to
+          stop it. A skeleton stands in for it.
 
           <template #stand-in>
             <mt-skeleton-bar />
@@ -205,8 +254,8 @@ async function ask(text = prompt.value) {
             />
             <div class="composer">
               <missing-feature title="Prompt input" inline>
-                Textarea does not grow with the text and has no place for attachments or a stop
-                button.
+                Textarea does not grow with the text and has no place for
+                attachments or a stop button.
               </missing-feature>
               <mt-button
                 variant="primary"
@@ -215,7 +264,11 @@ async function ask(text = prompt.value) {
                 :disabled="!prompt.trim() || isAnswering"
               >
                 <template #iconFront>
-                  <mt-icon name="regular-paper-plane" size="var(--scale-size-16)" decorative />
+                  <mt-icon
+                    name="regular-paper-plane"
+                    size="var(--scale-size-16)"
+                    decorative
+                  />
                 </template>
                 Send
               </mt-button>

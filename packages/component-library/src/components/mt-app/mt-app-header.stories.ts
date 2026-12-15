@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from "@storybook/vue3";
 import MtAppHeader from "./mt-app-header.vue";
 import MtButton from "../mt-button/mt-button.vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
-import { demoComponents, shortDemoSections } from "../mt-app-sidebar/_mocks/demo-navigation";
+import { demoComponents, demoLinkComponent, shortDemoSections } from "./_mocks/demo-navigation";
 
 export type MtAppHeaderMeta = Meta<typeof MtAppHeader>;
 
 const headerTemplate = `
-<mt-app-header v-bind="args">
+<mt-app-header v-bind="args" :link-component="linkComponent">
   <template #start>
     <mt-brand title="Demo shop" subtitle="Shopware" />
   </template>
@@ -23,7 +23,7 @@ const headerTemplate = `
   <template #end="{ isMobile }">
     <mt-user-menu name="Max Mustermann" subtitle="Administrator" :compact="!isMobile">
       <mt-action-menu-group>
-        <mt-action-menu-item icon="regular-sign-out" variant="critical">Log out</mt-action-menu-item>
+        <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
       </mt-action-menu-group>
     </mt-user-menu>
   </template>
@@ -40,7 +40,9 @@ const meta: MtAppHeaderMeta = {
       },
       source: {
         language: "html",
-        code: headerTemplate.trim().replace('v-bind="args"', ':sections="sections"'),
+        code: headerTemplate
+          .trim()
+          .replace('v-bind="args" :link-component="linkComponent"', ':sections="sections"'),
       },
     },
   },
@@ -49,7 +51,7 @@ const meta: MtAppHeaderMeta = {
   },
   render: (args) => ({
     components: { ...demoComponents, MtAppHeader, MtButton, MtIcon },
-    setup: () => ({ args }),
+    setup: () => ({ args, linkComponent: demoLinkComponent }),
     template: headerTemplate,
   }),
 };

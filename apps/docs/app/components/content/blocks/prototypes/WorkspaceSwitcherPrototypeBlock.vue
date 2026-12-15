@@ -16,10 +16,10 @@ import {
   MtUser,
   useSnackbar,
   type BreadcrumbItem,
-  type NavSection,
+  type NavigationSection,
 } from "@shopware-ag/meteor-component-library";
 
-// Sample data. Replace it with the shops of the signed-in user.
+// Sample data. Replace it with the shops of the logged-in user.
 const shops = [
   { id: "outdoor", name: "Outdoor store", domain: "outdoor.example.com" },
   { id: "home", name: "Home and living", domain: "home.example.com" },
@@ -27,27 +27,30 @@ const shops = [
 ];
 const shop = ref(shops[0]!);
 
-// The main navigation of the application. Mark the current page with `active`.
-const sections: NavSection[] = [
+// The main navigation of the application. `active` marks the current page in
+// this preview. With Vue Router, leave it out: the navigation finds the page.
+const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "regular-dashboard", to: "/", active: true },
-      { label: "Orders", icon: "regular-shopping-bag", to: "/orders" },
+      { label: "Dashboard", icon: "dashboard", to: "/", active: true },
+      { label: "Orders", icon: "shopping-bag", to: "/orders" },
       {
         label: "Products",
-        icon: "regular-products",
+        icon: "products",
         children: [
           { label: "Overview", to: "/products" },
           { label: "Categories", to: "/categories" },
         ],
       },
-      { label: "Customers", icon: "regular-users", to: "/customers" },
-      { label: "Settings", icon: "regular-cog", to: "/settings" },
+      { label: "Customers", icon: "users", to: "/customers" },
+      { label: "Settings", icon: "cog", to: "/settings" },
     ],
   },
 ];
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Dashboard", icon: "dashboard" }];
+const breadcrumb: BreadcrumbItem[] = [
+  { label: "Dashboard", icon: "dashboard" },
+];
 
 const { addSnackbar } = useSnackbar();
 
@@ -61,17 +64,21 @@ function switchTo(item: (typeof shops)[number]) {
 <template>
   <mt-app>
     <template #navigation>
-      <mt-panel label="Navigation" resizable :min-width="200" :max-width="320">
+      <mt-panel resizable>
         <mt-app-sidebar :sections="sections">
           <template #start>
             <missing-feature title="Switcher" class="switcher-note">
-              No component for a brand that switches the shop and holds the account. The menu
-              below stands in for it.
+              No component for a brand that switches the shop and holds the
+              account. The menu below stands in for it.
 
               <template #stand-in>
                 <mt-dropdown-menu-root>
                   <mt-dropdown-menu-trigger as-child>
-                    <button type="button" class="switcher" aria-label="Switch shop">
+                    <button
+                      type="button"
+                      class="switcher"
+                      aria-label="Switch shop"
+                    >
                       <mt-brand :title="shop.name" :subtitle="shop.domain" />
                       <mt-icon
                         name="regular-chevron-down-xs"
@@ -109,12 +116,18 @@ function switchTo(item: (typeof shops)[number]) {
                             aria-label="Current shop"
                           />
                         </mt-action-menu-item>
-                        <mt-action-menu-item icon="plus">Add shop</mt-action-menu-item>
+                        <mt-action-menu-item icon="plus">
+                          Add shop
+                        </mt-action-menu-item>
                       </mt-action-menu-group>
 
                       <mt-action-menu-group>
-                        <mt-action-menu-item icon="cog">Settings</mt-action-menu-item>
-                        <mt-action-menu-item icon="question-circle">Help center</mt-action-menu-item>
+                        <mt-action-menu-item icon="cog">
+                          Settings
+                        </mt-action-menu-item>
+                        <mt-action-menu-item icon="question-circle">
+                          Help center
+                        </mt-action-menu-item>
                       </mt-action-menu-group>
 
                       <mt-action-menu-group>
@@ -149,7 +162,8 @@ function switchTo(item: (typeof shops)[number]) {
   justify-content: space-between;
   gap: var(--scale-size-8);
   width: 100%;
-  padding: var(--scale-size-4) var(--scale-size-8) var(--scale-size-4) var(--scale-size-4);
+  padding: var(--scale-size-4) var(--scale-size-8) var(--scale-size-4)
+    var(--scale-size-4);
   color: var(--color-text-primary-default);
   text-align: start;
   background-color: transparent;

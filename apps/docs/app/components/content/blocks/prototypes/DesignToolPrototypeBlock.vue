@@ -22,7 +22,11 @@ import {
 // The shell as a full-screen route shows it. In your application, keep the shell with its
 // navigation in the root component and hide its regions in the meta of the route.
 const breadcrumb: BreadcrumbItem[] = [
-  { label: "Shopping Experiences", to: "/shopping-experiences", icon: "image-text" },
+  {
+    label: "Shopping Experiences",
+    to: "/shopping-experiences",
+    icon: "image-text",
+  },
   { label: "Homepage" },
 ];
 
@@ -40,15 +44,67 @@ interface Layer {
 
 // Sample data. Replace it with the layers of the layout your page loads.
 const layers = ref<Layer[]>([
-  { id: "hero", name: "Hero", icon: "regular-layout", depth: 0, x: 0, y: 0, width: 1440, height: 640, fill: "#0870ff" },
-  { id: "headline", name: "Headline", icon: "regular-style-xs", depth: 1, x: 120, y: 200, width: 720, height: 96, fill: "#ffffff" },
-  { id: "cta", name: "Shop now button", icon: "regular-square", depth: 1, x: 120, y: 344, width: 200, height: 48, fill: "#ffffff" },
-  { id: "products", name: "Product slider", icon: "regular-products", depth: 0, x: 0, y: 640, width: 1440, height: 520, fill: "#f9fafb" },
-  { id: "newsletter", name: "Newsletter", icon: "regular-envelope", depth: 0, x: 0, y: 1160, width: 1440, height: 320, fill: "#e6f0ff" },
+  {
+    id: "hero",
+    name: "Hero",
+    icon: "regular-layout",
+    depth: 0,
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 640,
+    fill: "#0870ff",
+  },
+  {
+    id: "headline",
+    name: "Headline",
+    icon: "regular-style-xs",
+    depth: 1,
+    x: 120,
+    y: 200,
+    width: 720,
+    height: 96,
+    fill: "#ffffff",
+  },
+  {
+    id: "cta",
+    name: "Shop now button",
+    icon: "regular-square",
+    depth: 1,
+    x: 120,
+    y: 344,
+    width: 200,
+    height: 48,
+    fill: "#ffffff",
+  },
+  {
+    id: "products",
+    name: "Product slider",
+    icon: "regular-products",
+    depth: 0,
+    x: 0,
+    y: 640,
+    width: 1440,
+    height: 520,
+    fill: "#f9fafb",
+  },
+  {
+    id: "newsletter",
+    name: "Newsletter",
+    icon: "regular-envelope",
+    depth: 0,
+    x: 0,
+    y: 1160,
+    width: 1440,
+    height: 320,
+    fill: "#e6f0ff",
+  },
 ]);
 
 const selectedId = ref("headline");
-const layer = computed(() => layers.value.find(({ id }) => id === selectedId.value)!);
+const layer = computed(
+  () => layers.value.find(({ id }) => id === selectedId.value)!,
+);
 
 const tab = ref("design");
 const tabs = [
@@ -75,13 +131,25 @@ const { addSnackbar } = useSnackbar();
   <mt-app>
     <mt-page :breadcrumb="breadcrumb" closable inset>
       <template #actions>
-        <mt-button variant="secondary" size="default" @click="addSnackbar({ message: 'Preview would open' })">
+        <mt-button
+          variant="secondary"
+          size="default"
+          @click="addSnackbar({ message: 'Preview would open' })"
+        >
           <template #iconFront>
-            <mt-icon name="regular-play" size="var(--scale-size-16)" decorative />
+            <mt-icon
+              name="regular-play"
+              size="var(--scale-size-16)"
+              decorative
+            />
           </template>
           Preview
         </mt-button>
-        <mt-button variant="primary" size="default" @click="addSnackbar({ message: 'Layout published' })">
+        <mt-button
+          variant="primary"
+          size="default"
+          @click="addSnackbar({ message: 'Layout published' })"
+        >
           Publish
         </mt-button>
       </template>
@@ -90,8 +158,9 @@ const { addSnackbar } = useSnackbar();
         <mt-panel label="Layers" icon="regular-layer-group" closable resizable>
           <aside class="panel" aria-label="Layers">
             <missing-feature title="Selectable tree">
-              Nav is for pages, not for picking items. A tree that selects, nests and reorders
-              layers is missing. The list stands in for it.
+              Navigation is for pages, not for picking items. A tree that
+              selects, nests and reorders layers is missing. The list stands in
+              for it.
 
               <template #stand-in>
                 <ul class="layers" role="listbox" aria-label="Layers">
@@ -102,12 +171,20 @@ const { addSnackbar } = useSnackbar();
                     :aria-selected="item.id === selectedId"
                     tabindex="0"
                     class="layers__item"
-                    :class="{ 'layers__item--selected': item.id === selectedId }"
-                    :style="{ paddingInlineStart: `calc(var(--scale-size-8) + ${item.depth} * var(--scale-size-16))` }"
+                    :class="{
+                      'layers__item--selected': item.id === selectedId,
+                    }"
+                    :style="{
+                      paddingInlineStart: `calc(var(--scale-size-8) + ${item.depth} * var(--scale-size-16))`,
+                    }"
                     @click="selectedId = item.id"
                     @keydown.enter.prevent="selectedId = item.id"
                   >
-                    <mt-icon :name="item.icon" size="var(--scale-size-12)" decorative />
+                    <mt-icon
+                      :name="item.icon"
+                      size="var(--scale-size-12)"
+                      decorative
+                    />
                     <mt-text size="xs" as="span">{{ item.name }}</mt-text>
                   </li>
                 </ul>
@@ -118,9 +195,14 @@ const { addSnackbar } = useSnackbar();
       </template>
 
       <div class="canvas">
-        <missing-feature title="Floating panels" kind="prop" inline class="canvas__note">
-          Panels sit next to the content and push it aside. Panels that float over a canvas are
-          missing.
+        <missing-feature
+          title="Floating panels"
+          kind="prop"
+          inline
+          class="canvas__note"
+        >
+          Panels sit next to the content and push it aside. Panels that float
+          over a canvas are missing.
         </missing-feature>
 
         <placeholder-slot name="Canvas" />
@@ -130,11 +212,17 @@ const { addSnackbar } = useSnackbar();
 
           <template #stand-in>
             <div class="tools" role="toolbar" aria-label="Tools">
-              <mt-tooltip v-for="item in tools" :key="item.name" :content="item.label">
+              <mt-tooltip
+                v-for="item in tools"
+                :key="item.name"
+                :content="item.label"
+              >
                 <template #default="params">
                   <mt-button
                     v-bind="params"
-                    :variant="activeTool === item.name ? 'secondary' : 'tertiary'"
+                    :variant="
+                      activeTool === item.name ? 'secondary' : 'tertiary'
+                    "
                     size="default"
                     square
                     :aria-label="item.label"
@@ -142,7 +230,11 @@ const { addSnackbar } = useSnackbar();
                     @click="activeTool = item.name"
                   >
                     <template #iconFront>
-                      <mt-icon :name="item.icon" size="var(--scale-size-16)" decorative />
+                      <mt-icon
+                        :name="item.icon"
+                        size="var(--scale-size-16)"
+                        decorative
+                      />
                     </template>
                   </mt-button>
                 </template>
@@ -153,18 +245,47 @@ const { addSnackbar } = useSnackbar();
       </div>
 
       <template #end>
-        <mt-panel label="Properties" icon="regular-sliders-v" closable resizable>
+        <mt-panel
+          label="Properties"
+          icon="regular-sliders-v"
+          closable
+          resizable
+        >
           <aside class="panel" aria-label="Properties">
-            <mt-text size="s" weight="semibold" as="h2">{{ layer.name }}</mt-text>
+            <mt-text size="s" weight="semibold" as="h2">{{
+              layer.name
+            }}</mt-text>
 
-            <mt-tabs :items="tabs" :default-item="tab" @new-item-active="tab = $event" />
+            <mt-tabs
+              :items="tabs"
+              :default-item="tab"
+              @new-item-active="tab = $event"
+            />
 
             <template v-if="tab === 'design'">
               <div class="pairs">
-                <mt-number-field v-model="layer.x" label="X" number-type="int" />
-                <mt-number-field v-model="layer.y" label="Y" number-type="int" />
-                <mt-number-field v-model="layer.width" label="Width" number-type="int" :min="0" />
-                <mt-number-field v-model="layer.height" label="Height" number-type="int" :min="0" />
+                <mt-number-field
+                  v-model="layer.x"
+                  label="X"
+                  number-type="int"
+                />
+                <mt-number-field
+                  v-model="layer.y"
+                  label="Y"
+                  number-type="int"
+                />
+                <mt-number-field
+                  v-model="layer.width"
+                  label="Width"
+                  number-type="int"
+                  :min="0"
+                />
+                <mt-number-field
+                  v-model="layer.height"
+                  label="Height"
+                  number-type="int"
+                  :min="0"
+                />
               </div>
 
               <mt-collapsible default-open>
@@ -172,7 +293,11 @@ const { addSnackbar } = useSnackbar();
                   <mt-button variant="tertiary" size="small">
                     Fill
                     <template #iconBack>
-                      <mt-icon name="regular-chevron-down-xs" size="var(--scale-size-8)" decorative />
+                      <mt-icon
+                        name="regular-chevron-down-xs"
+                        size="var(--scale-size-8)"
+                        decorative
+                      />
                     </template>
                   </mt-button>
                 </mt-collapsible-trigger>
@@ -186,14 +311,22 @@ const { addSnackbar } = useSnackbar();
                   <mt-button variant="tertiary" size="small">
                     Stroke
                     <template #iconBack>
-                      <mt-icon name="regular-chevron-down-xs" size="var(--scale-size-8)" decorative />
+                      <mt-icon
+                        name="regular-chevron-down-xs"
+                        size="var(--scale-size-8)"
+                        decorative
+                      />
                     </template>
                   </mt-button>
                 </mt-collapsible-trigger>
                 <mt-collapsible-content>
                   <div class="stack">
                     <mt-switch v-model="showStroke" label="Show stroke" />
-                    <mt-colorpicker v-model="strokeColor" label="Color" :disabled="!showStroke" />
+                    <mt-colorpicker
+                      v-model="strokeColor"
+                      label="Color"
+                      :disabled="!showStroke"
+                    />
                     <mt-number-field
                       v-model="strokeWidth"
                       label="Width"
@@ -206,7 +339,11 @@ const { addSnackbar } = useSnackbar();
               </mt-collapsible>
             </template>
 
-            <placeholder-slot v-else name="Interactions" style="height: 12rem" />
+            <placeholder-slot
+              v-else
+              name="Interactions"
+              style="height: 12rem"
+            />
           </aside>
         </mt-panel>
       </template>
