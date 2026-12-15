@@ -3,7 +3,7 @@ import { notifyEntitiesChanged } from './index';
 
 type EntityChange = Parameters<typeof notifyEntitiesChanged>[0]['changes'][number];
 
-const PRODUCT_IDS =['0190f0a3c6f97a3c9c2d5b1e0f6a7b81', '0190f0a3c6f97a3c9c2d5b1e0f6a7b82'];
+const PRODUCT_IDS = ['0190f0a3c6f97a3c9c2d5b1e0f6a7b81', '0190f0a3c6f97a3c9c2d5b1e0f6a7b82'];
 const MANUFACTURER_ID = '0190f0a3c6f97a3c9c2d5b1e0f6a7b83';
 
 describe('data.notifyEntitiesChanged', () => {
