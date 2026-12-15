@@ -105,7 +105,7 @@ pnpm --filter @shopware-ag/meteor-tokens push:figma tokens
 Without `--apply` the command only prints what it would change.
 
 1. Check out an up-to-date `main`. A push from another state overwrites Figma with values that are not released.
-2. Create `packages/tokens/.env`. You need edit access to both Figma files. The key of a file is the part after `/design/` in its URL.
+2. Create `packages/tokens/.env`. You need edit access to both Figma files. The key of a file is the part after `/design/` in its URL. Create the token in Figma under Settings, Security, Personal access tokens. A plan access token from `figma.com/developers/tokens` cannot write variables.
 
    ```sh
    FIGMA_TOKEN=<personal access token with the scope file_variables:write>
@@ -126,6 +126,15 @@ What the push does:
 - It writes the light and the dark theme. The contrast mode and the shadow tokens are not in Figma.
 
 To try a change first, create a branch of the Figma file and pass its key with `--file-key <key>`.
+
+The same push runs from GitHub without a local setup: start the workflow
+"Push tokens to Figma" under Actions. Its summary shows the dry run. On `main`
+it then waits for a reviewer of the `figma` environment before it writes; on
+any other branch it stops after the dry run.
+
+The workflow writes with a personal access token that is stored as
+`FIGMA_WRITE_TOKEN` in the `figma` environment. Figma limits such a token to 90
+days, so it has to be renewed there when the write job fails to authenticate.
 
 ## License
 

@@ -1,0 +1,104 @@
+name: Push tokens to Figma
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: The Figma file to write to
+        type: choice
+        options:
+          - tokens
+          - primitives
+        default: tokens
+      delete-removed:
+        description: Delete variables that exist only in Figma
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/tokens
+
+env:
+  PRIMITIVE_TOKENS_FILE_KEY: ${{ secrets.TOKENS__PRIMITIVE_TOKENS_FILE_KEY }}
+  ADMIN_TOKENS_FILE_KEY: ${{ secrets.TOKENS__ADMIN_TOKENS_FILE_KEY }}
+  TARGET: ${{ inputs.target }}
+  DELETE_REMOVED: ${{ inputs.delete-removed && '--delete-removed' || '' }}
+
+jobs:
+  plan:
+    name: Dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      has-changes: ${{ steps.plan.outputs.has-changes }}
+    env:
+      FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile --prefer-offline
+
+      - name: Compare the token files with Figma
+        id: plan
+        run: |
+          pnpm --silent push:figma "$TARGET" $DELETE_REMOVED | tee plan.txt
+
+          { echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+          # The script prints this sentence when Figma already matches
+          if grep -q 'There is nothing to write' plan.txt; then
+            echo "has-changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  apply:
+    name: Write to Figma
+    needs: plan
+    # Any branch can run the dry run. Only main is written to Figma.
+    if: needs.plan.outputs.has-changes == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Waits for a reviewer of the environment, which also holds the token that may write
+    environment: figma
+    concurrency:
+      group: push-tokens-to-figma
+      cancel-in-progress: false
+    env:
+      FIGMA_TOKEN: ${{ secrets.FIGMA_WRITE_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile --prefer-offline
+
+      - name: Write the token files to Figma
+        run: |
+          pnpm --silent push:figma "$TARGET" $DELETE_REMOVED --apply | tee result.txt
+
+          {
+            echo '```'; cat result.txt; echo '```'
+            echo 'Publish the library in Figma to release the change.'
+          } >> "$GITHUB_STEP_SUMMARY"
