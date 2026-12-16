@@ -70,13 +70,10 @@ With `orientation="horizontal"`, the top-level items run in a line, for example 
 
 ## Behavior
 
-- Items nest through `children`, up to three levels in total. Icons are shown on top-level items only. `icon` takes the name without a style, such as `products`: the icon shows in the regular style, and in the solid style while the item or one below it is the current page.
-- When several items lead to the current route, the one with the longest path is the current page. An item that links to `/` only matches the home page itself. The query, the hash, upper and lower case and a trailing slash don't count.
-- **Navigation** can't find a page whose address is not below the `to` of its item, a page behind a redirect or an alias, or the right one of two items with the same path. Items with an `href` are never matched, and without Vue Router no item is. Mark these pages with `active` on the item, or with `is-active`, a function that tells whether an item is the current page. While an item is marked this way, the route is not used.
-- The top-level item that holds the current page opens on its own. Opening another top-level item closes the others, except the one holding the current page.
-- `navigate` is emitted when an item with a `to` or an `href` is clicked. Items that open nested items don't emit it.
-- **Navigation** grows with its items and doesn't scroll on its own. When the items don't fit, the container around it scrolls.
-- In a horizontal **Navigation**, a panel opens right away when the pointer rests on its item, and when the item is clicked, tapped or activated with Enter or Space. Only one panel is open at a time. It closes when the pointer leaves the item and the panel, when a link in it is chosen and when the focus moves out of it.
+- `icon` takes the name without a style, such as `products`. Only top-level items show their icon.
+- When several items lead to the current route, the one with the longest path is the current page. An item that links to `/` only matches the home page itself.
+- **Navigation** can't find a page whose address is not below the `to` of its item, and it never matches an item with an `href`. Without Vue Router, it finds no page. Mark these pages with `active` on the item or with `is-active`. While an item is marked this way, the route is not used.
+- The top-level item that holds the current page opens on its own.
 
 ## Accessibility
 

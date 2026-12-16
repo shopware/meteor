@@ -197,21 +197,12 @@ const settings = useUserSettings();
 
 ## Behavior
 
-- By default, every panel is 320px wide, at least 240px and at most 480px. `default-width`, `min-width` and `max-width` change this. Next to the content, a panel never takes more than half of the layout: of the page in **Page**, of the viewport in **App**.
+- By default, every panel is 320px wide, at least 240px and at most 480px. Next to the content, a panel never takes more than half of the layout: of the page in **Page**, of the viewport in **App**.
 - `closable` shows the panel's trigger also in the desktop layout, where it shows and hides the panel. In the mobile layout, panels are drawers that always have a trigger.
-- A panel starts open in the desktop layout, or closed with `open` set to `false`. After that, the user opens and closes it, and so do [**useApp**](/utilities/composables/use-app) for the navigation and the sidebar of **App** and [**usePage**](/utilities/composables/use-page) for the start and end panels of **Page**. With `v-model:open`, the app keeps whether the panel is open: the value follows these changes, and the app opens or closes the panel by changing it. Without `v-model`, `open` only applies again when its value changes, so to open a panel from code, use `v-model:open`, `useApp()` or `usePage()`.
-- `open` is the state in the desktop layout. Drawers in the mobile layout always start closed and open from their trigger, or with `useApp()` and `usePage()`. Opening or closing a drawer doesn't change `v-model:open`, and changing its value doesn't open the drawer.
-- A panel that is swapped for another one in its slot starts with the new panel's `open`. Opening or closing a panel while its slot is empty does nothing.
-- `v-model:open` and `v-model:width` report the changes of the user. Setting the values from the app reports nothing.
-- With server rendering, values that the server knows, such as the settings of the user, show from the first render. Values that only the browser knows, such as ones from `localStorage`, have to be applied once the app has loaded, so the page matches what the server rendered.
-- In the desktop layout, the panel slides in and out over its outer edge when it opens or closes.
-- `appearance` sets the panel off from the content. `bordered` draws a frame in **App**, where the panel sits on the app's background next to the content, and a line on the panel's inner edge in **Page**, where it sits inside the content's frame. `plain` draws no border. The navigation is `plain` by default, the other panels are `bordered`. Drawers in the mobile layout have no border.
-- With `resizable`, a handle on the inner edge resizes the panel in the desktop layout: on the end edge for the navigation and the start panel, on the start edge for the sidebar and the end panel. Double-clicking the handle returns the panel to its `default-width`, or to 320px without one. A panel with a `width` and no `v-model:width` returns to the width it started with.
-- A panel that is `closable` and `resizable` also closes by dragging its handle past its smallest width to its outer edge. It opens again with the width it had before the drag.
+- `open` sets whether the panel starts open in the desktop layout. After that, the user opens and closes it. To open or close it from code, use `v-model:open`, [**useApp**](/utilities/composables/use-app) for the navigation and the sidebar of **App**, or [**usePage**](/utilities/composables/use-page) for the start and end panels of **Page**.
+- In the mobile layout, the drawer always starts closed and can't be resized. Opening or closing it doesn't change `v-model:open`, and changing the value doesn't open it: use `useApp()` or `usePage()` for that.
+- With `resizable`, a handle on the panel's inner edge resizes it in the desktop layout, and a double click on the handle resets the width. A panel that is also `closable` closes when its handle is dragged past its smallest width.
 - The panel scrolls its content itself.
-- `v-model:width` follows the width the user chose: at the end of a drag, on every key press and when a double click resets it. While the app has no width yet, the value is `undefined` and the panel has its default width.
-- In a drawer, the panel takes the width it started with, not the width it was resized to in the desktop layout, never gets wider than the drawer, and has no resize handle.
-- A **Panel** inside another component still works, but on the server its label, icon, closable setting and whether it starts open are only known once it renders, after the triggers of the page header. Server rendering then logs a warning, and a panel that starts closed shows open until the app has loaded.
 
 ## Accessibility
 

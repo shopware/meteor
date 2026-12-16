@@ -76,11 +76,9 @@ The actions stay in the header, but they also receive `isMobile`, for example to
 
 ## Behavior
 
-- When the items don't fit, the navigation scrolls sideways, and its edges fade while there is more to scroll.
-- In the `header` slot of [**App**](/components/app), **App Header** shows the triggers of the shell's navigation and sidebar instead of the pages: the navigation trigger at its very start and the sidebar trigger after the actions, also in the mobile layout. While a view hides the header, the pages show them again. A trigger that an [**App Panel Trigger**](/components/app#triggers-in-a-custom-header) shows is left out.
-- The drawer of the mobile layout opens from the start of the window and shows the start, the navigation and the end in the layout of [**App Sidebar**](/components/app-sidebar). Set `breakpoint` to `0` to keep everything in the header.
-- The breakpoint compares the width of the header, not the width of the window. Until the header is measured, for example in the server markup, it shows the navigation in the header.
-- The drawer closes with Escape, by clicking next to it, by swiping it out, when an item that links to a page is clicked, and when the header gets wide enough again. With Vue Router installed, a navigation closes it too.
+- When the items don't fit, the navigation scrolls sideways.
+- In the `header` slot of [**App**](/components/app), **App Header** shows the triggers of the shell's navigation and sidebar instead of the pages, unless an [**App Panel Trigger**](/components/app#triggers-in-a-custom-header) shows them.
+- `breakpoint` compares the width of the header, not the width of the window. Set it to `0` to keep everything in the header.
 
 ## Accessibility
 

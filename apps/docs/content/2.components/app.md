@@ -133,14 +133,11 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 ## Behavior
 
 - **App** fills the viewport by default, and the document itself never scrolls while it is mounted: the content and the panels scroll on their own. Set `--mt-app-height` to give it another height.
-- Below `breakpoint` (1280px of viewport width by default), the navigation and the sidebar become drawers that open from their triggers and close with Escape, by clicking next to them or by swiping them out. In the mobile layout, at most one drawer is open, and switching the layout closes it.
-- In the desktop layout, `open` on the [**Panel**](/components/panel) in each slot sets whether its panel starts open, and `v-model:open` keeps it in the app. A Panel with `closable` also shows its trigger in the desktop layout. `useApp()` opens and closes the panels from anywhere inside the shell.
-- In the desktop layout, a panel slides in and out over its outer edge when it opens or closes, also when a view hides or shows it, while the content grows into its place. Switching between the desktop and the mobile layout doesn't slide. With reduced motion, the panels show and hide at once.
-- An announcement that appears after the page has loaded slides down from the top edge and pushes the header down. When it is removed, for example after it was closed, it slides back up and the header takes over its focus, or the content when no header shows. An announcement that is there when the page loads, or that a view hides or shows, doesn't slide. With reduced motion, it shows and hides at once.
-- Views can hide the announcement, the header, the navigation and the sidebar with [**useAppRegions**](/utilities/composables/use-app-regions). The announcement and the header are not printed.
+- Below `breakpoint` (1280px of viewport width by default), the navigation and the sidebar become drawers that open from their triggers. Only one drawer is open at a time.
+- Views can hide the announcement, the header, the navigation and the sidebar with [**useAppRegions**](/utilities/composables/use-app-regions).
 - **App** applies the stored theme preference, enables all future flags for the components inside, and mounts the [**Snackbar**](/components/snackbar) host. Set `apply-theme` to `false` when the app applies the theme itself, for example with its own options for [**useTheme**](/utilities/composables/use-theme).
-- With Vue Router installed, a navigation closes the open drawer and shows the new page from its top, or from the element of its URL hash. An item of [**App Sidebar**](/components/app-sidebar) that links to a page also closes the drawer it is in when it is clicked, with or without Vue Router.
-- With `loading-bar`, a thin bar runs along the top edge while a navigation is pending or while a view reports loading with [**useAppLoading**](/utilities/composables/use-app-loading). It appears after 200ms, so quick navigations don't show it, and stays for at least 500ms once shown. A navigation counts from the shell's own guard on, so global guards that the app registers before the shell mounts run before the bar.
+- With Vue Router installed, a navigation closes the open drawer and shows the new page from its top, or from the element of its URL hash.
+- With `loading-bar`, a thin bar runs along the top edge while a navigation is pending or while a view reports loading with [**useAppLoading**](/utilities/composables/use-app-loading). It appears after 200ms, so quick navigations don't show it.
 - Views report unsaved changes with [**useUnsavedChanges**](/utilities/composables/use-unsaved-changes). **App** then asks before a navigation or a reload loses them.
 
 ## Accessibility
