@@ -1675,7 +1675,7 @@ export const VisualTestTableCellSelectionShowsContent: MtTextEditorStory = defin
 // ------------------------------
 
 export const TestFocusOutline: MtTextEditorStory = defineStory({
-  name: "Should show a focus outline on the content when it is focused with the keyboard",
+  name: "Should outline the whole field with a gap while focused content scrolls",
   args: {
     modelValue: Array.from({ length: 30 }, (_, index) => `<p>Paragraph ${index + 1}</p>`).join(""),
   },
@@ -1684,26 +1684,41 @@ export const TestFocusOutline: MtTextEditorStory = defineStory({
 
     await waitUntil(() => canvas.queryByText("Paragraph 30"));
 
+    const box = canvasElement.querySelector(".mt-text-editor__box") as HTMLElement;
     const content = canvasElement.querySelector(".mt-text-editor__content") as HTMLElement;
     const editor = canvasElement.querySelector(".mt-text-editor__content-editor") as HTMLElement;
+    const toolbar = canvasElement.querySelector(".mt-text-editor-toolbar") as HTMLElement;
+    const footer = canvasElement.querySelector(".mt-text-editor__footer") as HTMLElement;
 
+    expect(window.getComputedStyle(box).outlineWidth).toBe("0px");
     for (let i = 0; i < 50 && document.activeElement !== editor; i++) {
       await userEvent.tab();
     }
     expect(editor).toHaveFocus();
 
-    const editorStyles = window.getComputedStyle(editor);
-    expect(editorStyles.outlineStyle).toBe("solid");
-    expect(editorStyles.outlineWidth).toBe("2px");
+    const boxRect = box.getBoundingClientRect();
+    const boxStyles = window.getComputedStyle(box);
+    expect(boxStyles.outlineStyle).toBe("solid");
+    expect(boxStyles.outlineWidth).toBe("2px");
+    expect(boxStyles.outlineOffset).toBe("2px");
+    expect(window.getComputedStyle(editor).outlineWidth).toBe("0px");
+    expect(boxRect.top).toBeLessThan(toolbar.getBoundingClientRect().top);
+    expect(boxRect.bottom).toBeGreaterThan(footer.getBoundingClientRect().bottom);
+    expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
 
-    // The outline must stay in view when the content is scrolled
-    content.scrollTop = content.scrollHeight;
-    await waitUntil(() => content.scrollTop > 0);
+    for (const fraction of [0, 0.5, 1]) {
+      content.scrollTop = fraction * (content.scrollHeight - content.clientHeight);
+      if (fraction > 0) await waitUntil(() => content.scrollTop > 0);
 
-    const contentRect = content.getBoundingClientRect();
-    const editorRect = editor.getBoundingClientRect();
-    expect(editorRect.top).toBeLessThanOrEqual(contentRect.top);
-    expect(editorRect.bottom).toBeGreaterThanOrEqual(contentRect.bottom);
+      expect(editor).toHaveFocus();
+      expect(box.getBoundingClientRect().toJSON()).toEqual(boxRect.toJSON());
+      expect(window.getComputedStyle(box).outlineWidth).toBe("2px");
+      expect(window.getComputedStyle(box).outlineOffset).toBe("2px");
+    }
+
+    await userEvent.tab({ shift: true });
+    expect(editor).not.toHaveFocus();
+    expect(window.getComputedStyle(box).outlineWidth).toBe("0px");
   },
 });
 

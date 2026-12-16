@@ -885,6 +885,11 @@ label {
   position: relative;
   border: 1px solid var(--color-border-primary-default);
   border-radius: var(--border-radius-xs);
+
+  &:has(.mt-text-editor__content-editor:focus-visible) {
+    outline: var(--scale-size-2) solid var(--color-border-brand-default);
+    outline-offset: var(--scale-size-2);
+  }
 }
 
 .mt-text-editor:not(.mt-text-editor--inline-edit) .mt-text-editor__box {
@@ -907,7 +912,7 @@ label {
 
 :deep(.mt-text-editor__content-editor) {
   width: 100%;
-  min-height: 100%;
+  height: 100%;
   padding: var(--scale-size-16);
 
   /* List styles */
@@ -934,11 +939,6 @@ label {
 
   /* WYSIWYG styles */
   outline: 0 solid transparent;
-
-  &:focus-visible {
-    outline: var(--scale-size-2) solid var(--color-border-brand-default);
-    outline-offset: calc(-1 * var(--scale-size-2));
-  }
 
   & h1,
   & h2,
