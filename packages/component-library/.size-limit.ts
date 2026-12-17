@@ -14,7 +14,7 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtButton }",
     name: "MtButton",
-    limit: "37 kb",
+    limit: "38 kb",
     ignore: ignore,
   },
   {
@@ -27,7 +27,7 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtCard }",
     name: "MtCard",
-    limit: "246 kb",
+    limit: "247 kb",
     ignore: ignore,
   },
   {
@@ -40,7 +40,7 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtIcon }",
     name: "MtIcon",
-    limit: "205 kb",
+    limit: "206 kb",
     ignore: ignore,
   },
   {

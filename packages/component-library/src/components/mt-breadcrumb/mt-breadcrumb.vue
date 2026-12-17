@@ -430,7 +430,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  color: var(--color-text-tertiary-default);
+  color: var(--color-text-secondary-default);
   user-select: none;
 }
 

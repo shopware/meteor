@@ -1,6 +1,6 @@
 ---
 title: Card
-description: A bordered surface that groups related content, metadata, and local actions into one section.
+description: A raised surface that groups related content, metadata, and local actions into one section.
 ---
 
 ::component-example{name="card-basic-example" fullWidth}
@@ -8,7 +8,7 @@ description: A bordered surface that groups related content, metadata, and local
 
 ## Usage
 
-**Card** is a bordered surface that groups related content, metadata, and local actions into one section that reads as a single surface. Use it for settings sections, dashboards, detail views, or other grouped content that needs a local header and should stay visually connected instead of being spread across loose page elements. Use it with tabs when users need to switch between closely related views inside the same section.
+**Card** is a raised surface that groups related content, metadata, and local actions into one section that reads as a single surface. Use it for settings sections, dashboards, detail views, or other grouped content that needs a local header and should stay visually connected instead of being spread across loose page elements. Use it with tabs when users need to switch between closely related views inside the same section.
 
 ```ts
 import { MtCard } from "@shopware-ag/meteor-component-library";

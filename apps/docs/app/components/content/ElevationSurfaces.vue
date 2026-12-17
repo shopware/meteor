@@ -12,20 +12,24 @@ const surfaces = [
 const themes = {
   light: {
     caption: "Light mode",
-    panel: "bg-zinc-0 text-zinc-900",
-    border: "border-zinc-100",
-    line: "bg-zinc-100",
-    surface: { sunken: "bg-zinc-50", default: "bg-zinc-0", raised: "bg-zinc-0" },
+    panel: "bg-white text-neutral-1600",
+    border: "border-neutral-300",
+    line: "bg-neutral-300",
+    surface: {
+      sunken: "bg-neutral-50",
+      default: "bg-white",
+      raised: "bg-white",
+    },
   },
   dark: {
     caption: "Dark mode",
-    panel: "bg-zinc-975 text-zinc-50",
-    border: "border-zinc-850",
-    line: "bg-zinc-850",
+    panel: "bg-neutral-1700 text-neutral-50",
+    border: "border-neutral-1500",
+    line: "bg-neutral-1500",
     surface: {
-      sunken: "bg-zinc-1000",
-      default: "bg-zinc-975",
-      raised: "bg-zinc-950",
+      sunken: "bg-neutral-1800",
+      default: "bg-neutral-1700",
+      raised: "bg-neutral-1700",
     },
   },
 } as const;
@@ -48,7 +52,10 @@ const panels = ["light", "dark"] as const;
               v-for="surface in surfaces"
               :key="surface.key"
               class="elevation__card"
-              :class="[themes[theme].surface[surface.key], themes[theme].border]"
+              :class="[
+                themes[theme].surface[surface.key],
+                themes[theme].border,
+              ]"
               :style="{ bottom: surface.bottom }"
             />
           </div>

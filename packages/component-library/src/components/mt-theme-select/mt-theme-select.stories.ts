@@ -93,7 +93,7 @@ export const WithUseTheme: MtThemeSelectStory = {
         :data-theme="resolvedTheme"
         style="
           padding: 24px;
-          border-radius: var(--border-radius-overlay);
+          border-radius: var(--border-radius-xs);
           border: 1px solid var(--color-border-primary-default);
           background: var(--color-elevation-surface-default);
           color: var(--color-text-primary-default);

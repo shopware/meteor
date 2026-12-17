@@ -955,3 +955,123 @@ test('throws error when aliased token cannot be resolved during toString()', () 
     'Failed to create TailwindThemedDeliverable; Could not resolve value of aliased token:',
   );
 });
+
+test('switches the color of each shadow layer with light-dark()', () => {
+  // GIVEN
+  const shadows = (first: string, second: string) =>
+    Dictionary.fromJSON(
+      JSON.stringify({
+        shadow: {
+          m: {
+            $value: `0 1px 2px 0 ${first}, 0 4px 8px -2px ${second}`,
+            $type: 'shadow',
+          },
+          card: { $value: '{shadow.m}', $type: 'shadow' },
+        },
+      }),
+    );
+
+  // WHEN
+  const result = TailwindThemedDeliverable.fromDictionaries(
+    shadows('#0000000d', '#00000005'),
+    shadows('#00000033', '#00000005'),
+  ).toString();
+
+  // THEN
+  expect(result).toContain(
+    '--shadow-m: 0 1px 2px 0 light-dark(#0000000d, #00000033), 0 4px 8px -2px #00000005;',
+  );
+  expect(result).toContain(
+    '--shadow-card: 0 1px 2px 0 light-dark(#0000000d, #00000033), 0 4px 8px -2px #00000005;',
+  );
+});
+
+test('keeps a shadow that differs in more than its colors out of the theme', () => {
+  // GIVEN
+  const primitives = Dictionary.fromJSON(
+    JSON.stringify({
+      color: { gray: { 800: { $value: '#262626', $type: 'color' } } },
+    }),
+  );
+  const ring = (value: string) =>
+    Dictionary.fromJSON(
+      JSON.stringify({
+        color: {
+          border: { default: { $value: '{color.gray.800}', $type: 'color' } },
+        },
+        shadow: { ring: { $value: value, $type: 'shadow' } },
+      }),
+    );
+
+  // WHEN
+  const result = TailwindThemedDeliverable.fromDictionaries(
+    ring('0 0 0 0.5px #00000017'),
+    ring('0 0 0 1px {color.border.default}'),
+    { additionalDictionaries: [primitives] },
+  ).toString();
+
+  // THEN
+  expect(result).toMatchInlineSnapshot(`
+    "@theme {
+      --color-border-default: light-dark(#262626, #262626);
+    }
+
+    :root {
+      color-scheme: light;
+      --shadow-ring: 0 0 0 0.5px light-dark(#00000017, transparent), 0 0 0 1px light-dark(transparent, #262626);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+    }
+    "
+  `);
+});
+
+test('keeps a shadow that the contrast mode changes out of the theme', () => {
+  // GIVEN
+  const ring = (color: string) =>
+    Dictionary.fromJSON(
+      JSON.stringify({
+        shadow: {
+          ring: { $value: `0 0 0 1px ${color}`, $type: 'shadow' },
+          m: { $value: '0 1px 2px 0 #0000000d', $type: 'shadow' },
+        },
+      }),
+    );
+
+  // WHEN
+  const result = TailwindThemedDeliverable.fromDictionaries(
+    ring('#e5e5e5'),
+    ring('#262626'),
+    { contrast: { light: ring('#737373'), dark: ring('#a3a3a3') } },
+  ).toString();
+
+  // THEN
+  expect(result).toMatchInlineSnapshot(`
+    "@theme {
+      --shadow-m: 0 1px 2px 0 #0000000d;
+    }
+
+    :root {
+      color-scheme: light;
+      --shadow-ring: 0 0 0 1px light-dark(#e5e5e5, #262626);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+    }
+
+    @media (prefers-contrast: more) {
+      :root:not([data-contrast="no-preference"]) {
+        --shadow-ring: 0 0 0 1px light-dark(#737373, #a3a3a3);
+      }
+    }
+
+    :root[data-contrast="more"],
+    [data-contrast="more"] {
+      --shadow-ring: 0 0 0 1px light-dark(#737373, #a3a3a3);
+    }
+    "
+  `);
+});

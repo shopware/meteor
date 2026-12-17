@@ -567,7 +567,7 @@ watch(
   top: 0;
   z-index: 2;
   padding: var(--scale-size-8) 0 var(--scale-size-4);
-  background-color: var(--color-background-primary-default);
+  background-color: var(--color-elevation-surface-raised);
 }
 
 .mt-text-editor-toolbar__children-empty {
@@ -584,11 +584,8 @@ watch(
 }
 
 .mt-text-editor--inline-edit .mt-text-editor-toolbar {
-  border: none;
   border-radius: var(--border-radius-xs);
-  box-shadow:
-    0 1px 1px var(--color-elevation-shadow-default),
-    0 2px 1px var(--color-elevation-shadow-default),
-    0 1px 3px var(--color-elevation-shadow-default);
+  box-shadow: var(--shadow-ring), var(--shadow-popover);
+  border: none;
 }
 </style>

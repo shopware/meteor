@@ -84,15 +84,10 @@ withDefaults(
   gap: var(--scale-size-24, 24px);
   padding: var(--scale-size-24, 24px) var(--scale-size-28, 28px);
   border-radius: var(--border-radius-3xl, 24px);
-  border: 1px solid var(--color-border-secondary-default, #e2e3e9);
   background: var(--color-background-primary-default, #ffffff);
-  box-shadow: 0px 6px 34px 0px var(--color-elevation-shadow-default, rgba(16, 16, 19, 0.1));
+  box-shadow: var(--shadow-ring), var(--shadow-card);
   cursor: pointer;
   overflow: clip;
-}
-
-.example-radio-option:hover:not(.example-radio-option--disabled) {
-  box-shadow: 0px 6px 34px 0px var(--color-elevation-shadow-hover, rgba(16, 16, 19, 0.15));
 }
 
 .example-radio-option--checked {
@@ -102,7 +97,7 @@ withDefaults(
 
 .example-radio-option--disabled {
   cursor: not-allowed;
-  background: var(--color-background-primary-disabled);
+  background: var(--color-background-tertiary-default);
   opacity: 0.6;
 }
 

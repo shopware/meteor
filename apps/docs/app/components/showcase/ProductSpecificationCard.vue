@@ -100,7 +100,7 @@ const productImage = "/showcase-product.jpg";
   height: 88px;
   overflow: hidden;
   border-radius: var(--border-radius-l);
-  box-shadow: 0 12px 20px -8px var(--color-elevation-shadow-default);
+  box-shadow: var(--shadow-l);
 }
 .product-stack__photo img {
   display: block;

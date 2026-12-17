@@ -223,7 +223,7 @@ const muted = "color-text-secondary-default";
   width: var(--scale-size-40);
   height: var(--scale-size-40);
   border-radius: var(--border-radius-round);
-  background: var(--color-elevation-surface-hover);
+  background: var(--color-interaction-secondary-hover);
   flex-shrink: 0;
 }
 </style>

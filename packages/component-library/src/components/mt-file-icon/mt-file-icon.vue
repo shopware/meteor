@@ -168,9 +168,9 @@ const iconStyle = computed(() => {
 <style scoped>
 .mt-file-icon {
   /* stylelint-disable meteor/no-primitive-token -- brand colors of the formats, which no semantic token covers */
-  --mt-file-icon--color-format-pdf: var(--color-red-600);
-  --mt-file-icon--color-format-word: var(--color-blue-700);
-  --mt-file-icon--color-format-excel: var(--color-green-700);
+  --mt-file-icon--color-format-pdf: var(--color-red-1100);
+  --mt-file-icon--color-format-word: var(--color-brand-1200);
+  --mt-file-icon--color-format-excel: var(--color-green-1100);
   /* stylelint-enable meteor/no-primitive-token */
 
   position: relative;
@@ -198,9 +198,9 @@ const iconStyle = computed(() => {
 
 [data-theme="dark"] .mt-file-icon {
   /* stylelint-disable meteor/no-primitive-token -- brand colors of the formats, which no semantic token covers */
-  --mt-file-icon--color-format-pdf: var(--color-red-300);
-  --mt-file-icon--color-format-word: var(--color-blue-500);
-  --mt-file-icon--color-format-excel: var(--color-green-500);
+  --mt-file-icon--color-format-pdf: var(--color-red-600);
+  --mt-file-icon--color-format-word: var(--color-brand-700);
+  --mt-file-icon--color-format-excel: var(--color-green-600);
   /* stylelint-enable meteor/no-primitive-token */
 }
 

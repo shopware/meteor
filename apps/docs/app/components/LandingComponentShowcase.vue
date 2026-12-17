@@ -75,7 +75,7 @@ const skeletonColumns = [
               :key="ci"
               class="showcase-col"
             >
-              <!-- bg-elevated: one step off the zinc-50 page background. -->
+              <!-- bg-elevated: one step off the neutral-50 page background. -->
               <div
                 v-for="(h, i) in col"
                 :key="i"

@@ -86,11 +86,11 @@ export default defineNuxtConfig({
   // relative to nuxt-component-meta does not matter; only the third-party
   // module needs listing here.
   modules: ["nuxt-component-meta"],
-  // Token dictionaries (the source of truth for the foundation token tables).
+  // Token files (the source of truth for the foundation token tables).
   // A Nuxt alias is added to both Vite and the tsconfig paths.
   alias: {
     "@tokens-dict": fileURLToPath(
-      new URL("../../packages/tokens/dictionaries", import.meta.url),
+      new URL("../../packages/tokens/tokens", import.meta.url),
     ),
     "@icon-kit": fileURLToPath(
       new URL("../../packages/icon-kit", import.meta.url),

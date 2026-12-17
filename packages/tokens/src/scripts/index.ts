@@ -13,12 +13,18 @@ const figmaApi = new FigmaApi(
   new HttpClientUsingFetch(),
 );
 
-const spinner = ora('Generating artifacts').start();
+const spinner = ora('Reading the variables from Figma').start();
 
 try {
-  await new GenerateArtifacts(fileSystem, figmaApi).execute();
+  const warnings: string[] = [];
 
-  spinner.succeed('Artifacts generated');
+  await new GenerateArtifacts(fileSystem, figmaApi, {
+    onWarning: (message) => warnings.push(message),
+  }).execute();
+
+  spinner.succeed('Variables written to ./figma-import');
+
+  [...new Set(warnings)].forEach((warning) => console.warn(warning));
 } catch (error) {
   spinner.stop();
 

@@ -442,34 +442,34 @@ const docCards = [
               <!-- Both token sets side by side, built from theme-independent
                    primitives so neither panel follows the page's color mode. -->
               <div
-                class="flex w-28 flex-col gap-2 rounded-lg border border-[var(--color-zinc-200)] bg-[var(--color-zinc-0)] p-3"
+                class="flex w-28 flex-col gap-2 rounded-lg border border-[var(--color-neutral-400)] bg-[var(--color-white)] p-3"
               >
                 <UIcon
                   name="i-lucide-sun"
-                  class="size-3.5 text-[var(--color-pumpkin-500)]"
+                  class="size-3.5 text-[var(--color-orange-700)]"
                 />
                 <span
-                  class="h-1.5 w-full rounded-full bg-[var(--color-zinc-200)]"
+                  class="h-1.5 w-full rounded-full bg-[var(--color-neutral-400)]"
                 />
                 <span
-                  class="h-1.5 w-2/3 rounded-full bg-[var(--color-zinc-200)]"
+                  class="h-1.5 w-2/3 rounded-full bg-[var(--color-neutral-400)]"
                 />
-                <span class="mt-1 h-4 rounded bg-[var(--color-brand-500)]" />
+                <span class="mt-1 h-4 rounded bg-[var(--color-brand-1000)]" />
               </div>
               <div
-                class="flex w-28 flex-col gap-2 rounded-lg border border-[var(--color-zinc-850)] bg-[var(--color-zinc-975)] p-3"
+                class="flex w-28 flex-col gap-2 rounded-lg border border-[var(--color-neutral-1500)] bg-[var(--color-neutral-1700)] p-3"
               >
                 <UIcon
                   name="i-lucide-moon"
-                  class="size-3.5 text-[var(--color-zinc-300)]"
+                  class="size-3.5 text-[var(--color-neutral-500)]"
                 />
                 <span
-                  class="h-1.5 w-full rounded-full bg-[var(--color-zinc-700)]"
+                  class="h-1.5 w-full rounded-full bg-[var(--color-neutral-1300)]"
                 />
                 <span
-                  class="h-1.5 w-2/3 rounded-full bg-[var(--color-zinc-700)]"
+                  class="h-1.5 w-2/3 rounded-full bg-[var(--color-neutral-1300)]"
                 />
-                <span class="mt-1 h-4 rounded bg-[var(--color-brand-500)]" />
+                <span class="mt-1 h-4 rounded bg-[var(--color-brand-1000)]" />
               </div>
             </div>
           </template>
@@ -557,11 +557,11 @@ const docCards = [
             <div
               class="absolute inset-0 flex items-center justify-center gap-2.5 p-5"
             >
-              <span class="size-10 rounded-lg bg-[var(--color-brand-500)]" />
-              <span class="size-10 rounded-lg bg-[var(--color-brand-300)]" />
-              <span class="size-10 rounded-lg bg-[var(--color-emerald-600)]" />
-              <span class="size-10 rounded-lg bg-[var(--color-pumpkin-500)]" />
-              <span class="size-10 rounded-lg bg-[var(--color-red-500)]" />
+              <span class="size-10 rounded-lg bg-[var(--color-brand-1000)]" />
+              <span class="size-10 rounded-lg bg-[var(--color-brand-600)]" />
+              <span class="size-10 rounded-lg bg-[var(--color-green-700)]" />
+              <span class="size-10 rounded-lg bg-[var(--color-orange-700)]" />
+              <span class="size-10 rounded-lg bg-[var(--color-red-900)]" />
             </div>
           </template>
 
@@ -883,17 +883,17 @@ const docCards = [
   background: linear-gradient(to bottom, var(--landing-bg), transparent);
 }
 
-/* Light mode: a barely-gray page (zinc-50) with a subtle dot grid, so the
+/* Light mode: a barely-gray page (neutral-50) with a subtle dot grid, so the
  * white card surfaces lift off it. Dark mode uses the night sky + starfield.
  * --landing-bg is the page background; the section fades blend into it. */
 .landing {
   --ui-container: var(--ui-container-small);
-  --landing-bg: var(--color-zinc-50);
+  --landing-bg: var(--color-neutral-50);
   --hero-gradient: none;
   background-color: var(--landing-bg);
   --dot-color: color-mix(in oklab, var(--ui-text) 7%, transparent);
   /* Slightly lighter borders, just on the landing page (light mode). */
-  --ui-border: var(--color-zinc-75);
+  --ui-border: var(--color-neutral-100);
   /* Shared card elevation so the copy line, accordion and slider cards match. */
   --landing-elev: 0 10px 28px -24px
     color-mix(in oklab, var(--ui-primary) 20%, transparent);
@@ -910,12 +910,12 @@ const docCards = [
   --hero-gradient: linear-gradient(0deg, #0b1c3a 0%, #03060e 60%, #000000 100%);
   --dot-color: color-mix(in oklab, var(--ui-text) 5%, transparent);
   /* Keep the default dark border. */
-  --ui-border: var(--color-zinc-850);
+  --ui-border: var(--color-neutral-1500);
   /* Same elevation, a touch less blue (mixed toward grey) for dark mode. */
   --landing-elev: 0 10px 28px -22px
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--ui-primary) 55%, var(--color-zinc-500)) 26%,
+      color-mix(in oklab, var(--ui-primary) 55%, var(--color-neutral-800)) 26%,
       transparent
     );
 }

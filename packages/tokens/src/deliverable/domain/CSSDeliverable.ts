@@ -31,11 +31,16 @@ export class CSSDeliverable implements Deliverable {
       {},
     );
 
-    const variables = Object.entries(this.dictionary.flat()).map(
-      ([key, value]) => {
-        const variableName = key.replace(/\./g, '-');
+    const variables = this.dictionary
+      .tokens()
+      .map(({ path, $value: value, $type: type }) => {
+        const variableName = path.replace(/\./g, '-');
 
         const resolvedValue = this.resolveAliasedTokenValue(value, allTokens);
+
+        if (type === 'shadow') {
+          return `--${variableName}: ${resolvedValue.toString()};`;
+        }
 
         if (
           typeof resolvedValue === 'string' &&
@@ -53,8 +58,7 @@ export class CSSDeliverable implements Deliverable {
         }
 
         return `--${variableName}: '${resolvedValue}';`;
-      },
-    );
+      });
 
     const INDENTATION = '  ';
     const EMPTY_NEW_LINE = '\n';
@@ -69,7 +73,7 @@ ${variables.map((variable) => INDENTATION + variable).join('\n')}
     tokens: Record<string, unknown>,
   ): string | number {
     const itIsAnAliasedToken =
-      typeof value === 'string' && /^\{.+\}$/gi.test(value);
+      typeof value === 'string' && /^\{[^{}]+\}$/.test(value);
 
     if (itIsAnAliasedToken) {
       const pathToAliasedTokenValue = value.replace('{', '').replace('}', '');
@@ -84,16 +88,14 @@ ${variables.map((variable) => INDENTATION + variable).join('\n')}
         );
       }
 
-      const itResolvedToAnAlias =
-        typeof resolvedValue === 'string' &&
-        resolvedValue.startsWith('{') &&
-        resolvedValue.endsWith('}');
+      // The value can be an alias again, or a shadow with an alias in one of its layers
+      return this.resolveAliasedTokenValue(resolvedValue, tokens);
+    }
 
-      if (itResolvedToAnAlias) {
-        return this.resolveAliasedTokenValue(resolvedValue, tokens);
-      }
-
-      return resolvedValue;
+    if (typeof value === 'string') {
+      return value.replace(/\{([^{}]+)\}/g, (alias) =>
+        this.resolveAliasedTokenValue(alias, tokens).toString(),
+      );
     }
 
     return value;

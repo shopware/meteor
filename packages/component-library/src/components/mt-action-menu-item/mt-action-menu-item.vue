@@ -279,6 +279,10 @@ const ariaKeyShortcuts = computed(() => {
 .mt-action-menu-item--variant-critical {
   color: var(--color-text-critical-default);
 
+  &[data-highlighted] {
+    background-color: var(--color-background-critical-default);
+  }
+
   &[data-disabled] {
     color: var(--color-text-critical-disabled);
     cursor: not-allowed;

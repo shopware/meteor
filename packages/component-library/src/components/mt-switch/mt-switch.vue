@@ -148,7 +148,7 @@ defineEmits<{
   border-radius: var(--border-radius-round);
   height: var(--scale-size-16);
   width: var(--scale-size-24);
-  background: var(--color-interaction-secondary-disabled);
+  background: var(--color-border-primary-default);
   position: relative;
 
   &:disabled {
@@ -187,6 +187,8 @@ defineEmits<{
   }
 
   &:disabled:not(:checked):not(.mt-switch__switch--errored) {
+    background: var(--color-interaction-secondary-disabled);
+
     &::after {
       background-color: var(--color-icon-primary-disabled);
     }

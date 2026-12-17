@@ -107,9 +107,9 @@ const meteors = computed<Meteor[]>(() => {
   overflow: hidden;
   pointer-events: none;
 
-  --star-color: var(--color-brand-700);
+  --star-color: var(--color-brand-1300);
   --star-base: 0.45;
-  --meteor-head: var(--color-brand-500);
+  --meteor-head: var(--color-brand-1000);
   --meteor-trail: rgba(8, 112, 255, 0.35);
 }
 

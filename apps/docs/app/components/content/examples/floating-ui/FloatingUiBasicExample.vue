@@ -48,9 +48,8 @@ const height = ref(120);
   width: 320px;
   padding: 16px;
   border-radius: var(--border-radius-m);
-  border: 1px solid var(--color-border-secondary-default);
   background: var(--color-elevation-surface-raised);
-  box-shadow: 0 6px 24px -8px rgba(16, 16, 19, 0.1);
+  box-shadow: var(--shadow-ring), var(--shadow-popover);
 }
 
 .floating-surface__title {

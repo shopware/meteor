@@ -3,7 +3,7 @@ import { exampleKey } from "#shared/utils/exampleKey";
 import { formatType } from "#shared/utils/formatType";
 import { DESCRIPTIONS, tokenGroups } from "#shared/data/tokens";
 import { iconCommonUsages } from "#shared/data/iconCommonUsages";
-import primitives from "@tokens-dict/foundation/primitives.tokens.json";
+import primitives from "@tokens-dict/primitives.tokens.json";
 import componentMeta from "#nuxt-component-meta";
 // @ts-expect-error virtual module provided by modules/component-examples.ts
 import { getComponentExample } from "#component-example/nitro";
@@ -409,12 +409,16 @@ interface TokenRow {
 }
 
 /**
- * Formats a token's `$value` for display. Literal values (e.g. `#fafbfe`) pass
- * through; a token reference like `{scale.size.18}` becomes the CSS variable it
- * points at (`var(--scale-size-18)`), which is more useful than an empty cell.
+ * Formats a token's `$value` for display. A color shows its hex value, other
+ * literal values pass through; a token reference like `{scale.size.18}` becomes
+ * the CSS variable it points at (`var(--scale-size-18)`), which is more useful
+ * than an empty cell.
  */
 function displayValue(raw: unknown): string {
   if (typeof raw === "number") return String(raw);
+  if (typeof raw === "object" && raw !== null && "hex" in raw) {
+    return String(raw.hex);
+  }
   if (typeof raw !== "string") return "";
   if (raw.startsWith("{") && raw.endsWith("}")) {
     return `var(--${raw.slice(1, -1).replace(/\./g, "-")})`;
@@ -633,11 +637,20 @@ export function transformMeteorMdc(
           tableAs,
           upperFirst(name),
           VALUE_COLUMNS,
-          Object.entries(steps).map(([step, def]) => ({
-            label: step,
-            token: `--color-${name}-${step}`,
-            value: displayValue(def?.$value),
-          })),
+          // A color without steps, such as white, is a token of its own
+          "$value" in steps
+            ? [
+                {
+                  label: name,
+                  token: `--color-${name}`,
+                  value: displayValue(steps.$value),
+                },
+              ]
+            : Object.entries(steps).map(([step, def]) => ({
+                label: step,
+                token: `--color-${name}-${step}`,
+                value: displayValue(def?.$value),
+              })),
         ),
       );
     }

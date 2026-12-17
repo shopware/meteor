@@ -5,8 +5,12 @@ import {
   tokenGroups,
 } from "#shared/data/tokens";
 
+// A hex color counts only with an alpha channel of 00: an opaque color such as #aa5000 also ends in 00.
 const isTransparent = (value: string | undefined) =>
-  !!value && (value.includes("rgba") || value.endsWith("00") || value.includes("0 0 0 0"));
+  !!value &&
+  (value.includes("rgba") ||
+    /^#(?:[0-9a-f]{3}0|[0-9a-f]{6}00)$/i.test(value) ||
+    value.includes("0 0 0 0"));
 
 interface Row {
   token: string;
@@ -137,6 +141,11 @@ const { copy } = useCopyToClipboard();
             class="tb-radius"
             :style="{ borderRadius: row.isRound ? '50%' : `var(${row.token})` }"
           />
+          <span
+            v-else-if="row.type === 'shadow'"
+            class="tb-shadow"
+            :style="{ boxShadow: `var(${row.token})` }"
+          />
           <span v-else-if="row.type === 'scale-size'" class="tb-scale">
             <span class="tb-scale__bar" :style="{ width: `var(${row.token})` }" />
           </span>
@@ -170,7 +179,7 @@ const { copy } = useCopyToClipboard();
           <span v-if="row.description" class="tb-desc">{{ row.description }}</span>
         </div>
 
-        <div v-if="row.type !== 'color'" class="tb-values">
+        <div v-if="row.type !== 'color' && row.type !== 'shadow'" class="tb-values">
           <span
             v-for="value in badgesByToken[row.token]"
             :key="value"
@@ -260,6 +269,15 @@ const { copy } = useCopyToClipboard();
   height: 32px;
   background-color: var(--color-background-brand-default);
   border: 2px solid var(--color-border-brand-default);
+  flex-shrink: 0;
+}
+
+.tb-shadow {
+  width: 32px;
+  height: 32px;
+  margin: 0 8px;
+  background-color: var(--color-elevation-surface-raised);
+  border-radius: var(--border-radius-xs);
   flex-shrink: 0;
 }
 

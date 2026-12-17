@@ -352,9 +352,8 @@ export default defineComponent({
   max-height: 250px;
   overflow-x: hidden;
   overflow-y: auto;
-  border: 1px solid var(--color-border-secondary-default);
-  box-shadow: 0 3px 6px 0 var(--color-elevation-shadow-default);
-  background-color: var(--color-background-primary-default);
+  box-shadow: var(--shadow-ring), var(--shadow-popover);
+  background-color: var(--color-elevation-surface-raised);
   font-size: var(--font-size-xs);
   line-height: var(--font-line-height-xs);
   font-family: var(--font-family-body);

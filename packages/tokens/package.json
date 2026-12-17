@@ -10,17 +10,21 @@
   "author": "shopware AG",
   "type": "module",
   "exports": {
+    "./tokens.css": "./deliverables/tokens.css",
+    "./contrast.css": "./deliverables/contrast.css",
     "./primitives.css": "./deliverables/foundation/primitives.css",
     "./administration/light.css": "./deliverables/administration/light.css",
     "./administration/dark.css": "./deliverables/administration/dark.css",
-    "./foundation/primitives.json": "./dictionaries/foundation/primitives.tokens.json",
     "./tailwind": "./deliverables/tailwind.css",
-    "./tailwind/administration": "./deliverables/tailwind-administration.css"
+    "./tailwind/tokens": "./deliverables/tailwind-tokens.css",
+    "./tailwind/administration": "./deliverables/tailwind-administration.css",
+    "./tokens/*": "./tokens/*",
+    "./foundation/primitives.json": "./tokens/primitives.tokens.json"
   },
   "main": "index.js",
   "files": [
     "deliverables",
-    "dictionaries"
+    "tokens"
   ],
   "scripts": {
     "format": "prettier --write .",
@@ -29,6 +33,8 @@
     "lint:eslint": "eslint .",
     "lint:types": "tsc --noEmit",
     "start": "tsx ./src/scripts/index.ts",
+    "build:deliverables": "tsx ./src/scripts/deliverables.ts",
+    "push:figma": "tsx ./src/scripts/push.ts",
     "test:unit": "vitest --run",
     "test:unit:watch": "vitest",
     "build": "echo 'This is only used for turbo repo caching'"
