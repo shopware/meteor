@@ -181,6 +181,8 @@ export default defineComponent({
     this.handleResize();
 
     window.addEventListener("resize", this.handleResize);
+    // A web font can finish loading after the items were measured
+    document.fonts?.addEventListener("loadingdone", this.handleFontsLoaded);
   },
 
   watch: {
@@ -200,6 +202,7 @@ export default defineComponent({
 
   beforeUnmount() {
     window.removeEventListener("resize", this.handleResize);
+    document.fonts?.removeEventListener("loadingdone", this.handleFontsLoaded);
   },
 
   methods: {
@@ -256,6 +259,12 @@ export default defineComponent({
       }
 
       this.updateHiddenItems();
+    },
+
+    handleFontsLoaded() {
+      // The labels get a different width when a web font replaces the fallback font
+      this.itemWidthsAreStale = true;
+      this.handleResize();
     },
 
     updateHiddenItems() {

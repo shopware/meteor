@@ -146,13 +146,19 @@ describe("src/app/component/navigation/mt-tabs", () => {
 
     const moreButton = () => wrapper!.findComponent({ name: "MtContextButton" });
 
+    let widthPerCharacter = 10;
+
     beforeEach(() => {
+      widthPerCharacter = 10;
+
       // jsdom has no layout: the tab list is 500px wide and every tab takes 10px per character
       vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
         this: HTMLElement,
       ) {
         if (this.getAttribute("role") === "tablist") return 500;
-        if (this.hasAttribute("data-priority-plus")) return (this.dataset.text ?? "").length * 10;
+        if (this.hasAttribute("data-priority-plus")) {
+          return (this.dataset.text ?? "").length * widthPerCharacter;
+        }
 
         return 0;
       });
@@ -172,6 +178,7 @@ describe("src/app/component/navigation/mt-tabs", () => {
 
     afterEach(() => {
       vi.restoreAllMocks();
+      Reflect.deleteProperty(document, "fonts");
     });
 
     const longItems = [
@@ -229,6 +236,39 @@ describe("src/app/component/navigation/mt-tabs", () => {
 
       expect(tabNames()).toEqual(["general", "products"]);
       expect(moreButton().exists()).toBe(false);
+    });
+
+    it("should measure the tabs again when a web font finishes loading", async () => {
+      // jsdom does not implement the font loading API
+      const fonts = new EventTarget();
+      Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+
+      wrapper = await createWrapper({ attachTo: document.body }, { items: shortItems });
+      await flushPromises();
+
+      expect(tabNames()).toEqual(["general", "products", "theme", "analytics"]);
+
+      // The web font is wider than the fallback font the tabs were measured with
+      widthPerCharacter = 20;
+      fonts.dispatchEvent(new Event("loadingdone"));
+      await flushPromises();
+
+      expect(tabNames()).toEqual(["general"]);
+      expect(moreButton().exists()).toBe(true);
+    });
+
+    it("should stop listening for loaded fonts after the unmount", async () => {
+      const fonts = new EventTarget();
+      const removeEventListener = vi.spyOn(fonts, "removeEventListener");
+      Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+
+      wrapper = await createWrapper({ attachTo: document.body }, { items: shortItems });
+      await flushPromises();
+
+      wrapper.unmount();
+      wrapper = undefined;
+
+      expect(removeEventListener).toHaveBeenCalledWith("loadingdone", expect.any(Function));
     });
   });
 });
