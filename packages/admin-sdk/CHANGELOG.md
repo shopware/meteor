@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.20.0
+
+### Minor Changes
+
+- [#1548](https://github.com/shopware/meteor/pull/1548) [`c89d9b0`](https://github.com/shopware/meteor/commit/c89d9b0ba99eea88abb007b37be8f049ecb48180) Thanks [@mstegmeyer](https://github.com/mstegmeyer)! - Added `context.getAclToken()`. It returns a signed token, valid for 5 minutes, with the app's privileges intersected with the privileges of the current Administration user. Your iframe app can send it to its own backend in the `x-shopware-auth` header, and the backend verifies it locally with the shop secret, the secret your app backend returned during registration. The SDK reuses the token until a minute of its lifetime is left, so you can call it before every request, and `getAclToken({ forceRefresh: true })` fetches a new one, for example after your backend answered with 401. Requires Shopware 6.7.18.0.
+
+- [#1585](https://github.com/shopware/meteor/pull/1585) [`ce0674a`](https://github.com/shopware/meteor/commit/ce0674a6fa8986cb7579bc4c0d30df2f1ab354a3) Thanks [@feliopterix](https://github.com/feliopterix)! - Add `data.notifyEntitiesChanged({ changes })`. It tells the Administration which entities the extension changed, as a list of `{ entity, ids, operation }` with the operation `upsert` or `delete`, so built-in Administration views that show one of the changed records can load it again. It sends the new message type `dataNotifyEntitiesChanged` and resolves without data. The types `EntityChange` and `EntityChangeOperation` describe one change and its operation. The Administration accepts changes only for entities the sending app holds a privilege on. Administrations without a handler for the message reject the call after the send timeout, so check the Shopware version with `context.compareIsShopwareVersion()` before calling it.
+
 ## 6.19.0
 
 ### Minor Changes
