@@ -12,6 +12,7 @@ import type {
   contextUserInformation,
   contextUserTimezone,
   contextShopId,
+  contextAclToken,
   contextTheme,
 } from './context';
 import type { uiComponentSectionRenderer } from './ui/component-section/index';
@@ -75,6 +76,7 @@ export interface ShopwareMessageTypes {
   contextModuleInformation: contextModuleInformation,
   contextIsService: contextIsService,
   contextShopId: contextShopId,
+  contextAclToken: contextAclToken,
   contextTheme: contextTheme,
   getPageTitle: getPageTitle,
   uiComponentSectionRenderer: uiComponentSectionRenderer,
