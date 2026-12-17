@@ -23,7 +23,7 @@
   />
 
   <Teleport to="body">
-    <Transition v-bind="$attrs">
+    <Transition v-bind="$attrs" @after-leave="setState({ isHoveringTooltip: false })">
       <div
         v-show="isVisible"
         :data-placement="calculatedPlacement"
@@ -122,7 +122,10 @@ const id = useId();
 
 onMounted(() => {
   nextTick(() => {
-    const triggerDOMElement = document.querySelector<HTMLElement>(`#mt-tooltip--${id}__trigger`);
+    // A consumer can replace the id of the trigger, so aria-describedby is the fallback
+    const triggerDOMElement =
+      document.querySelector<HTMLElement>(`#mt-tooltip--${id}__trigger`) ??
+      document.querySelector<HTMLElement>(`[aria-describedby~="mt-tooltip--${id}__tooltip"]`);
 
     if (!triggerDOMElement && process?.env?.NODE_ENV !== "test") {
       throw new Error(

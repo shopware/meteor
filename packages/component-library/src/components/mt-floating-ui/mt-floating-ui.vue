@@ -25,6 +25,8 @@
             <slot
               :reference-element-width="referenceElementWidth"
               :reference-element-height="referenceElementHeight"
+              :available-width="availableWidth"
+              :available-height="availableHeight"
             />
           </template>
         </transition>
@@ -42,6 +44,7 @@ import {
   offset as floatingUiOffset,
   arrow,
   flip,
+  shift,
   size,
   hide,
 } from "@floating-ui/dom";
@@ -58,6 +61,12 @@ export type MtFloatingUiProps = {
    * If true, the floating UI content will match the width of the reference element.
    */
   matchReferenceWidth?: boolean;
+  /**
+   * Flip and shift the floating content so it stays at least 16 pixels within
+   * the viewport, and leave the same margin out of the available space. Sizing
+   * and scrolling of the content stay with the consumer. Defaults to false.
+   */
+  constrainToViewport?: boolean;
   /**
    * An external DOM element to anchor the floating content to, instead of the
    * built-in trigger slot wrapper
@@ -83,6 +92,10 @@ const floatingUiArrow = ref<HTMLElement | null>(null);
 const floatingUi = ref<HTMLElement | null>(null);
 const referenceElementHeight = ref<number>(0);
 const referenceElementWidth = ref<number>(0);
+// Both stay undefined until the first measurement, so consumers do not limit
+// their content to 0 pixels before the position is known.
+const availableWidth = ref<number>();
+const availableHeight = ref<number>();
 let cleanup: () => void;
 
 useModalFocusTrapContainer(floatingUiContent);
@@ -124,26 +137,40 @@ const createFloatingUi = () => {
         return;
       }
 
+      const constrain = props.constrainToViewport;
+      const viewportMargin = { padding: 16 };
+      const arrowMiddleware =
+        props.showArrow && floatingUiArrow.value ? [arrow({ element: floatingUiArrow.value })] : [];
+
       computePosition(referenceEl, floatingUiContent.value as HTMLElement, {
         placement: "bottom-start",
         strategy: "fixed",
         ...consumerOptions,
         middleware: [
           floatingUiOffset(props.offset ?? 6),
-          ...(() => {
-            if (props.showArrow && floatingUiArrow.value) {
-              return [arrow({ element: floatingUiArrow.value as HTMLElement })];
-            }
-            return [];
-          })(),
-          flip(),
+          ...(constrain ? [] : arrowMiddleware),
+          flip(constrain ? { crossAxis: false, ...viewportMargin } : undefined),
+          ...(constrain ? [shift(viewportMargin)] : []),
           ...(consumerMiddleware ?? []),
           size({
-            apply({ rects }) {
+            ...(constrain ? viewportMargin : {}),
+            apply({ rects, availableWidth: width, availableHeight: height, elements }) {
               referenceElementWidth.value = rects.reference.width ?? 0;
               referenceElementHeight.value = rects.reference.height ?? 0;
+              availableWidth.value = Math.max(0, width);
+              availableHeight.value = Math.max(0, height);
+
+              elements.floating.style.setProperty(
+                "--mt-floating-ui-available-width",
+                `${availableWidth.value}px`,
+              );
+              elements.floating.style.setProperty(
+                "--mt-floating-ui-available-height",
+                `${availableHeight.value}px`,
+              );
             },
           }),
+          ...(constrain ? arrowMiddleware : []),
           hide(),
         ],
       }).then(({ x, y, middlewareData, placement, strategy }) => {

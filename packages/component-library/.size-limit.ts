@@ -27,7 +27,7 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtCard }",
     name: "MtCard",
-    limit: "245 kb",
+    limit: "246 kb",
     ignore: ignore,
   },
   {

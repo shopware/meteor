@@ -57,7 +57,7 @@ const systemItems: NavItem[] = [
     ],
   },
   { label: "Settings", icon: "cog", to: { name: "settings.index" } },
-  { label: "Docs", href: "https://docs.shopware.com", target: "_blank" },
+  { label: "Docs", href: "#", target: "_blank" },
 ];
 
 /**
@@ -198,7 +198,7 @@ const sections: NavSection[] = [
           { label: "Categories", to: { name: "category.index" } },
         ],
       },
-      { label: "Docs", href: "https://docs.shopware.com", target: "_blank" },
+      { label: "Docs", href: "#", target: "_blank" },
     ],
   },
 ];

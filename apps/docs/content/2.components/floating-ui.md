@@ -52,12 +52,16 @@ Use `detached` mode together with `anchorElement` to share one floating surface 
 - `showArrow` adds an arrow element, but the slotted content still needs to provide the actual surface styling.
 - The default slot receives `referenceElementWidth` and `referenceElementHeight`, which help when the floating content needs to size itself relative to the trigger.
 - `matchReferenceWidth` sets the floating container width to the trigger width automatically.
+- The default slot also receives `availableWidth` and `availableHeight`, the space in pixels left for the floating content before it overflows the viewport, minus a 16 pixel margin when `constrainToViewport` is enabled. The same values are set as `--mt-floating-ui-available-width` and `--mt-floating-ui-available-height` on the floating container. Both are undefined before the first measurement.
+- `constrainToViewport` defaults to `false`. When enabled, the floating content flips and shifts to stay within the viewport, even when its trigger is inside a short scrollable page column. It also works with an external `anchorElement`.
+- `mt-floating-ui` does not size or scroll the slotted content. To keep oversized content within the viewport, give your surface `max-height: var(--mt-floating-ui-available-height)` and `overflow-y: auto`.
 
 ## Accessibility
 
 - Make sure the trigger clearly communicates what it opens.
 - If the floating content contains interactive controls, manage focus and keyboard behavior intentionally.
 - Provide visible structure and labels inside the floating surface so the custom content stays understandable once opened.
+- If you make the floating surface scrollable, keyboard users reach clipped content by moving focus to the controls inside it. If the scroll container has no focusable children, give it `tabindex="0"` and an accessible name so it can be scrolled with the keyboard.
 
 ## Related components
 
