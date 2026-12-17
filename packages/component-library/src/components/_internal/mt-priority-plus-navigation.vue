@@ -170,14 +170,9 @@ export default defineComponent({
     },
   },
 
-  async mounted() {
-    await this.$nextTick();
-
-    this.storeItemWidths();
-
-    // First iteration marks the correct items as hidden
-    this.handleResize();
-    // Second iteration fixes the width of the container including the more button offset
+  mounted() {
+    // The items have not been measured yet
+    this.itemWidthsAreStale = true;
     this.handleResize();
 
     window.addEventListener("resize", this.handleResize);
