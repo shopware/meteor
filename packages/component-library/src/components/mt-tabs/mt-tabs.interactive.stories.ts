@@ -306,6 +306,12 @@ export const VisualTestRenderTabsWithDisabledItem: MtTabsStory = {
 
 export const TestShowAllTabsAfterLabelsShrink: MtTabsStory = {
   name: "Should show all tabs again after the labels get shorter",
+  // The fixed width makes sure the long labels never fit, no matter how wide the browser window is
+  decorators: [
+    () => ({
+      template: '<div style="width: 600px;"><story/></div>',
+    }),
+  ],
   args: {
     defaultItem: "general",
     items: [
