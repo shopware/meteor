@@ -18,8 +18,6 @@ description: The root shell of a standalone Meteor application, with an announce
 import { MtApp } from "@shopware-ag/meteor-component-library";
 ```
 
-The shell fills the viewport. The example above gives it a fixed height with `--mt-app-height` and turns off the mobile layout with `:breakpoint="0"`, so it fits into this page.
-
 ## Examples
 
 ### Application setup
@@ -77,36 +75,12 @@ import { MtAnnouncement, MtApp } from "@shopware-ag/meteor-component-library";
 </template>
 ```
 
-### Triggers in a custom header
-
-[**Page**](/components/page) and [**App Header**](/components/app-header) show the buttons that open the navigation and the sidebar. To place a trigger yourself, for example in your own header, use **App Panel Trigger**. It renders only the button, so spacing and dividers are up to you.
-
-```vue
-<script setup lang="ts">
-import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library";
-</script>
-
-<template>
-  <header class="my-header">
-    <mt-app-panel-trigger panel="navigation" />
-    <mt-text as="h1" size="xs" weight="semibold">Orders</mt-text>
-    <mt-app-panel-trigger panel="sidebar" />
-  </header>
-</template>
-```
-
-**App Panel Trigger** always shows, wherever and as often as you place it, even while its panel is empty or hidden. So render it only where it makes sense. While it is shown, Page and App Header leave out their own trigger for that panel. The exception is a trigger inside the panel it controls: it hides with the panel, so Page and App Header keep theirs. For a close button inside a panel, prefer a [**Button**](/components/button) that calls `close()` from [`useApp()`](/utilities/composables/use-app), so it says what it does.
-
-::warning
-**App doesn't show the triggers itself.** App Header and Page show them for you. If you use neither, add the triggers yourself with **App Panel Trigger**. Otherwise the navigation and the sidebar can't be opened once they are closed or turned into drawers.
-::
-
 ## Anatomy
 
 - `announcement`: a full-width strip above the header for messages about the whole application, such as planned downtime or an upcoming event, usually an [**Announcement**](/components/announcement).
-- `header`: the application's own bar above the other regions, for example [**App Header**](/components/app-header). The triggers of the navigation and the sidebar sit in it when its content shows them, as **App Header** does, and otherwise in the header of the page. While a view hides the header, the pages show them.
+- `header`: the application's own bar above the other regions, for example [**App Header**](/components/app-header).
 - `navigation`: the main navigation, such as [**App Sidebar**](/components/app-sidebar), next to the content, usually in a [**Panel**](/components/panel).
-- default slot: the scrollable main content in a frame, usually a [**Page**](/components/page). It fills the shell without the frame when no slot other than `announcement` is filled, or when no header, navigation or sidebar is visible and a view sets `contentFrame: false`.
+- default slot: the scrollable main content in a frame, usually a [**Page**](/components/page).
 - `sidebar`: a panel next to the content, for example an assistant, usually in a [**Panel**](/components/panel). It is framed like the content unless its `appearance` is `plain`.
 
 ## API reference
@@ -119,7 +93,7 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 #do
 
 - Put a [**Panel**](/components/panel) directly into the `navigation` and `sidebar` slots to set their labels and widths.
-- Make sure every view shows the triggers of the navigation and the sidebar: through [**App Header**](/components/app-header) in the header, through [**Page**](/components/page), or with **App Panel Trigger**.
+- Make sure every view shows the triggers of the navigation and the sidebar: through [**App Header**](/components/app-header) in the header, through [**Page**](/components/page), or with [**App Panel Trigger**](/components/app-panel-trigger).
 - Set the `label` of each panel in languages other than English and German.
 
 #dont
@@ -134,11 +108,14 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 
 - **App** fills the viewport by default, and the document itself never scrolls while it is mounted: the content and the panels scroll on their own. Set `--mt-app-height` to give it another height.
 - Below `breakpoint` (1280px of viewport width by default), the navigation and the sidebar become drawers that open from their triggers. Only one drawer is open at a time.
-- Views can hide the announcement, the header, the navigation and the sidebar with [**useAppRegions**](/utilities/composables/use-app-regions).
-- **App** applies the stored theme preference, enables all future flags for the components inside, and mounts the [**Snackbar**](/components/snackbar) host. Set `apply-theme` to `false` when the app applies the theme itself, for example with its own options for [**useTheme**](/utilities/composables/use-theme).
+- The content loses its frame and fills the shell when no slot other than `announcement` is filled, or when no header, navigation or sidebar is visible and a view sets `contentFrame: false`.
+- **App** doesn't show the triggers of the navigation and the sidebar itself: **App Header** shows them in the header, and otherwise **Page** shows them in its own header, also while a view hides the header. Without either, place an [**App Panel Trigger**](/components/app-panel-trigger) for each panel, or the panels can't be opened once they are closed or turned into drawers.
+- Views open and close the navigation and the sidebar from code with [`useApp()`](/utilities/composables/use-app).
+- Views can hide the announcement, the header, the navigation and the sidebar with [`useAppRegions()`](/utilities/composables/use-app-regions).
+- **App** applies the stored theme preference, enables all future flags for the components inside, and mounts the [**Snackbar**](/components/snackbar) host. Set `apply-theme` to `false` when the app applies the theme itself, for example with its own options for [`useTheme()`](/utilities/composables/use-theme).
 - With Vue Router installed, a navigation closes the open drawer and shows the new page from its top, or from the element of its URL hash.
-- With `loading-bar`, a thin bar runs along the top edge while a navigation is pending or while a view reports loading with [**useAppLoading**](/utilities/composables/use-app-loading). It appears after 200ms, so quick navigations don't show it.
-- Views report unsaved changes with [**useUnsavedChanges**](/utilities/composables/use-unsaved-changes). **App** then asks before a navigation or a reload loses them.
+- With `loading-bar`, a thin bar runs along the top edge while a navigation is pending or while a view reports loading with [`useAppLoading()`](/utilities/composables/use-app-loading). It appears after 200ms, so quick navigations don't show it.
+- Views report unsaved changes with [`useUnsavedChanges()`](/utilities/composables/use-unsaved-changes). **App** then asks before a navigation or a reload loses them.
 
 ## Accessibility
 
@@ -157,5 +134,6 @@ import { MtAppPanelTrigger, MtText } from "@shopware-ag/meteor-component-library
 - [**Panel**](/components/panel): for the label, the trigger icon and the width of the navigation and the sidebar.
 - [**App Sidebar**](/components/app-sidebar): for the main navigation in the `navigation` slot.
 - [**App Header**](/components/app-header): for the main navigation in the `header` slot.
+- [**App Panel Trigger**](/components/app-panel-trigger): for the triggers of the panels in a header of your own.
 - [**Navigation**](/components/navigation): for the navigation that both of them show.
 - [**Theme Provider**](/utilities/components/theme-provider): for theming Meteor components in an application or extension without the shell.

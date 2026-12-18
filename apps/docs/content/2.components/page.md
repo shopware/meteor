@@ -18,13 +18,13 @@ description: The frame of a page in an application, with a header for the breadc
 import { MtPage, type BreadcrumbItem } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the trail from the root to the page as `breadcrumb`. The last item is the page itself: its label becomes the `<h1>` of the page. `width` limits the content to a centered maximum width: `s` (680px) for forms and settings, `m` (960px) for regular pages, and `l` (1280px) or `xl` (1440px) for wide content. Put a [**Content Header**](/components/content-header) at the top of the content for the title of what the page shows.
+Pass the trail from the root to the page as `breadcrumb`. The last item is the page itself: its label becomes the `<h1>` of the page. `width` limits the content to a centered maximum width, with the same sizes as [**Container**](/components/container). Put a [**Content Header**](/components/content-header) at the top of the content for the title of what the page shows.
 
 ## Examples
 
 ### Panels
 
-The `start` and `end` slots add panels next to the content. A page narrower than `breakpoint` (960px by default) uses the mobile layout, in which the panels become drawers that open from triggers in the header. [**usePage**](/utilities/composables/use-page) and a template ref on the page open and close the panels from code. Drag the corner of the box to try it.
+The `start` and `end` slots add panels next to the content. A page narrower than `breakpoint` (960px by default) uses the mobile layout, in which the panels become drawers that open from triggers in the header. [`usePage()`](/utilities/composables/use-page) and a template ref on the page open and close the panels from code. Drag the corner of the box to try it.
 
 ::component-example{name="page-panels-example" fullWidth inset}
 ::
@@ -61,7 +61,7 @@ The `start` and `end` slots add panels next to the content. A page narrower than
 - While the title of a [**Content Header**](/components/content-header) is on screen, the breadcrumb hides its current page, so the name isn't shown twice.
 - On a page narrower than 640px, the header shows only the current page instead of the whole breadcrumb.
 - With a **Content Header** in the content, a header that shows nothing but the current page is left out, because it would only repeat the title. Actions, a close button or a trigger keep the header.
-- Inside [**App**](/components/app), the header also shows the triggers of the shell's navigation and sidebar, unless [**App Header**](/components/app-header) or an [**App Panel Trigger**](/components/app#triggers-in-a-custom-header) shows them.
+- Inside [**App**](/components/app), the header also shows the triggers of the shell's navigation and sidebar, unless [**App Header**](/components/app-header) or an [**App Panel Trigger**](/components/app-panel-trigger) shows them.
 - `breakpoint` is measured on the width of the page, not of the viewport, so the page also uses the mobile layout next to an open sidebar on a large screen.
 - With Vue Router, a navigation to another path closes the open drawer of a panel and shows the content from its top, or from the element of its URL hash. A change of only the query or the hash keeps the drawer open.
 - Without Vue Router and without a `close` listener, the close button does nothing.
@@ -79,3 +79,4 @@ The `start` and `end` slots add panels next to the content. A page narrower than
 - [**Panel**](/components/panel): for the label, the trigger icon and the width of the panels.
 - [**Content Header**](/components/content-header): for the title, the actions and the details of what the page shows.
 - [**Breadcrumb**](/components/breadcrumb): for the trail in the header.
+- [**Container**](/components/container): for limiting the width of content outside of a page.

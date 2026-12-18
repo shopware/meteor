@@ -53,7 +53,7 @@ description: The standard action trigger for Meteor interfaces.
 ---
 ```
 
-The sidebar groups the component pages into the sections `Layout`, `Content`, `Navigation`, `Forms`, `Status` and `Overlays`, without changing their URLs. The sections and the pages in each are set in `app/utils/groupComponentNavigation.ts`, and each section lists its pages alphabetically. Add a new component to its section there; until then, it shows after the sections.
+The sidebar groups the component pages into the sections `Application`, `Content`, `Navigation`, `Forms`, `Status` and `Overlays`, without changing their URLs. The sections and the pages in each are set in `app/utils/groupComponentNavigation.ts`, and each section lists its pages alphabetically. Add a new component to its section there; until then, it shows after the sections.
 
 Write the description as a definition of the component, not as instructions. Start with a noun phrase ("The standard action trigger for...", "A compact status label for..."), not a verb ("Use this to..."). Keep richer framing for the `Usage` section.
 
@@ -247,5 +247,6 @@ Prototypes are blocks under `app/components/content/blocks/prototypes/` that try
 - Do not use emojis.
 - Do not use em dashes or similar characters. Use commas, parentheses, or separate sentences.
 - In body copy, refer to public components by their capitalized display name in bold, such as **Button** or **Badge**. Avoid `mt-*` tag names in prose unless the tag itself is what you are explaining.
+- Link a composable by its name in code style, with parentheses, such as ``[`useApp()`](/utilities/composables/use-app)``.
 - When you mention another component or another docs page that exists on the site, link the name to its page, for example `[**Radio Group**](/components/radio-group)` or `[the introduction](/getting-started/introduction)`. Do not link the current page to itself, and do not link a name when its page does not exist yet.
 - Write for a developer who is choosing and implementing the component, not reading its source.

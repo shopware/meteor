@@ -104,6 +104,8 @@ Build the items from the route segments and mark nothing by hand: the last item 
 
 ## Related components
 
+- [**Page**](/components/page): for the header of a page, which shows its breadcrumb.
+- [**Navigation**](/components/navigation): for moving between the pages of an application.
 - [**Link**](/components/link): for a single inline link rather than a path.
 - [**Tabs**](/components/tabs): for switching between peer sections of the same page.
 - [**Pagination**](/components/pagination): for moving through pages of the same list.

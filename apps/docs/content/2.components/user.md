@@ -12,7 +12,7 @@ description: A user shown as avatar, name and an optional secondary line.
 
 ## Usage
 
-**User** identifies a person with an [**Avatar**](/components/avatar), their name and an optional secondary line such as a role, an email address or a workspace. Use it in places that show who is logged in, such as at the end of [**App Sidebar**](/components/app-sidebar) or in [**User Menu**](/components/user-menu).
+**User** identifies a person with an [**Avatar**](/components/avatar), their name and an optional secondary line such as a role, an email address or a workspace. Use it where a person is shown without a menu of their own, such as at the top of an [**Action Menu**](/components/action-menu) with the account entries. For a button that opens the menu of the logged-in user, use [**User Menu**](/components/user-menu), which shows a **User** for you.
 
 ```ts
 import { MtUser } from "@shopware-ag/meteor-component-library";
@@ -40,7 +40,7 @@ import { MtUser } from "@shopware-ag/meteor-component-library";
 
 #dont
 
-- Do not build your own user menu from **User**. Use [**User Menu**](/components/user-menu) instead.
+- Do not build a button for the menu of the logged-in user from **User**. Use [**User Menu**](/components/user-menu) instead.
 
 ::
 

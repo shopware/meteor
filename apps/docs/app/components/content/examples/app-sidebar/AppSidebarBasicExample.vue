@@ -43,12 +43,7 @@ const sections: NavigationSection[] = [
 </script>
 
 <template>
-  <div
-    style="
-      height: 480px;
-      background-color: var(--color-elevation-surface-sunken);
-    "
-  >
+  <div style="height: 480px">
     <mt-app-sidebar :sections="sections" :link-component="DemoLink">
       <template #start>
         <mt-brand title="Demo shop" subtitle="Shopware" />

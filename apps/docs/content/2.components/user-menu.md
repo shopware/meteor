@@ -20,8 +20,6 @@ import { MtUserMenu } from "@shopware-ag/meteor-component-library";
 
 Put the entries into the default slot, built from `mt-action-menu-group` and `mt-action-menu-item` as in an [**Action Menu**](/components/action-menu). The component adds no entries of its own, so the logout is one of your entries.
 
-The `compact` prop shows only the avatar.
-
 ## Examples
 
 ### Compact
@@ -64,5 +62,6 @@ Only the avatar shows. The menu keeps its own width instead of the width of the 
 
 ## Related components
 
+- [**User**](/components/user): when the user is shown without a button, for example at the top of a menu.
 - [**Avatar**](/components/avatar): when only the picture or the initials of a user are needed, without a menu.
 - [**Action Menu**](/components/action-menu): when the menu holds actions for a record or a view instead of the logged-in user.

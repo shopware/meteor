@@ -48,7 +48,7 @@ import { MtContainer } from "@shopware-ag/meteor-component-library";
 
 ## Behavior
 
-- **Container** is as wide as its parent up to its `width`, and centers itself with automatic inline margins.
+- **Container** centers itself with automatic inline margins.
 - `as` renders another element or component, such as a `section`, instead of a `div`.
 
 ## Related components

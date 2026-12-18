@@ -1,6 +1,6 @@
 ---
 title: Navigation
-description: The main navigation of an application, with sections of items that can nest up to three levels.
+description: A list of links to pages, grouped in sections, with items that can nest up to three levels.
 ---
 
 ::warning
@@ -12,7 +12,7 @@ description: The main navigation of an application, with sections of items that 
 
 ## Usage
 
-**Navigation** is the main navigation of an application, such as the menu in the `navigation` slot of [**App**](/components/app). It shows sections of items with icons, where an item either links to a page or opens the items nested below it, and it highlights the current page.
+**Navigation** shows sections of items with icons, where an item either links to a page or opens the items nested below it, and it highlights the current page. Use it inside the content, such as for the groups of a settings page, or to build a header or a sidebar of your own. For the main navigation of [**App**](/components/app), use [**App Sidebar**](/components/app-sidebar) or [**App Header**](/components/app-header), which show a **Navigation** for you.
 
 ```ts
 import { MtNavigation, type NavigationItem, type NavigationSection } from "@shopware-ag/meteor-component-library";
@@ -59,7 +59,8 @@ With `orientation="horizontal"`, the top-level items run in a line, for example 
 
 - Give every top-level item an icon, and keep the labels short.
 - Let **Navigation** find the current page. Use `active` or `is-active` only for the pages it can't find.
-- Give a vertical **Navigation** a fixed width, for example `15rem` in the `navigation` slot of [**App**](/components/app), and put it into a container that scrolls, such as [**Scroll Area**](/utilities/components/scroll-area).
+- Use **App Sidebar** or **App Header** for the main navigation of **App**. They handle the width, the scrolling and the drawer of the navigation.
+- In a sidebar of your own, give a vertical **Navigation** a fixed width and put it into a container that scrolls, such as [**Scroll Area**](/utilities/components/scroll-area).
 
 #dont
 
@@ -84,8 +85,7 @@ With `orientation="horizontal"`, the top-level items run in a line, for example 
 
 ## Related components
 
-- [**App**](/components/app): for the shell whose `navigation` slot holds **Navigation**.
-- [**App Header**](/components/app-header): for the main navigation in the header of an application.
-- [**App Sidebar**](/components/app-sidebar): for the main navigation in a sidebar of an application.
+- [**App Sidebar**](/components/app-sidebar): for the main navigation of **App** in a sidebar.
+- [**App Header**](/components/app-header): for the main navigation of **App** in its header.
 - [**Breadcrumb**](/components/breadcrumb): for the path to the current page inside a page.
 - [**Tabs**](/components/tabs): for switching between sections of the same page.

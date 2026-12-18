@@ -3,7 +3,15 @@ import type { ContentNavigationItem } from "@nuxt/content";
 // The sections of the components sidebar, in the order they show, and the
 // pages in each, by slug. The sidebar lists the pages alphabetically.
 const COMPONENT_SECTIONS: Record<string, string[]> = {
-  Layout: ["app", "app-header", "app-sidebar", "container", "page", "panel"],
+  Application: [
+    "announcement",
+    "app",
+    "app-header",
+    "app-panel-trigger",
+    "app-sidebar",
+    "page",
+    "panel",
+  ],
   Content: [
     "action-menu",
     "avatar",
@@ -12,6 +20,7 @@ const COMPONENT_SECTIONS: Record<string, string[]> = {
     "card",
     "chart",
     "collapsible",
+    "container",
     "content-header",
     "data-table",
     "divider",
@@ -54,7 +63,6 @@ const COMPONENT_SECTIONS: Record<string, string[]> = {
     "url-field",
   ],
   Status: [
-    "announcement",
     "badge",
     "banner",
     "grant-permission-service-banner",

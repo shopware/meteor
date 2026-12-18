@@ -72,4 +72,4 @@ type MtPagePanel = "start" | "end";
 ## Related components
 
 - [**Page**](/components/page): the page this composable reads and controls.
-- [**useApp**](/utilities/composables/use-app): the same for the navigation and the sidebar of the shell.
+- [`useApp()`](/utilities/composables/use-app): the same for the navigation and the sidebar of the shell.

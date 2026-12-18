@@ -20,7 +20,7 @@ const savedProduct = ref(JSON.stringify(product.value));
 useUnsavedChanges(() => JSON.stringify(product.value) !== savedProduct.value);
 ```
 
-To leave the view without a navigation, for example when closing an editor, ask with `confirmLeave` from [**useApp**](/utilities/composables/use-app) first:
+To leave the view without a navigation, for example when closing an editor, ask with `confirmLeave` from [`useApp()`](/utilities/composables/use-app) first:
 
 ```ts
 const { confirmLeave } = useApp();

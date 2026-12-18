@@ -24,34 +24,12 @@ When the header is narrower than `breakpoint` (1024px by default), it switches t
 
 ## Examples
 
-### Adapt the slots to the drawer
+### Mobile layout
 
-Each slot receives `isMobile`, which is `true` in the mobile layout. Use it to show the content differently in the drawer, for example a compact user menu in the header and the full one in the drawer:
+Each slot receives `isMobile`, which is `true` in the mobile layout. This example uses it to show a compact [**User Menu**](/components/user-menu) in the header and the full one in the drawer.
 
-```vue
-<script setup lang="ts">
-import { MtAppHeader, MtBrand, MtUserMenu } from "@shopware-ag/meteor-component-library";
-import { sections } from "./navigation";
-</script>
-
-<template>
-  <mt-app-header :sections="sections">
-    <template #start>
-      <mt-brand title="Demo shop" subtitle="Shopware" />
-    </template>
-
-    <template #end="{ isMobile }">
-      <mt-user-menu
-        name="Jane Doe"
-        subtitle="Administrator"
-        :compact="!isMobile"
-      >
-        <!-- menu items -->
-      </mt-user-menu>
-    </template>
-  </mt-app-header>
-</template>
-```
+::component-example{name="app-header-mobile-example" fullWidth}
+::
 
 The actions stay in the header, but they also receive `isMobile`, for example to show fewer buttons in the mobile layout.
 
@@ -77,7 +55,7 @@ The actions stay in the header, but they also receive `isMobile`, for example to
 ## Behavior
 
 - When the items don't fit, the navigation scrolls sideways.
-- In the `header` slot of [**App**](/components/app), **App Header** shows the triggers of the shell's navigation and sidebar instead of the pages, unless an [**App Panel Trigger**](/components/app#triggers-in-a-custom-header) shows them.
+- In the `header` slot of [**App**](/components/app), **App Header** shows the triggers of the shell's navigation and sidebar instead of the pages, unless an [**App Panel Trigger**](/components/app-panel-trigger) shows them.
 - `breakpoint` compares the width of the header, not the width of the window. Set it to `0` to keep everything in the header.
 
 ## Accessibility

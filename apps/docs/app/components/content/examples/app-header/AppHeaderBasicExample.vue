@@ -37,15 +37,21 @@ const sections: NavigationSection[] = [
           { label: "Categories", to: "/categories" },
         ],
       },
-      { label: "Customers", icon: "users", to: "/customers" },
     ],
   },
 ];
 </script>
 
 <template>
-  <div style="background-color: var(--color-elevation-surface-sunken)">
-    <mt-app-header :sections="sections" :link-component="DemoLink">
+  <!-- Only for this documentation page: the lower breakpoint keeps the desktop
+       layout in the preview, which is narrower than the default breakpoint.
+       Leave it out in your application. -->
+  <div style="width: 100%; contain: inline-size">
+    <mt-app-header
+      :sections="sections"
+      :link-component="DemoLink"
+      :breakpoint="480"
+    >
       <template #start>
         <mt-brand title="Demo shop" subtitle="Shopware" />
       </template>

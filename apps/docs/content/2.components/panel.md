@@ -199,7 +199,7 @@ const settings = useUserSettings();
 
 - By default, every panel is 320px wide, at least 240px and at most 480px. Next to the content, a panel never takes more than half of the layout: of the page in **Page**, of the viewport in **App**.
 - `closable` shows the panel's trigger also in the desktop layout, where it shows and hides the panel. In the mobile layout, panels are drawers that always have a trigger.
-- `open` sets whether the panel starts open in the desktop layout. After that, the user opens and closes it. To open or close it from code, use `v-model:open`, [**useApp**](/utilities/composables/use-app) for the navigation and the sidebar of **App**, or [**usePage**](/utilities/composables/use-page) for the start and end panels of **Page**.
+- `open` sets whether the panel starts open in the desktop layout. After that, the user opens and closes it. To open or close it from code, use `v-model:open`, [`useApp()`](/utilities/composables/use-app) for the navigation and the sidebar of **App**, or [`usePage()`](/utilities/composables/use-page) for the start and end panels of **Page**.
 - In the mobile layout, the drawer always starts closed and can't be resized. Opening or closing it doesn't change `v-model:open`, and changing the value doesn't open it: use `useApp()` or `usePage()` for that.
 - With `resizable`, a handle on the panel's inner edge resizes it in the desktop layout, and a double click on the handle resets the width. A panel that is also `closable` closes when its handle is dragged past its smallest width.
 - The panel scrolls its content itself.
