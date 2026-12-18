@@ -91,6 +91,21 @@ describe("mt-card", () => {
     expect(container.querySelector(".mt-card__titles-right-slot")).not.toBeInTheDocument();
   });
 
+  it("does not render the header right wrapper when the headerRight slot renders nothing", () => {
+    // ARRANGE
+    const { container } = render(MtCard, {
+      props: {
+        title: "Some title",
+      },
+      slots: {
+        headerRight: () => "",
+      },
+    });
+
+    // ACT & ASSERT
+    expect(container.querySelector(".mt-card__titles-right-slot")).not.toBeInTheDocument();
+  });
+
   it("renders the header right wrapper when the headerRight slot is used", () => {
     // ARRANGE
     const { container } = render(MtCard, {
