@@ -18,7 +18,6 @@
   "type": "module",
   "license": "MIT",
   "author": "shopware AG",
-  "main": "index.js",
   "files": [
     "icons"
   ],
