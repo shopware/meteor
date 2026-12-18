@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/vue";
+import userEvent from "@testing-library/user-event";
 import { defineComponent } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import MtSelect from "./mt-select.vue";
@@ -41,31 +42,237 @@ vi.mock("@/utils/debounce", () => ({
 }));
 
 describe("mt-select", () => {
-  it("moves the focus to the previous element on Shift+Tab without clicking it", async () => {
-    // ARRANGE
-    const onClick = vi.fn();
-    const wrapper = mount(
-      defineComponent({
-        components: { MtSelect },
-        setup: () => ({ onClick, options: [{ id: 1, label: "Option Alfred", value: "alfred" }] }),
-        template: `
-          <div>
-            <button id="before" @click="onClick">Before</button>
-            <div inert><button @click="onClick">Inert</button></div>
-            <mt-select label="Select" :options="options" />
-          </div>
-        `,
-      }),
-      { attachTo: document.body },
+  describe("keyboard", () => {
+    let wrapper: ReturnType<typeof mount>;
+
+    async function createFocusedSelect(props = {}) {
+      wrapper = mount(MtSelect, {
+        props: {
+          label: "Select",
+          options: [
+            { id: 1, label: "Option Alfred", value: "alfred" },
+            { id: 2, label: "Option Becky", value: "becky" },
+          ],
+          ...props,
+        },
+        attachTo: document.body,
+      });
+
+      const selection = wrapper.find<HTMLElement>(".mt-select__selection").element;
+      selection.focus();
+      await flushPromises();
+
+      return selection;
+    }
+
+    function dispatchKey(type: "keydown" | "keypress", element: Element, init: KeyboardEventInit) {
+      const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init });
+      element.dispatchEvent(event);
+
+      return event;
+    }
+
+    const isExpanded = () => wrapper.find(".mt-select-result-list").exists();
+
+    afterEach(() => {
+      wrapper.unmount();
+      document.body.innerHTML = "";
+    });
+
+    it("shows the focus without expanding when the select gets focus", async () => {
+      await createFocusedSelect();
+
+      expect(isExpanded()).toBe(false);
+      expect(wrapper.find(".mt-field").classes()).toContain("has--focus");
+    });
+
+    it.each(["ArrowDown", "ArrowUp", "Enter", " "])(
+      'expands on "%s" without scrolling the page',
+      async (key) => {
+        const selection = await createFocusedSelect();
+
+        const event = dispatchKey("keydown", selection, { key });
+        await flushPromises();
+
+        expect(isExpanded()).toBe(true);
+        expect(event.defaultPrevented).toBe(true);
+      },
     );
 
+    it.each([
+      ["a plain character", { key: "a" }],
+      ["an AltGr character", { key: "@", ctrlKey: true, altKey: true }],
+      ["an Option character", { key: "@", altKey: true }],
+    ])("expands on %s and starts the search with it", async (_, init) => {
+      const selection = await createFocusedSelect({ modelValue: "alfred" });
+
+      dispatchKey("keypress", selection, init);
+      await flushPromises();
+
+      expect(isExpanded()).toBe(true);
+      const searchInput = wrapper.find<HTMLInputElement>(".mt-select-selection-list__input");
+      expect(searchInput.element.value).toBe(init.key);
+      expect(wrapper.emitted("search-term-change")).toEqual([[init.key]]);
+    });
+
+    it("does not expand on a shortcut", async () => {
+      const selection = await createFocusedSelect();
+
+      dispatchKey("keydown", selection, { key: "ArrowDown", metaKey: true });
+      await flushPromises();
+
+      expect(isExpanded()).toBe(false);
+    });
+
+    it.each([
+      ["keydown", "Enter"],
+      ["keydown", " "],
+      ["keypress", " "],
+    ] as const)('leaves a %s of "%s" on the clear button to that button', async (type, key) => {
+      await createFocusedSelect({ modelValue: "alfred" });
+      const clearButton = wrapper.find<HTMLElement>("[data-clearable-button]").element;
+      clearButton.focus();
+
+      const event = dispatchKey(type, clearButton, { key });
+      await flushPromises();
+
+      expect(isExpanded()).toBe(false);
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it("keeps the focus on the select when ESC collapses it", async () => {
+      const selection = await createFocusedSelect();
+      dispatchKey("keydown", selection, { key: "ArrowDown" });
+      await flushPromises();
+      const searchInput = wrapper.find(".mt-select-selection-list__input").element;
+      expect(document.activeElement).toBe(searchInput);
+
+      dispatchKey("keydown", searchInput, { key: "Escape" });
+      await flushPromises();
+
+      expect(isExpanded()).toBe(false);
+      expect(document.activeElement).toBe(selection);
+    });
+
+    it("leaves SHIFT+TAB to the browser, starting from the select", async () => {
+      const selection = await createFocusedSelect();
+      dispatchKey("keydown", selection, { key: "ArrowDown" });
+      await flushPromises();
+      const searchInput = wrapper.find(".mt-select-selection-list__input").element;
+
+      const event = dispatchKey("keydown", searchInput, { key: "Tab", shiftKey: true });
+      await flushPromises();
+
+      expect(isExpanded()).toBe(false);
+      expect(event.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(selection);
+    });
+
+    it("takes the focus back to the select after picking a single value with the mouse", async () => {
+      const selection = await createFocusedSelect();
+      dispatchKey("keydown", selection, { key: "ArrowDown" });
+      await flushPromises();
+
+      const result = document.querySelectorAll<HTMLElement>(".mt-select-result")[1];
+      // A mouse pick moves the focus out of the select before the click lands
+      (document.activeElement as HTMLElement).blur();
+      result.click();
+      await flushPromises();
+
+      expect(wrapper.emitted("update:modelValue")).toEqual([["becky"]]);
+      expect(isExpanded()).toBe(false);
+      expect(document.activeElement).toBe(selection);
+    });
+
+    it.each(["Backspace", "Delete"])(
+      'removes the last value of a closed multi select on "%s"',
+      async (key) => {
+        const selection = await createFocusedSelect({
+          enableMultiSelection: true,
+          modelValue: ["alfred", "becky"],
+        });
+
+        const event = dispatchKey("keydown", selection, { key });
+        await flushPromises();
+
+        expect(wrapper.emitted("update:modelValue")).toEqual([[["alfred"]]]);
+        expect(event.defaultPrevented).toBe(true);
+        expect(isExpanded()).toBe(false);
+      },
+    );
+
+    it("keeps the value of a single select on Backspace", async () => {
+      const selection = await createFocusedSelect({ modelValue: "alfred" });
+
+      dispatchKey("keydown", selection, { key: "Backspace" });
+      await flushPromises();
+
+      expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    });
+
+    it("keeps the values of a disabled multi select on Backspace", async () => {
+      const selection = await createFocusedSelect({
+        enableMultiSelection: true,
+        modelValue: ["alfred", "becky"],
+        disabled: true,
+      });
+
+      dispatchKey("keydown", selection, { key: "Backspace" });
+      await flushPromises();
+
+      expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    });
+
+    it("keeps the selected values and the +N button out of the tab order", async () => {
+      await createFocusedSelect({
+        enableMultiSelection: true,
+        modelValue: ["alfred", "becky"],
+        valueLimit: 1,
+      });
+
+      const tabbable = wrapper
+        .find(".mt-select__selection")
+        .findAll("[tabindex], button, input")
+        .filter((element) => (element.element as HTMLElement).tabIndex >= 0);
+
+      expect(wrapper.find(".mt-select-selection-list__load-more-button").exists()).toBe(true);
+      expect(tabbable).toHaveLength(0);
+    });
+
+    it("leaves a disabled select out of the tab order and without a focus ring", async () => {
+      await createFocusedSelect({ disabled: true });
+
+      expect(wrapper.find(".mt-select__selection").attributes("tabindex")).toBe("-1");
+      expect(wrapper.find(".mt-field").classes()).not.toContain("has--focus");
+    });
+  });
+
+  it("exposes the tab stop as a combobox named by the label", async () => {
+    // ARRANGE
+    render(MtSelect, {
+      props: { label: "Manufacturer", options: [{ id: 1, label: "Option Alfred", value: "a" }] },
+    });
+
     // ACT
-    await wrapper.find(".mt-select__selection").trigger("keydown", { key: "Tab", shiftKey: true });
+    const combobox = screen.getByRole("combobox", { name: "Manufacturer" });
 
     // ASSERT
-    expect(document.activeElement).toBe(wrapper.find("#before").element);
-    expect(onClick).not.toHaveBeenCalled();
-    wrapper.unmount();
+    expect(combobox).toHaveClass("mt-select__selection");
+    expect(combobox).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("marks the combobox as expanded while the result list is open", async () => {
+    // ARRANGE
+    render(MtSelect, {
+      props: { label: "Manufacturer", options: [{ id: 1, label: "Option Alfred", value: "a" }] },
+    });
+    const combobox = screen.getByRole("combobox", { name: "Manufacturer" });
+
+    // ACT
+    await userEvent.click(combobox);
+
+    // ASSERT
+    expect(combobox).toHaveAttribute("aria-expanded", "true");
   });
 
   it("should render the select component", async () => {
