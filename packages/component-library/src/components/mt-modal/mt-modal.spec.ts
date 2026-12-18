@@ -2,6 +2,8 @@ import MtModal from "./mt-modal.vue";
 import MtModalRoot from "./sub-components/mt-modal-root.vue";
 import MtModalTrigger from "./sub-components/mt-modal-trigger.vue";
 import MtModalAction from "./sub-components/mt-modal-action.vue";
+import MtModalClose from "./sub-components/mt-modal-close.vue";
+import MtButton from "../mt-button/mt-button.vue";
 import MtFloatingUi from "../mt-floating-ui/mt-floating-ui.vue";
 import { render, screen, fireEvent, waitFor } from "@testing-library/vue";
 import { nextTick, ref, type Ref } from "vue";
@@ -235,6 +237,96 @@ describe("mt-modal", () => {
 
     // THEN
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("passes named slots and their props to the component of an action", async () => {
+    // GIVEN
+    render({
+      components: { MtModal, MtModalRoot, MtModalAction },
+      setup() {
+        return { MtButton };
+      },
+      template: `
+<mt-modal-root isOpen>
+  <mt-modal title='title'>
+    <template #default>mt-modal works!</template>
+
+    <template #footer>
+      <mt-modal-action :as="MtButton" variant="primary">
+        <template #iconFront="{ size }">
+          <span data-testid="icon-front" :data-size="size" />
+        </template>
+
+        Confirm
+      </mt-modal-action>
+    </template>
+  </mt-modal>
+</mt-modal-root>`,
+    });
+
+    // THEN
+    const icon = screen.getByTestId("icon-front");
+
+    expect(screen.getByRole("button", { name: "Confirm" })).toContainElement(icon);
+    expect(icon.getAttribute("data-size")).toBeTruthy();
+  });
+
+  it("passes named slots to the component of a trigger", async () => {
+    // GIVEN
+    render({
+      components: { MtModal, MtModalRoot, MtModalTrigger },
+      setup() {
+        return { MtButton };
+      },
+      template: `
+<mt-modal-root>
+  <mt-modal-trigger :as="MtButton">
+    <template #iconFront>
+      <span data-testid="icon-front" />
+    </template>
+
+    Open modal
+  </mt-modal-trigger>
+
+  <mt-modal title='title'>mt-modal works!</mt-modal>
+</mt-modal-root>`,
+    });
+
+    // THEN
+    expect(screen.getByRole("button", { name: "Open modal" })).toContainElement(
+      screen.getByTestId("icon-front"),
+    );
+  });
+
+  it("passes named slots to the component of a close button", async () => {
+    // GIVEN
+    render({
+      components: { MtModal, MtModalRoot, MtModalClose },
+      setup() {
+        return { MtButton };
+      },
+      template: `
+<mt-modal-root isOpen>
+  <mt-modal title='title'>
+    <template #default>mt-modal works!</template>
+
+    <template #footer>
+      <mt-modal-close :as="MtButton" variant="secondary">
+        <template #iconFront>
+          <span data-testid="icon-front" />
+        </template>
+
+        Cancel
+      </mt-modal-close>
+    </template>
+  </mt-modal>
+</mt-modal-root>`,
+    });
+
+    // THEN
+    expect(screen.getByRole("button", { name: "Cancel" })).toContainElement(
+      screen.getByTestId("icon-front"),
+    );
   });
 
   it("closes the modal when pressing escape", async () => {
