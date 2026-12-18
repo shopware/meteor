@@ -43,6 +43,9 @@ export default defineConfig({
         "**/*.spec.ts",
         "**/*.spec.js",
         "**/__tests__/**",
+        "**/*.story-helper.ts",
+        "**/_mocks/**",
+        "src/_internal/**",
       ],
       beforeWriteFile: (filePath, content) => {
         // Check if this is a component .d.ts file that needs to be flattened
