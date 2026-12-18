@@ -4,11 +4,11 @@ import MtUserMenu from "./mt-user-menu.vue";
 import MtActionMenuItem from "../mt-action-menu-item/mt-action-menu-item.vue";
 
 function renderUserMenu(props: Record<string, unknown> = {}, slots: Record<string, unknown> = {}) {
-  return render(MtUserMenu, { props: { name: "Max Mustermann", ...props }, slots });
+  return render(MtUserMenu, { props: { name: "Jane Doe", ...props }, slots });
 }
 
 async function openMenu() {
-  screen.getByRole("button", { name: /Max Mustermann/ }).focus();
+  screen.getByRole("button", { name: /Jane Doe/ }).focus();
   await userEvent.keyboard("{Enter}");
 
   return screen.findByRole("menu");
@@ -20,7 +20,7 @@ describe("mt-user-menu", () => {
     renderUserMenu({ subtitle: "Administrator" });
 
     // ASSERT
-    const button = screen.getByRole("button", { name: "Max Mustermann Administrator" });
+    const button = screen.getByRole("button", { name: "Jane Doe Administrator" });
     expect(button).toHaveAttribute("aria-haspopup", "menu");
     expect(button).toHaveAttribute("aria-expanded", "false");
   });
@@ -31,9 +31,7 @@ describe("mt-user-menu", () => {
 
     // ASSERT
     expect(container.querySelector(".mt-user-menu__chevrons")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Max Mustermann Administrator" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Jane Doe Administrator" })).toBeInTheDocument();
   });
 
   it("opens a menu with the entries of the default slot", async () => {

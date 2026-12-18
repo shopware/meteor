@@ -31,6 +31,11 @@ function filterNavigation(
   });
 }
 
+// The open sections are tracked by their position, so a section with fewer
+// groups (such as Blocks) would leave the next section's later groups closed.
+// A new instance per top-level section opens all of them again.
+const section = computed(() => route.path.split("/")[1]);
+
 const filteredNavigation = computed<ContentNavigationItem[]>(() => {
   const q = query.value.trim().toLowerCase();
   const nav = sidebarNavigation.value ?? [];
@@ -41,6 +46,7 @@ const filteredNavigation = computed<ContentNavigationItem[]>(() => {
 <template>
   <UContentNavigation
     v-if="filteredNavigation.length"
+    :key="section"
     type="multiple"
     :highlight="false"
     variant="pill"

@@ -20,7 +20,7 @@ import { MtToast } from "@shopware-ag/meteor-component-library";
 
 ## Migration
 
-**Toast** is removed in the next major version. Replace it with [**Snackbar**](/components/snackbar). Instead of keeping your own list and passing it through `toasts`, mount `mt-snackbar` once and call `addSnackbar` from [**useSnackbar**](/utilities/composables/use-snackbar) where the action happens. The store removes snackbars for you, so `remove-toast` handling goes away.
+**Toast** is removed in the next major version. Replace it with [**Snackbar**](/components/snackbar). Instead of keeping your own list and passing it through `toasts`, mount `mt-snackbar` once and call `addSnackbar` from [`useSnackbar()`](/utilities/composables/use-snackbar) where the action happens. The store removes snackbars for you, so `remove-toast` handling goes away.
 
 | Toast              | Snackbar                                                                                                                                                                                 |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
