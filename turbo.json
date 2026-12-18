@@ -21,15 +21,19 @@
       "persistent": true
     },
     "lint:all": {
+      "dependsOn": ["^build"],
       "outputs": []
     },
     "lint:types": {
+      "dependsOn": ["^build"],
       "outputs": []
     },
     "lint:eslint": {
+      "dependsOn": ["^build"],
       "outputs": []
     },
     "lint:css": {
+      "dependsOn": ["^build"],
       "outputs": []
     },
     "format:check": {},

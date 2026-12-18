@@ -7,6 +7,11 @@
   "keywords": [],
   "license": "MIT",
   "scripts": {
+    "build": "turbo run build",
+    "lint:all": "turbo run lint:all",
+    "lint:types": "turbo run lint:types",
+    "test:unit": "turbo run test:unit",
+    "format:check": "turbo run format:check",
     "validate:changesets": "node scripts/validate-changesets.js",
     "validate:docs-redirects": "node scripts/validate-docs-redirects.js",
     "predev": "pnpm --filter=meteor-docs sync:changelog",
