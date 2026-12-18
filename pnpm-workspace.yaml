@@ -6,10 +6,14 @@ packages:
   - docs/*
   - apps/*
 
+nodeLinker: hoisted
+
 onlyBuiltDependencies:
   - esbuild
 
 overrides:
+  # @storybook/vue3 asks for "latest", which changed the lockfile on every install.
+  "@storybook/vue3>vue-component-type-helpers": 3.3.14
   "parse-url>@types/parse-path": "-"
   "vue@^3.0.0": 3.5.13
   "@vue/compiler-core@^3.0.0": 3.5.13
