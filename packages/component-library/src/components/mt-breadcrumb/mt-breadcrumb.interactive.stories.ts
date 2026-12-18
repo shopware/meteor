@@ -6,6 +6,7 @@ import meta, {
   Default,
   LongLabel,
   Sizes,
+  WithIcon,
   Wrap,
   type MtBreadcrumbMeta,
   type MtBreadcrumbStory,
@@ -25,6 +26,11 @@ export const VisualTestDefault: MtBreadcrumbStory = {
 export const VisualTestSizes: MtBreadcrumbStory = {
   ...Sizes,
   name: "Render sizes",
+};
+
+export const VisualTestWithIcon: MtBreadcrumbStory = {
+  ...WithIcon,
+  name: "Render icons in both sizes",
 };
 
 export const VisualTestHoverLink: MtBreadcrumbStory = {
@@ -68,7 +74,10 @@ export const TestCurrentItemHasAriaCurrent: MtBreadcrumbStory = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(canvas.getByText("Shoes")).toHaveAttribute("aria-current", "page");
+    expect(canvas.getByText("Shoes").closest(".mt-breadcrumb__label")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(canvas.getAllByRole("listitem")).toHaveLength(3);
   },
 };

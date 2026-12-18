@@ -57,6 +57,15 @@ export default defineNuxtModule({
       const slug = kebabCase(basename(dir)).replace(/^mt-/, "");
       sourcePaths[slug] = relative(repoRoot, join(componentsRoot, dir));
     }
+    // A component that lives in the folder of another one, such as
+    // mt-app/mt-app-header.vue, is also found by its own name.
+    for (const file of componentFiles) {
+      const slug = kebabCase(basename(file, ".vue")).replace(/^mt-/, "");
+      sourcePaths[slug] ??= relative(
+        repoRoot,
+        join(componentsRoot, dirname(file)),
+      );
+    }
     // Cast the target: Nuxt generates a literal type for this key from the
     // value at prepare time, which a freshly-built Record would not satisfy.
     (
