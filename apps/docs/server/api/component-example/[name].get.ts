@@ -1,6 +1,6 @@
 import { exampleKey } from "#shared/utils/exampleKey";
 // eslint and typescript resolve this at build time via the nitro virtual module
-// @ts-expect-error virtual module provided by modules/component-examples.ts
+// @ts-expect-error virtual module provided by modules/component-examples
 import { getComponentExample } from "#component-example/nitro";
 
 export default defineEventHandler((event) => {

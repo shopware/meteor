@@ -3,7 +3,7 @@ import { pascalCase } from "scule";
 /**
  * Canonical lookup key for a component example.
  *
- * The build module (modules/component-examples.ts) writes each example's JSON
+ * The build module (modules/component-examples) writes each example's JSON
  * keyed by Nuxt's filename-derived PascalName (e.g. SearchBasicExample.vue ->
  * "SearchBasicExample"). Every runtime consumer (the API route, the raw/llms
  * markdown transform, and the ComponentExample component) must derive the same
