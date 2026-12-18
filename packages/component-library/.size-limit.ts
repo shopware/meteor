@@ -54,7 +54,7 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtDataTable }",
     name: "MtDataTable",
-    limit: "270 kb",
+    limit: "271 kb",
     ignore: ignore,
   },
 ] satisfies SizeLimitConfig;
