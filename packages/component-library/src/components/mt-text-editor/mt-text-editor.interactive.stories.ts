@@ -1670,6 +1670,58 @@ export const VisualTestTableCellSelectionShowsContent: MtTextEditorStory = defin
   },
 });
 
+// ------------------------------
+// Focus indicator tests
+// ------------------------------
+
+export const TestFocusOutline: MtTextEditorStory = defineStory({
+  name: "Should outline the whole field with a gap while focused content scrolls",
+  args: {
+    modelValue: Array.from({ length: 30 }, (_, index) => `<p>Paragraph ${index + 1}</p>`).join(""),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitUntil(() => canvas.queryByText("Paragraph 30"));
+
+    const box = canvasElement.querySelector(".mt-text-editor__box") as HTMLElement;
+    const content = canvasElement.querySelector(".mt-text-editor__content") as HTMLElement;
+    const editor = canvasElement.querySelector(".mt-text-editor__content-editor") as HTMLElement;
+    const toolbar = canvasElement.querySelector(".mt-text-editor-toolbar") as HTMLElement;
+    const footer = canvasElement.querySelector(".mt-text-editor__footer") as HTMLElement;
+
+    expect(window.getComputedStyle(box).outlineWidth).toBe("0px");
+    for (let i = 0; i < 50 && document.activeElement !== editor; i++) {
+      await userEvent.tab();
+    }
+    expect(editor).toHaveFocus();
+
+    const boxRect = box.getBoundingClientRect();
+    const boxStyles = window.getComputedStyle(box);
+    expect(boxStyles.outlineStyle).toBe("solid");
+    expect(boxStyles.outlineWidth).toBe("2px");
+    expect(boxStyles.outlineOffset).toBe("2px");
+    expect(window.getComputedStyle(editor).outlineWidth).toBe("0px");
+    expect(boxRect.top).toBeLessThan(toolbar.getBoundingClientRect().top);
+    expect(boxRect.bottom).toBeGreaterThan(footer.getBoundingClientRect().bottom);
+    expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
+
+    for (const fraction of [0, 0.5, 1]) {
+      content.scrollTop = fraction * (content.scrollHeight - content.clientHeight);
+      if (fraction > 0) await waitUntil(() => content.scrollTop > 0);
+
+      expect(editor).toHaveFocus();
+      expect(box.getBoundingClientRect().toJSON()).toEqual(boxRect.toJSON());
+      expect(window.getComputedStyle(box).outlineWidth).toBe("2px");
+      expect(window.getComputedStyle(box).outlineOffset).toBe("2px");
+    }
+
+    await userEvent.tab({ shift: true });
+    expect(editor).not.toHaveFocus();
+    expect(window.getComputedStyle(box).outlineWidth).toBe("0px");
+  },
+});
+
 export const SearchableCustomButtonChildren: MtTextEditorStory = defineStory({
   name: "Should filter the children of a searchable custom button",
   args: {
