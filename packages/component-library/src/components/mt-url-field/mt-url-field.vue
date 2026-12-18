@@ -44,6 +44,7 @@
         @click="
           () => {
             sslActive = !sslActive;
+            typedValue = null;
             modelValue = url;
           }
         "
@@ -61,7 +62,7 @@
 
       <input
         :id="id"
-        :value="typedValue ?? decodeURI(currentValue || '')"
+        :value="displayValue"
         type="url"
         :placeholder="placeholder"
         :name="name"
@@ -69,16 +70,9 @@
         :required="required"
         :disabled="disabled || isInherited"
         class="mt-url-field__input"
-        @input="
-          (event: Event) => {
-            typedValue = (event.target as HTMLInputElement).value;
-            const result = checkInput(typedValue);
-            currentValue = result;
-            modelValue = url;
-          }
-        "
+        @input="onInput"
         @blur="typedValue = null"
-        @change.stop="$emit('change', decodeURI(currentValue || ''))"
+        @change.stop="onChange"
       />
 
       <mt-tooltip v-if="copyable" :content="t('copyTooltip')">
@@ -138,11 +132,12 @@ const futureFlags = useFutureFlags();
 const URL_REGEX = {
   PROTOCOL: /([a-zA-Z0-9]+:\/\/)+/,
   PROTOCOL_HTTP: /^https?:\/\//,
+  LEADING_PROTOCOL: /^\s*[a-zA-Z0-9]+:\/\//,
   SSL: /^\s*https:\/\//,
   TRAILING_SLASH: /\/+$/,
 } as const;
 
-defineEmits<{
+const emit = defineEmits<{
   change: [value: string];
   "inheritance-remove": [];
   "inheritance-restore": [];
@@ -194,8 +189,12 @@ const showFieldHint = () =>
   !!slots.hint || (props.hint != null && String(props.hint).trim() !== "");
 
 const currentValue = ref(modelValue.value);
+// The text exactly as the user typed it. While it is set, the input shows it instead of the
+// normalized value, so the URL parser cannot rewrite a host or port that is still being typed.
 const typedValue = ref<string | null>(null);
 const sslActive = ref(true);
+
+const displayValue = computed(() => typedValue.value ?? safeDecodeURI(currentValue.value || ""));
 
 const urlPrefix = computed(() => {
   return sslActive.value ? "https://" : "http://";
@@ -221,6 +220,53 @@ watch(
   },
   { immediate: true },
 );
+
+watch(
+  () => props.disabled || props.isInherited,
+  (isLocked) => {
+    // A focused input that gets disabled does not fire a blur event, so the typed text is
+    // dropped here instead.
+    if (isLocked) typedValue.value = null;
+  },
+);
+
+function onInput(event: Event) {
+  const input = event.target as HTMLInputElement;
+
+  currentValue.value = checkInput(input.value);
+
+  // Two kinds of input show the normalized value right away instead of the typed text: a value
+  // that starts with a protocol, because the protocol belongs to the toggle button, and a value
+  // that arrives while the input has no focus (autofill), because no blur will clear it later.
+  const keepTypedText = !URL_REGEX.LEADING_PROTOCOL.test(input.value) && hasFocus(input);
+  typedValue.value = keepTypedText ? input.value : null;
+
+  // Nothing re-renders when the normalized value did not change (pasting the URL the field
+  // already holds), so the input is brought in line by hand.
+  if (input.value !== displayValue.value) input.value = displayValue.value;
+
+  modelValue.value = url.value;
+}
+
+function onChange() {
+  emit("change", safeDecodeURI(currentValue.value || ""));
+
+  // The value is committed (Enter or leaving the field), so the input shows the normalized value.
+  typedValue.value = null;
+}
+
+function hasFocus(element: HTMLElement) {
+  return (element.getRootNode() as Document | ShadowRoot).activeElement === element;
+}
+
+function safeDecodeURI(value: string) {
+  // A lone `%` (`example.com/100%`) is not valid percent-encoding and makes `decodeURI` throw.
+  try {
+    return decodeURI(value);
+  } catch {
+    return value;
+  }
+}
 
 function checkInput(inputValue: string) {
   if (!inputValue.length) return "";
