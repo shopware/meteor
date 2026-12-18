@@ -78,8 +78,8 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
   { label: customer.value.name },
 ]);
 
-// With Vue Router, each record is a route: remove `select()` and `isActive()`,
-// the navigation finds the current record on its own.
+// The preview has no routes for the records. In your application, remove
+// `select()` and `isActive()`: the navigation finds the current record on its own.
 function isActive(item: NavigationItem) {
   return item.id === selectedId.value;
 }
