@@ -12,8 +12,10 @@ const i18n = createI18n({
 config.global.plugins = [...(config.global.plugins || []), i18n];
 
 // jsdom has no layout, so `checkVisibility()` is missing; without it, tabbable treats every element
-// as hidden
-Element.prototype.checkVisibility ??= () => true;
+// as hidden. Tests that run in the Node environment have no `Element`.
+if (typeof Element !== "undefined") {
+  Element.prototype.checkVisibility ??= () => true;
+}
 
 beforeEach(() => {
   vi.stubEnv("TZ", "UTC");
