@@ -230,7 +230,7 @@ Block pages have no table of contents, so the preview can take the whole width. 
 - Style only with Meteor tokens, in a `<style scoped>` block. Small layout classes such as `.stack` or `.grid` belong into the block itself.
 - Mark the places to replace, such as a timeout that stands in for a request, with a short comment.
 - Leave no control without a purpose: a button either does something in the template, such as saving with a timeout, or is a `placeholder-slot`.
-- Use the same sample data in all blocks: the brand "Shopware" with the subtitle "Meteor", the user "Max Mustermann" with the subtitle "Administrator", and the navigation Dashboard, Orders, Products (Overview, Categories), Customers and Settings. A block may differ where the difference is its point.
+- Use the same sample data in all blocks: the brand "Shopware" with the subtitle "Meteor", the user "Jane Doe" with the subtitle "Administrator", and the navigation Dashboard, Orders, Products (Overview, Categories), Customers and Settings. A block may differ where the difference is its point.
 - Give a second **Navigation** on a page, such as the groups of a settings page, its own `label`, as the navigation of the shell is already named "Main".
 
 ### Prototypes

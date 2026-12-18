@@ -37,8 +37,8 @@ interface Member {
 const members = ref<Member[]>([
   {
     id: "1",
-    name: "Max Mustermann",
-    email: "max.mustermann@example.com",
+    name: "Jane Doe",
+    email: "jane.doe@example.com",
     role: "Admin",
     twoFactor: true,
     status: "active",

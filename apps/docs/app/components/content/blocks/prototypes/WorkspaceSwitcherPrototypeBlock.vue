@@ -93,8 +93,8 @@ function switchTo(item: (typeof shops)[number]) {
                     <mt-action-menu>
                       <mt-action-menu-group>
                         <mt-user
-                          name="Max Mustermann"
-                          subtitle="max.mustermann@example.com"
+                          name="Jane Doe"
+                          subtitle="jane.doe@example.com"
                           class="switcher__user"
                         />
                       </mt-action-menu-group>

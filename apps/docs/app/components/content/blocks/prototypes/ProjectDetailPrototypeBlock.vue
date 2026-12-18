@@ -215,7 +215,7 @@ const activity = [
     when: "Yesterday",
   },
   { who: "Anna Schmidt", what: "closed SR-101", when: "Nov 21" },
-  { who: "Max Mustermann", what: "created the project", when: "Nov 3" },
+  { who: "Jane Doe", what: "created the project", when: "Nov 3" },
 ];
 
 const { addSnackbar } = useSnackbar();
@@ -488,7 +488,7 @@ function share() {
                   >
                     Owner
                   </mt-text>
-                  <mt-text as="dd" size="xs">Max Mustermann</mt-text>
+                  <mt-text as="dd" size="xs">Jane Doe</mt-text>
                   <mt-text
                     as="dt"
                     size="xs"

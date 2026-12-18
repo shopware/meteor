@@ -7,7 +7,7 @@ import {
 </script>
 
 <template>
-  <mt-user-menu name="Max Mustermann" subtitle="Administrator" compact>
+  <mt-user-menu name="Jane Doe" subtitle="Administrator" compact>
     <mt-action-menu-group>
       <mt-action-menu-item icon="user">Your profile</mt-action-menu-item>
       <mt-action-menu-item icon="cog">Settings</mt-action-menu-item>

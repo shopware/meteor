@@ -47,7 +47,7 @@ const term = ref("");
             <mt-action-menu>
               <mt-action-menu-group>
                 <mt-user
-                  name="Max Mustermann"
+                  name="Jane Doe"
                   subtitle="Administrator"
                   class="brand-menu__account"
                 />

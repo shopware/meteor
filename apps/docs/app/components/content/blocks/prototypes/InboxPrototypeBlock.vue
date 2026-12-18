@@ -125,7 +125,7 @@ const tickets = ref<Ticket[]>([
         text: "Could you send me the invoice for order 10482 with our company address on it?",
       },
       {
-        author: "Max Mustermann",
+        author: "Jane Doe",
         email: "support@example.com",
         time: "Today, 8:15",
         staff: true,
@@ -236,7 +236,7 @@ const { addSnackbar } = useSnackbar();
 // Replace it with the request that sends the reply.
 function send() {
   ticket.value.messages.push({
-    author: "Max Mustermann",
+    author: "Jane Doe",
     email: "support@example.com",
     time: "Just now",
     staff: true,
@@ -278,7 +278,7 @@ function send() {
           </template>
 
           <template #end>
-            <mt-user-menu name="Max Mustermann" subtitle="Administrator">
+            <mt-user-menu name="Jane Doe" subtitle="Administrator">
               <mt-action-menu-group>
                 <mt-action-menu-item icon="sign-out" variant="critical">
                   Log out

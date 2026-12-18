@@ -42,7 +42,7 @@ import { sections } from "./navigation";
 
     <template #end="{ isMobile }">
       <mt-user-menu
-        name="Max Mustermann"
+        name="Jane Doe"
         subtitle="Administrator"
         :compact="!isMobile"
       >

@@ -222,8 +222,8 @@ async function ask(text = prompt.value) {
               >
                 <mt-avatar
                   v-if="message.author === 'user'"
-                  first-name="Max"
-                  last-name="Mustermann"
+                  first-name="Jane"
+                  last-name="Doe"
                   size="xs"
                 />
                 <mt-brand v-else title="Copilot" variant="copilot" compact />

@@ -68,7 +68,7 @@ const isAnnouncementOpen = ref(true);
           </template>
 
           <template #end>
-            <mt-user-menu name="Max Mustermann" subtitle="Administrator">
+            <mt-user-menu name="Jane Doe" subtitle="Administrator">
               <mt-action-menu-group>
                 <mt-action-menu-item icon="sign-out" variant="critical">
                   Log out
