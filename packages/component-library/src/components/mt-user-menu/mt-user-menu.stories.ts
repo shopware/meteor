@@ -20,7 +20,7 @@ const meta: MtUserMenuMeta = {
     },
   },
   args: {
-    name: "Max Mustermann",
+    name: "Jane Doe",
     subtitle: "Administrator",
     compact: false,
   },
@@ -51,7 +51,7 @@ export const Default: MtUserMenuStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-user-menu name="Max Mustermann" subtitle="Administrator">
+        code: `<mt-user-menu name="Jane Doe" subtitle="Administrator">
   <mt-action-menu-group>
     <mt-action-menu-item icon="user">Your profile</mt-action-menu-item>
     <mt-action-menu-item icon="cog">Settings</mt-action-menu-item>
@@ -78,7 +78,7 @@ export const WithoutSubtitle: MtUserMenuStory = {
 export const LongName: MtUserMenuStory = {
   name: "Long name",
   args: {
-    name: "Maximilian Alexander Mustermann-Musterfrau",
+    name: "Jane Elizabeth Alexandra Doe-Richardson",
     subtitle: "Administrator of the demo shop",
   },
   parameters: {

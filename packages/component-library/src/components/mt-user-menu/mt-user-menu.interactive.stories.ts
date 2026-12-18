@@ -17,7 +17,7 @@ export default {
 async function openMenu(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
 
-  await userEvent.click(canvas.getByRole("button", { name: "Max Mustermann Administrator" }));
+  await userEvent.click(canvas.getByRole("button", { name: "Jane Doe Administrator" }));
 
   // The menu is rendered at the end of the document, outside the canvas
   return within(document.body).findByRole("menu");
@@ -28,7 +28,7 @@ export const VisualTestDefault: MtUserMenuStory = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(canvas.getByText("Max Mustermann")).toBeVisible();
+    expect(canvas.getByText("Jane Doe")).toBeVisible();
     expect(canvas.getByText("Administrator")).toBeVisible();
   },
 };
@@ -69,7 +69,7 @@ export const VisualTestCompact: MtUserMenuStory = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(canvas.getByRole("button", { name: "Max Mustermann Administrator" })).toBeVisible();
+    expect(canvas.getByRole("button", { name: "Jane Doe Administrator" })).toBeVisible();
     expect(canvasElement.querySelector(".mt-user-menu__chevrons")).not.toBeInTheDocument();
   },
 };

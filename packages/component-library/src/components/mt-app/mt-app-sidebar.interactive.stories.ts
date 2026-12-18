@@ -67,7 +67,7 @@ export const TestKeepsStartAndEndVisibleWhileScrolling: MtAppSidebarStory = {
     });
 
     expect(canvas.getByText("Demo shop")).toBeVisible();
-    expect(canvas.getByRole("button", { name: "Max Mustermann Administrator" })).toBeVisible();
+    expect(canvas.getByRole("button", { name: "Jane Doe Administrator" })).toBeVisible();
     expect(canvas.getByRole("link", { name: "Settings" })).toBeVisible();
   },
 };

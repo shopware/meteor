@@ -15,8 +15,8 @@ const meta: MtUserMeta = {
     },
   },
   args: {
-    name: "Mila Hoffmann",
-    subtitle: "mila.hoffmann@example.com",
+    name: "Jane Doe",
+    subtitle: "jane.doe@example.com",
     compact: false,
   },
   render: (args) => ({

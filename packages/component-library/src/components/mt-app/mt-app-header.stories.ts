@@ -21,7 +21,7 @@ const headerTemplate = `
   </template>
 
   <template #end="{ isMobile }">
-    <mt-user-menu name="Max Mustermann" subtitle="Administrator" :compact="!isMobile">
+    <mt-user-menu name="Jane Doe" subtitle="Administrator" :compact="!isMobile">
       <mt-action-menu-group>
         <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
       </mt-action-menu-group>

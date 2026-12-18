@@ -84,7 +84,7 @@ export const demoStartTemplate = `
 
 /** A user menu in the end slot. */
 export const demoEndTemplate = `
-<mt-user-menu name="Max Mustermann" subtitle="Administrator">
+<mt-user-menu name="Jane Doe" subtitle="Administrator">
   <mt-action-menu-group>
     <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
   </mt-action-menu-group>
