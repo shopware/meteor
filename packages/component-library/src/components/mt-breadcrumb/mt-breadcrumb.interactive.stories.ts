@@ -6,6 +6,7 @@ import meta, {
   Default,
   LongLabel,
   Sizes,
+  WithIcon,
   Wrap,
   type MtBreadcrumbMeta,
   type MtBreadcrumbStory,
@@ -25,6 +26,11 @@ export const VisualTestDefault: MtBreadcrumbStory = {
 export const VisualTestSizes: MtBreadcrumbStory = {
   ...Sizes,
   name: "Render sizes",
+};
+
+export const VisualTestWithIcon: MtBreadcrumbStory = {
+  ...WithIcon,
+  name: "Render icons in both sizes",
 };
 
 export const VisualTestHoverLink: MtBreadcrumbStory = {
