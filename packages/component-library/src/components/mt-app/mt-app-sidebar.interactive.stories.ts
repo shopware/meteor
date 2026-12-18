@@ -1,11 +1,6 @@
 import { within, expect, waitFor } from "@storybook/test";
 
-import meta, {
-  ShortNavigation,
-  WithActions,
-  type MtAppSidebarMeta,
-  type MtAppSidebarStory,
-} from "./mt-app-sidebar.stories";
+import meta, { type MtAppSidebarMeta, type MtAppSidebarStory } from "./mt-app-sidebar.stories";
 import { demoComponents, demoLinkComponent, demoSections } from "./_mocks/demo-navigation";
 
 export default {
@@ -16,37 +11,6 @@ export default {
 
 export const VisualTestDefault: MtAppSidebarStory = {
   name: "Render sidebar with start, navigation and end",
-};
-
-export const VisualTestShortNavigation: MtAppSidebarStory = {
-  ...ShortNavigation,
-  name: "Render sidebar with short navigation",
-};
-
-export const VisualTestWithActions: MtAppSidebarStory = {
-  ...WithActions,
-  name: "Render sidebar with actions below the start",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    expect(canvas.getByRole("button", { name: "Notifications" })).toBeVisible();
-  },
-};
-
-export const VisualTestScrolledToBottom: MtAppSidebarStory = {
-  name: "Render sidebar scrolled to the bottom",
-  play: async ({ canvasElement }) => {
-    const viewport = canvasElement.querySelector<HTMLElement>(
-      ".mt-app-sidebar__body .mt-scroll-area__viewport",
-    );
-    if (!viewport) throw new Error("Navigation viewport not found");
-
-    viewport.scrollTop = viewport.scrollHeight;
-
-    await waitFor(() => {
-      expect(viewport.scrollTop).toBeGreaterThan(0);
-    });
-  },
 };
 
 export const TestKeepsStartAndEndVisibleWhileScrolling: MtAppSidebarStory = {

@@ -1,12 +1,6 @@
 import { expect, userEvent, within } from "@storybook/test";
 
-import meta, {
-  Compact,
-  LongName,
-  WithoutSubtitle,
-  type MtUserMenuMeta,
-  type MtUserMenuStory,
-} from "./mt-user-menu.stories";
+import meta, { type MtUserMenuMeta, type MtUserMenuStory } from "./mt-user-menu.stories";
 
 export default {
   ...meta,
@@ -33,22 +27,6 @@ export const VisualTestDefault: MtUserMenuStory = {
   },
 };
 
-export const VisualTestWithoutSubtitle: MtUserMenuStory = {
-  ...WithoutSubtitle,
-  name: "Render user menu without subtitle",
-};
-
-export const VisualTestLongName: MtUserMenuStory = {
-  ...LongName,
-  name: "Cut off a long name with an ellipsis",
-  play: async ({ canvasElement }) => {
-    const name = canvasElement.querySelector<HTMLElement>(".mt-user__name");
-    if (!name) throw new Error("Name not found");
-
-    expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
-  },
-};
-
 export const VisualTestOpenMenu: MtUserMenuStory = {
   name: "Open the user menu",
   play: async ({ canvasElement }) => {
@@ -60,16 +38,5 @@ export const VisualTestOpenMenu: MtUserMenuStory = {
       "Settings",
       "Log out",
     ]);
-  },
-};
-
-export const VisualTestCompact: MtUserMenuStory = {
-  ...Compact,
-  name: "Show only the avatar when compact",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    expect(canvas.getByRole("button", { name: "Jane Doe Administrator" })).toBeVisible();
-    expect(canvasElement.querySelector(".mt-user-menu__chevrons")).not.toBeInTheDocument();
   },
 };

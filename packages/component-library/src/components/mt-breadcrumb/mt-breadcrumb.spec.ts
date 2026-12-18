@@ -374,6 +374,31 @@ describe("mt-breadcrumb", () => {
     });
   });
 
+  it("hides the current page and the separator before it only visually when hideCurrent is set", () => {
+    // ARRANGE
+    renderBreadcrumb({ hideCurrent: true });
+
+    // ASSERT
+    expect(screen.getByRole("navigation")).toHaveClass("mt-breadcrumb--hide-current");
+    expect(screen.getByText("Shoes").closest(".mt-breadcrumb__crumb")).toHaveClass(
+      "mt-breadcrumb__crumb--current",
+    );
+    expect(document.querySelectorAll(".mt-breadcrumb__separator--current")).toHaveLength(1);
+    expect(screen.getByText("Shoes").closest(".mt-breadcrumb__label")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByText("Shoes").closest("[aria-hidden]")).toBeNull();
+  });
+
+  it("shows the current page by default", () => {
+    // ARRANGE
+    renderBreadcrumb();
+
+    // ASSERT
+    expect(screen.getByRole("navigation")).not.toHaveClass("mt-breadcrumb--hide-current");
+  });
+
   it("switches to wrapping when overflow is set to wrap", () => {
     // ARRANGE
     renderBreadcrumb({ overflow: "wrap" });

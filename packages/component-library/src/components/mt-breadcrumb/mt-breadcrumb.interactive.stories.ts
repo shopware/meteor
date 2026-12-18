@@ -4,7 +4,6 @@ import { defineStory } from "@/_internal/story-helper";
 import meta, {
   Collapsed,
   Default,
-  HideCurrent,
   LongLabel,
   Sizes,
   WithIcon,
@@ -32,11 +31,6 @@ export const VisualTestSizes: MtBreadcrumbStory = {
 export const VisualTestWithIcon: MtBreadcrumbStory = {
   ...WithIcon,
   name: "Render icons in both sizes",
-};
-
-export const VisualTestHideCurrent: MtBreadcrumbStory = {
-  ...HideCurrent,
-  name: "Hide the current page and keep its space",
 };
 
 export const VisualTestHoverLink: MtBreadcrumbStory = {

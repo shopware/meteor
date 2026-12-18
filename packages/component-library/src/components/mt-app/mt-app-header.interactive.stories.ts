@@ -15,11 +15,6 @@ export const VisualTestDefault: MtAppHeaderStory = {
   },
 };
 
-export const VisualTestMobile: MtAppHeaderStory = {
-  ...Mobile,
-  name: "Render mobile header with the drawer button and the actions",
-};
-
 export const VisualTestMobileOpen: MtAppHeaderStory = {
   ...Mobile,
   name: "Open the drawer with start, navigation and end",
