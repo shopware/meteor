@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/vue3";
 import MtPage from "./mt-page.vue";
 import MtButton from "../mt-button/mt-button.vue";
+import MtPanel from "../mt-panel/mt-panel.vue";
 import MtText from "../mt-text/mt-text.vue";
 
 export type MtPageMeta = Meta<typeof MtPage>;
@@ -54,3 +55,32 @@ export default meta;
 export type MtPageStory = StoryObj<MtPageMeta>;
 
 export const Default: MtPageStory = {};
+
+export const WithPanels: MtPageStory = {
+  render: (args) => ({
+    components: { MtPage, MtButton, MtPanel, MtText },
+    setup: () => ({ args }),
+    template: `
+      <div style="height: 480px;">
+        <mt-page :width="args.width" :breadcrumb="args.breadcrumb" :breakpoint="args.breakpoint">
+          <template #actions>
+            <mt-button variant="primary" size="default">Save</mt-button>
+          </template>
+
+          <template #start>
+            <mt-panel label="Filters">
+              <mt-text size="xs" style="padding: var(--scale-size-16);">A panel before the content.</mt-text>
+            </mt-panel>
+          </template>
+
+          <mt-text size="xs">The content of the page.</mt-text>
+
+          <template #end>
+            <mt-panel label="Details">
+              <mt-text size="xs" style="padding: var(--scale-size-16);">A panel after the content.</mt-text>
+            </mt-panel>
+          </template>
+        </mt-page>
+      </div>`,
+  }),
+};
