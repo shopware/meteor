@@ -17,8 +17,8 @@ not use `fireEvent` from `@testing-library/vue`.
 
 Never check implementation details like internal methods or classnames.
 
-If possible, prefer the assertion matchers of `@testing-library/jest-dom` and
-`jest-extended` over the default assertion matchers of vitest.
+If possible, prefer the assertion matchers of `@testing-library/jest-dom`
+over the default assertion matchers of vitest.
 
 Do not save a DOM element to a variable. When retrieving an DOM element
 always call the methods of `@testing-library/vue`. This way we always
@@ -36,7 +36,7 @@ it("does not emit an event when clicking on a button", async () => {
   });
 
   // ACT
-  await userEvent.click(screen.getByRole("button")).click();
+  await userEvent.click(screen.getByRole("button"));
 
   // ASSERT
   expect(handler).not.toHaveBeenCalled();

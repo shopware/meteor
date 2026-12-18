@@ -1,0 +1,662 @@
+{
+  "src/assets/css/global.css": {
+    "meteor/prefer-background-token": {
+      "count": 1
+    },
+    "meteor/prefer-font-token": {
+      "count": 2
+    },
+    "color-no-hex": {
+      "count": 1
+    }
+  },
+  "src/assets/css/preflight.css": {
+    "meteor/prefer-sizing-token": {
+      "count": 2
+    },
+    "meteor/prefer-font-token": {
+      "count": 10
+    },
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "declaration-no-important": {
+      "count": 1
+    },
+    "declaration-property-value-keyword-no-deprecated": {
+      "count": 1
+    }
+  },
+  "src/assets/css/utils.css": {
+    "meteor/prefer-sizing-token": {
+      "count": 3
+    },
+    "property-no-deprecated": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 1
+    }
+  },
+  "src/components/mt-action-menu/mt-action-menu.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "selector-attribute-name-disallowed-list": {
+      "count": 3
+    }
+  },
+  "src/components/mt-action-menu-group/mt-action-menu-group.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "selector-attribute-name-disallowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/mt-avatar/mt-avatar.vue": {
+    "color-no-hex": {
+      "count": 14
+    }
+  },
+  "src/components/mt-breadcrumb/mt-breadcrumb.vue": {
+    "selector-attribute-name-disallowed-list": {
+      "count": 2
+    }
+  },
+  "src/components/mt-button/mt-button.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 2
+    },
+    "meteor/prefer-background-token": {
+      "count": 3
+    },
+    "meteor/prefer-color-token": {
+      "count": 4
+    },
+    "meteor/prefer-font-token": {
+      "count": 2
+    },
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "color-no-hex": {
+      "count": 8
+    },
+    "declaration-block-no-duplicate-properties": {
+      "count": 2
+    }
+  },
+  "src/components/mt-card/mt-card.vue": {
+    "meteor/prefer-font-token": {
+      "count": 5
+    },
+    "no-invalid-position-declaration": {
+      "count": 1
+    },
+    "property-no-deprecated": {
+      "count": 1
+    }
+  },
+  "src/components/mt-chart/mt-chart.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 4
+    },
+    "declaration-no-important": {
+      "count": 4
+    },
+    "function-disallowed-list": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 8
+    }
+  },
+  "src/components/mt-checkbox/mt-checkbox.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 26
+    },
+    "selector-disallowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/mt-colorpicker/mt-colorpicker.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 14
+    },
+    "meteor/prefer-font-token": {
+      "count": 1
+    },
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "color-no-hex": {
+      "count": 10
+    },
+    "function-disallowed-list": {
+      "count": 4
+    },
+    "no-duplicate-selectors": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 13
+    },
+    "selector-disallowed-list": {
+      "count": 2
+    }
+  },
+  "src/components/mt-context-button/mt-context-button.vue": {
+    "meteor/prefer-font-token": {
+      "count": 1
+    }
+  },
+  "src/components/mt-data-table/mt-data-table.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 20
+    },
+    "meteor/prefer-border-token": {
+      "count": 8
+    },
+    "color-no-hex": {
+      "count": 1
+    },
+    "declaration-no-important": {
+      "count": 2
+    },
+    "function-disallowed-list": {
+      "count": 1
+    },
+    "no-duplicate-selectors": {
+      "count": 2
+    },
+    "property-disallowed-list": {
+      "count": 4
+    },
+    "property-no-deprecated": {
+      "count": 1
+    },
+    "selector-attribute-name-disallowed-list": {
+      "count": 7
+    },
+    "selector-class-pattern": {
+      "count": 10
+    }
+  },
+  "src/components/mt-datepicker/mt-datepicker.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 6
+    },
+    "meteor/prefer-border-token": {
+      "count": 5
+    },
+    "color-no-hex": {
+      "count": 7
+    },
+    "declaration-block-no-duplicate-properties": {
+      "count": 2
+    },
+    "declaration-no-important": {
+      "count": 31
+    },
+    "function-disallowed-list": {
+      "count": 1
+    },
+    "no-duplicate-selectors": {
+      "count": 2
+    },
+    "property-disallowed-list": {
+      "count": 29
+    },
+    "selector-class-pattern": {
+      "count": 49
+    }
+  },
+  "src/components/mt-email-field/mt-email-field.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    }
+  },
+  "src/components/mt-entity-data-table/mt-entity-data-table.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    }
+  },
+  "src/components/mt-extension-icon/mt-extension-icon.vue": {
+    "function-disallowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/mt-file-icon/mt-file-icon.vue": {
+    "meteor/prefer-font-token": {
+      "count": 1
+    }
+  },
+  "src/components/mt-floating-ui/mt-floating-ui.vue": {
+    "selector-attribute-name-disallowed-list": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 4
+    }
+  },
+  "src/components/mt-icon/mt-icon.vue": {
+    "meteor/prefer-font-token": {
+      "count": 1
+    },
+    "declaration-no-important": {
+      "count": 2
+    }
+  },
+  "src/components/mt-link/mt-link.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    }
+  },
+  "src/components/mt-loader/mt-loader.vue": {
+    "meteor/prefer-border-token": {
+      "count": 1
+    }
+  },
+  "src/components/mt-modal/mt-modal.vue": {
+    "function-disallowed-list": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 8
+    }
+  },
+  "src/components/mt-nav/mt-nav.vue": {
+    "color-no-hex": {
+      "count": 2
+    }
+  },
+  "src/components/mt-number-field/mt-number-field.vue": {
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "property-disallowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/mt-popover/mt-popover.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "declaration-no-important": {
+      "count": 3
+    },
+    "no-duplicate-selectors": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 12
+    }
+  },
+  "src/components/mt-popover-item/mt-popover-item.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 2
+    },
+    "declaration-no-important": {
+      "count": 8
+    }
+  },
+  "src/components/mt-popover-item-result/mt-popover-item-result.vue": {
+    "selector-class-pattern": {
+      "count": 13
+    }
+  },
+  "src/components/mt-radio-group/mt-radio-group-root.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "declaration-no-important": {
+      "count": 1
+    }
+  },
+  "src/components/mt-scroll-area/mt-scroll-area.vue": {
+    "color-no-hex": {
+      "count": 2
+    },
+    "selector-attribute-name-disallowed-list": {
+      "count": 2
+    }
+  },
+  "src/components/mt-segmented-control/mt-segmented-control.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 3
+    },
+    "meteor/prefer-border-token": {
+      "count": 8
+    },
+    "declaration-no-important": {
+      "count": 4
+    },
+    "function-disallowed-list": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 1
+    }
+  },
+  "src/components/mt-slider/mt-slider.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 10
+    },
+    "meteor/prefer-font-token": {
+      "count": 1
+    },
+    "meteor/prefer-border-token": {
+      "count": 4
+    },
+    "selector-class-pattern": {
+      "count": 3
+    },
+    "selector-pseudo-class-disallowed-list": {
+      "count": 3
+    }
+  },
+  "src/components/mt-snackbar/mt-snackbar.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "property-disallowed-list": {
+      "count": 3
+    },
+    "selector-attribute-name-disallowed-list": {
+      "count": 2
+    }
+  },
+  "src/components/mt-switch/mt-switch.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    }
+  },
+  "src/components/mt-tabs/mt-tabs.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 2
+    },
+    "media-type-no-deprecated": {
+      "count": 1
+    }
+  },
+  "src/components/mt-text-editor/mt-text-editor.stories.css": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "declaration-no-important": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 6
+    }
+  },
+  "src/components/mt-text-editor/mt-text-editor.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 4
+    },
+    "meteor/prefer-font-token": {
+      "count": 6
+    },
+    "meteor/prefer-border-token": {
+      "count": 2
+    },
+    "declaration-property-value-keyword-no-deprecated": {
+      "count": 1
+    },
+    "no-duplicate-selectors": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 6
+    }
+  },
+  "src/components/mt-toast/mt-toast-notification.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 2
+    },
+    "meteor/prefer-background-token": {
+      "count": 8
+    },
+    "meteor/prefer-color-token": {
+      "count": 2
+    },
+    "meteor/prefer-border-token": {
+      "count": 12
+    },
+    "color-named": {
+      "count": 1
+    },
+    "color-no-hex": {
+      "count": 18
+    },
+    "declaration-no-important": {
+      "count": 4
+    },
+    "function-disallowed-list": {
+      "count": 4
+    },
+    "no-duplicate-selectors": {
+      "count": 4
+    }
+  },
+  "src/components/mt-toast/mt-toast.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 3
+    },
+    "meteor/prefer-color-token": {
+      "count": 2
+    },
+    "color-named": {
+      "count": 2
+    },
+    "declaration-no-important": {
+      "count": 2
+    },
+    "function-disallowed-list": {
+      "count": 3
+    },
+    "selector-class-pattern": {
+      "count": 9
+    }
+  },
+  "src/components/mt-tooltip/mt-tooltip.vue": {
+    "no-invalid-position-declaration": {
+      "count": 2
+    },
+    "selector-attribute-name-disallowed-list": {
+      "count": 8
+    },
+    "selector-class-pattern": {
+      "count": 15
+    }
+  },
+  "src/components/mt-url-field/mt-url-field.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 3
+    },
+    "selector-attribute-name-disallowed-list": {
+      "count": 2
+    }
+  },
+  "src/assets/css/directives/dragdrop.css": {
+    "selector-disallowed-list": {
+      "count": 3
+    }
+  },
+  "src/assets/css/directives/tooltip.css": {
+    "meteor/prefer-sizing-token": {
+      "count": 8
+    },
+    "meteor/prefer-background-token": {
+      "count": 1
+    },
+    "meteor/prefer-color-token": {
+      "count": 1
+    },
+    "meteor/prefer-font-token": {
+      "count": 3
+    },
+    "meteor/prefer-border-token": {
+      "count": 2
+    },
+    "color-no-hex": {
+      "count": 3
+    },
+    "declaration-no-important": {
+      "count": 2
+    },
+    "function-disallowed-list": {
+      "count": 1
+    },
+    "property-no-deprecated": {
+      "count": 1
+    }
+  },
+  "src/assets/css/fonts/inter.font.css": {
+    "meteor/prefer-font-token": {
+      "count": 5
+    }
+  },
+  "src/components/_internal/mt-base-field/mt-base-field.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 5
+    },
+    "meteor/prefer-color-token": {
+      "count": 1
+    },
+    "meteor/prefer-font-token": {
+      "count": 2
+    },
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "color-no-hex": {
+      "count": 2
+    },
+    "declaration-no-important": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 2
+    },
+    "selector-disallowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/_internal/mt-popover-deprecated/mt-popover-deprecated.vue": {
+    "selector-class-pattern": {
+      "count": 1
+    }
+  },
+  "src/components/_internal/mt-select-base/mt-select-base.vue": {
+    "selector-pseudo-class-disallowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/_internal/mt-unit-select/mt-unit-select.vue": {
+    "property-disallowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/mt-data-table/renderer/mt-data-table-text-renderer.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 2
+    }
+  },
+  "src/components/mt-modal/sub-components/mt-modal-root.vue": {
+    "selector-class-pattern": {
+      "count": 4
+    }
+  },
+  "src/components/mt-nav/_internal/mt-nav-item.vue": {
+    "selector-disallowed-list": {
+      "count": 4
+    },
+    "--report-descriptionless-disables": {
+      "count": 1
+    }
+  },
+  "src/components/mt-radio-group/_internal/example-radio-option.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 3
+    },
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "color-no-hex": {
+      "count": 9
+    },
+    "function-disallowed-list": {
+      "count": 2
+    },
+    "selector-class-pattern": {
+      "count": 17
+    }
+  },
+  "src/components/mt-snackbar/_internal/mt-snackbar-notification.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 3
+    },
+    "property-no-deprecated": {
+      "count": 1
+    }
+  },
+  "src/components/mt-text-editor/_internal/mt-text-editor-diff-modal.vue": {
+    "color-no-hex": {
+      "count": 5
+    },
+    "function-disallowed-list": {
+      "count": 1
+    },
+    "property-disallowed-list": {
+      "count": 51
+    },
+    "selector-class-pattern": {
+      "count": 1
+    }
+  },
+  "src/components/mt-text-editor/_internal/mt-text-editor-toolbar-button-color.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 1
+    }
+  },
+  "src/components/mt-text-editor/_internal/mt-text-editor-toolbar-button.vue": {
+    "selector-class-pattern": {
+      "count": 1
+    }
+  },
+  "src/components/mt-text-editor/_internal/mt-text-editor-toolbar.vue": {
+    "meteor/prefer-border-token": {
+      "count": 2
+    }
+  },
+  "src/components/_internal/mt-select-base/_internal/mt-select-result-list.vue": {
+    "meteor/prefer-sizing-token": {
+      "count": 1
+    },
+    "no-invalid-position-declaration": {
+      "count": 1
+    },
+    "selector-class-pattern": {
+      "count": 2
+    }
+  },
+  "src/components/_internal/mt-select-base/_internal/mt-select-result.vue": {
+    "meteor/prefer-border-token": {
+      "count": 1
+    },
+    "declaration-property-value-keyword-no-deprecated": {
+      "count": 1
+    }
+  }
+}

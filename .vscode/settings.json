@@ -2,7 +2,7 @@
   "typescript.tsdk": "node_modules/typescript/lib",
   "github.copilot.chat.testGeneration.instructions": [
     {
-      "file": ".github/copilot/custom-instructions/test-style-guide.md"
+      "file": ".agents/skills/create-component/references/test-style-guide.md"
     }
   ]
 }

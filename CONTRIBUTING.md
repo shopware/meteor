@@ -125,9 +125,9 @@ Don't know Turborepo? Check out their [documentation](https://turbo.build/repo/d
 
 Make sure to follow these steps before you push your branch:
 
-1. You linted your code with `pnpm run lint:eslint`
-2. There are no type errors, run `pnpm run lint:types`
-3. Run `pnpm run test:unit` to see if all tests pass
+1. You linted your code with `pnpm lint:all --filter=<PACKAGE_NAME>`
+2. There are no type errors, run `pnpm lint:types --filter=<PACKAGE_NAME>`
+3. Run `pnpm test:unit --filter=<PACKAGE_NAME>` to see if all tests pass
 4. You generated a changeset with `npx changeset`
 
 After completing all the tests you can submit your pull request.
