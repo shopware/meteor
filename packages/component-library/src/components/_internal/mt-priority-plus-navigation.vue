@@ -93,6 +93,7 @@ export default defineComponent({
   data(): {
     accumItemWidths: any[];
     hiddenItemIdentifiers: string[];
+    itemWidthsAreStale: boolean;
   } {
     return {
       /**
@@ -108,6 +109,11 @@ export default defineComponent({
        * The values respect the prop `identifier`.
        */
       hiddenItemIdentifiers: [],
+      /**
+       * Marks the stored item widths as outdated, for example after the list changed.
+       * The next resize measures the items again before it decides which ones are hidden.
+       */
+      itemWidthsAreStale: false,
     };
   },
 
@@ -164,17 +170,14 @@ export default defineComponent({
     },
   },
 
-  async mounted() {
-    await this.$nextTick();
-
-    this.storeItemWidths();
-
-    // First iteration marks the correct items as hidden
-    this.handleResize();
-    // Second iteration fixes the width of the container including the more button offset
+  mounted() {
+    // The items have not been measured yet
+    this.itemWidthsAreStale = true;
     this.handleResize();
 
     window.addEventListener("resize", this.handleResize);
+    // A web font can finish loading after the items were measured
+    document.fonts?.addEventListener("loadingdone", this.handleFontsLoaded);
   },
 
   watch: {
@@ -184,6 +187,8 @@ export default defineComponent({
      */
     list: {
       handler() {
+        // New labels or items no longer match the stored widths
+        this.itemWidthsAreStale = true;
         this.handleResize();
       },
       deep: true,
@@ -192,15 +197,16 @@ export default defineComponent({
 
   beforeUnmount() {
     window.removeEventListener("resize", this.handleResize);
+    document.fonts?.removeEventListener("loadingdone", this.handleFontsLoaded);
   },
 
   methods: {
     storeItemWidths() {
       let sum = 0;
 
-      this.list.forEach((item, index) => {
+      this.accumItemWidths = this.list.map((item) => {
         sum += getWidth(this.visibleElements[item[this.identifier]]);
-        this.accumItemWidths[index] = sum;
+        return sum;
       });
     },
 
@@ -231,8 +237,32 @@ export default defineComponent({
     },
 
     async handleResize() {
+      if (this.itemWidthsAreStale) {
+        // Hidden items are not rendered in the main list and can't be measured, so show all of them first
+        this.hiddenItemIdentifiers = [];
+      }
+
       await this.$nextTick();
 
+      if (this.itemWidthsAreStale) {
+        this.itemWidthsAreStale = false;
+        this.storeItemWidths();
+
+        // First iteration marks the correct items as hidden,
+        // the one below fixes the width of the container including the more button offset
+        this.updateHiddenItems();
+      }
+
+      this.updateHiddenItems();
+    },
+
+    handleFontsLoaded() {
+      // The labels get a different width when a web font replaces the fallback font
+      this.itemWidthsAreStale = true;
+      this.handleResize();
+    },
+
+    updateHiddenItems() {
       const lastVisibleItemIndex = this.getLastVisibleItemIndex();
 
       this.hiddenItemIdentifiers = [];
