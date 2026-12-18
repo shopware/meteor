@@ -1,5 +1,12 @@
 # administration
 
+## 1.0.69
+
+### Patch Changes
+
+- Updated dependencies [[`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324), [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324), [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324), [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324), [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324), [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324), [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324), [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324)]:
+  - @shopware-ag/meteor-component-library@5.14.0
+
 ## 1.0.68
 
 ### Patch Changes

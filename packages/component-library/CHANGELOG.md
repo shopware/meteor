@@ -1,5 +1,31 @@
 # Changelog
 
+## 5.14.0
+
+### Minor Changes
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add an `icon` to `BreadcrumbItem` that shows an icon in front of the item's label, always in the regular variant and sized to the breadcrumb's `size`. The label now renders in its own `span` inside the link or the current-page element. Add a `hideCurrent` prop to `mt-breadcrumb` that visually hides the current page and the separator before it, while both keep their space.
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add experimental components for the structure of an application. They are still in development and not ready for use yet: their API may change or be removed in any release without notice.
+
+  - Components: `mt-app`, `mt-page`, `mt-panel`, `mt-app-panel-trigger`, `mt-app-header`, `mt-app-sidebar`, `mt-brand`, `mt-user`, `mt-user-menu`, `mt-announcement`, `mt-content-header`, `mt-container`
+  - Composables: `useApp`, `useAppRegions`, `useAppLoading`, `useUnsavedChanges`, `usePage`
+  - Types: `MtAppContext`, `MtAppPanel`, `MtAppRegions`, `MtPageContext`, `MtPagePanel`
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - With Vue Router, `mt-navigation` now highlights the item of the current page on its own: the item whose `to` points to the current route or to a page above it, the most specific one when several do. This applies on every page where neither `active` nor `is-active` names an item, so navigations with their own rule start highlighting an item on pages their rule doesn't cover.
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add an `orientation` prop to `mt-navigation`. With `orientation="horizontal"` the top-level rows run in a line and open their nested rows in a floating panel on hover, or on click with the keyboard or touch. Tab moves from a row into its open panel and on to the next row, the arrow keys move between the rows of the bar and of the panel, and Escape closes the panel and returns the focus to its row. A row of `mt-navigation` now either links to a page or holds nested rows: the `NavigationItem` type no longer allows `to` or `href` together with `children`.
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Rename the experimental `mt-nav` component to `mt-navigation`. Import it as `MtNavigation` instead of `MtNav`. Its CSS classes and custom properties now start with `mt-navigation` instead of `mt-nav`, and its types are renamed to match: `NavItem`, `NavSection`, `NavActiveMatcher`, `NavLinkComponent`, `NavLinkTarget` and `NavOrientation` are now `NavigationItem`, `NavigationSection`, `NavigationActiveMatcher`, `NavigationLinkComponent`, `NavigationLinkTarget` and `NavigationOrientation`.
+
+### Patch Changes
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Console messages from the component library now share one format: `[Meteor] <component>: <message>`, for example ``[Meteor] mt-checkbox: The `checked` prop is deprecated and will be removed. Use `v-model` (modelValue / update:modelValue) instead.`` Warnings about how a component is used, including deprecations, now show once per message and only in development, so they no longer appear in production builds. Errors from failed requests or icons that can't be loaded still show in production. If you filter or test console output by the old message text, update it to the new format. Because each warning shows only once per page, a test that expects the same warning as an earlier test in the same file won't see it again.
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - `mt-navigation` no longer scrolls or fades its edges on its own. It grows with its rows, so the surrounding container decides how overflowing rows scroll.
+
+- [#1462](https://github.com/shopware/meteor/pull/1462) [`18f2f57`](https://github.com/shopware/meteor/commit/18f2f5772a77279128e0c3e46e1f517fd7d20324) Thanks [@fabianhueske](https://github.com/fabianhueske)! - `mt-theme-provider` now follows changes of its `future` prop after it has mounted. Before, only the value it had when it mounted applied.
+
 ## 5.13.0
 
 ### Minor Changes
