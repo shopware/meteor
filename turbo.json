@@ -47,6 +47,11 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
+    "@shopware-ag/meteor-component-library#test:unit": {
+      "dependsOn": ["^build"],
+      "env": ["CI"],
+      "outputs": []
+    },
     "test:e2e": {
       "outputs": [],
       "dependsOn": ["^build"]

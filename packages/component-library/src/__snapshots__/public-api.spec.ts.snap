@@ -1,0 +1,1283 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`public API > MtActionMenu has the same props, events and slots as before 1`] = `
+"props
+  isSubMenu?: boolean | undefined = false
+  matchTriggerWidth?: boolean | undefined = false
+slots
+  default: {}"
+`;
+
+exports[`public API > MtActionMenuGroup has the same props, events and slots as before 1`] = `
+"slots
+  default: {}"
+`;
+
+exports[`public API > MtActionMenuItem has the same props, events and slots as before 1`] = `
+"props
+  as?: string | Component | undefined = undefined
+  disabled?: boolean | undefined = false
+  icon?: string | undefined = undefined
+  isSubTrigger?: boolean | undefined
+  link?: string | undefined = undefined
+  shortcut?: ShortcutDefinition | undefined = undefined
+  variant?: "default" | "critical" | undefined = "default"
+slots
+  default: {}"
+`;
+
+exports[`public API > MtAvatar has the same props, events and slots as before 1`] = `
+"props
+  firstName?: string | undefined = undefined
+  imageUrl?: string | undefined = undefined
+  lastName?: string | undefined = undefined
+  size?: "m" | "2xs" | "xs" | "s" | "l" | undefined = "m"
+  variant?: "circle" | "square" | undefined = "circle"
+slots
+  default: {}"
+`;
+
+exports[`public API > MtBadge has the same props, events and slots as before 1`] = `
+"props
+  icon?: string | undefined = undefined
+  size?: "m" | "s" | "l" | undefined = "s"
+  statusIndicator?: boolean | undefined = false
+  variant?: "critical" | "neutral" | "info" | "attention" | "positive" | undefined = "neutral"
+slots
+  default: any
+  icon: any"
+`;
+
+exports[`public API > MtBanner has the same props, events and slots as before 1`] = `
+"props
+  bannerIndex?: string | undefined
+  closable?: boolean | undefined = false
+  hideIcon?: boolean | undefined = false
+  icon?: string | undefined
+  title?: string | undefined
+  variant?: "critical" | "neutral" | "info" | "attention" | "positive" | "inherited" | undefined = "neutral"
+events
+  close: [bannerIndex?: string | undefined]
+slots
+  customIcon: {}
+  default: {}"
+`;
+
+exports[`public API > MtBreadcrumb has the same props, events and slots as before 1`] = `
+"props
+  ariaLabel?: string | undefined = undefined
+  items: BreadcrumbItem[]
+  linkAs?: string | Component | undefined = "router-link"
+  overflow?: "collapse" | "wrap" | undefined = "collapse"
+  size?: "xs" | "s" | undefined = "xs"
+events
+  click: [item: BreadcrumbItem, event: MouseEvent]"
+`;
+
+exports[`public API > MtButton has the same props, events and slots as before 1`] = `
+"props
+  block?: boolean | undefined
+  disabled?: boolean | undefined
+  ghost?: boolean | undefined
+  is?: string | Component | undefined = "button"
+  isLoading?: boolean | undefined
+  link?: string | undefined = undefined
+  size?: "default" | "small" | "x-small" | "large" | undefined = "small"
+  square?: boolean | undefined
+  variant?: "critical" | "secondary" | "primary" | "tertiary" | "action" | undefined = "secondary"
+slots
+  default: any
+  iconBack: any
+  iconFront: any"
+`;
+
+exports[`public API > MtCard has the same props, events and slots as before 1`] = `
+"props
+  inheritance?: boolean | undefined = undefined
+  isLoading?: boolean | undefined
+  large?: boolean | undefined
+  subtitle?: string | undefined
+  title?: string | undefined
+events
+  update:inheritance: [value: boolean]
+slots
+  after-card: any
+  avatar: any
+  before-card: any
+  context-actions: any
+  default: any
+  footer: any
+  grid: any
+  headerRight: any
+  subtitle: any
+  tabs: any
+  title: any
+  toolbar: any"
+`;
+
+exports[`public API > MtChart has the same props, events and slots as before 1`] = `
+"props
+  height?: string | number | undefined = "300px"
+  options?: ApexCharts.ApexOptions | undefined = {}
+  series: any[]
+  type?: "line" | "area" | "bar" | "pie" | "donut" | "radialBar" | "scatter" | "bubble" | "heatmap" | "candlestick" | "boxPlot" | "radar" | "polarArea" | "rangeBar" | "rangeArea" | "treemap" | undefined = "area"
+  width?: string | number | undefined = "100%""
+`;
+
+exports[`public API > MtCheckbox has the same props, events and slots as before 1`] = `
+"props
+  bordered?: boolean | undefined = false
+  checked?: boolean | undefined = undefined
+  disabled?: boolean | undefined = false
+  error?: Record<string, any> | undefined = null
+  helpText?: string | undefined = null
+  inheritedValue?: boolean | undefined = null
+  isInherited?: boolean | undefined = false
+  label?: string | undefined = undefined
+  mapInheritance?: Record<string, any> | undefined = null
+  modelValue?: boolean | undefined = undefined
+  name?: string | undefined = undefined
+  onChange?: ((...args: any[]) => any) | undefined
+  onInheritance-remove?: ((...args: any[]) => any) | undefined
+  onInheritance-restore?: ((...args: any[]) => any) | undefined
+  onUpdate:checked?: ((...args: any[]) => any) | undefined
+  onUpdate:modelValue?: ((...args: any[]) => any) | undefined
+  partial?: boolean | undefined = false
+  required?: boolean | undefined = false
+slots
+  label"
+`;
+
+exports[`public API > MtCollapsible has the same props, events and slots as before 1`] = `
+"props
+  as?: string | object | undefined = "div"
+  asChild?: boolean | undefined = false
+  defaultOpen?: boolean | undefined
+  disabled?: boolean | undefined
+  keepMounted?: boolean | undefined = true
+  open?: boolean | undefined
+events
+  update:open: [value: boolean]
+slots
+  default: { open: boolean; }"
+`;
+
+exports[`public API > MtCollapsibleContent has the same props, events and slots as before 1`] = `
+"props
+  as?: string | object | undefined = "div"
+  asChild?: boolean | undefined = false
+  forceMount?: boolean | undefined = false
+events
+  contentFound: []
+slots
+  default: {}"
+`;
+
+exports[`public API > MtCollapsibleTrigger has the same props, events and slots as before 1`] = `
+"props
+  as?: string | object | undefined = "button"
+  asChild?: boolean | undefined = false
+slots
+  default: {}"
+`;
+
+exports[`public API > MtColorpicker has the same props, events and slots as before 1`] = `
+"props
+  alpha?: boolean | undefined = true
+  applyMode?: boolean | undefined = false
+  colorLabels?: boolean | undefined = true
+  colorOutput?: "auto" | "hex" | "hsl" | "rgb" | undefined = "auto"
+  compact?: boolean | undefined = false
+  disableInheritanceToggle?: boolean | undefined = false
+  disabled?: boolean | undefined = false
+  error?: Record<string, any> | undefined = null
+  helpText?: string | undefined = null
+  hint?: string | null | undefined = null
+  isInheritanceField?: boolean | undefined = false
+  isInherited?: boolean | undefined = false
+  label?: string | undefined = null
+  modelValue?: string | null | undefined = ""
+  name?: string | undefined = null
+  onInheritance-remove?: ((...args: any[]) => any) | undefined
+  onInheritance-restore?: ((...args: any[]) => any) | undefined
+  onUpdate:modelValue?: ((...args: any[]) => any) | undefined
+  placeholder?: string | undefined
+  readonly?: boolean | undefined = false
+  required?: boolean | undefined = false
+  zIndex?: number | null | undefined = null
+slots
+  hint"
+`;
+
+exports[`public API > MtDataTable has the same props, events and slots as before 1`] = `
+"props
+  additionalContextButtons?: { type?: "default" | "critical" | "active" | undefined; label: string; key: string; }[] | undefined = []
+  allowBulkDelete?: boolean | undefined = false
+  allowBulkEdit?: boolean | undefined = false
+  allowRowSelection?: boolean | undefined = false
+  appliedFilters?: Filter[] | undefined = []
+  bulkEditMoreActions?: { id: string; label: string; onClick: () => void; icon?: string | undefined; type?: MtPopoverItemType | undefined; metaCopy?: string | undefined; contextualDetail?: string | undefined; }[] | undefined = []
+  caption?: string | undefined = "Data table"
+  columnChanges?: Record<string, ColumnChanges> | undefined = reactive({})
+  columns: ColumnProperty
+  currentPage: number
+  dataSource: DataSourcePropType
+  disableDelete?: boolean | undefined = false
+  disableEdit?: boolean | undefined = false
+  disableRowSelect?: string[] | undefined = []
+  disableSearch?: boolean | undefined = false
+  disableSettingsTable?: boolean | undefined = false
+  enableOutlineFraming?: boolean | undefined = false
+  enableReload?: boolean | undefined = false
+  enableRowNumbering?: boolean | undefined = false
+  filters?: Filter[] | undefined = []
+  isLoading?: boolean | undefined = false
+  layout?: "default" | "full" | undefined = "default"
+  numberOfResults?: number | undefined = undefined
+  onBulk-delete?: ((...args: any[]) => any) | undefined
+  onBulk-edit?: ((...args: any[]) => any) | undefined
+  onChange-enable-row-numbering?: ((...args: any[]) => any) | undefined
+  onChange-outline-framing?: ((...args: any[]) => any) | undefined
+  onChange-show-outlines?: ((...args: any[]) => any) | undefined
+  onChange-show-stripes?: ((...args: any[]) => any) | undefined
+  onContext-select?: ((...args: any[]) => any) | undefined
+  onItem-delete?: ((...args: any[]) => any) | undefined
+  onMultiple-selection-change?: ((...args: any[]) => any) | undefined
+  onOpen-details?: ((...args: any[]) => any) | undefined
+  onPagination-current-page-change?: ((...args: any[]) => any) | undefined
+  onPagination-limit-change?: ((...args: any[]) => any) | undefined
+  onReload?: ((...args: any[]) => any) | undefined
+  onSearch-value-change?: ((...args: any[]) => any) | undefined
+  onSelection-change?: ((...args: any[]) => any) | undefined
+  onSort-change?: ((...args: any[]) => any) | undefined
+  onUpdate:appliedFilters?: ((...args: any[]) => any) | undefined
+  paginationLimit: number
+  paginationOptions?: number[] | undefined = [5, 10, 25, 50]
+  paginationTotalItems: number
+  searchValue?: string | undefined = ""
+  selectedRows?: string[] | undefined = []
+  showOutlines?: boolean | undefined = true
+  showStripes?: boolean | undefined = true
+  sortBy?: string | undefined = ""
+  sortDirection?: "ASC" | "DESC" | undefined = "ASC"
+  subtitle?: string | undefined = ""
+  title?: string | undefined = ""
+slots
+  [\`column-\${column.property}\`]
+  empty-state
+  toolbar"
+`;
+
+exports[`public API > MtDatepicker has the same props, events and slots as before 1`] = `
+"props
+  dateType?: "datetime" | "date" | "time" | undefined = "datetime"
+  disableInheritanceToggle?: boolean | undefined = false
+  disabled?: boolean | undefined = false
+  error?: { code?: number | undefined; detail?: string | undefined; } | null | undefined = null
+  format?: string | ((date: Date) => string) | ((dates: Date[]) => string) | undefined = undefined
+  helpText?: string | undefined = undefined
+  hint?: string | null | undefined = undefined
+  hourIncrement?: number | undefined = 1
+  is24?: boolean | undefined = true
+  isInheritanceField?: boolean | undefined = false
+  isInherited?: boolean | undefined = false
+  label?: string | null | undefined = null
+  locale?: string | undefined = "de"
+  maxDate?: string | Date | undefined = undefined
+  minDate?: string | Date | undefined = undefined
+  minuteIncrement?: number | undefined = 1
+  modelValue?: string | string[] | Date | Date[] | null | undefined = null
+  placeholder?: string | undefined = "Y-m-d ..."
+  plainDate?: boolean | undefined = false
+  range?: boolean | undefined = false
+  required?: boolean | undefined = false
+  size?: "default" | "small" | undefined = "default"
+  textInput?: boolean | undefined = false
+  timeZone?: string | undefined = "UTC"
+events
+  inheritance-remove: []
+  inheritance-restore: []
+  update:modelValue: [value: string | string[] | (string | null)[] | null]
+slots
+  hint: any"
+`;
+
+exports[`public API > MtDivider has the same props, events and slots as before 1`] = `
+"props
+  alignment?: "start" | "end" | "center" | undefined = "center"
+  color?: string | undefined = "color-border-secondary-default"
+  decorative?: boolean | undefined = false
+  fullBleed?: boolean | undefined = false
+  orientation?: "horizontal" | "vertical" | undefined = "horizontal"
+  variant?: "solid" | "dashed" | undefined = "solid"
+slots
+  default: any"
+`;
+
+exports[`public API > MtEmailField has the same props, events and slots as before 1`] = `
+"props
+  autocomplete?: string | undefined
+  copyable?: boolean | undefined
+  copyableTooltip?: boolean | undefined
+  disabled?: boolean | undefined
+  error?: { detail: string; } | undefined
+  helpText?: string | undefined
+  hint?: string | null | undefined
+  isInheritanceField?: boolean | undefined
+  isInherited?: boolean | undefined
+  label?: string | undefined
+  modelValue?: string | undefined
+  name?: string | undefined
+  placeholder?: string | undefined
+  required?: boolean | undefined
+  small?: boolean | undefined
+events
+  update:modelValue: [value: string | undefined]
+slots
+  hint: {}
+  prefix: {}
+  suffix: {}"
+`;
+
+exports[`public API > MtEmptyState has the same props, events and slots as before 1`] = `
+"props
+  buttonText?: string | undefined
+  centered?: boolean | undefined = false
+  description: string
+  headline: string
+  icon: string
+  linkHref?: string | undefined
+  linkText?: string | undefined
+  linkType?: "internal" | "external" | undefined = "internal"
+events
+  button-click: any[]
+slots
+  button: {}"
+`;
+
+exports[`public API > MtEntityDataTable has the same props, events and slots as before 1`] = `
+"props
+  additionalContextButtons?: { type?: "default" | "critical" | "active" | undefined; label: string; key: string; }[] | undefined
+  allowBulkDelete?: boolean | undefined
+  allowBulkEdit?: boolean | undefined
+  allowRowSelection?: boolean | undefined
+  availableFilters?: AvailableFilter[] | undefined
+  bulkEditMoreActions?: { id: string; label: string; onClick: () => void; icon?: string | undefined; type?: MtPopoverItemType | undefined; metaCopy?: string | undefined; contextualDetail?: string | undefined; }[] | undefined
+  caption?: string | undefined
+  columnChanges?: Record<string, ColumnChanges> | undefined
+  columns: ColumnDefinition[]
+  disableDelete?: boolean | undefined
+  disableEdit?: boolean | undefined
+  disableSearch?: boolean | undefined
+  disableSettingsTable?: boolean | undefined
+  entity: keyof EntitySchema.Entities
+  forceRealModal?: boolean | undefined
+  layout?: "default" | "full" | undefined
+  paginationOptions?: number[] | undefined
+  repository?: (<EntityName extends keyof EntitySchema.Entities>(entityName: EntityName) => { search: (criteria: default, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<default<EntityName> | null>; get: (id: string, context?: ApiContext | undefined, criteria?: default | undefined, options?: RepositoryRequestOptions | undefined) => Promise<Entity<EntityName> | null>; save: (entity: Entity<EntityName>, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<void | null>; clone: (entityId: string, contextOrBehavior?: any, behaviorOrContext?: any, options?: RepositoryRequestOptions | undefined) => Promise<unknown>; hasChanges: (entity: Entity<EntityName>) => Promise<boolean | null>; saveAll: (entities: default<EntityName>, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<unknown>; delete: (entityId: string, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<void | null>; create: (context?: ApiContext | undefined, entityId?: string | undefined) => Promise<Entity<EntityName> | null>; }) | undefined
+  subtitle?: string | undefined
+  title?: string | undefined
+events
+  bulk-delete: [rowIds: string[]]
+  bulk-edit: [rowIds: string[]]
+  open-details: [row: { id: string; }]
+slots
+  [name]"
+`;
+
+exports[`public API > MtEntitySelect has the same props, events and slots as before 1`] = `
+"props
+  disabled?: boolean | undefined = false
+  enableMultiSelection?: boolean | undefined = false
+  entity: keyof EntitySchema.Entities
+  labelProperty?: string | string[] | undefined = "name"
+  modelValue?: any = null
+  repository?: (<EntityName extends keyof EntitySchema.Entities>(entityName: EntityName) => { search: (criteria: default, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<default<EntityName> | null>; get: (id: string, context?: ApiContext | undefined, criteria?: default | undefined, options?: RepositoryRequestOptions | undefined) => Promise<Entity<EntityName> | null>; save: (entity: Entity<EntityName>, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<void | null>; clone: (entityId: string, contextOrBehavior?: any, behaviorOrContext?: any, options?: RepositoryRequestOptions | undefined) => Promise<unknown>; hasChanges: (entity: Entity<EntityName>) => Promise<boolean | null>; saveAll: (entities: default<EntityName>, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<unknown>; delete: (entityId: string, context?: ApiContext | undefined, options?: RepositoryRequestOptions | undefined) => Promise<void | null>; create: (context?: ApiContext | undefined, entityId?: string | undefined) => Promise<Entity<EntityName> | null>; }) | undefined = undefined
+  valueProperty?: string | undefined = "id"
+events
+  update:modelValue: [value: any]
+slots
+  [name]"
+`;
+
+exports[`public API > MtExtensionIcon has the same props, events and slots as before 1`] = `
+"props
+  alt?: string | undefined = ""
+  size?: 16 | 20 | 40 | 24 | 32 | 48 | 56 | 64 | 72 | 80 | 96 | undefined = 40
+  src?: string | undefined = undefined"
+`;
+
+exports[`public API > MtFileIcon has the same props, events and slots as before 1`] = `
+"props
+  broken?: boolean | undefined = false
+  category?: MtFileIconCategory | undefined = undefined
+  fileName?: string | undefined = undefined
+  format?: string | undefined = undefined
+  icon?: string | undefined = undefined
+  label?: string | undefined = undefined
+  mimeType?: string | undefined = undefined
+  showFormat?: boolean | undefined = true
+  size?: 40 | 24 | 32 | 48 | 56 | 64 | 72 | 80 | 96 | "fluid" | undefined = 48"
+`;
+
+exports[`public API > MtFloatingUi has the same props, events and slots as before 1`] = `
+"props
+  anchorElement?: HTMLElement | null | undefined
+  autoUpdateOptions?: Partial<AutoUpdateOptions> | undefined
+  constrainToViewport?: boolean | undefined
+  detached?: boolean | undefined
+  floatingUiOptions?: Partial<{ placement?: Placement | undefined; strategy?: Strategy | undefined; middleware?: (false | { options?: any; name: string; fn: (state: { placement: Placement; platform: Platform; strategy: Strategy; x: number; y: number; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; }) => Promisable<MiddlewareReturn>; } | null | undefined)[] | undefined; platform?: Platform | undefined; }> | undefined
+  isOpened: boolean
+  matchReferenceWidth?: boolean | undefined
+  offset?: number | undefined
+  showArrow?: boolean | undefined
+events
+  close: []
+slots
+  default: { referenceElementWidth: number; referenceElementHeight: number; availableWidth: number | undefined; availableHeight: number | undefined; }
+  trigger: {}"
+`;
+
+exports[`public API > MtGrantPermissionServiceBanner has the same props, events and slots as before 1`] = `
+"events
+  grant-error: [error: unknown]
+  grant-success: []
+  more-info: []"
+`;
+
+exports[`public API > MtHelpText has the same props, events and slots as before 1`] = `
+"props
+  hideDelay?: number | undefined = 150
+  label?: string | undefined
+  placement?: Placement | undefined
+  showDelay?: number | undefined = 0
+  text: string
+  width?: number | undefined"
+`;
+
+exports[`public API > MtIcon has the same props, events and slots as before 1`] = `
+"props
+  color?: string | undefined = undefined
+  decorative?: boolean | undefined = false
+  mode?: "regular" | "solid" | undefined = "regular"
+  name: string
+  size?: string | undefined = undefined"
+`;
+
+exports[`public API > MtInlineAlert has the same props, events and slots as before 1`] = `
+"props
+  variant?: "critical" | "neutral" | "info" | "attention" | "positive" | undefined = "neutral"
+slots
+  default: any"
+`;
+
+exports[`public API > MtInset has the same props, events and slots as before 1`] = `
+"slots
+  default: {}"
+`;
+
+exports[`public API > MtLink has the same props, events and slots as before 1`] = `
+"props
+  as?: string | undefined = "router-link"
+  disabled?: boolean | undefined = false
+  to?: string | Record<string, unknown> | undefined
+  type?: "internal" | "external" | undefined
+  variant?: "critical" | "neutral" | "primary" | undefined = "primary"
+events
+  click: [event: MouseEvent]
+slots
+  default: {}"
+`;
+
+exports[`public API > MtLoader has the same props, events and slots as before 1`] = `
+"props
+  backdrop?: boolean | undefined = true
+  description?: string | undefined
+  size?: \`\${string}px\` | undefined = "50px"
+  title?: string | undefined"
+`;
+
+exports[`public API > MtModal has the same props, events and slots as before 1`] = `
+"props
+  hideHeader?: boolean | undefined = false
+  inset?: boolean | undefined = false
+  subtitle?: string | undefined = undefined
+  title?: string | undefined = undefined
+  width?: "m" | "s" | "l" | "xl" | "full" | undefined = "m"
+slots
+  default: {}
+  footer: {}
+  header-left: {}
+  header-right: {}
+  title-after: {}"
+`;
+
+exports[`public API > MtModalAction has the same props, events and slots as before 1`] = `
+"props
+  as: string | Component
+events
+  click: any[]
+slots
+  default: {}"
+`;
+
+exports[`public API > MtModalClose has the same props, events and slots as before 1`] = `
+"props
+  as?: string | Component | undefined
+slots
+  default: {}"
+`;
+
+exports[`public API > MtModalRoot has the same props, events and slots as before 1`] = `
+"props
+  closable?: boolean | undefined = true
+  isOpen?: boolean | undefined
+events
+  change: any[]
+slots
+  default: {}"
+`;
+
+exports[`public API > MtModalTrigger has the same props, events and slots as before 1`] = `
+"props
+  as: Component
+slots
+  default: {}"
+`;
+
+exports[`public API > MtNav has the same props, events and slots as before 1`] = `
+"props
+  isActive?: NavActiveMatcher | undefined = undefined
+  label?: string | undefined = undefined
+  linkComponent?: NavLinkComponent | undefined = "router-link"
+  sections: NavSection[]
+events
+  navigate: [item: NavItem]
+slots
+  suffix: { item: NavItem; }"
+`;
+
+exports[`public API > MtNumberField has the same props, events and slots as before 1`] = `
+"props
+  allowEmpty?: boolean | undefined = undefined
+  autocomplete?: string | undefined = undefined
+  copyable?: boolean | undefined = false
+  copyableTooltip?: boolean | undefined = false
+  digits?: number | undefined = 2
+  disableInheritanceToggle?: boolean | undefined = false
+  disabled?: boolean | undefined = false
+  error?: Record<string, any> | undefined = null
+  fillDigits?: boolean | undefined = false
+  helpText?: string | undefined = null
+  hint?: string | null | undefined = null
+  idSuffix?: string | undefined = ""
+  isInheritanceField?: boolean | undefined = false
+  isInherited?: boolean | undefined = false
+  label?: string | undefined = null
+  max?: number | undefined = null
+  maxLength?: number | undefined = undefined
+  min?: number | undefined = null
+  modelValue?: number | undefined = null
+  name?: string | undefined = null
+  numberAlignEnd?: boolean | undefined = false
+  numberType?: "float" | "int" | undefined = "float"
+  onBlur?: ((...args: any[]) => any) | undefined
+  onChange?: ((...args: any[]) => any) | undefined
+  onFocus?: ((...args: any[]) => any) | undefined
+  onInheritance-remove?: ((...args: any[]) => any) | undefined
+  onInheritance-restore?: ((...args: any[]) => any) | undefined
+  onInput-change?: ((...args: any[]) => any) | undefined
+  onUpdate:modelValue?: ((...args: any[]) => any) | undefined
+  placeholder?: string | undefined = ""
+  required?: boolean | undefined = false
+  showControls?: boolean | undefined = true
+  size?: "default" | "small" | undefined = "default"
+  step?: number | undefined = null
+slots
+  _unit-suffix
+  hint
+  prefix
+  suffix"
+`;
+
+exports[`public API > MtPagination has the same props, events and slots as before 1`] = `
+"props
+  currentPage: number
+  limit: number
+  totalItems: number
+events
+  change-current-page: [value: number]"
+`;
+
+exports[`public API > MtPasswordField has the same props, events and slots as before 1`] = `
+"props
+  autocomplete?: string | undefined = undefined
+  disableInheritanceToggle?: boolean | undefined = false
+  disabled?: boolean | undefined
+  error?: { code: number; detail: string; } | null | undefined = null
+  helpText?: string | undefined = ""
+  hint?: string | null | undefined = null
+  idSuffix?: string | undefined = ""
+  isInheritanceField?: boolean | undefined = false
+  isInherited?: boolean | undefined = false
+  label?: string | null | undefined = null
+  modelValue?: string | undefined
+  name?: string | undefined = undefined
+  placeholder?: string | undefined = ""
+  required?: boolean | undefined = false
+  size?: "default" | "small" | undefined = "default"
+  toggable?: boolean | undefined = true
+events
+  change: [value: string | undefined]
+  inheritance-remove: [value: unknown]
+  inheritance-restore: [value: unknown]
+  submit: []
+  update:modelValue: [value: string | undefined]
+slots
+  hint: any
+  prefix: any
+  suffix: any"
+`;
+
+exports[`public API > MtPopover has the same props, events and slots as before 1`] = `
+"props
+  childViews?: View[] | undefined = []
+  disableFloat?: boolean | undefined = false
+  title?: string | undefined = ""
+  width?: "small" | "large" | "medium" | "dynamic" | undefined = "dynamic"
+events
+  update:isOpened: any[]
+slots
+  ['popover-items__' + currentView.name]
+  trigger"
+`;
+
+exports[`public API > MtPopoverItem has the same props, events and slots as before 1`] = `
+"props
+  borderBottom?: boolean | undefined = false
+  borderTop?: boolean | undefined = false
+  checkboxChecked?: boolean | undefined = false
+  checkboxPartial?: boolean | undefined = false
+  contextualDetail?: string | undefined = ""
+  disabled?: boolean | undefined = false
+  icon?: string | undefined = ""
+  isOptionItem?: boolean | undefined = false
+  label: string
+  metaCopy?: string | undefined = ""
+  onChange-checkbox?: ((...args: any[]) => any) | undefined
+  onChange-switch?: ((...args: any[]) => any) | undefined
+  onChange-visibility?: ((...args: any[]) => any) | undefined
+  onClick-options?: ((...args: any[]) => any) | undefined
+  onClose?: ((...args: any[]) => any) | undefined
+  onLabelClick?: ((e: boolean | MouseEvent | KeyboardEvent) => void) | undefined = undefined
+  optionsCount?: number | undefined = undefined
+  role?: string | undefined = "menuitem"
+  shortcut?: string | undefined = ""
+  showCheckbox?: boolean | undefined = false
+  showOptions?: boolean | undefined = false
+  showSwitch?: boolean | undefined = false
+  showVisibility?: boolean | undefined = false
+  switchValue?: boolean | undefined = false
+  type?: MtPopoverItemType | undefined = "default"
+  visible?: boolean | undefined = false
+slots
+  extension-logo"
+`;
+
+exports[`public API > MtPopoverItemResult has the same props, events and slots as before 1`] = `
+"props
+  draggable?: boolean | undefined = false
+  groups?: Group[] | undefined = []
+  hidable?: boolean | undefined = false
+  hideSearch?: boolean | undefined = false
+  onChange-checkbox?: ((...args: any[]) => any) | undefined
+  onChange-order?: ((...args: any[]) => any) | undefined
+  onChange-visibility?: ((...args: any[]) => any) | undefined
+  onClick-group-action?: ((...args: any[]) => any) | undefined
+  onClick-option?: ((...args: any[]) => any) | undefined
+  onSearch?: ((...args: any[]) => any) | undefined
+  options: Option[]
+  selectable?: boolean | undefined = false"
+`;
+
+exports[`public API > MtProgressBar has the same props, events and slots as before 1`] = `
+"props
+  error?: { detail: string; code: number; } | null | undefined
+  label: string
+  maxValue: number
+  modelValue?: number | undefined
+  progressLabelType?: string | undefined = "percent"
+events
+  update:modelValue: [value: number | undefined]"
+`;
+
+exports[`public API > MtPromoBadge has the same props, events and slots as before 1`] = `
+"props
+  size?: "m" | "s" | "l" | undefined = "s"
+  variant?: "new" | "beta" | "shopware-ai" | undefined = "new""
+`;
+
+exports[`public API > MtRadioGroupCardItem has the same props, events and slots as before 1`] = `
+"props
+  ariaDescribedBy?: string | undefined = undefined
+  description?: string | undefined = undefined
+  disabled?: boolean | undefined = false
+  error?: boolean | undefined = false
+  id: string
+  label: string
+  required?: boolean | undefined = false
+  value: string | number | boolean"
+`;
+
+exports[`public API > MtRadioGroupCustomItem has the same props, events and slots as before 1`] = `
+"props
+  disabled?: boolean | undefined = false
+  value: string | number | boolean
+slots
+  default: { disabled: boolean; }"
+`;
+
+exports[`public API > MtRadioGroupIndicator has the same props, events and slots as before 1`] = `
+"props
+  ariaDescribedBy?: string | undefined = undefined
+  checked: boolean
+  disabled?: boolean | undefined = false
+  error?: boolean | undefined = false
+  id: string
+  name: string
+  required?: boolean | undefined = false
+  value: string | number | boolean"
+`;
+
+exports[`public API > MtRadioGroupItem has the same props, events and slots as before 1`] = `
+"props
+  ariaDescribedBy?: string | undefined = undefined
+  disabled?: boolean | undefined = false
+  error?: boolean | undefined = false
+  id: string
+  label: string
+  required?: boolean | undefined = false
+  value: string | number | boolean"
+`;
+
+exports[`public API > MtRadioGroupList has the same props, events and slots as before 1`] = `
+"slots
+  default: {}"
+`;
+
+exports[`public API > MtRadioGroupRoot has the same props, events and slots as before 1`] = `
+"props
+  ariaDescribedBy?: string | undefined = undefined
+  disabled?: boolean | undefined = false
+  error?: { detail: string; } | undefined = undefined
+  helpText?: string | undefined = ""
+  hint?: string | null | undefined = null
+  label?: string | undefined = ""
+  modelValue?: string | number | boolean | null | undefined = null
+  name?: string | undefined = undefined
+events
+  update:modelValue: [value: string | number | boolean | null]
+slots
+  default: { disabled: boolean; identification: string; }
+  hint: {}"
+`;
+
+exports[`public API > MtScrollArea has the same props, events and slots as before 1`] = `
+"props
+  fade?: boolean | "start" | "end" | undefined = true
+  fadeSize?: 4 | 8 | 12 | 16 | 20 | 40 | 24 | 32 | 48 | 56 | 64 | 72 | 80 | 96 | 128 | undefined = undefined
+  orientation?: "horizontal" | "vertical" | undefined = "vertical"
+  scrollbar?: boolean | undefined = false
+slots
+  default: any"
+`;
+
+exports[`public API > MtSearch has the same props, events and slots as before 1`] = `
+"props
+  autocomplete?: string | undefined = "off"
+  disabled?: boolean | undefined
+  modelValue?: string | undefined
+  placeholder?: string | undefined
+  size?: "default" | "small" | undefined = "default"
+events
+  change: [value: string]
+  update:modelValue: [value: string]"
+`;
+
+exports[`public API > MtSelect has the same props, events and slots as before 1`] = `
+"props
+  alwaysShowPlaceholder?: boolean | undefined = true
+  disableInheritanceToggle?: boolean | undefined = false
+  disabled?: boolean | undefined = false
+  enableMultiSelection?: boolean | undefined = false
+  enableSearch?: boolean | undefined = true
+  error?: Record<string, any> | undefined = null
+  hideClearableButton?: boolean | undefined = false
+  highlightSearchTerm?: boolean | undefined = true
+  hint?: string | null | undefined = null
+  isInheritanceField?: boolean | undefined = false
+  isInherited?: boolean | undefined = false
+  isLoading?: boolean | undefined = false
+  label?: string | undefined = ""
+  labelProperty?: string | string[] | undefined = "label"
+  modelValue?: string | number | boolean | object | unknown[] | null | undefined = null
+  onChange?: ((...args: any[]) => any) | undefined
+  onDisplay-values-expand?: ((...args: any[]) => any) | undefined
+  onInheritance-remove?: ((...args: any[]) => any) | undefined
+  onInheritance-restore?: ((...args: any[]) => any) | undefined
+  onItem-add?: ((...args: any[]) => any) | undefined
+  onItem-remove?: ((...args: any[]) => any) | undefined
+  onPaginate?: ((...args: any[]) => any) | undefined
+  onSearch-term-change?: ((...args: any[]) => any) | undefined
+  onUpdate:modelValue?: ((...args: any[]) => any) | undefined
+  options: unknown[]
+  placeholder?: string | undefined = ""
+  searchFunction?: Function | undefined = ({ options, labelProperty, searchTerm, }: {
+    options: any;
+    labelProperty: string | string[];
+    searchTerm: string;
+}) => {
+    return options.filter((option: any) => {
+        // If labelProperty is an array, check each property
+        if (Array.isArray(labelProperty)) {
+            for (const property of labelProperty) {
+                const label = getPropertyValue(option, property);
+                if (label &&
+                    typeof label === "string" &&
+                    label.toLowerCase().includes(searchTerm.toLowerCase())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        // Original behavior for string labelProperty
+        const label = getPropertyValue(option, labelProperty);
+        if (!label) {
+            return false;
+        }
+        return label.toLowerCase().includes(searchTerm.toLowerCase());
+    });
+}
+  small?: boolean | undefined = false
+  valueLimit?: number | undefined = 5
+  valueProperty?: string | undefined = "value"
+slots
+  after-item-list
+  before-item-list
+  hint
+  prefix
+  result-item
+  result-label-property
+  selection-label-property
+  suffix"
+`;
+
+exports[`public API > MtSkeletonBar has the same props, events and slots as before 1`] = `""`;
+
+exports[`public API > MtSlider has the same props, events and slots as before 1`] = `
+"props
+  copyable?: boolean | undefined = false
+  copyableText?: string | undefined = ""
+  copyableTooltip?: boolean | undefined = false
+  disableInheritanceToggle?: boolean | undefined = false
+  disabled?: boolean | undefined = false
+  hasFocus: boolean
+  helpText?: string | undefined = ""
+  hint?: string | null | undefined = null
+  isInheritanceField?: boolean | undefined = false
+  isInherited?: boolean | undefined = false
+  isRange?: boolean | undefined = false
+  label: string
+  mapInheritance?: Record<string, any> | undefined = null
+  markCount?: number | undefined = 5
+  max?: number | undefined = 100
+  min?: number | undefined = 0
+  minDistance?: number | undefined = 0
+  modelValue?: number | number[] | undefined = 0
+  name?: string | undefined = null
+  required?: boolean | undefined = false
+  size?: "default" | "small" | undefined = "default"
+  step?: number | undefined = 1
+  validation?: string | boolean | Record<string, any> | unknown[] | undefined = null
+slots
+  hint"
+`;
+
+exports[`public API > MtSnackbar has the same props, events and slots as before 1`] = `""`;
+
+exports[`public API > MtStatusDot has the same props, events and slots as before 1`] = `
+"props
+  disabled?: boolean | undefined = false
+  label?: string | undefined = undefined
+  pulse?: boolean | undefined = false
+  size?: "m" | "s" | "l" | undefined = "m"
+  variant?: "critical" | "neutral" | "info" | "attention" | "positive" | undefined = "neutral""
+`;
+
+exports[`public API > MtStepper has the same props, events and slots as before 1`] = `
+"props
+  ariaLabel?: string | undefined = undefined
+  currentStep?: number | undefined = 0
+  orientation?: "horizontal" | "vertical" | undefined = "vertical"
+  steps: StepperStep[]"
+`;
+
+exports[`public API > MtSwitch has the same props, events and slots as before 1`] = `
+"props
+  bordered?: boolean | undefined
+  checked?: boolean | undefined
+  disabled?: boolean | undefined
+  error?: { detail: string; } | undefined
+  helpText?: string | undefined
+  inheritedValue?: boolean | undefined
+  isInheritanceField?: boolean | undefined
+  isInherited?: boolean | undefined
+  label?: string | undefined
+  modelValue?: boolean | undefined
+  name?: string | undefined
+  removeTopMargin?: boolean | undefined
+  required?: boolean | undefined
+events
+  change: [value: boolean]
+  inheritance-remove: []
+  inheritance-restore: []
+  update:modelValue: [value: boolean]"
+`;
+
+exports[`public API > MtTabs has the same props, events and slots as before 1`] = `
+"props
+  defaultItem?: string | undefined = ""
+  items: TabItem[]
+  small?: boolean | undefined = false
+  vertical?: boolean | undefined = false
+events
+  new-item-active: any[]"
+`;
+
+exports[`public API > MtText has the same props, events and slots as before 1`] = `
+"props
+  as?: string | Component | undefined = "p"
+  color?: string | undefined = "color-text-primary-default"
+  size?: "m" | "2xs" | "xs" | "s" | "l" | "xl" | "2xl" | "3xl" | undefined = "s"
+  weight?: "regular" | "bold" | "semibold" | "medium" | undefined = "regular"
+slots
+  default: {}"
+`;
+
+exports[`public API > MtTextEditor has the same props, events and slots as before 1`] = `
+"props
+  codeMode?: boolean | undefined = false
+  customButtons?: CustomButton[] | undefined = []
+  disabled?: boolean | undefined = false
+  error?: Record<string, any> | undefined = null
+  excludedButtons?: string[] | undefined = []
+  isInlineEdit?: boolean | undefined = false
+  label?: string | undefined = null
+  modelValue: string | undefined = ""
+  placeholder?: string | undefined = ""
+  showToolbar?: boolean | undefined = true
+  tipTapConfig?: Record<string, any> | undefined = {}
+events
+  update:codeMode: any[]
+  update:modelValue: any[]
+slots
+  [name]
+  contextual-buttons: { editor: Editor; buttons: Reactive<CustomButton[]>; }
+  footer-left: { editor: Editor; }
+  footer-right: { editor: Editor; }"
+`;
+
+exports[`public API > MtTextEditorToolbarButton has the same props, events and slots as before 1`] = `
+"props
+  button: CustomButton
+  disabled?: boolean | undefined = false
+  editor: Editor
+events
+  click: any[]"
+`;
+
+exports[`public API > MtTextField has the same props, events and slots as before 1`] = `
+"props
+  autocomplete?: string | undefined = undefined
+  copyable?: boolean | undefined = false
+  copyableTooltip?: boolean | undefined = false
+  disableInheritanceToggle?: boolean | undefined = false
+  disabled?: boolean | undefined = false
+  error?: Record<string, any> | undefined = null
+  helpText?: string | undefined = null
+  hint?: string | null | undefined = null
+  idSuffix?: string | undefined = ""
+  isInheritanceField?: boolean | undefined = false
+  isInherited?: boolean | undefined = false
+  label?: string | undefined = null
+  maxLength?: number | undefined = undefined
+  modelValue?: string | number | undefined = ""
+  name?: string | undefined = null
+  onBlur?: ((...args: any[]) => any) | undefined
+  onChange?: ((...args: any[]) => any) | undefined
+  onFocus?: ((...args: any[]) => any) | undefined
+  onInheritance-remove?: ((...args: any[]) => any) | undefined
+  onInheritance-restore?: ((...args: any[]) => any) | undefined
+  onUpdate:modelValue?: ((...args: any[]) => any) | undefined
+  placeholder?: string | undefined = ""
+  required?: boolean | undefined = false
+  size?: "default" | "small" | undefined = "default"
+slots
+  hint
+  prefix
+  suffix"
+`;
+
+exports[`public API > MtTextarea has the same props, events and slots as before 1`] = `
+"props
+  autocomplete?: string | undefined
+  disabled?: boolean | undefined
+  error?: { detail: string; } | undefined
+  helpText?: string | undefined
+  hint?: string | null | undefined
+  isInheritanceField?: boolean | undefined
+  isInherited?: boolean | undefined
+  label?: string | undefined
+  maxLength?: number | undefined
+  modelValue?: string | undefined
+  name?: string | undefined
+  placeholder?: string | undefined
+  required?: boolean | undefined
+events
+  blur: []
+  change: [string | undefined]
+  focus: []
+  inheritance-remove: []
+  inheritance-restore: []
+  update:modelValue: [value: string | undefined]
+slots
+  hint: {}"
+`;
+
+exports[`public API > MtThemeProvider has the same props, events and slots as before 1`] = `
+"props
+  future?: FutureFlagsInput | undefined
+slots
+  default: {}"
+`;
+
+exports[`public API > MtThemeSelect has the same props, events and slots as before 1`] = `
+"props
+  disabled?: boolean | undefined
+  label?: string | undefined
+  modelValue?: Theme | undefined = "system"
+events
+  update:modelValue: [value: Theme]"
+`;
+
+exports[`public API > MtToast has the same props, events and slots as before 1`] = `
+"props
+  toasts: Toast[]
+events
+  remove-toast: any[]"
+`;
+
+exports[`public API > MtTooltip has the same props, events and slots as before 1`] = `
+"props
+  content: string
+  delayDurationInMs?: number | undefined = 300
+  hideDelayDurationInMs?: number | undefined = 300
+  maxWidth?: number | undefined = 240
+  placement?: Placement | undefined = "top"
+slots
+  default: { id: string; onFocus: () => void; onBlur: (event: FocusEvent) => void; onKeydown: (event: KeyboardEvent) => void; onMouseover: () => void; onMouseleave: () => void; onMousedown: () => void; onMouseup: () => void; 'aria-describedby': string; }"
+`;
+
+exports[`public API > MtUnitField has the same props, events and slots as before 1`] = `
+"props
+  allowEmpty?: boolean | undefined
+  copyable?: boolean | undefined
+  copyableTooltip?: boolean | undefined
+  defaultUnit: convert.Unit = "mm"
+  digits?: number | undefined
+  disableInheritanceToggle?: boolean | undefined
+  disabled?: boolean | undefined
+  error?: object | undefined
+  fillDigits?: boolean | undefined
+  helpText?: string | undefined
+  hint?: string | null | undefined = null
+  isInheritanceField?: boolean | undefined
+  isInherited?: boolean | undefined
+  label?: string | undefined
+  max?: number | undefined
+  measurementType?: "length" | "mass" | undefined = "length"
+  min?: number | undefined
+  modelValue?: number | undefined = undefined
+  name?: string | undefined
+  numberAlignEnd?: boolean | undefined
+  numberType?: "float" | "int" | undefined
+  placeholder?: string | undefined
+  required?: boolean | undefined
+  size?: "default" | "small" | undefined
+  step?: number | undefined = 1
+  zIndex?: number | null | undefined = null
+events
+  inheritance-remove: []
+  inheritance-restore: []
+  update:defaultUnit: [value: convert.Unit]
+  update:measurementType: [value: "length" | "mass"]
+  update:modelValue: [value: number | undefined]
+slots
+  hint: {}"
+`;
+
+exports[`public API > MtUrlField has the same props, events and slots as before 1`] = `
+"props
+  autocomplete?: string | undefined = undefined
+  copyable?: boolean | undefined
+  disabled?: boolean | undefined
+  error?: { detail: string; } | undefined
+  helpText?: string | undefined
+  hint?: string | null | undefined
+  isInheritanceField?: boolean | undefined
+  isInherited?: boolean | undefined
+  label?: string | undefined
+  modelValue?: string | undefined
+  name?: string | undefined
+  omitUrlHash?: boolean | undefined
+  omitUrlSearch?: boolean | undefined
+  placeholder?: string | undefined
+  required?: boolean | undefined
+  size?: "default" | "small" | undefined = "default"
+events
+  change: [value: string]
+  inheritance-remove: []
+  inheritance-restore: []
+  update:modelValue: [value: string | undefined]
+slots
+  hint: any
+  suffix: any"
+`;
+
+exports[`public API > has the same exports as before 1`] = `
+[
+  "type BreadcrumbItem",
+  "type ChartOptions",
+  "DeviceHelperPlugin",
+  "Editor",
+  "type Filter",
+  "Link",
+  "MtActionMenu",
+  "MtActionMenuGroup",
+  "MtActionMenuItem",
+  "MtAvatar",
+  "MtBadge",
+  "MtBanner",
+  "MtBreadcrumb",
+  "MtButton",
+  "MtCard",
+  "MtChart",
+  "MtCheckbox",
+  "MtCollapsible",
+  "MtCollapsibleContent",
+  "MtCollapsibleTrigger",
+  "MtColorpicker",
+  "MtDataTable",
+  "MtDatepicker",
+  "MtDivider",
+  "MtDropdownMenuPortal",
+  "MtDropdownMenuRoot",
+  "MtDropdownMenuSub",
+  "MtDropdownMenuTrigger",
+  "MtEmailField",
+  "MtEmptyState",
+  "MtEntityDataTable",
+  "MtEntitySelect",
+  "MtExtensionIcon",
+  "MtFileIcon",
+  "type MtFileIconCategory",
+  "MtFloatingUi",
+  "MtGrantPermissionServiceBanner",
+  "MtHelpText",
+  "MtIcon",
+  "MtInlineAlert",
+  "MtInset",
+  "MtLink",
+  "MtLoader",
+  "MtModal",
+  "MtModalAction",
+  "MtModalClose",
+  "MtModalRoot",
+  "MtModalTrigger",
+  "MtNav",
+  "MtNumberField",
+  "MtPagination",
+  "MtPasswordField",
+  "MtPopover",
+  "MtPopoverItem",
+  "MtPopoverItemResult",
+  "MtProgressBar",
+  "MtPromoBadge",
+  "MtRadioGroupCardItem",
+  "MtRadioGroupCustomItem",
+  "MtRadioGroupIndicator",
+  "MtRadioGroupItem",
+  "MtRadioGroupList",
+  "MtRadioGroupRoot",
+  "MtScrollArea",
+  "MtSearch",
+  "MtSelect",
+  "MtSkeletonBar",
+  "MtSlider",
+  "MtSnackbar",
+  "MtStatusDot",
+  "MtStepper",
+  "MtSwitch",
+  "MtTabs",
+  "MtText",
+  "MtTextarea",
+  "MtTextEditor",
+  "MtTextEditorToolbarButton",
+  "MtTextField",
+  "MtThemeProvider",
+  "MtThemeSelect",
+  "MtToast",
+  "MtTooltip",
+  "MtUnitField",
+  "MtUrlField",
+  "type NavActiveMatcher",
+  "type NavItem",
+  "type NavLinkComponent",
+  "type NavLinkTarget",
+  "type NavSection",
+  "type Option",
+  "type ResolvedTheme",
+  "type Snackbar",
+  "type SnackbarLink",
+  "type StepperStep",
+  "SwBanner",
+  "SwButton",
+  "SwCard",
+  "SwCheckbox",
+  "SwColorpicker",
+  "SwDataTable",
+  "SwDatepicker",
+  "SwEmailField",
+  "SwIcon",
+  "SwLoader",
+  "SwNumberField",
+  "SwPagination",
+  "SwPasswordField",
+  "SwProgressBar",
+  "SwSelect",
+  "SwSkeletonBar",
+  "SwSwitch",
+  "SwTabs",
+  "SwTextarea",
+  "SwTextField",
+  "type Theme",
+  "type Toast",
+  "TooltipDirective",
+  "useServicePermission",
+  "type UseServicePermissionReturn",
+  "useSnackbar",
+  "useTheme",
+  "type UseThemeOptions",
+  "type UseThemeReturn",
+]
+`;
