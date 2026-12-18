@@ -9,6 +9,10 @@ on:
 
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 env:
   # meteor-docs' production build (nuxt build, run via `turbo run build`) renders every
   # page during @nuxt/content prerender + nuxt-llms generation, which peaks ~7.3GB and
@@ -20,6 +24,7 @@ env:
 jobs:
   static-analysis:
     name: Static Analysis
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -79,6 +84,7 @@ jobs:
 
   unit-tests:
     name: Unit tests
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -113,6 +119,7 @@ jobs:
 
   circular-dependencies:
     name: Check for circular dependencies (Madge)
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
