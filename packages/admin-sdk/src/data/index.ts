@@ -61,6 +61,13 @@ export const get = createSender('datasetGet');
 export const update = createSender('datasetUpdate');
 
 /**
+ * Tells the Administration which entities the extension changed, so that its views can refresh them.
+ * The Administration ignores entities the sending app holds no privilege on.
+ * Administrations without a handler reject the call after the send timeout: check the Shopware version first.
+ */
+export const notifyEntitiesChanged = createSender('dataNotifyEntitiesChanged');
+
+/**
  * Internal methods used by the administration
  */
 export const register = processDataRegistration;
@@ -117,6 +124,37 @@ export type datasetGet = {
   data?: unknown,
 
   selectors?: string[],
+}
+
+/**
+ * `upsert` for created or updated records, `delete` for deleted ones.
+ */
+export type EntityChangeOperation = 'upsert' | 'delete';
+
+/**
+ * The changed records of one entity, as reported with `notifyEntitiesChanged`.
+ */
+export type EntityChange = {
+  /**
+   * The DAL entity name, e.g. `product` or `product_manufacturer`.
+   *
+   * A plain `string` on purpose: any DAL entity name is accepted, including custom and app entities.
+   * The Administration validates the name against its entity definitions and drops unknown ones.
+   */
+  entity: string,
+
+  /**
+   * The IDs of all changed records of this entity.
+   */
+  ids: string[],
+
+  operation: EntityChangeOperation,
+}
+
+export type dataNotifyEntitiesChanged = {
+  responseType: void,
+
+  changes: EntityChange[],
 }
 
 const Classes: {

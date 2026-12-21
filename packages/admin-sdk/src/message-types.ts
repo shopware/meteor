@@ -12,6 +12,7 @@ import type {
   contextUserInformation,
   contextUserTimezone,
   contextShopId,
+  contextAclToken,
   contextTheme,
 } from './context';
 import type { uiComponentSectionRenderer } from './ui/component-section/index';
@@ -29,7 +30,14 @@ import type { uiSidebarAdd, uiSidebarClose, uiSidebarRemove, uiSidebarSetActive 
 import type { actionButtonAdd } from './ui/action-button';
 import type { actionExecute } from './app/action';
 import type Criteria from './data/Criteria';
-import type { datasetRegistration, datasetUpdate, datasetGet, datasetSubscribe, datasetSubscribeRegistration } from './data';
+import type {
+  datasetRegistration,
+  datasetUpdate,
+  datasetGet,
+  datasetSubscribe,
+  datasetSubscribeRegistration,
+  dataNotifyEntitiesChanged,
+} from './data';
 import type EntityCollection from './_internals/data/EntityCollection';
 import type { Entity } from './_internals/data/Entity';
 import type {
@@ -75,6 +83,7 @@ export interface ShopwareMessageTypes {
   contextModuleInformation: contextModuleInformation,
   contextIsService: contextIsService,
   contextShopId: contextShopId,
+  contextAclToken: contextAclToken,
   contextTheme: contextTheme,
   getPageTitle: getPageTitle,
   uiComponentSectionRenderer: uiComponentSectionRenderer,
@@ -119,6 +128,7 @@ export interface ShopwareMessageTypes {
   datasetSubscribeRegistration: datasetSubscribeRegistration,
   datasetUpdate: datasetUpdate,
   datasetGet: datasetGet,
+  dataNotifyEntitiesChanged: dataNotifyEntitiesChanged,
   iapCheckout: iapCheckout,
   telemetryDispatch: telemetryDispatch,
   consentStatus: consentStatus,

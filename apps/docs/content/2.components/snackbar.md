@@ -8,7 +8,7 @@ description: Temporary overlay feedback shown near the bottom-right corner of th
 
 ## Usage
 
-**Snackbar** shows temporary, non-blocking feedback for short-lived messages, such as confirming that an action completed (saving, deleting, or updating), surfacing errors or warnings that people should notice without leaving their current flow, or reporting background progress that resolves into success or error feedback. Use it when you may need one non-critical follow-up action, such as `Undo`. `mt-snackbar` is the host that renders the stack; you publish notifications with the [**useSnackbar**](/utilities/composables/use-snackbar) composable.
+**Snackbar** shows temporary, non-blocking feedback for short-lived messages, such as confirming that an action completed (saving, deleting, or updating), surfacing errors or warnings that people should notice without leaving their current flow, or reporting background progress that resolves into success or error feedback. Use it when you may need one non-critical follow-up action, such as `Undo`. `mt-snackbar` is the host that renders the stack; you publish notifications with the [`useSnackbar()`](/utilities/composables/use-snackbar) composable.
 
 ```ts
 import { MtSnackbar } from "@shopware-ag/meteor-component-library";
@@ -25,7 +25,7 @@ Give `link` a `url` to navigate, or an `onClick` to offer a follow-up such as `U
 
 ## Anatomy
 
-**Snackbar** is used together with the [**useSnackbar**](/utilities/composables/use-snackbar) composable. Mount `mt-snackbar` once near your app shell to render the stack, then call `addSnackbar` from `useSnackbar` wherever an action happens.
+**Snackbar** is used together with the [`useSnackbar()`](/utilities/composables/use-snackbar) composable. Mount `mt-snackbar` once near your app shell to render the stack, then call `addSnackbar` from `useSnackbar` wherever an action happens.
 
 ```vue
 <script setup lang="ts">
@@ -44,11 +44,11 @@ function showSnackbar() {
 </template>
 ```
 
-See [**useSnackbar**](/utilities/composables/use-snackbar) for the full publishing API (`addSnackbar`, `removeSnackbar`, `clearSnackbars`) and every `Snackbar` option.
+See [`useSnackbar()`](/utilities/composables/use-snackbar) for the full publishing API (`addSnackbar`, `removeSnackbar`, `clearSnackbars`) and every `Snackbar` option.
 
 ## API reference
 
-`MtSnackbar` exposes no props, slots, or events. Mount it once as shown above and drive it entirely through the [**useSnackbar**](/utilities/composables/use-snackbar) composable.
+`MtSnackbar` exposes no props, slots, or events. Mount it once as shown above and drive it entirely through the [`useSnackbar()`](/utilities/composables/use-snackbar) composable.
 
 ## Best practices
 
@@ -90,5 +90,5 @@ See [**useSnackbar**](/utilities/composables/use-snackbar) for the full publishi
 
 ## Related
 
-- [**useSnackbar**](/utilities/composables/use-snackbar): the composable for publishing, updating, and removing snackbars.
+- [`useSnackbar()`](/utilities/composables/use-snackbar): the composable for publishing, updating, and removing snackbars.
 - [**Banner**](/components/banner): when the message is persistent inline messaging that should remain visible while the user continues working.
