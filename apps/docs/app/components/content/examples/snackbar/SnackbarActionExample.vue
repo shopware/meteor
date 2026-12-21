@@ -20,7 +20,7 @@ function restoreProduct() {
 function showLink() {
   addSnackbar({
     message: "Snackbar added",
-    link: { text: "Read the docs", url: "/utilities/composables/use-snackbar" },
+    link: { text: "Read the docs", url: "#" },
   });
 }
 </script>

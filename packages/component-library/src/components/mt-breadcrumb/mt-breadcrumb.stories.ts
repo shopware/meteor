@@ -45,6 +45,12 @@ const collapsedItems: BreadcrumbItem[] = [
   { label: "Running shoes" },
 ];
 
+const iconItems: BreadcrumbItem[] = [
+  { label: "Products", to: "#", icon: "products" },
+  { label: "Shoes", to: "#" },
+  { label: "Running shoes" },
+];
+
 const defaultTemplate = `
 <mt-breadcrumb v-bind="args" link-as="a" />
 `;
@@ -94,6 +100,11 @@ const meta: MtBreadcrumbMeta = {
       control: { type: "text" },
       description: "The element or component that renders a link crumb.",
     },
+    hideCurrent: {
+      control: { type: "boolean" },
+      description:
+        "Visually hides the current page and the separator before it, while both keep their space.",
+    },
   },
 };
 
@@ -106,6 +117,21 @@ export const Default: MtBreadcrumbStory = {
 
 export const Sizes: MtBreadcrumbStory = {
   ...createStory(sizesTemplate),
+};
+
+export const WithIcon: MtBreadcrumbStory = {
+  ...createStory(sizesTemplate),
+  name: "With icon",
+  args: {
+    items: iconItems,
+  },
+};
+
+export const HideCurrent: MtBreadcrumbStory = {
+  ...createStory(defaultTemplate),
+  args: {
+    hideCurrent: true,
+  },
 };
 
 export const LongLabel: MtBreadcrumbStory = {

@@ -1,5 +1,21 @@
 # meteor-admin-sdk-app
 
+## 1.0.90
+
+### Patch Changes
+
+- Updated dependencies [[`c89d9b0`](https://github.com/shopware/meteor/commit/c89d9b0ba99eea88abb007b37be8f049ecb48180), [`ce0674a`](https://github.com/shopware/meteor/commit/ce0674a6fa8986cb7579bc4c0d30df2f1ab354a3), [`efb1633`](https://github.com/shopware/meteor/commit/efb1633393fd6e5922c09b8eadcd3f83e721a317), [`3ab509b`](https://github.com/shopware/meteor/commit/3ab509bf36f4bb597487158b2952e39699130f21), [`5d5a868`](https://github.com/shopware/meteor/commit/5d5a868d424577b9622a0c77a79d51f9133d4b15), [`3fef4ee`](https://github.com/shopware/meteor/commit/3fef4ee142f7e00775fca7ffde68e2ce31937a46), [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2), [`56a4026`](https://github.com/shopware/meteor/commit/56a40264ea7f739a94f8bde1c72efcb307bc3f7d), [`71753e5`](https://github.com/shopware/meteor/commit/71753e57d852dd581f231a62b98ce9c4ee9c2f3e), [`b6fbc86`](https://github.com/shopware/meteor/commit/b6fbc864d100540c594440873aca90a738cfe964), [`d6d256c`](https://github.com/shopware/meteor/commit/d6d256c1d4e3575e597044f61ff0936ba34b8dea), [`56a4026`](https://github.com/shopware/meteor/commit/56a40264ea7f739a94f8bde1c72efcb307bc3f7d), [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2), [`e246edd`](https://github.com/shopware/meteor/commit/e246edde2698e7ea95ac725702fbc6db6dab121a)]:
+  - @shopware-ag/meteor-admin-sdk@6.20.0
+  - @shopware-ag/meteor-component-library@5.13.0
+
+## 1.0.89
+
+### Patch Changes
+
+- Updated dependencies [[`ea994f9`](https://github.com/shopware/meteor/commit/ea994f93442c2d600c79ef8622ed8f323b235ab3), [`fdfe795`](https://github.com/shopware/meteor/commit/fdfe7955ab08cea34e7b4b023b6185408735313d), [`5416a4d`](https://github.com/shopware/meteor/commit/5416a4d5c5dd818fe813866c5d05d5d6df0fda07), [`eb75f0c`](https://github.com/shopware/meteor/commit/eb75f0c58705eb18fb30d19990ab8f1cf626c1ce), [`70f2ea7`](https://github.com/shopware/meteor/commit/70f2ea789d96a8592ecebd7b263f4ba250d22cce), [`82ab84e`](https://github.com/shopware/meteor/commit/82ab84e48905068611f6f2dcf0136967aa9acd74), [`666c171`](https://github.com/shopware/meteor/commit/666c17172be5c34f21003c8f83fb83a47b02f721), [`7f2be11`](https://github.com/shopware/meteor/commit/7f2be1157ce94cf0afc560403cf014c0e6c6189d), [`a96d21b`](https://github.com/shopware/meteor/commit/a96d21b2f4c7cfe7fc0ba64ee5dcb7a78700009d), [`6be2a64`](https://github.com/shopware/meteor/commit/6be2a6402453a42e4650a1983b45975e2349c86d)]:
+  - @shopware-ag/meteor-component-library@5.12.0
+  - @shopware-ag/meteor-admin-sdk@6.19.0
+
 ## 1.0.88
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-name: "size"
+name: Bundle size
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ on:
 
 jobs:
   size-limit:
-    name: Size Limit
+    name: Size limit
     runs-on: ubuntu-latest
     env:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}

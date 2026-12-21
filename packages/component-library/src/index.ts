@@ -21,6 +21,11 @@ import MtLink from "./components/mt-link/mt-link.vue";
 import MtNumberField from "./components/mt-number-field/mt-number-field.vue";
 import MtPasswordField from "./components/mt-password-field/mt-password-field.vue";
 import MtSelect from "./components/mt-select/mt-select.vue";
+import MtBrand from "./components/mt-brand/mt-brand.vue";
+import MtAppSidebar from "./components/mt-app/mt-app-sidebar.vue";
+import MtAppHeader from "./components/mt-app/mt-app-header.vue";
+import MtUserMenu from "./components/mt-user-menu/mt-user-menu.vue";
+import MtUser from "./components/mt-user/mt-user.vue";
 import MtSlider from "@/components/mt-slider/mt-slider.vue";
 import MtSwitch from "./components/mt-switch/mt-switch.vue";
 import MtTextField from "./components/mt-text-field/mt-text-field.vue";
@@ -37,15 +42,19 @@ import MtToast, { type Toast } from "./components/mt-toast/mt-toast.vue";
 import MtSnackbar from "./components/mt-snackbar/mt-snackbar.vue";
 import MtAvatar from "./components/mt-avatar/mt-avatar.vue";
 import MtExtensionIcon from "./components/mt-extension-icon/mt-extension-icon.vue";
-import MtNav from "./components/mt-nav/mt-nav.vue";
+import MtFileIcon from "./components/mt-file-icon/mt-file-icon.vue";
+import type { MtFileIconCategory } from "./components/mt-file-icon/mt-file-icon-formats";
+import MtNavigation from "./components/mt-navigation/mt-navigation.vue";
 import MtScrollArea from "./components/mt-scroll-area/mt-scroll-area.vue";
+import MtStepper, { type StepperStep } from "./components/mt-stepper/mt-stepper.vue";
 import type {
-  NavActiveMatcher,
-  NavItem,
-  NavLinkComponent,
-  NavLinkTarget,
-  NavSection,
-} from "./components/mt-nav/mt-nav.vue";
+  NavigationActiveMatcher,
+  NavigationItem,
+  NavigationLinkComponent,
+  NavigationLinkTarget,
+  NavigationOrientation,
+  NavigationSection,
+} from "./components/mt-navigation/mt-navigation.vue";
 import {
   useSnackbar,
   type Snackbar,
@@ -53,6 +62,7 @@ import {
 } from "./components/mt-snackbar/composables/use-snackbar";
 import MtPromoBadge from "./components/mt-promo-badge/mt-promo-badge.vue";
 import MtStatusDot from "./components/mt-status-dot/mt-status-dot.vue";
+import MtInlineAlert from "./components/mt-inline-alert/mt-inline-alert.vue";
 import MtPopover from "./components/mt-popover/mt-popover.vue";
 import MtPopoverItem from "./components/mt-popover-item/mt-popover-item.vue";
 import MtPopoverItemResult from "./components/mt-popover-item-result/mt-popover-item-result.vue";
@@ -99,6 +109,22 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSub,
 } from "reka-ui";
+import MtAnnouncement from "./components/mt-announcement/mt-announcement.vue";
+import MtApp from "./components/mt-app/mt-app.vue";
+import MtAppPanelTrigger from "./components/mt-app/mt-app-panel-trigger.vue";
+import MtPanel from "./components/mt-panel/mt-panel.vue";
+import { useApp, type MtAppContext, type MtAppPanel } from "./components/mt-app/composables/useApp";
+import { useAppRegions, type MtAppRegions } from "./components/mt-app/composables/useAppRegions";
+import { useAppLoading } from "./components/mt-app/composables/useAppLoading";
+import { useUnsavedChanges } from "./components/mt-app/composables/useUnsavedChanges";
+import {
+  usePage,
+  type MtPageContext,
+  type MtPagePanel,
+} from "./components/mt-page/composables/usePage";
+import MtContainer from "./components/mt-container/mt-container.vue";
+import MtPage from "./components/mt-page/mt-page.vue";
+import MtContentHeader from "./components/mt-content-header/mt-content-header.vue";
 // Import global styling
 import "./assets/css/all.css";
 
@@ -128,6 +154,18 @@ export {
   MtNumberField,
   MtPasswordField,
   MtSelect,
+  MtBrand,
+  MtAppSidebar,
+  MtAppHeader,
+  MtUserMenu,
+  MtUser,
+  MtAnnouncement,
+  MtApp,
+  MtAppPanelTrigger,
+  MtPanel,
+  MtPage,
+  MtContainer,
+  MtContentHeader,
   MtSlider,
   MtSwitch,
   MtTextField,
@@ -150,6 +188,7 @@ export {
   MtSnackbar,
   MtPromoBadge,
   MtStatusDot,
+  MtInlineAlert,
   MtPopover,
   MtPopoverItem,
   MtPopoverItemResult,
@@ -172,13 +211,16 @@ export {
   TooltipDirective,
   MtAvatar,
   MtExtensionIcon,
-  MtNav,
+  MtFileIcon,
+  MtNavigation,
   MtScrollArea,
-  type NavActiveMatcher,
-  type NavItem,
-  type NavLinkComponent,
-  type NavLinkTarget,
-  type NavSection,
+  MtStepper,
+  type NavigationActiveMatcher,
+  type NavigationItem,
+  type NavigationLinkComponent,
+  type NavigationLinkTarget,
+  type NavigationOrientation,
+  type NavigationSection,
   MtActionMenu,
   MtActionMenuItem,
   MtActionMenuGroup,
@@ -192,6 +234,11 @@ export {
   DeviceHelperPlugin,
   useSnackbar,
   useTheme,
+  useApp,
+  useAppRegions,
+  useAppLoading,
+  useUnsavedChanges,
+  usePage,
   useServicePermission,
   type UseServicePermissionReturn,
   // @deprecated
@@ -237,7 +284,18 @@ export {
 };
 
 // Exporting types
-export type { Filter, Option, Toast, Snackbar, SnackbarLink, ChartOptions, BreadcrumbItem };
+export type {
+  Filter,
+  Option,
+  Toast,
+  Snackbar,
+  SnackbarLink,
+  ChartOptions,
+  BreadcrumbItem,
+  StepperStep,
+};
 export type { Theme, ResolvedTheme, UseThemeOptions, UseThemeReturn };
+export type { MtFileIconCategory };
 export type { Editor } from "@tiptap/vue-3";
 export type { default as Link } from "@tiptap/extension-link";
+export type { MtAppContext, MtAppPanel, MtAppRegions, MtPageContext, MtPagePanel };

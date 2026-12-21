@@ -11,7 +11,7 @@ export default {
 export const VisualTestRenderLink: MtLinkStory = {
   name: "Render link",
   args: {
-    to: "/",
+    to: "#",
   },
 };
 
@@ -19,6 +19,13 @@ export const VisualTestRenderLinkCritical: MtLinkStory = {
   name: "Link critical",
   args: {
     variant: "critical",
+  },
+};
+
+export const VisualTestRenderLinkNeutral: MtLinkStory = {
+  name: "Link neutral",
+  args: {
+    variant: "neutral",
   },
 };
 

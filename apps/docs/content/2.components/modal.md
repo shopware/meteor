@@ -20,6 +20,15 @@ import {
 } from "@shopware-ag/meteor-component-library";
 ```
 
+## Examples
+
+### Footer actions
+
+Align the footer actions to the right. When the footer needs something besides the actions, such as a link to more information, push it to the left with space between it and the actions.
+
+::component-example{name="modal-footer-actions-example"}
+::
+
 ## Anatomy
 
 **Modal** is built from a small set of companion exports that work together:
@@ -138,12 +147,15 @@ To open a modal from something other than a trigger, control the open state dire
 - Keep modal content focused on a single task or decision.
 - Use a clear title and footer actions so users understand how to continue or cancel.
 - Choose a modal width that matches the amount of content.
+- Align footer actions to the right.
+- Push anything in the footer besides the actions, such as a link to more information, to the left, with space between it and the actions.
 
 #dont
 
 - Do not overload a modal with several unrelated tasks.
 - Do not use a modal when inline content or a dedicated page would be easier to understand.
 - Do not make closing behavior ambiguous.
+- Do not center footer actions or spread them across the footer.
 
 ::
 
@@ -155,6 +167,7 @@ To open a modal from something other than a trigger, control the open state dire
 - Use the `isOpen` prop on `mt-modal-root` to control the open state directly when something other than a trigger opens the modal.
 - Set `closable` to `false` on `mt-modal-root` to prevent users from dismissing the modal themselves: it disables closing via backdrop click and the Escape key and hides the header close button, so the modal only closes through your own actions, such as `mt-modal-action` or controlled state.
 - Footer actions are usually the clearest place for confirmation and cancellation controls.
+- The `footer` slot has no layout of its own. Arrange its content yourself, for example with flexbox and `justify-content: flex-end`.
 
 ## Accessibility
 
