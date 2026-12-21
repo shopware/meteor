@@ -1,5 +1,9 @@
 <template>
-  <component :is="as" @click="$emit('click', closeModal)"><slot /></component>
+  <component :is="as" @click="$emit('click', closeModal)">
+    <template v-for="(_, name) in $slots" :key="name" #[name]="slotProps">
+      <slot :name="name" v-bind="slotProps ?? {}" />
+    </template>
+  </component>
 </template>
 
 <script setup lang="ts">

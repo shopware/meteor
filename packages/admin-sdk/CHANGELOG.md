@@ -1,5 +1,53 @@
 # Changelog
 
+## 6.20.0
+
+### Minor Changes
+
+- [#1548](https://github.com/shopware/meteor/pull/1548) [`c89d9b0`](https://github.com/shopware/meteor/commit/c89d9b0ba99eea88abb007b37be8f049ecb48180) Thanks [@mstegmeyer](https://github.com/mstegmeyer)! - Added `context.getAclToken()`. It returns a signed token, valid for 5 minutes, with the app's privileges intersected with the privileges of the current Administration user. Your iframe app can send it to its own backend in the `x-shopware-auth` header, and the backend verifies it locally with the shop secret, the secret your app backend returned during registration. The SDK reuses the token until a minute of its lifetime is left, so you can call it before every request, and `getAclToken({ forceRefresh: true })` fetches a new one, for example after your backend answered with 401. Requires Shopware 6.7.18.0.
+
+- [#1585](https://github.com/shopware/meteor/pull/1585) [`ce0674a`](https://github.com/shopware/meteor/commit/ce0674a6fa8986cb7579bc4c0d30df2f1ab354a3) Thanks [@feliopterix](https://github.com/feliopterix)! - Add `data.notifyEntitiesChanged({ changes })`. It tells the Administration which entities the extension changed, as a list of `{ entity, ids, operation }` with the operation `upsert` or `delete`, so built-in Administration views that show one of the changed records can load it again. It sends the new message type `dataNotifyEntitiesChanged` and resolves without data. The types `EntityChange` and `EntityChangeOperation` describe one change and its operation. The Administration accepts changes only for entities the sending app holds a privilege on. Administrations without a handler for the message reject the call after the send timeout, so check the Shopware version with `context.compareIsShopwareVersion()` before calling it.
+
+## 6.19.0
+
+### Minor Changes
+
+- [#1495](https://github.com/shopware/meteor/pull/1495) [`eb75f0c`](https://github.com/shopware/meteor/commit/eb75f0c58705eb18fb30d19990ab8f1cf626c1ce) Thanks [@bubleg](https://github.com/bubleg)! - Add the `analytics.dashboards.changed.v1` service event contract to the internal service bridge. Copilot publishes it to the Analytics frame with the location ID `sw-main-hidden` after it changed charts or dashboards, so Analytics can reload them. The request is an object without required fields; unknown fields are accepted so that optional fields can be added to v1 later. The response uses the shared `{ status, message? }` schema. `SERVICE_ORIGINS.ANALYTICS` now points to `https://app.swag-analytics.apps.shopware.io`, the origin the Analytics Administration frames are loaded from.
+
+## 6.18.0
+
+### Minor Changes
+
+- [#1493](https://github.com/shopware/meteor/pull/1493) [`ef4edcf`](https://github.com/shopware/meteor/commit/ef4edcf73728fbd50ee15a759ff8aa4571eec6ca) Thanks [@bubleg](https://github.com/bubleg)! - Add an optional `options` argument with a `timeout` (milliseconds, default 7000, at most 60000) to `search`, `get`, `save`, `clone`, `saveAll` and `delete` of `data.repository()`, for requests that need longer than the 7 second default. The message sent to the Administration is unchanged, and a timeout still does not cancel the request there. Repositories that `useRepository()` / `getRepository()` take from a `repositoryFactory` ignore the option. `send()` now also clears its timer when answered and stops listening once it timed out.
+
+## 6.17.0
+
+### Minor Changes
+
+- [#1471](https://github.com/shopware/meteor/pull/1471) [`7d6249d`](https://github.com/shopware/meteor/commit/7d6249da788bbcd6f0259e97166f99a960b6d436) Thanks [@feliopterix](https://github.com/feliopterix)! - Add optional `tabs` to `ui.mediaModal.open` to show additional tabs that render locations of the app opening the modal, and `ui.mediaModal.select` for such a tab to pass its selection to the modal's callback and close the modal.
+
+## 6.16.0
+
+### Minor Changes
+
+- [#1455](https://github.com/shopware/meteor/pull/1455) [`18bfb4d`](https://github.com/shopware/meteor/commit/18bfb4d9d31d6884b6d3c739e17bf0e0f0d7caf1) Thanks [@quando1910](https://github.com/quando1910)! - Add an internal service-to-service request/response bridge for Shopware services through `publishServiceEvent` and `subscribeServiceEvent`, imported from `@shopware-ag/meteor-admin-sdk/es/_private/bridge`.
+
+  The bridge handles origin validation, event contracts, response correlation, configurable timeouts, request deduplication, and per-subscription concurrency, which defaults to `single`. It includes service origin constants and the `copilot.chat.prompt.v1` contract.
+
+  Add Zod as a runtime dependency for message and event schema validation. SDK failures use a separate response discriminator and structured `ServiceEventError` codes, including `INVALID_PARAMS` for invalid origins or timeouts.
+
+  The bridge is available only through its subpath export so importing the SDK root does not include bridge validation and Zod.
+
+### Patch Changes
+
+- [#1390](https://github.com/shopware/meteor/pull/1390) [`17f05b1`](https://github.com/shopware/meteor/commit/17f05b15ee5884498f11fc3211dad1be8216c900) Thanks [@BrocksiNet](https://github.com/BrocksiNet)! - Stop requiring read privileges for empty entity collections in dataset messages. Write privileges are still checked.
+
+## 6.15.0
+
+### Minor Changes
+
+- [#1321](https://github.com/shopware/meteor/pull/1321) [`1f4d523`](https://github.com/shopware/meteor/commit/1f4d5230e015c22e048d109601a465e4fb92d46c) Thanks [@magdakok](https://github.com/magdakok)! - Add additional configuration options to the Admin SDK modal API (size variant and z-index).
+
 ## 6.14.1
 
 ### Patch Changes

@@ -50,6 +50,23 @@ export const VisualTestTooltipOnFocus: MtHelpTextStory = {
   },
 };
 
+export const VisualTestLabelTooltipOnFocus: MtHelpTextStory = {
+  name: "Show tooltip on focus of the label",
+  args: {
+    label: "Gross price",
+  },
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+
+    await userEvent.tab();
+
+    await waitUntil(() => canvas.queryByRole("button"));
+    await expect(canvas.getByRole("button", { name: "Gross price" })).toHaveFocus();
+    await expect(await waitForVisibleTooltip(body)).toBeVisible();
+  },
+};
+
 export const VisualTestTooltipOnHover: MtHelpTextStory = {
   name: "Show tooltip on hover",
   async play({ canvasElement }) {

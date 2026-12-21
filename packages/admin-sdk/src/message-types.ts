@@ -12,6 +12,7 @@ import type {
   contextUserInformation,
   contextUserTimezone,
   contextShopId,
+  contextAclToken,
   contextTheme,
 } from './context';
 import type { uiComponentSectionRenderer } from './ui/component-section/index';
@@ -24,12 +25,19 @@ import type { settingsItemAdd } from './ui/settings';
 import type { mainModuleAdd } from './ui/main-module';
 import type { smartBarButtonAdd, smartBarHide } from './ui/main-module';
 import type { uiModalOpen, uiModalClose, uiModalUpdate } from './ui/modal/index';
-import type { uiMediaModalOpen, uiMediaModalOpenSaveMedia } from './ui/media-modal';
+import type { uiMediaModalOpen, uiMediaModalOpenSaveMedia, uiMediaModalSelect } from './ui/media-modal';
 import type { uiSidebarAdd, uiSidebarClose, uiSidebarRemove, uiSidebarSetActive } from './ui/sidebar';
 import type { actionButtonAdd } from './ui/action-button';
 import type { actionExecute } from './app/action';
 import type Criteria from './data/Criteria';
-import type { datasetRegistration, datasetUpdate, datasetGet, datasetSubscribe, datasetSubscribeRegistration } from './data';
+import type {
+  datasetRegistration,
+  datasetUpdate,
+  datasetGet,
+  datasetSubscribe,
+  datasetSubscribeRegistration,
+  dataNotifyEntitiesChanged,
+} from './data';
 import type EntityCollection from './_internals/data/EntityCollection';
 import type { Entity } from './_internals/data/Entity';
 import type {
@@ -75,6 +83,7 @@ export interface ShopwareMessageTypes {
   contextModuleInformation: contextModuleInformation,
   contextIsService: contextIsService,
   contextShopId: contextShopId,
+  contextAclToken: contextAclToken,
   contextTheme: contextTheme,
   getPageTitle: getPageTitle,
   uiComponentSectionRenderer: uiComponentSectionRenderer,
@@ -97,6 +106,7 @@ export interface ShopwareMessageTypes {
   uiModalUpdate: uiModalUpdate,
   uiMediaModalOpen: uiMediaModalOpen,
   uiMediaModalOpenSaveMedia: uiMediaModalOpenSaveMedia,
+  uiMediaModalSelect: uiMediaModalSelect,
   uiSidebarAdd: uiSidebarAdd,
   uiSidebarClose: uiSidebarClose,
   uiSidebarRemove: uiSidebarRemove,
@@ -118,6 +128,7 @@ export interface ShopwareMessageTypes {
   datasetSubscribeRegistration: datasetSubscribeRegistration,
   datasetUpdate: datasetUpdate,
   datasetGet: datasetGet,
+  dataNotifyEntitiesChanged: dataNotifyEntitiesChanged,
   iapCheckout: iapCheckout,
   telemetryDispatch: telemetryDispatch,
   consentStatus: consentStatus,

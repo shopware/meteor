@@ -52,7 +52,7 @@ const DefaultTemplate: StoryFn = (args) => ({
 
 export const Default: StoryFn = DefaultTemplate.bind({});
 Default.args = {
-  icon: "solid-chart-line-arrow",
+  icon: "chart-line-arrow",
   headline: "Default Headline",
   description: "Default Description",
 };
@@ -61,7 +61,7 @@ Default.parameters = {
     source: {
       language: "html",
       code: `<mt-empty-state
-  icon="solid-chart-line-arrow"
+  icon="chart-line-arrow"
   headline="Default Headline"
   description="Default Description"
 />`,
@@ -83,8 +83,8 @@ export const Extended: StoryFn = ExtendedTemplate.bind({});
 Extended.args = {
   headline: "Extended Headline",
   description: "Extended Description",
-  icon: "solid-chart-line-arrow",
-  linkHref: "https://storybook.js.org",
+  icon: "chart-line-arrow",
+  linkHref: "#",
   linkText: "Learn more",
   buttonText: "Button text",
   onButtonClick: () => {
@@ -96,10 +96,10 @@ Extended.parameters = {
     source: {
       language: "html",
       code: `<mt-empty-state
-  icon="solid-chart-line-arrow"
+  icon="chart-line-arrow"
   headline="Extended Headline"
   description="Extended Description"
-  link-href="https://storybook.js.org"
+  link-href="#"
   link-text="Learn more"
   button-text="Button text"
 />`,

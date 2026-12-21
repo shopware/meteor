@@ -1,5 +1,6 @@
 import MtDatepicker from "./components/mt-datepicker/mt-datepicker.vue";
 import MtBanner from "./components/mt-banner/mt-banner.vue";
+import MtBreadcrumb, { type BreadcrumbItem } from "./components/mt-breadcrumb/mt-breadcrumb.vue";
 import MtBadge from "./components/mt-badge/mt-badge.vue";
 import MtLoader from "./components/mt-loader/mt-loader.vue";
 import MtProgressBar from "./components/mt-progress-bar/mt-progress-bar.vue";
@@ -10,14 +11,21 @@ import MtRadioGroupRoot from "./components/mt-radio-group/mt-radio-group-root.vu
 import MtRadioGroupIndicator from "./components/mt-radio-group/mt-radio-group-indicator.vue";
 import MtRadioGroupList from "./components/mt-radio-group/mt-radio-group-list.vue";
 import MtRadioGroupItem from "./components/mt-radio-group/mt-radio-group-item.vue";
+import MtRadioGroupCardItem from "./components/mt-radio-group/mt-radio-group-card-item.vue";
 import MtRadioGroupCustomItem from "./components/mt-radio-group/mt-radio-group-custom-item.vue";
 import MtColorpicker from "./components/mt-colorpicker/mt-colorpicker.vue";
+import MtDivider from "./components/mt-divider/mt-divider.vue";
 import MtEmailField from "./components/mt-email-field/mt-email-field.vue";
 import MtHelpText from "./components/mt-help-text/mt-help-text.vue";
 import MtLink from "./components/mt-link/mt-link.vue";
 import MtNumberField from "./components/mt-number-field/mt-number-field.vue";
 import MtPasswordField from "./components/mt-password-field/mt-password-field.vue";
 import MtSelect from "./components/mt-select/mt-select.vue";
+import MtBrand from "./components/mt-brand/mt-brand.vue";
+import MtAppSidebar from "./components/mt-app/mt-app-sidebar.vue";
+import MtAppHeader from "./components/mt-app/mt-app-header.vue";
+import MtUserMenu from "./components/mt-user-menu/mt-user-menu.vue";
+import MtUser from "./components/mt-user/mt-user.vue";
 import MtSlider from "@/components/mt-slider/mt-slider.vue";
 import MtSwitch from "./components/mt-switch/mt-switch.vue";
 import MtTextField from "./components/mt-text-field/mt-text-field.vue";
@@ -33,9 +41,28 @@ import MtSkeletonBar from "./components/mt-skeleton-bar/mt-skeleton-bar.vue";
 import MtToast, { type Toast } from "./components/mt-toast/mt-toast.vue";
 import MtSnackbar from "./components/mt-snackbar/mt-snackbar.vue";
 import MtAvatar from "./components/mt-avatar/mt-avatar.vue";
-import { useSnackbar, type Snackbar } from "./components/mt-snackbar/composables/use-snackbar";
+import MtExtensionIcon from "./components/mt-extension-icon/mt-extension-icon.vue";
+import MtFileIcon from "./components/mt-file-icon/mt-file-icon.vue";
+import type { MtFileIconCategory } from "./components/mt-file-icon/mt-file-icon-formats";
+import MtNavigation from "./components/mt-navigation/mt-navigation.vue";
+import MtScrollArea from "./components/mt-scroll-area/mt-scroll-area.vue";
+import MtStepper, { type StepperStep } from "./components/mt-stepper/mt-stepper.vue";
+import type {
+  NavigationActiveMatcher,
+  NavigationItem,
+  NavigationLinkComponent,
+  NavigationLinkTarget,
+  NavigationOrientation,
+  NavigationSection,
+} from "./components/mt-navigation/mt-navigation.vue";
+import {
+  useSnackbar,
+  type Snackbar,
+  type SnackbarLink,
+} from "./components/mt-snackbar/composables/use-snackbar";
 import MtPromoBadge from "./components/mt-promo-badge/mt-promo-badge.vue";
 import MtStatusDot from "./components/mt-status-dot/mt-status-dot.vue";
+import MtInlineAlert from "./components/mt-inline-alert/mt-inline-alert.vue";
 import MtPopover from "./components/mt-popover/mt-popover.vue";
 import MtPopoverItem from "./components/mt-popover-item/mt-popover-item.vue";
 import MtPopoverItemResult from "./components/mt-popover-item-result/mt-popover-item-result.vue";
@@ -82,14 +109,31 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSub,
 } from "reka-ui";
+import MtAnnouncement from "./components/mt-announcement/mt-announcement.vue";
+import MtApp from "./components/mt-app/mt-app.vue";
+import MtAppPanelTrigger from "./components/mt-app/mt-app-panel-trigger.vue";
+import MtPanel from "./components/mt-panel/mt-panel.vue";
+import { useApp, type MtAppContext, type MtAppPanel } from "./components/mt-app/composables/useApp";
+import { useAppRegions, type MtAppRegions } from "./components/mt-app/composables/useAppRegions";
+import { useAppLoading } from "./components/mt-app/composables/useAppLoading";
+import { useUnsavedChanges } from "./components/mt-app/composables/useUnsavedChanges";
+import {
+  usePage,
+  type MtPageContext,
+  type MtPagePanel,
+} from "./components/mt-page/composables/usePage";
+import MtContainer from "./components/mt-container/mt-container.vue";
+import MtPage from "./components/mt-page/mt-page.vue";
+import MtContentHeader from "./components/mt-content-header/mt-content-header.vue";
 // Import global styling
-import "./assets/scss/all.scss";
+import "./assets/css/all.css";
 
 // Importing types
 import type { Filter, Option } from "./components/mt-data-table/mt-data-table.interfaces";
 
 export {
   MtBanner,
+  MtBreadcrumb,
   MtBadge,
   MtLoader,
   MtProgressBar,
@@ -99,15 +143,29 @@ export {
   MtRadioGroupIndicator,
   MtRadioGroupList,
   MtRadioGroupItem,
+  MtRadioGroupCardItem,
   MtRadioGroupCustomItem,
   MtColorpicker,
   MtDatepicker,
+  MtDivider,
   MtEmailField,
   MtChart,
   MtLink,
   MtNumberField,
   MtPasswordField,
   MtSelect,
+  MtBrand,
+  MtAppSidebar,
+  MtAppHeader,
+  MtUserMenu,
+  MtUser,
+  MtAnnouncement,
+  MtApp,
+  MtAppPanelTrigger,
+  MtPanel,
+  MtPage,
+  MtContainer,
+  MtContentHeader,
   MtSlider,
   MtSwitch,
   MtTextField,
@@ -123,10 +181,14 @@ export {
   MtDataTable,
   MtPagination,
   MtSkeletonBar,
+  /**
+   * @deprecated tag:v6 - Will be removed in the next major version. Use `mt-snackbar` with `useSnackbar` instead.
+   */
   MtToast,
   MtSnackbar,
   MtPromoBadge,
   MtStatusDot,
+  MtInlineAlert,
   MtPopover,
   MtPopoverItem,
   MtPopoverItemResult,
@@ -148,6 +210,17 @@ export {
   MtEntitySelect,
   TooltipDirective,
   MtAvatar,
+  MtExtensionIcon,
+  MtFileIcon,
+  MtNavigation,
+  MtScrollArea,
+  MtStepper,
+  type NavigationActiveMatcher,
+  type NavigationItem,
+  type NavigationLinkComponent,
+  type NavigationLinkTarget,
+  type NavigationOrientation,
+  type NavigationSection,
   MtActionMenu,
   MtActionMenuItem,
   MtActionMenuGroup,
@@ -161,6 +234,11 @@ export {
   DeviceHelperPlugin,
   useSnackbar,
   useTheme,
+  useApp,
+  useAppRegions,
+  useAppLoading,
+  useUnsavedChanges,
+  usePage,
   useServicePermission,
   type UseServicePermissionReturn,
   // @deprecated
@@ -206,7 +284,18 @@ export {
 };
 
 // Exporting types
-export type { Filter, Option, Toast, Snackbar, ChartOptions };
+export type {
+  Filter,
+  Option,
+  Toast,
+  Snackbar,
+  SnackbarLink,
+  ChartOptions,
+  BreadcrumbItem,
+  StepperStep,
+};
 export type { Theme, ResolvedTheme, UseThemeOptions, UseThemeReturn };
+export type { MtFileIconCategory };
 export type { Editor } from "@tiptap/vue-3";
 export type { default as Link } from "@tiptap/extension-link";
+export type { MtAppContext, MtAppPanel, MtAppRegions, MtPageContext, MtPagePanel };

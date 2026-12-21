@@ -2,8 +2,11 @@ import MtModal from "./mt-modal.vue";
 import MtModalRoot from "./sub-components/mt-modal-root.vue";
 import MtModalTrigger from "./sub-components/mt-modal-trigger.vue";
 import MtModalAction from "./sub-components/mt-modal-action.vue";
+import MtModalClose from "./sub-components/mt-modal-close.vue";
+import MtButton from "../mt-button/mt-button.vue";
+import MtFloatingUi from "../mt-floating-ui/mt-floating-ui.vue";
 import { render, screen, fireEvent, waitFor } from "@testing-library/vue";
-import { ref } from "vue";
+import { nextTick, ref, type Ref } from "vue";
 
 describe("mt-modal", () => {
   it("the modal is hidden by default", () => {
@@ -81,6 +84,75 @@ describe("mt-modal", () => {
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toHaveFocus();
     });
+  });
+
+  async function renderModalWithFloatingUi(isOpened: Ref<boolean>) {
+    render({
+      components: { MtModal, MtModalRoot, MtModalTrigger, MtFloatingUi },
+      setup() {
+        return { isOpened };
+      },
+      template: `
+<button>Outside</button>
+<mt-modal-root>
+  <mt-modal-trigger as="button">Open modal</mt-modal-trigger>
+  <mt-modal title="title">
+    <mt-floating-ui :is-opened="isOpened">
+      <template #trigger><button>Popover trigger</button></template>
+      <input aria-label="Search" />
+    </mt-floating-ui>
+  </mt-modal>
+</mt-modal-root>`,
+    });
+
+    await fireEvent.click(screen.getByRole("button", { name: "Open modal" }));
+    await waitFor(() => {
+      expect(screen.getByRole("dialog")).toHaveFocus();
+    });
+  }
+
+  it("lets an input inside an open mt-floating-ui keep focus although the content is teleported out of the modal", async () => {
+    // ARRANGE
+    await renderModalWithFloatingUi(ref(true));
+    const input = screen.getByRole("textbox", { name: "Search" });
+
+    // ACT
+    input.focus();
+
+    // ASSERT
+    expect(screen.getByRole("dialog")).not.toContainElement(input);
+    expect(input).toHaveFocus();
+  });
+
+  it("lets an input inside an mt-floating-ui that opens after the modal keep focus", async () => {
+    // ARRANGE
+    const isOpened = ref(false);
+    await renderModalWithFloatingUi(isOpened);
+    isOpened.value = true;
+    const input = await screen.findByRole("textbox", { name: "Search" });
+    await nextTick();
+
+    // ACT
+    input.focus();
+
+    // ASSERT
+    expect(input).toHaveFocus();
+  });
+
+  it("still keeps focus out of the page when an mt-floating-ui opens after the modal", async () => {
+    // ARRANGE
+    const isOpened = ref(false);
+    await renderModalWithFloatingUi(isOpened);
+    isOpened.value = true;
+    await screen.findByRole("textbox", { name: "Search" });
+    await nextTick();
+    const outside = screen.getByRole("button", { name: "Outside" });
+
+    // ACT
+    outside.focus();
+
+    // ASSERT
+    expect(outside).not.toHaveFocus();
   });
 
   it("opens the modal when clicking the trigger when 'isOpen' gets changed", async () => {
@@ -167,6 +239,96 @@ describe("mt-modal", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("passes named slots and their props to the component of an action", async () => {
+    // GIVEN
+    render({
+      components: { MtModal, MtModalRoot, MtModalAction },
+      setup() {
+        return { MtButton };
+      },
+      template: `
+<mt-modal-root isOpen>
+  <mt-modal title='title'>
+    <template #default>mt-modal works!</template>
+
+    <template #footer>
+      <mt-modal-action :as="MtButton" variant="primary">
+        <template #iconFront="{ size }">
+          <span data-testid="icon-front" :data-size="size" />
+        </template>
+
+        Confirm
+      </mt-modal-action>
+    </template>
+  </mt-modal>
+</mt-modal-root>`,
+    });
+
+    // THEN
+    const icon = screen.getByTestId("icon-front");
+
+    expect(screen.getByRole("button", { name: "Confirm" })).toContainElement(icon);
+    expect(icon.getAttribute("data-size")).toBeTruthy();
+  });
+
+  it("passes named slots to the component of a trigger", async () => {
+    // GIVEN
+    render({
+      components: { MtModal, MtModalRoot, MtModalTrigger },
+      setup() {
+        return { MtButton };
+      },
+      template: `
+<mt-modal-root>
+  <mt-modal-trigger :as="MtButton">
+    <template #iconFront>
+      <span data-testid="icon-front" />
+    </template>
+
+    Open modal
+  </mt-modal-trigger>
+
+  <mt-modal title='title'>mt-modal works!</mt-modal>
+</mt-modal-root>`,
+    });
+
+    // THEN
+    expect(screen.getByRole("button", { name: "Open modal" })).toContainElement(
+      screen.getByTestId("icon-front"),
+    );
+  });
+
+  it("passes named slots to the component of a close button", async () => {
+    // GIVEN
+    render({
+      components: { MtModal, MtModalRoot, MtModalClose },
+      setup() {
+        return { MtButton };
+      },
+      template: `
+<mt-modal-root isOpen>
+  <mt-modal title='title'>
+    <template #default>mt-modal works!</template>
+
+    <template #footer>
+      <mt-modal-close :as="MtButton" variant="secondary">
+        <template #iconFront>
+          <span data-testid="icon-front" />
+        </template>
+
+        Cancel
+      </mt-modal-close>
+    </template>
+  </mt-modal>
+</mt-modal-root>`,
+    });
+
+    // THEN
+    expect(screen.getByRole("button", { name: "Cancel" })).toContainElement(
+      screen.getByTestId("icon-front"),
+    );
+  });
+
   it("closes the modal when pressing escape", async () => {
     // GIVEN
     render({
@@ -212,7 +374,7 @@ describe("mt-modal", () => {
 
   describe("modal stacking", () => {
     const STACKING_WARNING =
-      "[MtModal] It is not recommended to stack multiple modals on top of each other.";
+      "[Meteor] mt-modal: Avoid stacking multiple modals on top of each other.";
 
     /**
      * Returns the order of backdrops and modals in the body as 'backdrop' | 'modal'.

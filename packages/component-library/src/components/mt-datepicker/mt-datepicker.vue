@@ -1,5 +1,4 @@
 <template>
-  <!-- @deprecated tag:v5 remove wrapper class -->
   <div
     class="mt-datepicker__wrapper wrapper"
     :class="{
@@ -24,13 +23,14 @@
 
     <VueDatePicker
       :model-value="dateValue"
+      :model-type="isPlainDate ? PLAIN_DATE_MODEL_TYPE : undefined"
       class="date-picker"
       :style="{ gridArea: 'input' }"
       :floating="datePickerFloating"
       :placeholder="placeholder"
       :disabled="disabled || isInherited"
       :locale="datePickerLocale"
-      :timezone="timeZone"
+      :timezone="isPlainDate ? undefined : timeZone"
       :teleport="true"
       :action-row="{ showCancel: true }"
       :auto-apply="true"
@@ -41,8 +41,8 @@
       :time-config="datePickerTimeConfig"
       :is-24="is24"
       :time-picker="dateType === 'time'"
-      :min-date="minDate"
-      :max-date="maxDate"
+      :min-date="datePickerMinDate"
+      :max-date="datePickerMaxDate"
       @update:model-value="onDateValueChange"
       @closed="onDatepickerClosed"
     >
@@ -84,17 +84,18 @@
       :style="{ gridArea: 'error' }"
     />
 
-    <template v-if="isTimeHintVisible">
-      <!-- @deprecated tag:v5 remove field-hint class -->
-      <div
-        class="mt-datepicker__hint field-hint"
-        data-testid="time-zone-hint"
-        :style="{ gridArea: 'hint' }"
-      >
-        <mt-icon name="solid-clock" class="mt-datepicker__hint-icon" size="12" />
-        <p>{{ timeZone || "UTC" }}</p>
-      </div>
-    </template>
+    <!-- @deprecated tag:v5 remove field-hint class -->
+    <mt-field-hint
+      v-if="showFieldHint() || isTimeHintVisible"
+      class="mt-datepicker__hint"
+      :class="{ 'field-hint': !showFieldHint() }"
+      :icon="showFieldHint() ? 'info-circle' : 'clock'"
+      :hide-icon="!!slots.hint"
+      :data-testid="showFieldHint() ? undefined : 'time-zone-hint'"
+      :style="{ gridArea: 'hint' }"
+    >
+      <slot name="hint">{{ showFieldHint() ? hint : timeZone || "UTC" }}</slot>
+    </mt-field-hint>
   </div>
 </template>
 
@@ -103,6 +104,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
+import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 import {
   VueDatePicker,
   type FloatingConfig,
@@ -117,10 +119,16 @@ import { enUS } from "date-fns/locale/en-US";
 import type { Locale } from "date-fns";
 import { importDateFnsLocaleModule } from "./date-fns-locale";
 
+// @deprecated tag:v5 remove the `wrapper` class of the root element. Keep `mt-datepicker__wrapper`,
+// which the styles build on.
+
 interface Time {
   hours: number;
   minutes: number;
 }
+
+// Lets the library exchange plain days instead of Date objects
+const PLAIN_DATE_MODEL_TYPE = "yyyy-MM-dd";
 
 const props = withDefaults(
   defineProps<{
@@ -148,6 +156,11 @@ const props = withDefaults(
      * Useful for adjusting date and time according to a specific timezone.
      */
     timeZone?: string;
+    /**
+     * With `dateType="date"`, reads and emits a plain day ("yyyy-MM-dd") and ignores `timeZone`.
+     * Use it for days that are the same everywhere, such as birthdays.
+     */
+    plainDate?: boolean;
     /**
      * The value of the date picker. Can be a single string or an array of strings.
      * This represents the currently selected date(s).
@@ -192,6 +205,11 @@ const props = withDefaults(
      */
     helpText?: string;
     /**
+     * Optional caption below the field. The `#hint` slot takes precedence when provided.
+     * When set, it replaces the time zone hint that datetime pickers show by default.
+     */
+    hint?: string | null;
+    /**
      * The minimum selectable date. Can be a Date object or an ISO string.
      * Any date before this will be disabled in the calendar.
      * For example: "today"
@@ -235,6 +253,8 @@ const props = withDefaults(
     locale: "de",
     format: undefined,
     timeZone: "UTC",
+    // @deprecated tag:v6 - will default to `true`
+    plainDate: false,
     modelValue: null,
     placeholder: "Y-m-d ...",
     is24: true,
@@ -244,6 +264,7 @@ const props = withDefaults(
     size: "default",
     error: null,
     helpText: undefined,
+    hint: undefined,
     minDate: undefined,
     hourIncrement: 1,
     minuteIncrement: 1,
@@ -260,6 +281,13 @@ const emit = defineEmits<{
   (e: "inheritance-remove"): void;
   (e: "inheritance-restore"): void;
 }>();
+
+const slots = defineSlots<{
+  hint?(): void;
+}>();
+
+const showFieldHint = () =>
+  !!slots.hint || (props.hint != null && String(props.hint).trim() !== "");
 
 const onInheritanceChange = (inheritance: "linked" | "unlinked") => {
   if (inheritance === "linked") {
@@ -344,8 +372,71 @@ const datePickerInputAttrs = computed<
   "aria-describedby": errorMessage.value || props.error ? errorId : undefined,
 }));
 
-const dateValue = computed<Date | Date[] | Time | null>(() => {
+const isPlainDate = computed(() => props.dateType === "date" && props.plainDate);
+
+const pad = (value: number, length = 2) => String(value).padStart(length, "0");
+
+// True for a day that exists, such as "2000-01-15"
+const isDateOnlyString = (value: string) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+// True for a time that ends with a time zone, such as "Z" or "+02:00"
+const HAS_TIME_ZONE = /(Z|[+-]\d{2}(:?\d{2})?)$/i;
+
+// The plain day a value stands for, or null
+const toPlainDate = (value: string | Date): string | null => {
+  if (typeof value === "string" && isDateOnlyString(value)) return value;
+
+  // A Date counts as its local day, so `new Date(2000, 0, 15)` is January 15
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+
+    return `${pad(value.getFullYear(), 4)}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
+
+  // A date and time without a time zone counts as the day it names
+  const day = value.slice(0, 10);
+  const time = value.slice(10);
+  if (/^[T ]\d/.test(time) && !HAS_TIME_ZONE.test(time) && isDateOnlyString(day)) return day;
+
+  // A date and time with a time zone counts as its day in UTC, as backends return stored days
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) ? null : new Date(ms).toISOString().slice(0, 10);
+};
+
+// Without a time zone, the library reads limits as local days
+const toDatePickerLimit = (limit: Date | string | undefined) => {
+  if (!isPlainDate.value || limit === undefined) return limit;
+
+  const plainDate = toPlainDate(limit);
+  if (!plainDate) return limit;
+
+  const [year, month, day] = plainDate.split("-").map(Number);
+  return new Date(year, month - 1, day);
+};
+
+const datePickerMinDate = computed(() => toDatePickerLimit(props.minDate));
+const datePickerMaxDate = computed(() => toDatePickerLimit(props.maxDate));
+
+const dateValue = computed<Date | Date[] | Time | string | string[] | null>(() => {
   if (!props.modelValue) return null;
+
+  if (isPlainDate.value) {
+    if (Array.isArray(props.modelValue)) {
+      return props.modelValue
+        .map((value) => (value === null ? null : toPlainDate(value)))
+        .filter((value): value is string => value !== null);
+    }
+
+    return toPlainDate(props.modelValue);
+  }
 
   if (props.dateType === "time") {
     if (
@@ -419,8 +510,11 @@ const onDateValueChange = (
     return;
   }
 
-  const toUtcIso = (value: Date | string | null) => {
+  const toEmittedValue = (value: Date | string | null) => {
     if (value === null) return null;
+    if (isPlainDate.value && typeof value === "string") {
+      return isDateOnlyString(value) ? value : null;
+    }
     const ms = typeof value === "string" ? Date.parse(value) : value.getTime();
     if (Number.isNaN(ms)) return null;
     return new Date(ms).toISOString();
@@ -429,12 +523,12 @@ const onDateValueChange = (
   if (Array.isArray(newValue)) {
     emit(
       "update:modelValue",
-      newValue.map((value) => toUtcIso(value)),
+      newValue.map((value) => toEmittedValue(value)),
     );
     return;
   }
 
-  emit("update:modelValue", toUtcIso(newValue));
+  emit("update:modelValue", toEmittedValue(newValue));
 };
 
 watch(
@@ -782,14 +876,7 @@ onMounted(() => {
 }
 
 .mt-datepicker__hint {
-  line-height: var(--font-line-height-xs);
   margin-top: var(--scale-size-4);
-  font-size: var(--font-size-xs);
-  font-family: var(--font-family-body);
-  color: var(--color-text-secondary-default);
-  display: flex;
-  align-items: center;
-  gap: var(--scale-size-4);
 }
 
 .mt-datepicker__wrapper.has-error .dp__input {

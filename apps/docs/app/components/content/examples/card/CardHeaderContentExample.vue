@@ -7,7 +7,7 @@ import MtButton from "@shopware-ag/meteor-component-library/MtButton";
 <template>
   <mt-card title="Customer details">
     <template #avatar>
-      <mt-avatar first-name="Max" last-name="Mustermann" variant="square" />
+      <mt-avatar first-name="Jane" last-name="Doe" variant="square" />
     </template>
 
     <template #headerRight>

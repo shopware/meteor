@@ -48,8 +48,11 @@
   --color-icon-critical-hover: #c20017;
   --color-icon-critical-disabled: #5e0006;
   --color-icon-attention-default: #ffbc51;
+  --color-icon-attention-disabled: #533600;
   --color-icon-positive-default: #4dde58;
+  --color-icon-positive-disabled: #00470a;
   --color-icon-accent-default: #b5a8ff;
+  --color-icon-accent-disabled: #3e0091;
   --color-icon-static-default: #ffffff;
   --color-icon-static-dark: #0e0e11;
   --color-icon-inverse-default: #1e1e24;
@@ -65,6 +68,8 @@
   --color-border-positive-default: #00ab26;
   --color-border-accent-default: #886fe9;
   --color-text-primary-default: #e2e3e9;
+  --color-text-primary-hover: #cdced4;
+  --color-text-primary-pressed: #b9babf;
   --color-text-primary-disabled: #696a6e;
   --color-text-primary-inverse: #1e1e24;
   --color-text-secondary-default: #a5a6ab;

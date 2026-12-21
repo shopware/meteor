@@ -399,7 +399,7 @@ export const VisualTestAllStates: MtActionMenuStory = {
 
           <mt-action-menu-group>
             <!-- Critical variant -->
-            <mt-action-menu-item icon="warning" variant="critical">
+            <mt-action-menu-item icon="exclamation-triangle" variant="critical">
               Critical item with icon
             </mt-action-menu-item>
 
@@ -618,15 +618,15 @@ export const VisualTestExternalLinks: MtActionMenuStory = {
     <dropdown-menu-portal>
         <mt-action-menu>
           <mt-action-menu-group>
-            <mt-action-menu-item icon="file-text" link="https://docs.example.com">
+            <mt-action-menu-item icon="file-text" link="#">
               Documentation
             </mt-action-menu-item>
 
-            <mt-action-menu-item icon="help" link="https://support.example.com">
+            <mt-action-menu-item icon="question-circle" link="#">
               Help Center
             </mt-action-menu-item>
 
-            <mt-action-menu-item link="https://example.com">
+            <mt-action-menu-item link="#">
               External link without icon
             </mt-action-menu-item>
           </mt-action-menu-group>

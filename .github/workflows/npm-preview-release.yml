@@ -1,4 +1,4 @@
-name: Publish Preview Release
+name: Publish preview packages
 
 on:
   pull_request_review:
@@ -6,6 +6,7 @@ on:
 
 jobs:
   approved:
+    name: Publish to pkg.pr.new
     if: github.event.review.state == 'APPROVED'
     runs-on: ubuntu-latest
     env:

@@ -1,6 +1,8 @@
 <template>
   <component :is="as ?? 'button'" @click="() => setIsOpen(false)">
-    <slot />
+    <template v-for="(_, name) in $slots" :key="name" #[name]="slotProps">
+      <slot :name="name" v-bind="slotProps ?? {}" />
+    </template>
   </component>
 </template>
 

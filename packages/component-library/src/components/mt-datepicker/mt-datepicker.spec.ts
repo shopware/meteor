@@ -1,3 +1,4 @@
+import { defineComponent } from "vue";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/vue";
 import MtDatepicker from "./mt-datepicker.vue";
@@ -60,6 +61,71 @@ describe("mt-datepicker", () => {
     });
 
     expect(screen.getByRole("textbox")).toBeDisabled();
+  });
+
+  it("displays a hint passed via the hint prop", () => {
+    // ARRANGE
+    render(MtDatepicker, {
+      props: {
+        hint: "Hint from prop",
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByText("Hint from prop")).toBeVisible();
+  });
+
+  it("renders markup passed via the hint slot", () => {
+    // ARRANGE
+    render(MtDatepicker, {
+      slots: {
+        hint: '<span data-testid="custom-hint">Hint from slot</span>',
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByTestId("custom-hint")).toBeVisible();
+    expect(screen.getByTestId("custom-hint")).toHaveTextContent("Hint from slot");
+  });
+
+  it("does not render a hint when neither prop nor slot is provided", () => {
+    // ARRANGE - date pickers without time have no time zone hint either
+    const { container } = render(MtDatepicker, {
+      props: {
+        dateType: "date",
+      },
+    });
+
+    // ASSERT
+    expect(container.querySelector(".mt-field-hint")).not.toBeInTheDocument();
+  });
+
+  it("shows the time zone hint for datetime pickers when no custom hint is provided", () => {
+    // ARRANGE
+    render(MtDatepicker, {
+      props: {
+        dateType: "datetime",
+        timeZone: "Europe/Berlin",
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByTestId("time-zone-hint")).toHaveTextContent("Europe/Berlin");
+  });
+
+  it("replaces the time zone hint with the custom hint when one is provided", () => {
+    // ARRANGE
+    render(MtDatepicker, {
+      props: {
+        dateType: "datetime",
+        timeZone: "Europe/Berlin",
+        hint: "Hint from prop",
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByText("Hint from prop")).toBeVisible();
+    expect(screen.queryByTestId("time-zone-hint")).not.toBeInTheDocument();
   });
 
   it("shows the date format as the placeholder when no placeholder is provided", () => {
@@ -643,5 +709,143 @@ describe("mt-datepicker", () => {
 
     const monthLabel = document.querySelector('[data-test-id="month-toggle-overlay-0"]');
     expect(monthLabel).toHaveTextContent("juil.");
+  });
+
+  it("shows the same day for a plain date in every time zone", async () => {
+    // ARRANGE - a day stored by a backend comes back as midnight UTC, which is the day before in
+    // America/New_York and on the user's computer in America/Los_Angeles
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    const { rerender } = render(MtDatepicker, {
+      props: {
+        dateType: "date",
+        plainDate: true,
+        timeZone: "America/New_York",
+        modelValue: "2000-01-15T00:00:00.000Z",
+      },
+    });
+
+    // ASSERT
+    await waitUntil(() => screen.getByRole("textbox").getAttribute("value") !== null);
+    expect(screen.getByRole("textbox")).toHaveValue("2000/01/15");
+
+    // ACT
+    await rerender({ modelValue: "2000-01-16" });
+
+    // ASSERT
+    expect(screen.getByRole("textbox")).toHaveValue("2000/01/16");
+  });
+
+  it("shows the day as written for a plain date without a time zone", async () => {
+    // ARRANGE - midnight on the user's computer in Asia/Tokyo is still the day before in UTC
+    vi.stubEnv("TZ", "Asia/Tokyo");
+    render(MtDatepicker, {
+      props: {
+        dateType: "date",
+        plainDate: true,
+        modelValue: "2000-01-15T00:00:00",
+      },
+    });
+
+    // ASSERT
+    await waitUntil(() => screen.getByRole("textbox").getAttribute("value") !== null);
+    expect(screen.getByRole("textbox")).toHaveValue("2000/01/15");
+  });
+
+  it("emits the clicked day as a plain date", async () => {
+    // ARRANGE - Europe/Berlin is ahead of UTC, so midnight of the day would be the day before
+    const handler = vi.fn();
+    render(MtDatepicker, {
+      props: {
+        dateType: "date",
+        plainDate: true,
+        timeZone: "Europe/Berlin",
+        modelValue: "2024-07-10",
+        "onUpdate:modelValue": handler,
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole("textbox"));
+    await waitUntil(() => document.getElementById("dp-2024-07-15") !== null);
+    await userEvent.click(document.getElementById("dp-2024-07-15") as HTMLElement);
+
+    // ASSERT
+    expect(handler).toHaveBeenLastCalledWith("2024-07-15");
+  });
+
+  it("emits the typed day as a plain date", async () => {
+    // ARRANGE
+    const handler = vi.fn();
+    render(MtDatepicker, {
+      props: {
+        dateType: "date",
+        plainDate: true,
+        textInput: true,
+        timeZone: "Europe/Berlin",
+        "onUpdate:modelValue": handler,
+      },
+    });
+
+    const input = screen.getByRole("textbox");
+
+    // ACT
+    await userEvent.clear(input);
+    await userEvent.type(input, "2025/01/01");
+    await userEvent.keyboard("{enter}");
+
+    // ASSERT
+    expect(handler).toHaveBeenLastCalledWith("2025-01-01");
+  });
+});
+
+describe("mt-datepicker conditional hint", () => {
+  const Host = defineComponent({
+    components: { Field: MtDatepicker },
+    props: {
+      showHint: { type: Boolean, default: false },
+      hint: { type: String, default: null },
+    },
+    setup: () => ({ fieldProps: { dateType: "date" } }),
+    template: `
+      <Field v-bind="fieldProps" :hint="hint">
+        <template v-if="showHint" #hint>
+          <span data-testid="custom-hint">Original value</span>
+        </template>
+      </Field>
+    `,
+  });
+
+  it("renders a hint slot added after mounting and removes it again", async () => {
+    const { container, rerender } = render(Host);
+
+    expect(container.querySelector(".mt-field-hint")).not.toBeInTheDocument();
+
+    await rerender({ showHint: true });
+    expect(screen.getByTestId("custom-hint")).toBeVisible();
+
+    await rerender({ showHint: false });
+    expect(container.querySelector(".mt-field-hint")).not.toBeInTheDocument();
+  });
+
+  it("removes a hint slot that was present when mounting", async () => {
+    const { container, rerender } = render(Host, { props: { showHint: true } });
+
+    expect(screen.getByTestId("custom-hint")).toBeVisible();
+
+    await rerender({ showHint: false });
+    expect(container.querySelector(".mt-field-hint")).not.toBeInTheDocument();
+  });
+
+  it("falls back to the hint prop when the slot is removed", async () => {
+    const { rerender } = render(Host, { props: { hint: "Hint from prop" } });
+
+    expect(screen.getByText("Hint from prop")).toBeVisible();
+
+    await rerender({ showHint: true });
+    expect(screen.getByTestId("custom-hint")).toBeVisible();
+    expect(screen.queryByText("Hint from prop")).not.toBeInTheDocument();
+
+    await rerender({ showHint: false });
+    expect(screen.getByText("Hint from prop")).toBeVisible();
   });
 });

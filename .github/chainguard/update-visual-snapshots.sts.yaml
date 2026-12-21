@@ -1,0 +1,13 @@
+# Trust policy for Shopware's Octo STS service.
+#
+# Lets the "Update visual test snapshots" workflow get a short-lived token to
+# push the snapshot commit, whether it was started by the "update-snapshots"
+# label on a pull request or by hand on a branch.
+# Used by .github/workflows/update-visual-snapshots.yml.
+issuer: https://token.actions.githubusercontent.com
+subject_pattern: "repo:shopware/meteor:(pull_request|ref:refs/heads/.*)"
+claim_pattern:
+  workflow_ref: "shopware/meteor/.github/workflows/update-visual-snapshots.yml@.*"
+
+permissions:
+  contents: write

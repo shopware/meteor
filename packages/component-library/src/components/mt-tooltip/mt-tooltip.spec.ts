@@ -54,6 +54,29 @@ describe("mt-tooltip", () => {
     expect(screen.getByRole("tooltip", { name: "Tooltip" })).toBeVisible();
   });
 
+  it("keeps the tooltip open when the element is focused right after rendering", async () => {
+    // ARRANGE
+    render(MtTooltip, {
+      props: {
+        content: "Tooltip",
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    // ACT
+    await user.tab();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    // ASSERT
+    expect(screen.getByRole("tooltip", { name: "Tooltip" })).toBeVisible();
+  });
+
   it("announces the content of the tooltip trough the trigger", async () => {
     // ARRANGE
     render(MtTooltip, {
@@ -826,6 +849,31 @@ describe("mt-tooltip", () => {
     },
   );
 
+  it("closes the tooltip when pressing the escape key while hovering the tooltip", async () => {
+    // ARRANGE
+    render(MtTooltip, {
+      props: {
+        content: "Tooltip",
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    await user.tab();
+    await user.hover(screen.getByRole("tooltip", { name: "Tooltip" }));
+
+    // ACT
+    await user.keyboard("{Escape}");
+
+    // ASSERT
+    expect(screen.queryByRole("tooltip", { name: "Tooltip" })).not.toBeInTheDocument();
+  });
+
   it("keeps the tooltip closed when focusing the trigger, hovering over it and quickly pressing the escape key", async () => {
     // ARRANGE
     render(MtTooltip, {
@@ -1120,5 +1168,49 @@ describe("mt-tooltip", () => {
 
     // ASSERT
     expect(screen.getByRole("tooltip", { name: "Tooltip" })).toBeVisible();
+  });
+
+  it("updates the accessible description when the content changes", async () => {
+    // ARRANGE
+    const { rerender } = render(MtTooltip, {
+      props: {
+        content: "First",
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    // ACT
+    await rerender({ content: "Second" });
+
+    // ASSERT
+    expect(screen.getByRole("button", { name: "Open tooltip" })).toHaveAccessibleDescription(
+      "Second",
+    );
+  });
+
+  it("updates the content of an open tooltip when the content changes", async () => {
+    // ARRANGE
+    const { rerender } = render(MtTooltip, {
+      props: {
+        content: "First",
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    await user.tab();
+
+    // ACT
+    await rerender({ content: "Second" });
+
+    // ASSERT
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Second");
   });
 });

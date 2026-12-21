@@ -9,5 +9,5 @@ const props = defineProps<{
   future?: FutureFlagsInput;
 }>();
 
-provideFutureFlags(props.future);
+provideFutureFlags(() => props.future);
 </script>

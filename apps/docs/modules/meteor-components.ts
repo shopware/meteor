@@ -24,12 +24,20 @@ export default defineNuxtModule({
     );
 
     const entries = await readdir(componentsRoot, { recursive: true });
-    // _internal components are excluded from the API docs, except
-    // mt-floating-ui which is publicly exported and has its own page.
+    // _internal components are excluded from the API docs, except the
+    // publicly exported ones that live in an _internal folder.
+    // mt-text-editor-toolbar-button is matched with its extension so the
+    // internal -color/-link/-table toolbar buttons stay excluded.
+    const internalExemptions = [
+      "mt-floating-ui",
+      "mt-text-editor-toolbar-button.vue",
+      "mt-grant-permission-service-banner",
+    ];
     const componentFiles = entries.filter(
       (file) =>
         /(^|\/)mt-[\w-]+\.vue$/.test(file) &&
-        (!file.includes("_internal") || file.includes("mt-floating-ui")),
+        (!file.includes("_internal") ||
+          internalExemptions.some((exemption) => file.includes(exemption))),
     );
 
     interface MetaParserOptions {
@@ -48,6 +56,15 @@ export default defineNuxtModule({
       const dir = dirname(file);
       const slug = kebabCase(basename(dir)).replace(/^mt-/, "");
       sourcePaths[slug] = relative(repoRoot, join(componentsRoot, dir));
+    }
+    // A component that lives in the folder of another one, such as
+    // mt-app/mt-app-header.vue, is also found by its own name.
+    for (const file of componentFiles) {
+      const slug = kebabCase(basename(file, ".vue")).replace(/^mt-/, "");
+      sourcePaths[slug] ??= relative(
+        repoRoot,
+        join(componentsRoot, dirname(file)),
+      );
     }
     // Cast the target: Nuxt generates a literal type for this key from the
     // value at prepare time, which a freshly-built Record would not satisfy.

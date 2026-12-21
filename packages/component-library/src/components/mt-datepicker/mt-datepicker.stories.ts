@@ -105,6 +105,28 @@ export const DateOnly: MtDatepickerStory = {
   },
 };
 
+export const PlainDate: MtDatepickerStory = {
+  name: "Plain date",
+  args: {
+    label: "Birthday",
+    dateType: "date",
+    plainDate: true,
+    modelValue: "2000-01-15",
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `<mt-datepicker
+  label="Birthday"
+  date-type="date"
+  plain-date
+  model-value="2000-01-15"
+/>`,
+      },
+    },
+  },
+};
+
 export const TimeOnly: MtDatepickerStory = {
   name: "Time only",
   args: {
@@ -140,6 +162,44 @@ export const Range: MtDatepickerStory = {
   date-type="date"
   :range="true"
   :model-value="['2024-11-13T00:00:00.000Z', '2024-11-16T00:00:00.000Z']"
+/>`,
+      },
+    },
+  },
+};
+
+export const CustomHint: MtDatepickerStory = {
+  name: "Custom hint",
+  args: {
+    label: "Datepicker",
+    hint: "This is a datepicker hint",
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `<mt-datepicker label="Datepicker" hint="This is a datepicker hint" />`,
+      },
+    },
+  },
+};
+
+export const MultiLineHint: MtDatepickerStory = {
+  name: "Multi-line hint",
+  args: {
+    label: "Datepicker",
+    hint: "This is a datepicker hint that is long enough to wrap onto a second line so you can see how the icon stays aligned with the first line.",
+  },
+  render: (args) => ({
+    components: { MtDatepicker },
+    setup: () => ({ args }),
+    template: `<div style="max-width: 320px"><mt-datepicker v-bind="args" /></div>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        code: `<mt-datepicker
+  label="Datepicker"
+  hint="This is a datepicker hint that is long enough to wrap onto a second line so you can see how the icon stays aligned with the first line."
 />`,
       },
     },

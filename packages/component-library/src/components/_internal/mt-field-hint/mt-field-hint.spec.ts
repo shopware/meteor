@@ -39,4 +39,34 @@ describe("mt-field-hint", () => {
     expect(icon).toBeInTheDocument();
     expect(icon).toHaveAttribute("aria-hidden", "true");
   });
+
+  it("renders a custom icon when the icon prop is set", () => {
+    // ARRANGE
+    render(MtFieldHint, {
+      props: {
+        icon: "clock",
+      },
+      slots: {
+        default: "Some hint",
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByTestId("mt-icon__solid-clock")).toBeInTheDocument();
+  });
+
+  it("shows the icon in the solid style when the name asks for another one", () => {
+    // ARRANGE
+    render(MtFieldHint, {
+      props: {
+        icon: "regular-clock",
+      },
+      slots: {
+        default: "Some hint",
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByTestId("mt-icon__solid-clock")).toBeInTheDocument();
+  });
 });

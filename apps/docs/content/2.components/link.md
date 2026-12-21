@@ -16,24 +16,26 @@ import { MtLink } from "@shopware-ag/meteor-component-library";
 
 ## Examples
 
-### Critical
+### Variants
 
-::component-example{name="link-critical-example"}
+The `primary` variant is the default. Use `critical` for links that lead to a destructive or risky destination. Use `neutral` when the link does not need to stand out from the surrounding text, or when it should not draw attention away from nearby elements that carry a semantic color, such as the icon of a [**Banner**](/components/banner) or a [**Badge**](/components/badge).
+
+::component-example{name="link-variants-example" class="flex-col items-start!"}
 ::
 
 ### Disabled
 
-::component-example{name="link-disabled-example"}
+::component-example{name="link-disabled-example" class="flex-col items-start!"}
 ::
 
 ### External
 
-::component-example{name="link-external-example"}
+::component-example{name="link-external-example" class="flex-col items-start!"}
 ::
 
 ### Internal
 
-::component-example{name="link-internal-example"}
+::component-example{name="link-internal-example" class="flex-col items-start!"}
 ::
 
 ## API reference
@@ -48,12 +50,14 @@ import { MtLink } from "@shopware-ag/meteor-component-library";
 - Use link text that clearly describes the destination or result.
 - Use the `type` prop when an internal or external destination should be signaled visually.
 - Keep **Link** close to the content or context it belongs to.
+- Use the `neutral` variant when the link does not need emphasis, or when it sits next to elements with a semantic color, so it does not compete with them.
 
 #dont
 
 - Do not use **Link** for actions that stay on the current page.
 - Do not use vague text such as `Click here` when the destination matters.
 - Do not disable a link unless removing navigation is genuinely necessary.
+- Do not use the `neutral` variant when the link is the main way forward and people need to find it quickly.
 
 ::
 
@@ -72,3 +76,4 @@ import { MtLink } from "@shopware-ag/meteor-component-library";
 ## Related components
 
 - [**Button**](/components/button): when the user should trigger an action on the current page.
+- [**Breadcrumb**](/components/breadcrumb): when the user should see and move along the path to the current page.

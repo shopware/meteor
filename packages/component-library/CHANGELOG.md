@@ -1,5 +1,174 @@
 # Changelog
 
+## 5.13.0
+
+### Minor Changes
+
+- [#1518](https://github.com/shopware/meteor/pull/1518) [`3fef4ee`](https://github.com/shopware/meteor/commit/3fef4ee142f7e00775fca7ffde68e2ce31937a46) Thanks [@joberthel](https://github.com/joberthel)! - Add `constrainToViewport` to `mt-floating-ui`. It is disabled by default; when enabled, floating content flips and shifts to stay at least 16 pixels within the viewport. The default slot receives the available space as `availableWidth` and `availableHeight`, also set as the CSS variables `--mt-floating-ui-available-width` and `--mt-floating-ui-available-height`, so consumers can limit and scroll their own content.
+
+- [#1549](https://github.com/shopware/meteor/pull/1549) [`56a4026`](https://github.com/shopware/meteor/commit/56a40264ea7f739a94f8bde1c72efcb307bc3f7d) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add a `label` prop to `mt-help-text`. When set, the trigger shows that text with a dotted underline instead of the help icon and reveals the tooltip on hover or focus. Clicking the trigger or pressing Enter or Space on it now opens the tooltip instead of closing it. On a touch screen, a tap elsewhere closes it again. Attributes and listeners passed to `mt-help-text` now apply to the trigger only and no longer to the tooltip as well. An `id` or `aria-describedby` passed to `mt-help-text` no longer breaks its tooltip. The icon trigger now has the accessible name "Help".
+
+- [#1557](https://github.com/shopware/meteor/pull/1557) [`71753e5`](https://github.com/shopware/meteor/commit/71753e57d852dd581f231a62b98ce9c4ee9c2f3e) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add `mt-inline-alert`, a short message with a status icon in front of it. The message goes in the default slot, so it can contain links and tooltips.
+
+### Patch Changes
+
+- [#1551](https://github.com/shopware/meteor/pull/1551) [`efb1633`](https://github.com/shopware/meteor/commit/efb1633393fd6e5922c09b8eadcd3f83e721a317) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Center the icon and the close button of mt-banner on the first line of text, with or without a title. Content in the `customIcon` slot is centered the same way. A banner without default slot content no longer has extra space below its title. The padding of mt-banner is reduced from 20px to 14px, the gap between icon, text and close button from 12px to 10px, the gap between title and text from 4px to 2px, and the icon from 16px to 14px. The title of mt-banner is now semibold instead of bold. The close button of mt-banner now has a hover and pressed background that is tinted from the text color, so it fits every variant.
+
+- [#1544](https://github.com/shopware/meteor/pull/1544) [`3ab509b`](https://github.com/shopware/meteor/commit/3ab509bf36f4bb597487158b2952e39699130f21) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Increase the specificity of the mt-banner title styles so they no longer get overridden by mt-text when stylesheets load in a different order, as in the Shopware Administration
+
+- [#1539](https://github.com/shopware/meteor/pull/1539) [`5d5a868`](https://github.com/shopware/meteor/commit/5d5a868d424577b9622a0c77a79d51f9133d4b15) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Fix `mt-collapsible-content` playing its open animation again when a hidden parent, such as a closed drawer, shows it. It now only animates when it opens or closes while it is visible
+
+- [#1540](https://github.com/shopware/meteor/pull/1540) [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2) Thanks [@fabianhueske](https://github.com/fabianhueske)! - `mt-select` and `mt-tooltip` now call `preventDefault()` on the Escape `keydown` event when Escape closes their result list or tooltip. Your own Escape handlers can check `event.defaultPrevented` to leave that press alone, so one press doesn't also close a surrounding dialog.
+
+- [#1513](https://github.com/shopware/meteor/pull/1513) [`b6fbc86`](https://github.com/shopware/meteor/commit/b6fbc864d100540c594440873aca90a738cfe964) Thanks [@AydinHassan](https://github.com/AydinHassan)! - Fix the copy button of fields such as `mt-text-field` copying nothing inside `mt-modal` while saying the text was copied. It now copies through the Clipboard API, falls back to `execCommand` where the API is unavailable (plain `http://`) or refuses (an iframe without `clipboard-write`), and only says so when copying worked.
+
+- [#1566](https://github.com/shopware/meteor/pull/1566) [`d6d256c`](https://github.com/shopware/meteor/commit/d6d256c1d4e3575e597044f61ff0936ba34b8dea) Thanks [@mstegmeyer](https://github.com/mstegmeyer)! - Keep the radio circle of mt-radio-group-item and mt-radio-group-indicator at its full size next to a label or content that wraps onto several lines. The radio circle of mt-radio-group-item is now centered on the first line of its label instead of on the whole label.
+
+- [#1549](https://github.com/shopware/meteor/pull/1549) [`56a4026`](https://github.com/shopware/meteor/commit/56a40264ea7f739a94f8bde1c72efcb307bc3f7d) Thanks [@fabianhueske](https://github.com/fabianhueske)! - `mt-tooltip` now closes when you press Escape, Enter or Space on the focused trigger while the pointer rests on the tooltip. Before, the tooltip stayed open and the Escape press was still marked as handled.
+
+- [#1540](https://github.com/shopware/meteor/pull/1540) [`0e6ee7a`](https://github.com/shopware/meteor/commit/0e6ee7acac53ca151527080230fbf5e43e2844c2) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Fix the unit dropdown of `mt-unit-field` opening behind modals. When Escape closes the dropdown, it now calls `preventDefault()` on the `keydown` event before other listeners see it, so a surrounding dialog can leave that press alone.
+
+- [#1541](https://github.com/shopware/meteor/pull/1541) [`e246edd`](https://github.com/shopware/meteor/commit/e246edde2698e7ea95ac725702fbc6db6dab121a) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Update `reka-ui` from `^2.6.0` to `^2.10.5`. The components built on it now use this version: `MtDropdownMenuRoot`, `MtDropdownMenuPortal`, `MtDropdownMenuTrigger`, `MtDropdownMenuSub`, `MtActionMenu`, the collapsed items menu of `MtBreadcrumb` and `MtCollapsible`.
+
+- Updated dependencies [[`c89d9b0`](https://github.com/shopware/meteor/commit/c89d9b0ba99eea88abb007b37be8f049ecb48180), [`ce0674a`](https://github.com/shopware/meteor/commit/ce0674a6fa8986cb7579bc4c0d30df2f1ab354a3)]:
+  - @shopware-ag/meteor-admin-sdk@6.20.0
+
+## 5.12.0
+
+### Minor Changes
+
+- [#1521](https://github.com/shopware/meteor/pull/1521) [`ea994f9`](https://github.com/shopware/meteor/commit/ea994f93442c2d600c79ef8622ed8f323b235ab3) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add the `mt-file-icon` component, a page with a folded corner that shows the category and format of a file, resolved from its file name, extension or MIME type, with a broken preview for files that failed to load
+
+- [#1481](https://github.com/shopware/meteor/pull/1481) [`fdfe795`](https://github.com/shopware/meteor/commit/fdfe7955ab08cea34e7b4b023b6185408735313d) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add the `mt-scroll-area` component, a scroll container that fades its content out at the edges while there is more to scroll, with the scrollbar hidden by default and the native scrollbar available through the `scrollbar` prop
+
+- [#1525](https://github.com/shopware/meteor/pull/1525) [`5416a4d`](https://github.com/shopware/meteor/commit/5416a4d5c5dd818fe813866c5d05d5d6df0fda07) Thanks [@daniel3010](https://github.com/daniel3010)! - Add the `mt-stepper` component, which shows the steps of a multi-step process in a vertical or horizontal list and marks them as completed, current, or upcoming. It only displays progress: the page passes the current step and moves it with its own controls.
+
+- [#1500](https://github.com/shopware/meteor/pull/1500) [`70f2ea7`](https://github.com/shopware/meteor/commit/70f2ea789d96a8592ecebd7b263f4ba250d22cce) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Components now set the style of the icons passed to them: `mt-banner`, `mt-badge` and the field hints always show solid icons, `mt-empty-state` and `mt-action-menu-item` regular ones, and the rows of `mt-nav` regular icons that turn solid while active. Icon names work with or without a style, such as `cog` or `regular-cog`
+
+- [#1511](https://github.com/shopware/meteor/pull/1511) [`82ab84e`](https://github.com/shopware/meteor/commit/82ab84e48905068611f6f2dcf0136967aa9acd74) Thanks [@alastair-simon](https://github.com/alastair-simon)! - Add the `plainDate` prop to `mt-datepicker`. With `date-type="date"` and `plain-date` the picker reads and emits the plain calendar day as `yyyy-MM-dd`, for example `2000-01-15`, independent of the `time-zone` and of the browser. Use it for days that are the same everywhere, such as birthdays. Pass the value as a `yyyy-MM-dd` string, because a Date object is read as its day on the user's clock. Without it, the picker keeps its current value, so existing pickers are unchanged.
+
+- [#1470](https://github.com/shopware/meteor/pull/1470) [`666c171`](https://github.com/shopware/meteor/commit/666c17172be5c34f21003c8f83fb83a47b02f721) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Deprecate `mt-toast` and its `Toast` type. They will be removed in the next major version. Use `mt-snackbar` with the `useSnackbar` composable instead. The Toast docs page lists how each Toast field maps to a Snackbar option.
+
+- [#1531](https://github.com/shopware/meteor/pull/1531) [`7f2be11`](https://github.com/shopware/meteor/commit/7f2be1157ce94cf0afc560403cf014c0e6c6189d) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add a `neutral` variant to `mt-link`. It renders the link in the primary text color for places where the brand color would compete with the surrounding content. The underline stays, and the color changes to the new `--color-text-primary-hover` token on hover and while pressed.
+
+### Patch Changes
+
+- [#1516](https://github.com/shopware/meteor/pull/1516) [`a96d21b`](https://github.com/shopware/meteor/commit/a96d21b2f4c7cfe7fc0ba64ee5dcb7a78700009d) Thanks [@gweiermann](https://github.com/gweiermann)! - Fix `mt-modal` pulling focus away from the content of an `mt-floating-ui` that is opened inside the modal. The floating content is teleported to `<body>`, so the modal's focus trap treated it as outside and inputs in it could not be focused or typed into. An open `mt-floating-ui` now adds its content to the focus trap of the enclosing modal, which also covers `mt-popover` and other components built on it.
+
+- [#1492](https://github.com/shopware/meteor/pull/1492) [`6be2a64`](https://github.com/shopware/meteor/commit/6be2a6402453a42e4650a1983b45975e2349c86d) Thanks [@gweiermann](https://github.com/gweiermann)! - Fix `mt-tabs` throwing a render error when the active item is added to `items` after mount, for example when a tab only appears once the page data has loaded.
+
+- Updated dependencies [[`eb75f0c`](https://github.com/shopware/meteor/commit/eb75f0c58705eb18fb30d19990ab8f1cf626c1ce), [`559ac79`](https://github.com/shopware/meteor/commit/559ac79a13ad32095f006b1187614ff668d4983e), [`ca6bdb0`](https://github.com/shopware/meteor/commit/ca6bdb0127c45a27fea8ea1da26d8ac845507961)]:
+  - @shopware-ag/meteor-admin-sdk@6.19.0
+  - @shopware-ag/meteor-icon-kit@5.13.0
+
+## 5.11.0
+
+### Minor Changes
+
+- [#1473](https://github.com/shopware/meteor/pull/1473) [`621cc43`](https://github.com/shopware/meteor/commit/621cc430e6b04c924476d56cd12d2cea7c59c9ed) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add an `onClick` handler to the `mt-snackbar` link, so a snackbar can offer follow-up actions such as `Undo` or `Retry` that do not navigate. `link.url` is now optional, and a link without `url` renders as a button. Clicking the link now closes the snackbar and runs `onClick` if present. Code that reads `Snackbar["link"]["url"]` as a `string` needs to handle `undefined`.
+
+- [#1486](https://github.com/shopware/meteor/pull/1486) [`630bc61`](https://github.com/shopware/meteor/commit/630bc61f5d36ba1e8ea431cb472acc30e8ca8896) Thanks [@MartinKrzykawski](https://github.com/MartinKrzykawski)! - Add the `searchable` option to custom buttons with `children` in `mt-text-editor`. The dropdown then shows a search field that filters the children by name and translated label, and an empty state when nothing matches.
+
+### Patch Changes
+
+- [#1477](https://github.com/shopware/meteor/pull/1477) [`8b14c5d`](https://github.com/shopware/meteor/commit/8b14c5d10be43780d2af641c2f6617aa38bbf24b) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Make the check mark of a checked or indeterminate, disabled `mt-checkbox` visible in dark mode. It used a border token as its color and now uses `--color-icon-primary-disabled`, like the dot of a checked, disabled radio.
+
+- [#1474](https://github.com/shopware/meteor/pull/1474) [`7c465bf`](https://github.com/shopware/meteor/commit/7c465bf0536291cb544eda1cccb147687f42cbb6) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Remove the party horn icon from the `new` variant of `mt-promo-badge`.
+
+- Updated dependencies [[`ef4edcf`](https://github.com/shopware/meteor/commit/ef4edcf73728fbd50ee15a759ff8aa4571eec6ca)]:
+  - @shopware-ag/meteor-admin-sdk@6.18.0
+
+## 5.10.0
+
+### Minor Changes
+
+- [#1465](https://github.com/shopware/meteor/pull/1465) [`076e0c4`](https://github.com/shopware/meteor/commit/076e0c4d7242ab6426d998b2fc24885bdd564006) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add the `mt-extension-icon` component, which shows an extension icon in a square box with rounded corners and a subtle border, sized by the `--scale-size-*` tokens, with a placeholder when no image is given or the image fails to load
+
+### Patch Changes
+
+- Updated dependencies [[`7d6249d`](https://github.com/shopware/meteor/commit/7d6249da788bbcd6f0259e97166f99a960b6d436)]:
+  - @shopware-ag/meteor-admin-sdk@6.17.0
+
+## 5.9.0
+
+### Minor Changes
+
+- [#1386](https://github.com/shopware/meteor/pull/1386) [`8ec5a71`](https://github.com/shopware/meteor/commit/8ec5a71dbb8daa01263f2c1640c7120da99199cc) Thanks [@alastair-simon](https://github.com/alastair-simon)! - Add the `mt-nav` component for the main application navigation, with sections, up to three levels of nested rows and keyboard navigation. The component is experimental and still under development, so its API may change in upcoming releases.
+
+- [#1459](https://github.com/shopware/meteor/pull/1459) [`2499c76`](https://github.com/shopware/meteor/commit/2499c76a122793d052ea09f91919bf3c2a375880) Thanks [@mstegmeyer](https://github.com/mstegmeyer)! - Add a `disabled` prop to `mt-radio-group-item`, `mt-radio-group-card-item` and `mt-radio-group-custom-item` to disable a single option of a radio group. The `mt-radio-group-indicator` inside a disabled `mt-radio-group-custom-item` is disabled as well, and the custom item passes the state to its default slot as `disabled`.
+
+- [#1401](https://github.com/shopware/meteor/pull/1401) [`f7cc3c9`](https://github.com/shopware/meteor/commit/f7cc3c980e90ff16b4eca1f545116d93db771ca5) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Add a `disabled` prop to `MtStatusDot` that renders the dot in the disabled color token of its variant and turns off `pulse`.
+
+### Patch Changes
+
+- [#1460](https://github.com/shopware/meteor/pull/1460) [`88f18c8`](https://github.com/shopware/meteor/commit/88f18c8dbd3ab391fe7ec076c539c82550bf55fb) Thanks [@aragon999](https://github.com/aragon999)! - Fix form field hints not appearing or disappearing when a conditional `hint` slot changes after mounting.
+
+- [#1374](https://github.com/shopware/meteor/pull/1374) [`b8e77b6`](https://github.com/shopware/meteor/commit/b8e77b6eb9a1fe986d9432f77b1fb9b5bd569af6) Thanks [@hrombach-dsee](https://github.com/hrombach-dsee)! - Fix `mt-tooltip` not updating when the `content` prop changes
+
+- [#1405](https://github.com/shopware/meteor/pull/1405) [`49edc0d`](https://github.com/shopware/meteor/commit/49edc0daa17d81b2d77c91f7c228ed212624b425) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Fix an invalid `@media speech` rule with an empty selector in `mt-tabs.css`. Strict CSS minifiers such as Lightning CSS, which Vite 8 uses, no longer fail when they bundle the stylesheet.
+
+- [#1459](https://github.com/shopware/meteor/pull/1459) [`2499c76`](https://github.com/shopware/meteor/commit/2499c76a122793d052ea09f91919bf3c2a375880) Thanks [@mstegmeyer](https://github.com/mstegmeyer)! - Fix `mt-radio-group-item` and `mt-radio-group-custom-item` emitting `update:modelValue` twice when a label is clicked. Both now select on the native `change` event, like `mt-radio-group-card-item`. Clicks on links, buttons and form controls inside `mt-radio-group-custom-item` no longer select it.
+
+- [#1459](https://github.com/shopware/meteor/pull/1459) [`2499c76`](https://github.com/shopware/meteor/commit/2499c76a122793d052ea09f91919bf3c2a375880) Thanks [@mstegmeyer](https://github.com/mstegmeyer)! - Fix `mt-radio-group-root` leaving its radio group without an accessible name. The group is now labelled by `label` and described by `hint` and `error` in addition to `ariaDescribedBy`, and the label no longer points at an element that does not exist.
+
+- [#1394](https://github.com/shopware/meteor/pull/1394) [`0255689`](https://github.com/shopware/meteor/commit/02556899b6b8875a277748f598042c170e9a0a62) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Fix Shift+Tab in `mt-select`: leaving a select backwards no longer clicks the element before it, such as a checkbox or a button, and entering a select backwards opens it like Tab does.
+
+- [#1395](https://github.com/shopware/meteor/pull/1395) [`01286c0`](https://github.com/shopware/meteor/commit/01286c0098feff9109cc77542d545b587c9b8f36) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Fix notifications showing twice when `mt-snackbar` is mounted more than once. Only one mounted `mt-snackbar` renders them now.
+
+- [#1403](https://github.com/shopware/meteor/pull/1403) [`480c2dd`](https://github.com/shopware/meteor/commit/480c2dd9e73cea10d47da1a954349d81db930bf2) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Fix `mt-tooltip` closing again by itself when its trigger gets focus right after rendering, for example through a quick Tab or a `focus()` call.
+
+- Updated dependencies [[`18bfb4d`](https://github.com/shopware/meteor/commit/18bfb4d9d31d6884b6d3c739e17bf0e0f0d7caf1), [`17f05b1`](https://github.com/shopware/meteor/commit/17f05b15ee5884498f11fc3211dad1be8216c900), [`4a2c88a`](https://github.com/shopware/meteor/commit/4a2c88a9f81eba89be37d44b97a0ee48059ee036)]:
+  - @shopware-ag/meteor-admin-sdk@6.16.0
+  - @shopware-ag/meteor-icon-kit@5.12.0
+
+## 5.8.0
+
+### Minor Changes
+
+- [#1287](https://github.com/shopware/meteor/pull/1287) [`e65c5e3`](https://github.com/shopware/meteor/commit/e65c5e3e9ccbba4ce3abf05a545abd1fa0035359) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Add `mt-divider`: a horizontal or vertical separator line with solid and dashed variants, configurable color token, optional slot content with `center` / `start` / `end` alignment, a `decorative` mode that removes the separator semantics, and a `full-bleed` option that stretches the divider across the padding of surrounding containers such as cards
+
+- [#1365](https://github.com/shopware/meteor/pull/1365) [`828b10b`](https://github.com/shopware/meteor/commit/828b10bb8224f7ff0d3ea8807c82dd53c6173590) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Add `MtBreadcrumb` for hierarchy navigation, rendered from an `items` array, with sizes `xs` and `s` and automatic truncation and collapsing of crumbs on narrow containers. Collapsed crumbs stay reachable through an overflow menu.
+
+  `MtActionMenuItem` now also accepts a component for `as`.
+
+- [#1380](https://github.com/shopware/meteor/pull/1380) [`987f78c`](https://github.com/shopware/meteor/commit/987f78cc0d0bc1b8d28e8458eafab8698c7410eb) Thanks [@daniel3010](https://github.com/daniel3010)! - Add `MtRadioGroupCardItem` for card-style radio options with a label and optional description, shared radio-group state, and keyboard navigation.
+
+- [#1187](https://github.com/shopware/meteor/pull/1187) [`54f20ca`](https://github.com/shopware/meteor/commit/54f20cafd3e586303bed2fdc0e3a9df59773e6f0) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Remove the SCSS/Sass dependency — all styles are plain CSS. Legacy SCSS colors were replaced with design tokens and popovers/data table now inherit the global typography, which slightly changes some colors and glyphs. The shipped CSS is now minified.
+
+- [#1360](https://github.com/shopware/meteor/pull/1360) [`cb6e680`](https://github.com/shopware/meteor/commit/cb6e680bc03123b9f67e6f82bf8073676e15719e) Thanks [@alastair-simon](https://github.com/alastair-simon)! - mt-datepicker: add the `hint` prop and `#hint` slot for an optional caption below the field, matching the other form fields. A custom hint replaces the default time zone hint of datetime pickers, which now uses the same shared hint styling.
+
+  The time zone hint is now rendered by `mt-field-hint`, which changes its DOM. It used to be `div.mt-datepicker__hint.field-hint > (mt-icon.mt-datepicker__hint-icon, p)` and is now `span.mt-field-hint.mt-datepicker__hint.field-hint > (span.mt-field-hint__icon-wrapper > mt-icon.mt-field-hint__icon, span.mt-field-hint__text)`. The `data-testid="time-zone-hint"` attribute is unchanged. Custom styles that target `.mt-datepicker__hint-icon` or `.mt-datepicker__hint p` need to be updated, and the clock icon is now `aria-hidden`.
+
+### Patch Changes
+
+- [#1373](https://github.com/shopware/meteor/pull/1373) [`a7b15a4`](https://github.com/shopware/meteor/commit/a7b15a4e59ef707f22c2bf69693885ddcccf9cd2) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Align the global font feature settings with the brand guidelines. The `body` styles now only enable `ss01`, `cv10` and `cv11` instead of the previous `cv02`, `cv03`, `cv04`, `cv05`, `cv08`, `cv09` and `cv10` set, which changes the shape of some glyphs.
+
+- [#1335](https://github.com/shopware/meteor/pull/1335) [`8b1fbd3`](https://github.com/shopware/meteor/commit/8b1fbd3cbe67b3327b842a9d7778884cf77a2dcd) Thanks [@fabianhueske](https://github.com/fabianhueske)! - Align the unit select dropdown styling with the select result list
+
+  The dropdown of `mt-unit-field` now uses the same edge spacing, item padding, border radius and hover color as `mt-select-result-list`. The unit trigger no longer shows a pointer cursor while it is disabled. The trigger chevron uses the same icon variant and size as `mt-select` and the number field controls. The dropdown is capped at a maximum width and long unit labels truncate with an ellipsis.
+
+- [#1360](https://github.com/shopware/meteor/pull/1360) [`cb6e680`](https://github.com/shopware/meteor/commit/cb6e680bc03123b9f67e6f82bf8073676e15719e) Thanks [@alastair-simon](https://github.com/alastair-simon)! - mt-field-hint, mt-datepicker: keep the hint icon at its size and centered on the first line when the hint text wraps onto multiple lines. The alignment no longer depends on the `--font-line-height-xs` token or the icon size.
+
+- [#1356](https://github.com/shopware/meteor/pull/1356) [`fa3bfd2`](https://github.com/shopware/meteor/commit/fa3bfd25a32cc26a9564422ddb6444a20dcb4b84) Thanks [@quynhnguyen68](https://github.com/quynhnguyen68)! - Fix autofilled input fields rendering with a white background in dark mode: the `:-webkit-autofill` override hardcoded `#fff`, so Chrome's autofill and autofill-preview states painted the field white with unreadable light text. It now uses the themed background and text tokens, and matches the critical background when the field has an error
+
+- [#1370](https://github.com/shopware/meteor/pull/1370) [`8e7a45f`](https://github.com/shopware/meteor/commit/8e7a45fbbefed65aa6a9d44b79c0503bff731dc1) Thanks [@shyim](https://github.com/shyim)! - Fix `mt-select` rendering its label without associating it with the input. The `identification` generated by `mt-base-field` (the `name` attribute or a generated id) is now forwarded through the `#mt-select-selection` slot scope to `mt-select-selection-list`, which binds it as the search input's `id`. The `<label for="...">` association works again, so the select has an accessible name and clicking the label focuses the field. This also fixes the label association for everything built on `mt-select`, such as `mt-entity-select`, `mt-theme-select`, and the `mt-data-table` pagination select.
+
+- [#1349](https://github.com/shopware/meteor/pull/1349) [`8072707`](https://github.com/shopware/meteor/commit/8072707a4137dcaf2cd094df1fd3a36c2193ef40) Thanks [@gweiermann](https://github.com/gweiermann)! - mt-floating-ui: hide the floating content while its reference element is fully scrolled out of view, instead of letting it float over unrelated UI; consumer-supplied `floatingUiOptions.middleware` now extends the default middleware instead of replacing it
+
+- [#1376](https://github.com/shopware/meteor/pull/1376) [`aa39d19`](https://github.com/shopware/meteor/commit/aa39d198162f1c1a11a4a4b0a73a218c13b14004) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Center the tags, the "+N" button and the input inside `mt-select`, and render `size="small"` like the `small` prop
+
+- [#1338](https://github.com/shopware/meteor/pull/1338) [`3fd7290`](https://github.com/shopware/meteor/commit/3fd729088c1e1e9609681198c34299cc91a211bf) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Give consumers control over browser and password-manager autofill across form fields. All text-entry fields (`mt-text-field`, `mt-email-field`, `mt-password-field`, `mt-url-field`, `mt-number-field`, `mt-textarea`) forward a new `autocomplete` prop to their native input, e.g. `autocomplete="new-password"` or `autocomplete="off"`. `mt-select` exposes an `enableSearch` prop — disabling it renders a readonly search input that browsers skip — and its search input now opts out of autofill (`autocomplete="off"`, `data-1p-ignore`, `data-lpignore`, `data-bwignore`), as does `mt-search` by default (overridable via the same `autocomplete` prop). `mt-theme-select` disables its unneeded search input
+
+- [#1347](https://github.com/shopware/meteor/pull/1347) [`7a7337c`](https://github.com/shopware/meteor/commit/7a7337c523e02df0f04df4af95fccf4e52e1b02c) Thanks [@alastair-simon](https://github.com/alastair-simon)! - Remove the unused date-fns-tz dependency. Nothing in the library imports it, so it only added weight to every install.
+
+- [#1361](https://github.com/shopware/meteor/pull/1361) [`78070ef`](https://github.com/shopware/meteor/commit/78070efbb54d56cc5c76fe66b7355f9c9daaca82) Thanks [@alastair-simon](https://github.com/alastair-simon)! - Revert the datepicker time zone hint icon sizing change from 5.7.1 (#1345). It caused a visual regression in the hint layout
+
+- [#1363](https://github.com/shopware/meteor/pull/1363) [`dbe6577`](https://github.com/shopware/meteor/commit/dbe6577d22e6cd92bd472362bf4ebd6d84a3e5c4) Thanks [@arnoldstoba](https://github.com/arnoldstoba)! - Stop `mt-snackbar` from stealing keyboard focus when a notification appears
+
+- Updated dependencies [[`54f20ca`](https://github.com/shopware/meteor/commit/54f20cafd3e586303bed2fdc0e3a9df59773e6f0), [`1f4d523`](https://github.com/shopware/meteor/commit/1f4d5230e015c22e048d109601a465e4fb92d46c)]:
+  - @shopware-ag/meteor-icon-kit@5.11.0
+  - @shopware-ag/meteor-admin-sdk@6.15.0
+
 ## 5.7.1
 
 ### Patch Changes

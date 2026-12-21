@@ -10,6 +10,7 @@
       onBlur,
       onKeydown: (event: KeyboardEvent) => {
         const keysThatCloseTooltip = ['Escape', ' ', 'Enter'];
+        if (event.key === 'Escape' && isVisible) event.preventDefault();
         if (keysThatCloseTooltip.includes(event.key)) hide({ causedByKeyPress: true });
         mouseoverTimeout.stop();
       },
@@ -22,7 +23,7 @@
   />
 
   <Teleport to="body">
-    <Transition v-bind="$attrs">
+    <Transition v-bind="$attrs" @after-leave="setState({ isHoveringTooltip: false })">
       <div
         v-show="isVisible"
         :data-placement="calculatedPlacement"
@@ -73,7 +74,17 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, nextTick, computed, provide, useId, type ComputedRef } from "vue";
+import {
+  onMounted,
+  ref,
+  nextTick,
+  computed,
+  provide,
+  useId,
+  toValue,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+} from "vue";
 import {
   autoUpdate,
   flip,
@@ -105,13 +116,16 @@ const props = withDefaults(
   },
 );
 
-const sanitizedContent = useSanitizedHtml(props.content);
+const sanitizedContent = useSanitizedHtml(() => props.content);
 
 const id = useId();
 
 onMounted(() => {
   nextTick(() => {
-    const triggerDOMElement = document.querySelector<HTMLElement>(`#mt-tooltip--${id}__trigger`);
+    // A consumer can replace the id of the trigger, so aria-describedby is the fallback
+    const triggerDOMElement =
+      document.querySelector<HTMLElement>(`#mt-tooltip--${id}__trigger`) ??
+      document.querySelector<HTMLElement>(`[aria-describedby~="mt-tooltip--${id}__tooltip"]`);
 
     if (!triggerDOMElement && process?.env?.NODE_ENV !== "test") {
       throw new Error(
@@ -138,10 +152,12 @@ function onBlur(event: FocusEvent) {
 
 const mouseoverTimeout = useTimeout(props.delayDurationInMs, {
   controls: true,
+  immediate: false,
   callback: () => show({ gotOpenedBy: "hover" }),
 });
 const mouseLeaveTimeout = useTimeout(props.hideDelayDurationInMs, {
   controls: true,
+  immediate: false,
   callback: hide,
 });
 
@@ -203,9 +219,9 @@ provide(TooltipContext, true);
  * It returns the value as a computed read-only property.
  * The sanitization is done using the `sanitize` function from DOMPurify.
  */
-function useSanitizedHtml(html: string): ComputedRef<string> {
+function useSanitizedHtml(html: MaybeRefOrGetter<string>): ComputedRef<string> {
   return computed(() => {
-    return DOMPurify.sanitize(html, {
+    return DOMPurify.sanitize(toValue(html), {
       ALLOWED_TAGS: ["a", "b", "br", "strong", "i", "em", "u", "s", "li", "ul", "img", "svg"],
     });
   });
