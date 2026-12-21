@@ -342,18 +342,15 @@ export default defineComponent({
   pointer-events: none;
 }
 
-// Stretch the bounding box, so floating-ui attaches the list to the field's bottom, not its top.
+/* Stretch the bounding box, so floating-ui attaches the list to the field's bottom, not its top. */
 .mt-select-result-list > .mt-floating-ui,
 .mt-select-result-list > .mt-floating-ui > .mt-floating-ui__trigger {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
 }
 
 .mt-floating-ui__content.mt-select-result-list-popover {
-  z-index: 1100; // above mt-floating-ui's own 1070
+  z-index: 1100; /* above mt-floating-ui's own 1070 */
 }
 
 .mt-select-result-list__content {
