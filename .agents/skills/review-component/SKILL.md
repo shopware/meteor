@@ -107,9 +107,16 @@ All paths start at the repo root.
 
 ### Tests
 
+The rules for the kind of a test and for stories are on the Testing page: `apps/docs/content/1.documentation/2.guidelines/5.testing.md`. Read it before you report against a story or against the kind of a test.
+
 - The spec covers what an app and a user can do with the component: props that change behavior, slots, events, models, the keyboard, and role, name and state.
 - No test is one the page rules out: a test of the look, one test per value of a prop, a test of internals, a test of what Vue, reka-ui or the browser already do, a test of config.
 - A new test covers behavior from the page's list that no test covered before. A fix or a small change does not need a test of its own.
+- Every new test has the right kind: a spec by default, an interaction story when the behavior needs a real browser, a visual test story when the look is what could break.
+- No behavior is checked twice: not in a spec and in a story, and not again in a component that uses a shared part.
+- A new visual test story shows a look that no other screenshot shows. Variants that fit on one screen share a story.
+- No check passes whatever happens, such as `toBeDefined()` on an element that was just looked up. No test waits a fixed time.
+- No test was removed, skipped or weakened without a reason in the pull request.
 - The spec follows [the test style guide](../create-component/references/test-style-guide.md).
 - The interactive stories file has a `VisualTest` story that shows the variants.
 

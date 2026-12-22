@@ -42,12 +42,16 @@ pnpm --dir packages/component-library exec vitest run src/public-api.spec.ts -u
 
 `mt-<name>.spec.ts` tests what the component does. The section "Tests" of the guidelines page lists what a spec tests and what it leaves out. Read it before you write a test, and do not add a test it rules out. The spec follows [the test style guide](references/test-style-guide.md).
 
+A spec is the default for every behavior. The Testing page says when a behavior gets a story instead: `apps/docs/content/1.documentation/2.guidelines/5.testing.md`. Test a behavior in one place, not in the spec and in a story.
+
 ## 5. Stories
 
 - `mt-<name>.stories.ts` holds the meta with `title: "Components/<Display Name>"` and a `Default` story.
 - `mt-<name>.interactive.stories.ts` spreads that meta and sets `title: "Components/<Display Name>/Interaction tests"` and `tags: ["!autodocs"]`.
 
 A story in the second file whose export name starts with `VisualTest` becomes a screenshot test. Add one that shows all variants together, not one per variant.
+
+Every other story in the second file is an interaction story: its checks run in a real browser and no screenshot is taken. Only add one for behavior that a spec cannot show, such as scrolling or what fits into the available width, and start its export name with `Test`. The Testing page has the rules for both kinds of story.
 
 The screenshots are created in the pipeline. The label `update-snapshots` on the pull request starts it.
 
