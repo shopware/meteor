@@ -130,6 +130,8 @@ Make sure to follow these steps before you push your branch:
 3. Run `pnpm test:unit --filter=<PACKAGE_NAME>` to see if all tests pass
 4. You generated a changeset with `npx changeset`
 
+A change to the component library follows the [component guidelines](https://meteor.shopware.com/documentation/guidelines/components) and the [testing guidelines](https://meteor.shopware.com/documentation/guidelines/testing). They say which tests a change needs and which it does not.
+
 After completing all the tests you can submit your pull request.
 
 ### Create a changelog

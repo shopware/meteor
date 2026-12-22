@@ -30,6 +30,7 @@ Run from the repo root. The scripts in the root `package.json` call Turborepo, w
 - Type check: `pnpm lint:types --filter=@shopware-ag/meteor-component-library`
 - Tests of a package: `pnpm test:unit --filter=@shopware-ag/meteor-component-library`
 - Tests of one component: `pnpm --dir packages/component-library exec vitest run src/components/mt-button`
+- Interaction stories and visual tests: `pnpm --dir packages/component-library run test:storybook`, while `pnpm --dir packages/component-library run storybook` runs
 
 Building the docs needs more memory: `NODE_OPTIONS=--max-old-space-size=8192`.
 
@@ -74,6 +75,15 @@ The test `packages/component-library/src/public-api.spec.ts` records the exports
 pnpm --dir packages/component-library exec vitest run src/public-api.spec.ts -u
 ```
 
+## Tests
+
+The rules for the tests of the component library are on the Testing page: `apps/docs/content/1.documentation/2.guidelines/5.testing.md`. The ones that are missed most often:
+
+- Not every change needs a test. A fix or a small change only gets a new test when it changes behavior that no test covers yet. Read the spec and the stories of the component before you add one.
+- A behavior is tested in one place: a spec by default, an interaction story when it needs a real browser, a visual test story when the look is what could break.
+- A test is not edited, skipped or deleted to make a change pass. If a test is wrong, say why.
+- Name the tests you added in your summary, each with what makes it fail.
+
 ## Generated files
 
 Tools write these files. Do not edit them by hand.
@@ -81,13 +91,14 @@ Tools write these files. Do not edit them by hand.
 - `packages/tokens/dictionaries/` and `packages/tokens/deliverables/`: the workflow "Sync tokens from Figma" writes them.
 - `packages/icon-kit/icons/`: the workflow "Sync icons from Figma" writes them.
 - `CHANGELOG.md` of every package: Changesets writes it on release, from the files in `.changeset/`.
-- `packages/component-library/__snapshots__/`: the screenshots of the visual tests. The label `update-snapshots` on a pull request updates them.
+- `packages/component-library/__snapshots__/`: the screenshots of the visual tests. The label `update-snapshots` on a pull request updates them. Only delete the image of a visual test story that was renamed or removed.
 
 ## Read before you start
 
 | Working on                                     | Read                                                                                                                               |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | A component in `packages/component-library`    | The rules: `apps/docs/content/1.documentation/2.guidelines/4.components.md`. The skills `create-component` and `review-component`. |
+| A test in `packages/component-library`         | The rules: `apps/docs/content/1.documentation/2.guidelines/5.testing.md`.                                                          |
 | A docs page in `apps/docs`                     | The rules: `apps/docs/DOCS_STANDARD.md`. The skills `create-docs` and `review-docs`.                                               |
 | `packages/admin-sdk`                           | `packages/admin-sdk/AGENTS.md`                                                                                                     |
 | `docs/admin-sdk/`                              | `docs/AGENTS.md`                                                                                                                   |
