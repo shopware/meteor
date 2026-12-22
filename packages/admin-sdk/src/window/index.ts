@@ -55,7 +55,7 @@ export type windowRouterGetPath = {
 }
 
 /**
- * Published by the Administration after every navigation
+ * Published by the Administration after every navigation to another path
  */
 export type windowRouteChange = {
   responseType: {

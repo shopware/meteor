@@ -40,7 +40,7 @@ describe('window route change', () => {
     cleanups.splice(0).forEach((remove) => remove());
   });
 
-  it('notifies subscribers about every route change with the new path', async () => {
+  it('notifies subscribers about every published route change with its path', async () => {
     const receivedRoutes: Array<{ path: string }> = [];
     track(subscribeRouteChange((route) => {
       receivedRoutes.push(route);
