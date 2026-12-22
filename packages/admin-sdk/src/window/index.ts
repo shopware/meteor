@@ -1,10 +1,11 @@
-import { createSender } from '../channel';
+import { createSender, createSubscriber } from '../channel';
 
 export const redirect = createSender('windowRedirect');
 export const routerPush = createSender('windowRouterPush');
 export const reload = createSender('windowReload', {});
 export const getId = createSender('windowGetId');
 export const getPath = createSender('windowRouterGetPath');
+export const subscribeRouteChange = createSubscriber('windowRouteChange');
 
 /**
  * Redirect to another URL
@@ -51,4 +52,16 @@ export type windowGetId = {
  */
 export type windowRouterGetPath = {
   responseType: string,
+}
+
+/**
+ * Published by the Administration after every navigation
+ */
+export type windowRouteChange = {
+  responseType: {
+    /**
+     * The path of the new route, without query and hash
+     */
+    path: string,
+  },
 }
