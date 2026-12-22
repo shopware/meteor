@@ -1213,4 +1213,137 @@ describe("mt-tooltip", () => {
     // ASSERT
     expect(screen.getByRole("tooltip")).toHaveTextContent("Second");
   });
+
+  it("opens the tooltip only after the updated wait time", async () => {
+    // ARRANGE
+    const { rerender } = render(MtTooltip, {
+      props: {
+        content: "Tooltip",
+        delayDurationInMs: 0,
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    await rerender({
+      content: "Tooltip",
+      delayDurationInMs: 1000,
+    });
+
+    // ACT
+    await user.hover(screen.getByRole("button", { name: "Open tooltip" }));
+    await vi.advanceTimersByTimeAsync(100);
+
+    // ASSERT
+    expect(screen.queryByRole("tooltip", { name: "Tooltip" })).not.toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(900);
+
+    expect(screen.getByRole("tooltip", { name: "Tooltip" })).toBeVisible();
+  });
+
+  it("keeps the tooltip open for the updated wait time after the pointer leaves", async () => {
+    // ARRANGE
+    const { rerender } = render(MtTooltip, {
+      props: {
+        content: "Tooltip",
+        delayDurationInMs: 0,
+        hideDelayDurationInMs: 0,
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    await user.hover(screen.getByRole("button", { name: "Open tooltip" }));
+
+    expect(screen.getByRole("tooltip", { name: "Tooltip" })).toBeVisible();
+
+    await rerender({
+      content: "Tooltip",
+      delayDurationInMs: 0,
+      hideDelayDurationInMs: 1000,
+    });
+
+    // ACT
+    await user.unhover(screen.getByRole("button", { name: "Open tooltip" }));
+    await vi.advanceTimersByTimeAsync(100);
+
+    // ASSERT
+    expect(screen.getByRole("tooltip", { name: "Tooltip" })).toBeVisible();
+
+    await vi.advanceTimersByTimeAsync(900);
+
+    expect(screen.queryByRole("tooltip", { name: "Tooltip" })).not.toBeInTheDocument();
+  });
+
+  it("opens the tooltip on the side chosen after it was created", async () => {
+    // ARRANGE
+    const { rerender } = render(MtTooltip, {
+      props: {
+        content: "Tooltip",
+        placement: "top",
+      },
+      slots: {
+        default: "<button v-bind='params'>Open tooltip</button>",
+      },
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    // jsdom reports a 0×0 viewport and 0×0 elements, so Floating UI flips every
+    // side. Measure the page and every element as a box in the middle instead.
+    const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+    for (const element of [document.documentElement, document.body]) {
+      Object.defineProperty(element, "clientWidth", { configurable: true, get: () => 1024 });
+      Object.defineProperty(element, "clientHeight", { configurable: true, get: () => 768 });
+    }
+    HTMLElement.prototype.getBoundingClientRect = () => ({
+      width: 80,
+      height: 32,
+      top: 400,
+      left: 400,
+      bottom: 432,
+      right: 480,
+      x: 400,
+      y: 400,
+      toJSON() {
+        return {};
+      },
+    });
+
+    try {
+      await rerender({
+        content: "Tooltip",
+        placement: "right",
+      });
+
+      // ACT
+      await user.tab();
+      await flushPromises();
+
+      // ASSERT
+      expect(screen.getByRole("tooltip", { name: "Tooltip" }).parentElement).toHaveAttribute(
+        "data-placement",
+        "right",
+      );
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+      for (const element of [document.documentElement, document.body]) {
+        Reflect.deleteProperty(element, "clientWidth");
+        Reflect.deleteProperty(element, "clientHeight");
+      }
+    }
+  });
 });
