@@ -151,13 +151,11 @@ Returns a `Promise<string>` containing the full path, or an empty string if the 
 
 ## subscribeRouteChange()
 
-> Available since Shopware v6.7.18.0
-
 Subscribes to navigation in the Administration. The callback fires after every route change with the path of the new route. Returns a function that stops the subscription.
 
-The path never contains the query or the hash, so values in the query, such as search terms, are not shared with your app. The callback doesn't fire for the page that is open when you subscribe: read it once with [`getPath()`](#getpath), which returns the full path, including query and hash.
+The path never contains the query or the hash, so values in the query, such as search terms, are not shared with your app. [`getPath()`](#getpath), however, returns the full path, including query and hash: to compare its result with the path of the callback, strip everything from the first `?` or `#`, as shown in the example below.
 
-Administrations older than the version above don't publish route changes, so the callback never fires there.
+The callback doesn't fire for the page that is open when you subscribe, and Administrations that don't publish route changes never call it, so read the current page once with [`getPath()`](#getpath).
 
 #### Usage
 
@@ -198,4 +196,23 @@ The returned function stops the subscription.
 {
   path: "/sw/product/detail/0190a5b5c8d47a2b9b0f6c3e1d2f4a5b/base"
 }
+```
+
+#### Example
+
+This example keeps track of the page that is open. It reads the current page once with `getPath()` and strips the query and the hash, so the path can be compared with the path of the callback.
+
+```ts
+const withoutQueryAndHash = (fullPath: string) => fullPath.split(/[?#]/)[0];
+
+let currentPath = withoutQueryAndHash(await adminWindow.getPath());
+
+const unsubscribe = adminWindow.subscribeRouteChange(({ path }) => {
+  if (path === currentPath) {
+    return;
+  }
+
+  currentPath = path;
+  // do something with the new page
+});
 ```
