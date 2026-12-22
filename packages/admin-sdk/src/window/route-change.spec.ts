@@ -57,4 +57,19 @@ describe('window route change', () => {
       { path: '/sw/order/detail/a1b2c3/general' },
     ]);
   });
+
+  it('stops notifying after unsubscribing', async () => {
+    const subscriber = jest.fn();
+    const unsubscribe = track(subscribeRouteChange(subscriber));
+
+    publish('windowRouteChange', { path: '/sw/product/index' });
+    await flushPromises();
+    expect(subscriber).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
+
+    publish('windowRouteChange', { path: '/sw/customer/index' });
+    await flushPromises();
+    expect(subscriber).toHaveBeenCalledTimes(1);
+  });
 });
