@@ -1,4 +1,4 @@
-import { within, userEvent, fireEvent } from "@storybook/test";
+import { within, userEvent, fireEvent, waitFor } from "@storybook/test";
 import { expect } from "@storybook/test";
 
 import MtColorpicker from "./mt-colorpicker.vue";
@@ -351,6 +351,7 @@ export const VisualTestChangeColorpickerOutputHsl: MtColorpickerStory = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    const colorpickerInputField = canvas.getByRole("textbox", { name: args.label });
 
     const pickerToggle = canvas.getByLabelText("colorpicker-toggle");
 
@@ -365,7 +366,15 @@ export const VisualTestChangeColorpickerOutputHsl: MtColorpickerStory = {
     expect(hexInput).toBeDefined();
     expect(hexInput.value).toEqual("#0fcff5");
 
-    expect(canvas.getByRole("textbox", { name: args.label })).toHaveValue("hsl(190, 92%, 51%)");
+    expect(colorpickerInputField).toHaveValue("#0fcff5");
+
+    const colorRange = popover.getByLabelText("colorpicker-color-range");
+    fireEvent.input(colorRange, { target: { value: 300 } });
+
+    await waitFor(() =>
+      expect(args.updateModelValue).toHaveBeenCalledWith("hsl(300, 92%, 50.98%)"),
+    );
+    expect(colorpickerInputField).toHaveValue("hsl(300, 92%, 50.98%)");
   },
 };
 
@@ -377,6 +386,7 @@ export const VisualTestChangeColorpickerOutputRgb: MtColorpickerStory = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    const colorpickerInputField = canvas.getByRole("textbox", { name: args.label });
 
     const pickerToggle = canvas.getByLabelText("colorpicker-toggle");
 
@@ -391,7 +401,13 @@ export const VisualTestChangeColorpickerOutputRgb: MtColorpickerStory = {
     expect(hexInput).toBeDefined();
     expect(hexInput.value).toEqual("#0fcff5");
 
-    expect(canvas.getByRole("textbox", { name: args.label })).toHaveValue("rgb(15, 207, 245)");
+    expect(colorpickerInputField).toHaveValue("#0fcff5");
+
+    const colorRange = popover.getByLabelText("colorpicker-color-range");
+    fireEvent.input(colorRange, { target: { value: 300 } });
+
+    await waitFor(() => expect(args.updateModelValue).toHaveBeenCalledWith("rgb(245, 15, 245)"));
+    expect(colorpickerInputField).toHaveValue("rgb(245, 15, 245)");
   },
 };
 
@@ -431,6 +447,7 @@ export const VisualTestChangeColorpickerOutputHslAlpha: MtColorpickerStory = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    const colorpickerInputField = canvas.getByRole("textbox", { name: args.label });
 
     const pickerToggle = canvas.getByLabelText("colorpicker-toggle");
 
@@ -445,9 +462,15 @@ export const VisualTestChangeColorpickerOutputHslAlpha: MtColorpickerStory = {
     expect(hexInput).toBeDefined();
     expect(hexInput.value).toEqual("#0fcff582");
 
-    expect(canvas.getByRole("textbox", { name: args.label })).toHaveValue(
-      "hsla(190, 92%, 51%, 0.51)",
+    expect(colorpickerInputField).toHaveValue("#0fcff582");
+
+    const colorRange = popover.getByLabelText("colorpicker-color-range");
+    fireEvent.input(colorRange, { target: { value: 300 } });
+
+    await waitFor(() =>
+      expect(args.updateModelValue).toHaveBeenCalledWith("hsla(300, 92%, 50.98%, 0.51)"),
     );
+    expect(colorpickerInputField).toHaveValue("hsla(300, 92%, 50.98%, 0.51)");
   },
 };
 
@@ -460,6 +483,7 @@ export const VisualTestChangeColorpickerOutputRgbAlpha: MtColorpickerStory = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    const colorpickerInputField = canvas.getByRole("textbox", { name: args.label });
 
     const pickerToggle = canvas.getByLabelText("colorpicker-toggle");
 
@@ -474,9 +498,15 @@ export const VisualTestChangeColorpickerOutputRgbAlpha: MtColorpickerStory = {
     expect(hexInput).toBeDefined();
     expect(hexInput.value).toEqual("#0fcff582");
 
-    expect(canvas.getByRole("textbox", { name: args.label })).toHaveValue(
-      "rgba(15, 207, 245, 0.51)",
+    expect(colorpickerInputField).toHaveValue("#0fcff582");
+
+    const colorRange = popover.getByLabelText("colorpicker-color-range");
+    fireEvent.input(colorRange, { target: { value: 300 } });
+
+    await waitFor(() =>
+      expect(args.updateModelValue).toHaveBeenCalledWith("rgba(245, 15, 245, 0.51)"),
     );
+    expect(colorpickerInputField).toHaveValue("rgba(245, 15, 245, 0.51)");
   },
 };
 
