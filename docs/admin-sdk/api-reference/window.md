@@ -151,7 +151,7 @@ Returns a `Promise<string>` containing the full path, or an empty string if the 
 
 ## subscribeRouteChange()
 
-Subscribes to navigation in the Administration. The callback fires after every route change with the path of the new route. Returns a function that stops the subscription.
+Subscribes to navigation in the Administration. The callback fires after every navigation to another path, with the path of the new route. A navigation that only changes the query or the hash doesn't call it. Returns a function that stops the subscription.
 
 The path never contains the query or the hash, so values in the query, such as search terms, are not shared with your app. [`getPath()`](#getpath), however, returns the full path, including query and hash: to compare its result with the path of the callback, strip everything from the first `?` or `#`, as shown in the example below.
 
@@ -170,9 +170,9 @@ unsubscribe();
 
 #### Parameters
 
-| Name             | Description                                         |
-| :--------------- | :-------------------------------------------------- |
-| `callbackMethod` | Called after every navigation in the Administration |
+| Name             | Description                                                         |
+| :--------------- | :------------------------------------------------------------------ |
+| `callbackMethod` | Called after every navigation to another path in the Administration |
 
 #### Return value
 
