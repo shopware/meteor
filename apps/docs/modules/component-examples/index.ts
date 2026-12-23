@@ -2,25 +2,19 @@ import { existsSync } from "node:fs";
 import fsp from "node:fs/promises";
 import { join } from "node:path";
 import { defineNuxtModule } from "@nuxt/kit";
-import { kebabCase } from "scule";
-
-interface ExampleComponent {
-  pascalName: string;
-  filePath: string;
-  /** A component example, or a block (a page template) from the Blocks section. */
-  kind: "example" | "block";
-  /** Owning component slug, or the group of a block, derived from the
-   *  examples/<group>/ or blocks/<group>/ folder. */
-  component?: string;
-  code?: string;
-}
+import {
+  devServerModule,
+  exampleIndex,
+  inlinedServerModule,
+  type ExampleComponent,
+} from "./serverModule";
 
 /**
  * Collects the example SFCs under app/components/content/examples and the block
- * SFCs under app/components/content/blocks, and makes
- * their source code available at build and runtime: as JSON files in the
- * build dir, and as the `#component-example/nitro` virtual module used by
- * the API route and the raw-markdown transform. Adapted from Nuxt UI's
+ * SFCs under app/components/content/blocks, and makes their source code
+ * available at build and runtime: as JSON files in the build dir, and as the
+ * `#component-example/nitro` virtual module used by the API route, the
+ * raw-markdown transform and the examples MCP resource. Adapted from Nuxt UI's
  * component-example module.
  */
 export default defineNuxtModule({
@@ -53,20 +47,13 @@ export default defineNuxtModule({
       );
     }
 
-    // A single enumerable index of every example, used by the examples MCP
-    // resource. The per-example JSON files are read by name only
-    // (getComponentExample), so they cannot be listed at runtime on their own.
-    // `name` round-trips with exampleKey(): kebabCase(pascalName).
+    // A single enumerable index of every example, for the dev server. The
+    // per-example JSON files are read by name only (getComponentExample), so
+    // they cannot be listed at runtime on their own.
     async function writeIndexFile() {
-      const index = Object.values(components).map((component) => ({
-        name: kebabCase(component.pascalName),
-        pascalName: component.pascalName,
-        kind: component.kind,
-        component: component.component,
-      }));
       await fsp.writeFile(
         join(outputDir, "index.json"),
-        JSON.stringify(index),
+        JSON.stringify(exampleIndex(Object.values(components))),
         "utf-8",
       );
     }
@@ -116,32 +103,12 @@ export default defineNuxtModule({
 
     nuxt.hook("nitro:config", (nitroConfig) => {
       nitroConfig.virtual = nitroConfig.virtual || {};
-      nitroConfig.virtual["#component-example/nitro"] = () => {
-        return `import { readFileSync } from 'node:fs'
-
-const basePath = ${JSON.stringify(outputDir)}
-const cache = Object.create(null)
-
-export function getComponentExample(name) {
-  if (!(name in cache)) {
-    try {
-      cache[name] = JSON.parse(readFileSync(basePath + '/' + name + '.json', 'utf-8'))
-    } catch {
-      cache[name] = null
-    }
-  }
-  return cache[name]
-}
-
-export function listComponentExamples() {
-  try {
-    return JSON.parse(readFileSync(basePath + '/index.json', 'utf-8'))
-  } catch {
-    return []
-  }
-}
-`;
-      };
+      // Resolved when Nitro bundles the server, which is after
+      // `components:extend` collected the examples and read their source.
+      nitroConfig.virtual["#component-example/nitro"] = () =>
+        nuxt.options.dev
+          ? devServerModule(outputDir)
+          : inlinedServerModule(Object.values(components));
     });
   },
 });
