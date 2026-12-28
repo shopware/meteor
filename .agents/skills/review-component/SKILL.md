@@ -44,6 +44,7 @@ All paths start at the repo root.
 - Parts that an app puts together are components of their own, named `mt-{parent}-{part}` and placed in the folder of the parent. They are not props such as `showTrigger` and `triggerLabel` on one component.
 - Every public part is exported from `packages/component-library/src/index.ts`.
 - Parts share their state with `provide` and `inject`.
+- A part that apps do not use directly is not exported and sits in `_internal/`: in the folder of its component, or in `src/components/_internal/` when several components share it.
 
 ### Props
 
@@ -104,6 +105,7 @@ All paths start at the repo root.
 
 - Behavior that reka-ui offers is built on reka-ui: overlays, menus, focus handling, keyboard navigation.
 - Nothing is written by hand that the table "Existing helpers" names, or that Vue, reka-ui or VueUse offer.
+- A code comment says why the code is the way it is, not what it does, in one or two lines.
 
 ### Tests
 
