@@ -33,7 +33,8 @@
     "changeset": "tsx ./src/changeset/index.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:unit": "vitest"
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest"
   },
   "prettier": "@shopware-ag/meteor-prettier-config",
   "devDependencies": {
