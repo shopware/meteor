@@ -4,10 +4,9 @@
     ref="root"
     class="mt-panel"
     :class="{
-      'mt-panel--drawer': isInDrawer,
-      [`mt-panel--handle-${handleEdge}`]: hasHandle,
-      'mt-panel--resizing': isDragging,
-      'mt-panel--resetting': isResetting,
+      'is--drawer': isInDrawer,
+      'is--resizing': isDragging,
+      'is--resetting': isResetting,
     }"
     :style="panelStyle"
   >
@@ -15,9 +14,11 @@
       <slot />
     </div>
 
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- A separator that takes the focus is a widget. -->
     <div
       v-if="hasHandle"
       class="mt-panel__handle"
+      :class="`mt-panel__handle--${handleEdge}`"
       role="separator"
       aria-orientation="vertical"
       tabindex="0"
@@ -37,14 +38,6 @@
   </div>
 </template>
 
-<script lang="ts">
-import { PANEL_MARKER } from "./panel-settings";
-
-export default {
-  [PANEL_MARKER]: true,
-};
-</script>
-
 <script setup lang="ts">
 import {
   computed,
@@ -57,11 +50,27 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { useMounted, useResizeObserver } from "@vueuse/core";
+import { refAutoReset, useMounted, useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
-import { isRightToLeft } from "@/utils/dom";
 import { useRegistration } from "@/utils/registration";
-import { PANEL_SLIDE_DURATION, panelContextKey, type PanelAppearance } from "./panel-settings";
+import { PANEL_MARKER, PANEL_SLIDE_DURATION, panelContextKey } from "./panel-settings";
+
+defineOptions({ [PANEL_MARKER]: true });
+
+/**
+ * Whether the panel is open in the desktop layout. Alone, it sets whether the panel starts open, and
+ * the panel opens and closes itself. With `v-model:open`, the app keeps the state. It doesn't apply
+ * to the drawer in the mobile layout, which always starts closed.
+ */
+// eslint-disable-next-line vue/no-define-model-default -- Vue turns a missing boolean into `false`, which would start every panel closed.
+const open = defineModel<boolean>("open", { default: true });
+
+/**
+ * The current width in pixels. Alone, it sets the width the panel starts with. With `v-model:width`,
+ * the app keeps the width, for example to store it. It changes when the user resizes the panel: at
+ * the end of a drag, on a key press, or when a double click on the handle resets it.
+ */
+const width = defineModel<number>("width");
 
 /**
  * A panel of `mt-app` or `mt-page`: it names the panel and its trigger, and sets its width, whether
@@ -81,18 +90,15 @@ const props = withDefaults(
     /** Shows the panel's trigger also in the desktop layout, where it shows and hides the panel. */
     closable?: boolean;
     /**
-     * How the panel is set off from the content: `bordered` in a frame in `mt-app` and with a line
-     * on its inner edge in `mt-page`, `plain` without a border. Defaults to `plain` for the
-     * navigation and to `bordered` for the other panels.
-     *
-     * @values bordered, plain
+     * Sets the panel off from the content: with a frame in `mt-app` and with a line on its inner
+     * edge in `mt-page`. When it isn't set, every panel except the navigation has a border.
      */
-    appearance?: PanelAppearance;
+    bordered?: boolean;
     /**
      * The width in pixels that the panel has until it is resized, and that a double click on its
      * handle returns to. Defaults to 320.
      */
-    defaultWidth?: number;
+    defaultWidth?: number; // eslint-disable-line vue/no-restricted-props -- Not only the start: a double click returns to it.
     /** The smallest width in pixels, also when resizing. */
     minWidth?: number;
     /** The largest width in pixels, also when resizing. */
@@ -104,27 +110,13 @@ const props = withDefaults(
     label: undefined,
     icon: undefined,
     closable: false,
-    appearance: undefined,
+    bordered: undefined,
     defaultWidth: undefined,
     minWidth: 240,
     maxWidth: 480,
     resizable: false,
   },
 );
-
-/**
- * Whether the panel is open in the desktop layout. Alone, it sets whether the panel starts open, and
- * the panel opens and closes itself. With `v-model:open`, the app keeps the state. It doesn't apply
- * to the drawer in the mobile layout, which always starts closed.
- */
-const open = defineModel<boolean>("open", { default: true });
-
-/**
- * The current width in pixels. Alone, it sets the width the panel starts with. With `v-model:width`,
- * the app keeps the width, for example to store it. It changes when the user resizes the panel: at
- * the end of a drag, on a key press, or when a double click on the handle resets it.
- */
-const width = defineModel<number>("width");
 
 defineSlots<{
   /** The content of the panel, which brings its own landmark, such as an `<aside>`. */
@@ -155,13 +147,14 @@ const vnodeProps = getCurrentInstance()?.vnode.props ?? {};
 const isWidthControlled = "width" in vnodeProps && "onUpdate:width" in vnodeProps;
 
 const fallbackWidth = computed(() => props.defaultWidth ?? DEFAULT_WIDTH);
+// eslint-disable-next-line vue/no-ref-object-reactivity-loss -- The width at the start, which later changes don't move.
 const startingWidth = width.value;
 const renderedWidth = ref<number | null>(null);
 const dragWidth = ref<number | null>(null);
 // Keeps the dragged width while a panel closed by a drag slides out.
 const closingWidth = ref<number | null>(null);
 const isDragging = ref(false);
-const isResetting = ref(false);
+const isResetting = refAutoReset(false, PANEL_SLIDE_DURATION);
 
 const isInDrawer = computed(() => context?.isDrawer.value ?? false);
 const hasHandle = computed(() => props.resizable && context !== null && !isInDrawer.value);
@@ -184,14 +177,7 @@ const panelStyle = computed(() => {
   };
 });
 
-/** Whether a wider panel moves the handle to the right, which a right-to-left layout mirrors. */
-function growsToTheRight() {
-  const isMirrored = root.value !== null && isRightToLeft(root.value);
-
-  return (handleEdge.value === "end") !== isMirrored;
-}
-
-/** The largest width: `max-width`, and never more than half of the layout next to the panel. */
+/** Never more than half of the layout next to the panel. */
 function largestWidth() {
   const layoutWidth = context?.layoutWidth() ?? window.innerWidth;
 
@@ -206,7 +192,6 @@ let dragStart: {
   pointerId: number;
   x: number;
   width: number;
-  growsToTheRight: boolean;
   userSelect: string;
   cursor: string;
 } | null = null;
@@ -225,7 +210,6 @@ function startDrag(event: PointerEvent) {
     pointerId: event.pointerId,
     x: event.clientX,
     width: root.value.getBoundingClientRect().width,
-    growsToTheRight: growsToTheRight(),
     userSelect: documentStyle.userSelect,
     cursor: documentStyle.cursor,
   };
@@ -236,12 +220,12 @@ function startDrag(event: PointerEvent) {
   documentStyle.cursor = "col-resize";
 
   isDragging.value = true;
-  stopResetting();
+  isResetting.value = false;
   context?.setResizing(true);
 }
 
 function drag(event: PointerEvent) {
-  if (!dragStart || event.pointerId !== dragStart.pointerId) return;
+  if (event.pointerId !== dragStart?.pointerId) return;
 
   // Without a pressed button, the pointer was released where the handle didn't hear it.
   if (event.buttons === 0) {
@@ -253,7 +237,7 @@ function drag(event: PointerEvent) {
 }
 
 function dropHandle(event: PointerEvent) {
-  if (!dragStart || event.pointerId !== dragStart.pointerId) return;
+  if (event.pointerId !== dragStart?.pointerId) return;
 
   // The release position counts too, but a click without moving keeps the width as it is.
   const hasMoved = dragWidth.value !== null || event.clientX !== dragStart.x;
@@ -273,7 +257,7 @@ function dragTo(x: number) {
   if (!dragStart) return;
 
   const distance = x - dragStart.x;
-  const next = dragStart.width + (dragStart.growsToTheRight ? distance : -distance);
+  const next = dragStart.width + (handleEdge.value === "end" ? distance : -distance);
   dragWidth.value = clamp(next);
 
   if (!canCloseByDrag.value) return;
@@ -315,9 +299,8 @@ function endDrag(closes: boolean) {
 
 function resizeWithKeyboard(event: KeyboardEvent) {
   const current = width.value ?? renderedWidth.value ?? props.minWidth;
-  const [grow, shrink] = growsToTheRight()
-    ? ["ArrowRight", "ArrowLeft"]
-    : ["ArrowLeft", "ArrowRight"];
+  const [grow, shrink] =
+    handleEdge.value === "end" ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
 
   let next: number;
 
@@ -342,21 +325,12 @@ function resizeWithKeyboard(event: KeyboardEvent) {
   width.value = clamp(next);
 }
 
-let resetTimeout: ReturnType<typeof setTimeout> | undefined;
-
-function stopResetting() {
-  clearTimeout(resetTimeout);
-  isResetting.value = false;
-}
-
 /**
- * Eases the panel back to `default-width`. Without it, a width the app keeps returns to the default
- * width, and the panel's own width to the one it started with.
+ * Without `default-width`, a width the app keeps returns to the default width, and the panel's own
+ * width to the one it started with.
  */
 function reset() {
-  stopResetting();
   isResetting.value = true;
-  resetTimeout = setTimeout(stopResetting, PANEL_SLIDE_DURATION);
 
   width.value =
     props.defaultWidth ?? (isWidthControlled ? undefined : startingWidth) ?? DEFAULT_WIDTH;
@@ -384,7 +358,7 @@ if (context) {
       label: props.label,
       icon: props.icon,
       closable: props.closable,
-      appearance: props.appearance,
+      bordered: props.bordered,
     })),
   );
 
@@ -394,7 +368,6 @@ if (context) {
 // Restores the page's selection and cursor when the panel unmounts mid-drag.
 onScopeDispose(() => {
   endDrag(false);
-  stopResetting();
 });
 </script>
 
@@ -416,11 +389,11 @@ onScopeDispose(() => {
 }
 
 /* In a drawer, the panel is at most as wide as the drawer, which ends before the screen's edge. */
-.mt-panel--drawer {
+.mt-panel.is--drawer {
   max-width: min(var(--mt-panel-max-width), 100%);
 }
 
-.mt-panel--resetting {
+.mt-panel.is--resetting {
   transition: width var(--mt-panel-slide-duration) var(--mt-panel-slide-easing);
 }
 
@@ -441,7 +414,6 @@ onScopeDispose(() => {
   inset-block: 0;
   width: var(--mt-panel-handle-width);
   cursor: col-resize;
-  outline: none;
   touch-action: none;
 }
 
@@ -450,11 +422,11 @@ onScopeDispose(() => {
  * panel's own one at its end, the neighbor's one at its start), and 12px over the other side. The
  * layout sets the distance to that edge as `--mt-panel-edge-offset`.
  */
-.mt-panel--handle-end > .mt-panel__handle {
+.mt-panel__handle--end {
   inset-inline-end: calc(-1 * var(--scale-size-12) - var(--mt-panel-edge-offset, 0px));
 }
 
-.mt-panel--handle-start > .mt-panel__handle {
+.mt-panel__handle--start {
   inset-inline-start: calc(-1 * var(--scale-size-4) - var(--mt-panel-edge-offset, 0px));
 }
 
@@ -477,31 +449,30 @@ onScopeDispose(() => {
 }
 
 .mt-panel__handle:hover::after,
-.mt-panel__handle:focus-visible::after,
-.mt-panel--resizing > .mt-panel__handle::after {
+.mt-panel.is--resizing > .mt-panel__handle::after {
   opacity: 1;
 }
 
-.mt-panel__handle:focus-visible::after {
-  background-image: none;
-  background-color: var(--color-border-brand-default);
+/* Inside the handle, because the ring would otherwise reach over the content next to the panel. */
+.mt-panel__handle:focus-visible {
+  outline: 2px solid var(--color-border-brand-default);
+  outline-offset: -2px;
 }
 
 /*
  * The cursor changes right away, while the line follows after a moment, so passing the edge doesn't
- * flash it. Keyboard focus and dragging show it at once.
+ * flash it. Dragging shows it at once.
  */
 .mt-panel__handle:hover::after {
   transition-delay: 300ms;
 }
 
-.mt-panel__handle:focus-visible::after,
-.mt-panel--resizing > .mt-panel__handle::after {
+.mt-panel.is--resizing > .mt-panel__handle::after {
   transition-delay: 0ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mt-panel--resetting,
+  .mt-panel.is--resetting,
   .mt-panel__handle::after {
     transition: none;
   }

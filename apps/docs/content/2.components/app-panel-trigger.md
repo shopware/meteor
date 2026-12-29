@@ -46,6 +46,7 @@ import { MtAppPanelTrigger } from "@shopware-ag/meteor-component-library";
 ## Accessibility
 
 - The trigger is named "Toggle" and the `label` of its [**Panel**](/components/panel), or "Navigation" and "Sidebar" by default, and tells whether its panel is open.
+- Enter or Space opens and closes the panel. In the desktop layout, the focus stays on the trigger. In the mobile layout, it moves into the drawer, and Escape closes the drawer and returns the focus to the trigger.
 
 ## Related components
 

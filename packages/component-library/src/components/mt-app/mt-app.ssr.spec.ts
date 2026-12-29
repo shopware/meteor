@@ -60,21 +60,22 @@ describe("mt-app server-side rendering", () => {
 
   it("hydrates on a desktop viewport without mismatches", async () => {
     // ACT
-    const { container, hydrationMessages } = await hydrate(1440);
+    const { hydrationMessages } = await hydrate(1440);
 
     // ASSERT
     expect(hydrationMessages).toEqual([]);
-    expect(container.querySelector(".mt-app")).toHaveAttribute("data-layout", "desktop");
+    expect(document.querySelector('[role="dialog"]')).not.toBeInTheDocument();
   });
 
   it("hydrates on a mobile viewport without mismatches and then switches to drawers", async () => {
     // ACT
-    const { container, hydrationMessages } = await hydrate(390);
+    const { hydrationMessages } = await hydrate(390);
 
     // ASSERT
     expect(hydrationMessages).toEqual([]);
-    expect(container.querySelector(".mt-app")).toHaveAttribute("data-layout", "mobile");
-    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeInTheDocument());
+    await waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeInTheDocument();
+    });
   });
 
   it("hydrates a page with the triggers of closable panels without mismatches", async () => {
@@ -105,7 +106,7 @@ describe("mt-app server-side rendering", () => {
     // ASSERT
     const server = document.createElement("div");
     server.innerHTML = html;
-    expect(server.querySelector(".mt-panel-region--sidebar")).toHaveStyle({ display: "none" });
+    expect(server.querySelector("[style*='display:none'] .mt-panel")).not.toBeNull();
     expect(server.querySelector('[aria-label="Toggle Assistant"]')).toHaveAttribute(
       "aria-expanded",
       "false",

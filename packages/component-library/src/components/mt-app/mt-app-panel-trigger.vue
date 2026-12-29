@@ -55,7 +55,9 @@ useAppRegistration((app) => {
     region,
   );
 
-  return () => releaseWhenDetached(button.value?.$el ?? null, release);
+  return () => {
+    releaseWhenDetached(button.value?.$el ?? null, release);
+  };
 });
 
 /** Calls `release` once the element has left the page, right away when it isn't in it. */
@@ -65,6 +67,7 @@ function releaseWhenDetached(element: HTMLElement | null, release: () => void) {
     return;
   }
 
+  // Not `useMutationObserver`, which stops with the component: the wait starts when it unmounts.
   const observer = new MutationObserver(() => {
     if (element.isConnected) return;
 

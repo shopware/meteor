@@ -39,7 +39,7 @@ const meta: MtAppMeta = {
   },
   args: {
     breakpoint: 1280,
-    loadingBar: false,
+    showLoadingBar: false,
   },
   render: (args, { globals }) => ({
     components: { MtApp, MtNavigation, MtPage, MtPanel, MtText },
@@ -52,7 +52,7 @@ const meta: MtAppMeta = {
     template: `
       <mt-app
         :breakpoint="args.breakpoint"
-        :loading-bar="args.loadingBar"
+        :show-loading-bar="args.showLoadingBar"
       >
         <template #navigation>
           <mt-panel>

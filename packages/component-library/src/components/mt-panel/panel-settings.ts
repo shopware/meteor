@@ -4,15 +4,12 @@ import { findSlotComponent, hasRenderedContent } from "@/utils/slot";
 /** A slot that holds a panel: the shell's navigation and sidebar, and a page's start and end. */
 export type PanelPlace = "navigation" | "sidebar" | "start" | "end";
 
-/** How a panel is set off from the content: `bordered` draws a border, `plain` none. */
-export type PanelAppearance = "bordered" | "plain";
-
 /** The options of an `MtPanel` that its layout uses for the trigger, the drawer and the border. */
 export interface PanelOptions {
   label?: string;
   icon?: string;
   closable?: boolean;
-  appearance?: PanelAppearance;
+  bordered?: boolean;
   open?: boolean;
 }
 
@@ -21,7 +18,7 @@ export interface PanelSettings {
   label: string;
   icon: string;
   closable: boolean;
-  appearance: PanelAppearance;
+  bordered: boolean;
 }
 
 /** What a layout learns from rendering one of its panel slots. */
@@ -82,12 +79,16 @@ function optionsFromProps(panel: VNode): PanelOptions {
   const props = panel.props ?? {};
 
   return {
-    label: props.label ?? undefined,
-    icon: props.icon ?? undefined,
+    label: stringProp(props.label),
+    icon: stringProp(props.icon),
     closable: booleanProp(props.closable) ?? false,
-    appearance: props.appearance ?? undefined,
+    bordered: booleanProp(props.bordered),
     open: booleanProp(props.open),
   };
+}
+
+function stringProp(value: unknown) {
+  return typeof value === "string" ? value : undefined;
 }
 
 /** A boolean attribute without a value, such as `closable`, comes as an empty string. */
@@ -102,24 +103,22 @@ const defaultIcons: Record<PanelPlace, string> = {
   end: "regular-panel-right",
 };
 
-// The navigation blends into the shell's background, the other panels are set off by a border.
-const defaultAppearances: Record<PanelPlace, PanelAppearance> = {
-  navigation: "plain",
-  sidebar: "bordered",
-  start: "bordered",
-  end: "bordered",
-};
-
-/** Fills in the defaults of the panel's place. The default label is translated by the layout. */
+/**
+ * Fills in the defaults of the panel's place. The default label is translated by the layout. The
+ * navigation blends into the shell's background, the other panels are set off by a border.
+ */
 export function resolvePanelSettings(
   place: PanelPlace,
   options: PanelOptions | undefined,
   defaultLabel: string,
 ): PanelSettings {
+  const label = options?.label ?? "";
+  const icon = options?.icon ?? "";
+
   return {
-    label: options?.label || defaultLabel,
-    icon: options?.icon || defaultIcons[place],
+    label: label === "" ? defaultLabel : label,
+    icon: icon === "" ? defaultIcons[place] : icon,
     closable: options?.closable ?? false,
-    appearance: options?.appearance ?? defaultAppearances[place],
+    bordered: options?.bordered ?? place !== "navigation",
   };
 }

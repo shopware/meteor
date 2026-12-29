@@ -69,8 +69,11 @@ The `panel-start` and `panel-end` slots add panels next to the content. A page n
 ## Accessibility
 
 - The label of the last breadcrumb item is the `<h1>` of the page. It is visually hidden, because the breadcrumb shows it.
+- Tab moves through the header, the start panel, the content and the end panel.
+- The arrow keys, Page Up and Page Down scroll the content while the focus is inside it. Content without a control, such as plain text, takes the focus itself while there is more to scroll.
 - The panels add no landmark of their own, so their content brings one, such as an `<aside>` named after it.
 - The drawers of the panels and their triggers are named by the `label` of their [**Panel**](/components/panel). Without it, they are named "Start panel" and "End panel".
+- While a drawer is open, Tab stays inside it. Escape closes it and returns the focus to its trigger.
 - The close button is named "Close". This name and the defaults of the panel labels are translated for English and German.
 
 ## Related components

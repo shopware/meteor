@@ -27,7 +27,6 @@ const withoutVisualTest = [
   "MtActionMenuItem",
   "MtGrantPermissionServiceBanner",
   "MtInset",
-  "MtPanel",
   "MtPopoverItem",
   "MtPopoverItemResult",
   "MtThemeProvider",

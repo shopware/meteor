@@ -89,7 +89,9 @@ export function createAppUnsavedChanges() {
   }
 
   // A confirmation that the shell takes along when it unmounts keeps the changes.
-  onScopeDispose(() => answerLeave(false));
+  onScopeDispose(() => {
+    answerLeave(false);
+  });
 
   return {
     hasUnsavedChanges,

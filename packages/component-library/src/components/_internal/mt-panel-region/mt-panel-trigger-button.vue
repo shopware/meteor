@@ -20,6 +20,7 @@ import MtIcon from "@/components/mt-icon/mt-icon.vue";
 defineProps<{
   /** The label of the panel. */
   label: string;
+  /** The name of an icon from the icon kit. */
   icon: string;
   /** Whether the panel is open. */
   expanded: boolean;

@@ -22,122 +22,31 @@ import { MtPanel } from "@shopware-ag/meteor-component-library";
 
 ### Panels of the app
 
-The `navigation` and `sidebar` slots of [**App**](/components/app) each hold one panel.
+The `navigation` and `sidebar` slots of [**App**](/components/app) each hold one panel. The page in the content shows the triggers of both.
 
-```vue
-<script setup lang="ts">
-import { RouterView } from "vue-router";
-import { MtApp, MtPanel } from "@shopware-ag/meteor-component-library";
-import AppAssistant from "./AppAssistant.vue";
-import AppNavigation from "./AppNavigation.vue";
-</script>
+::component-example{name="panel-app-example" fullWidth inset}
+::
 
-<template>
-  <mt-app>
-    <template #navigation>
-      <mt-panel closable>
-        <AppNavigation />
-      </mt-panel>
-    </template>
+### Resizable
 
-    <RouterView />
+With `resizable`, a handle on the inner edge of the panel sets its width. `min-width` and `max-width` limit how far it goes. A panel that is also `closable` closes when the handle is dragged past the smallest width.
 
-    <template #sidebar>
-      <mt-panel
-        label="Assistant"
-        icon="regular-sparkles"
-        closable
-        resizable
-        :max-width="640"
-      >
-        <AppAssistant />
-      </mt-panel>
-    </template>
-  </mt-app>
-</template>
-```
-
-### Panels of a page
-
-The `panel-start` and `panel-end` slots of [**Page**](/components/page) work the same way.
-
-```vue
-<script setup lang="ts">
-import { MtPage, MtPanel } from "@shopware-ag/meteor-component-library";
-import ProductDetails from "./ProductDetails.vue";
-import ProductFilters from "./ProductFilters.vue";
-import ProductList from "./ProductList.vue";
-</script>
-
-<template>
-  <mt-page :breadcrumbs="breadcrumbs">
-    <template #panel-start>
-      <mt-panel label="Filters" resizable>
-        <ProductFilters />
-      </mt-panel>
-    </template>
-
-    <ProductList />
-
-    <template #panel-end>
-      <mt-panel label="Details" closable>
-        <ProductDetails />
-      </mt-panel>
-    </template>
-  </mt-page>
-</template>
-```
+::component-example{name="panel-resizable-example" fullWidth inset}
+::
 
 ### Start closed
 
-`open` sets whether a panel starts open next to the content.
+`open` sets whether a panel starts open next to the content. Its trigger opens it.
 
-```vue
-<script setup lang="ts">
-import { MtPage, MtPanel } from "@shopware-ag/meteor-component-library";
-import WorkflowCanvas from "./WorkflowCanvas.vue";
-import WorkflowSettings from "./WorkflowSettings.vue";
-</script>
-
-<template>
-  <mt-page :breadcrumbs="breadcrumbs">
-    <WorkflowCanvas />
-
-    <template #panel-end>
-      <mt-panel label="Settings" icon="regular-cog" closable :open="false">
-        <WorkflowSettings />
-      </mt-panel>
-    </template>
-  </mt-page>
-</template>
-```
+::component-example{name="panel-closed-example" fullWidth inset}
+::
 
 ### Open and close from the app
 
 With `v-model:open`, the app keeps whether the panel is open, and opens or closes it by changing the value.
 
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { RouterView } from "vue-router";
-import { MtApp, MtPanel } from "@shopware-ag/meteor-component-library";
-import AppAssistant from "./AppAssistant.vue";
-
-const isAssistantOpen = ref(false);
-</script>
-
-<template>
-  <mt-app>
-    <RouterView />
-
-    <template #sidebar>
-      <mt-panel label="Assistant" closable v-model:open="isAssistantOpen">
-        <AppAssistant />
-      </mt-panel>
-    </template>
-  </mt-app>
-</template>
-```
+::component-example{name="panel-open-example" fullWidth inset}
+::
 
 ### Remember the state
 
