@@ -20,7 +20,7 @@ import {
 
 // The shell as a full-screen route shows it. In your application, keep the shell with its
 // navigation in the root component and hide its regions in the meta of the route.
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Documents", to: "/documents", icon: "file-text" },
   { label: "Spring campaign brief" },
 ];
@@ -95,7 +95,7 @@ const menus = computed(() => [
 
 <template>
   <mt-app>
-    <mt-page :breadcrumb="breadcrumb" closable>
+    <mt-page :breadcrumbs="breadcrumbs" closable>
       <template #actions>
         <mt-text
           size="xs"

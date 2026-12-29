@@ -78,7 +78,7 @@ describe("mt-app-header", () => {
             },
           ),
         navigation: () => h(MtPanel, { closable: true }, () => h("a", { href: "/" }, "Orders")),
-        default: () => h(MtPage, { breadcrumb: [{ label: "Orders" }] }),
+        default: () => h(MtPage, { breadcrumbs: [{ label: "Orders" }] }),
         sidebar: () => h(MtPanel, { closable: true }, () => h("div", "Tools")),
       },
     });

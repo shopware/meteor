@@ -21,7 +21,7 @@ const layout = computed(
   () => layouts.find((entry) => entry.id === route.params.id) ?? layouts[0],
 );
 
-const breadcrumb = useBreadcrumb(() => layout.value.name);
+const breadcrumbs = useBreadcrumb(() => layout.value.name);
 
 /** The block categories of the designer, each with its blocks. */
 const blockCategories = [
@@ -71,7 +71,7 @@ const sections = ["hero", "three", "textImage", "products"] as const;
 </script>
 
 <template>
-  <mt-page :breadcrumb="breadcrumb" closable>
+  <mt-page :breadcrumbs="breadcrumbs" closable>
     <template #actions>
       <div class="cms-devices" role="group" :aria-label="t('cms.device')">
         <mt-button
@@ -92,7 +92,7 @@ const sections = ["hero", "three", "textImage", "products"] as const;
       </mt-button>
     </template>
 
-    <template #start>
+    <template #panel-start>
       <mt-panel
         :label="t('cms.blocks')"
         icon="regular-layout"
@@ -154,7 +154,7 @@ const sections = ["hero", "three", "textImage", "products"] as const;
       </div>
     </div>
 
-    <template #end>
+    <template #panel-end>
       <mt-panel :label="t('cms.properties')" icon="regular-cog" closable resizable>
         <aside class="cms-properties" :aria-label="t('cms.properties')">
           <template v-if="selected !== null">

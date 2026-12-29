@@ -4,18 +4,18 @@ import { MtPage, MtPanel } from "@shopware-ag/meteor-component-library";
 
 <template>
   <div style="height: 400px; resize: horizontal; overflow: hidden">
-    <mt-page :breadcrumb="[{ label: 'Products', icon: 'products' }]">
-      <template #start>
+    <mt-page :breadcrumbs="[{ label: 'Products', icon: 'products' }]">
+      <template #panel-start>
         <mt-panel label="Filters">
-          <placeholder-slot name="start" inset />
+          <placeholder-slot name="panel-start" inset />
         </mt-panel>
       </template>
 
       <placeholder-slot name="default" />
 
-      <template #end>
+      <template #panel-end>
         <mt-panel label="Details">
-          <placeholder-slot name="end" inset />
+          <placeholder-slot name="panel-end" inset />
         </mt-panel>
       </template>
     </mt-page>

@@ -80,7 +80,7 @@ describe("mt-app server-side rendering", () => {
   it("hydrates a page with the triggers of closable panels without mismatches", async () => {
     // ACT
     const { html, container, hydrationMessages } = await hydrate(1440, {
-      content: () => h(MtPage, { breadcrumb: [{ label: "Orders" }] }),
+      content: () => h(MtPage, { breadcrumbs: [{ label: "Orders" }] }),
       navigation: () => h(MtPanel, { closable: true }, () => h("a", { href: "/" }, "Orders")),
       sidebar: () =>
         h(MtPanel, { closable: true, label: "Assistant", icon: "regular-sparkles" }, () =>
@@ -97,7 +97,7 @@ describe("mt-app server-side rendering", () => {
   it("renders a panel that starts closed as closed, and hydrates it without mismatches", async () => {
     // ACT
     const { html, hydrationMessages } = await hydrate(1440, {
-      content: () => h(MtPage, { breadcrumb: [{ label: "Orders" }] }),
+      content: () => h(MtPage, { breadcrumbs: [{ label: "Orders" }] }),
       sidebar: () =>
         h(MtPanel, { closable: true, label: "Assistant", open: false }, () => h("div", "Tools")),
     });
@@ -117,7 +117,7 @@ describe("mt-app server-side rendering", () => {
     // ACT
     const { html, container, hydrationMessages } = await hydrate(1440, {
       header: () => h(MtAppHeader, { sections: [{ items: [{ label: "Orders", href: "/" }] }] }),
-      content: () => h(MtPage, { breadcrumb: [{ label: "Orders" }] }),
+      content: () => h(MtPage, { breadcrumbs: [{ label: "Orders" }] }),
       navigation: () => h(MtPanel, { closable: true }, () => h("a", { href: "/" }, "Orders")),
       sidebar: () =>
         h(MtPanel, { closable: true, label: "Assistant", icon: "regular-sparkles" }, () =>

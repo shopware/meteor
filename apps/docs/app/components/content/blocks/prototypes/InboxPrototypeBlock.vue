@@ -209,7 +209,7 @@ const list = computed<NavigationSection[]>(() =>
 const timeOf = (item: NavigationItem) =>
   tickets.value.find(({ id }) => id === item.id)?.time;
 
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: "Inbox", to: "/inbox", icon: "inbox" },
   { label: ticket.value.subject },
 ]);
@@ -286,7 +286,7 @@ function send() {
       </mt-panel>
     </template>
 
-    <mt-page :breadcrumb="breadcrumb">
+    <mt-page :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-select
           v-model="ticket.status"
@@ -299,7 +299,7 @@ function send() {
         />
       </template>
 
-      <template #start>
+      <template #panel-start>
         <mt-panel label="Tickets" icon="regular-inbox" resizable>
           <div class="list">
             <mt-search
@@ -403,7 +403,7 @@ function send() {
         </mt-card>
       </div>
 
-      <template #end>
+      <template #panel-end>
         <mt-panel label="Customer" icon="regular-user" closable resizable>
           <aside class="customer" aria-label="Customer">
             <mt-user

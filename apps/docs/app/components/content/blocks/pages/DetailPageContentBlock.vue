@@ -45,7 +45,7 @@ const sections: NavigationSection[] = [
   },
 ];
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Products", to: "/products", icon: "products" },
   { label: "Running shoe Aero" },
 ];
@@ -132,7 +132,7 @@ function save() {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-button
           variant="secondary"
@@ -242,7 +242,7 @@ function save() {
         </mt-card>
       </div>
 
-      <template #end>
+      <template #panel-end>
         <mt-panel label="Details">
           <placeholder-slot inset />
         </mt-panel>

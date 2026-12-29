@@ -20,7 +20,7 @@ const RouterLinkStub = defineComponent({
   template: `<a :href="typeof to === 'string' ? to : '#'"><slot /></a>`,
 });
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Content", to: "/content" },
   { label: "Shopping Experiences" },
 ];
@@ -44,7 +44,7 @@ function createFakeRouter(previousPage?: string) {
 
 function renderPage(options: { props?: Record<string, unknown>; router?: unknown } = {}) {
   return render(MtPage, {
-    props: { breadcrumb, ...options.props },
+    props: { breadcrumbs, ...options.props },
     global: {
       components: { "router-link": RouterLinkStub },
       plugins: options.router ? [routerPlugin(options.router)] : [],
@@ -104,7 +104,7 @@ describe("mt-page", () => {
       // ARRANGE
       const router = createFakeRouter();
       renderPage({
-        props: { closable: true, breadcrumb: [{ label: "Shopping Experiences" }] },
+        props: { closable: true, breadcrumbs: [{ label: "Shopping Experiences" }] },
         router,
       });
 
@@ -135,10 +135,10 @@ describe("mt-page", () => {
     it("shows the trigger of a closable panel in the desktop layout, named after its mt-panel", async () => {
       // ARRANGE
       render(MtPage, {
-        props: { breadcrumb },
+        props: { breadcrumbs },
         slots: {
           default: "<p>Canvas</p>",
-          end: () =>
+          "panel-end": () =>
             h(MtPanel, { label: "Properties", icon: "regular-cog", closable: true }, () =>
               h("aside", { "aria-label": "Properties" }, "Fields"),
             ),
@@ -164,11 +164,11 @@ describe("mt-page", () => {
       render(
         {
           components: { MtPage, MtPanel },
-          data: () => ({ breadcrumb }),
+          data: () => ({ breadcrumbs }),
           template: `
-            <mt-page :breadcrumb="breadcrumb">
+            <mt-page :breadcrumbs="breadcrumbs">
               <p>Canvas</p>
-              <template #end>
+              <template #panel-end>
                 <mt-panel label="Properties" closable :open="false">
                   <aside aria-label="Properties">Fields</aside>
                 </mt-panel>
@@ -195,11 +195,11 @@ describe("mt-page", () => {
     it("borders its panels by default and leaves them plain with appearance plain", () => {
       // ACT
       render(MtPage, {
-        props: { breadcrumb },
+        props: { breadcrumbs },
         slots: {
           default: "<p>Canvas</p>",
-          start: () => h(MtPanel, null, () => h("p", "Blocks")),
-          end: () => h(MtPanel, { appearance: "plain" }, () => h("p", "Fields")),
+          "panel-start": () => h(MtPanel, null, () => h("p", "Blocks")),
+          "panel-end": () => h(MtPanel, { appearance: "plain" }, () => h("p", "Fields")),
         },
         global: { components: { "router-link": RouterLinkStub } },
       });
@@ -216,10 +216,10 @@ describe("mt-page", () => {
     it("shows no panel triggers in the desktop layout without closable panels", () => {
       // ACT
       render(MtPage, {
-        props: { breadcrumb },
+        props: { breadcrumbs },
         slots: {
           default: "<p>Canvas</p>",
-          end: () => h(MtPanel, { label: "Properties" }, () => h("p", "Fields")),
+          "panel-end": () => h(MtPanel, { label: "Properties" }, () => h("p", "Fields")),
         },
         global: { components: { "router-link": RouterLinkStub } },
       });
@@ -233,10 +233,10 @@ describe("mt-page", () => {
       stubResizeObserver(500);
       const router = createFakeRouter();
       render(MtPage, {
-        props: { breadcrumb },
+        props: { breadcrumbs },
         slots: {
           default: "<p>Order</p>",
-          start: () =>
+          "panel-start": () =>
             h(MtPanel, { label: "Orders" }, () => h("nav", { "aria-label": "Orders" }, "List")),
         },
         global: {
@@ -282,10 +282,10 @@ describe("mt-page", () => {
 
     function renderPageWithProperties() {
       return render(MtPage, {
-        props: { breadcrumb },
+        props: { breadcrumbs },
         slots: {
           default: () => h(ShowProperties),
-          end: () =>
+          "panel-end": () =>
             h(MtPanel, { label: "Properties", open: false }, () =>
               h("aside", { "aria-label": "Properties" }, "Fields"),
             ),
@@ -312,10 +312,10 @@ describe("mt-page", () => {
         () =>
           h(
             MtPage,
-            { ref: page, breadcrumb },
+            { ref: page, breadcrumbs },
             {
               default: () => h("p", "Canvas"),
-              end: () =>
+              "panel-end": () =>
                 h(MtPanel, { label: "Properties", open: false }, () =>
                   h("aside", { "aria-label": "Properties" }, "Fields"),
                 ),
@@ -344,10 +344,10 @@ describe("mt-page", () => {
         },
       });
       render(MtPage, {
-        props: { breadcrumb },
+        props: { breadcrumbs },
         slots: {
           default: () => h(EndState),
-          end: () => (hasFields.value ? h("div", "Fields") : createCommentVNode("v-if")),
+          "panel-end": () => (hasFields.value ? h("div", "Fields") : createCommentVNode("v-if")),
         },
         global: { components: { "router-link": RouterLinkStub } },
       });
@@ -409,7 +409,7 @@ describe("mt-page", () => {
 
     it("puts the shell's triggers at the very start and end of the header, each behind a divider", async () => {
       // ACT
-      renderPageInApp(() => h(MtPage, { breadcrumb }));
+      renderPageInApp(() => h(MtPage, { breadcrumbs }));
       const navigationTrigger = await screen.findByRole("button", { name: "Toggle Navigation" });
       const sidebarTrigger = screen.getByRole("button", { name: "Toggle Sidebar" });
 
@@ -424,7 +424,7 @@ describe("mt-page", () => {
 
     it("puts the close button after the navigation trigger", async () => {
       // ACT
-      renderPageInApp(() => h(MtPage, { breadcrumb, closable: true }));
+      renderPageInApp(() => h(MtPage, { breadcrumbs, closable: true }));
       const navigationTrigger = await screen.findByRole("button", { name: "Toggle Navigation" });
 
       // ASSERT
@@ -438,7 +438,7 @@ describe("mt-page", () => {
       const FullScreenView = defineComponent({
         setup() {
           useAppRegions({ navigation: false, sidebar: false });
-          return () => h(MtPage, { breadcrumb, closable: true });
+          return () => h(MtPage, { breadcrumbs, closable: true });
         },
       });
 

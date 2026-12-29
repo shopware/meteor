@@ -40,7 +40,7 @@ const groups: NavigationSection[] = [
   },
 ];
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Settings", to: "/settings", icon: "cog" },
   { label: "Basic information" },
 ];
@@ -89,7 +89,7 @@ function save() {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="s" :breadcrumb="breadcrumb">
+    <mt-page width="s" :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-button
           variant="secondary"
@@ -110,7 +110,7 @@ function save() {
         </mt-button>
       </template>
 
-      <template #start>
+      <template #panel-start>
         <mt-panel label="Settings">
           <div class="groups">
             <mt-navigation :sections="groups" aria-label="Settings" />

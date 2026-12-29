@@ -8,7 +8,7 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Page not found", icon: "search" },
 ];
 
@@ -31,7 +31,7 @@ function goHome() {
     </template>
 
     <!-- The page: render it for routes that match nothing, inside the shell. -->
-    <mt-page :breadcrumb="breadcrumb">
+    <mt-page :breadcrumbs="breadcrumbs">
       <div class="empty">
         <mt-empty-state
           icon="search"

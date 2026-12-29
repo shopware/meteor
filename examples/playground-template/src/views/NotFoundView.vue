@@ -12,7 +12,7 @@ const router = useRouter();
 </script>
 
 <template>
-  <mt-page width="m" :breadcrumb="[{ label: t('notFound.title') }]">
+  <mt-page width="m" :breadcrumbs="[{ label: t('notFound.title') }]">
     <mt-empty-state
       icon="regular-map"
       :headline="t('notFound.title')"

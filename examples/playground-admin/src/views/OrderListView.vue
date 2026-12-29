@@ -18,7 +18,7 @@ const { t } = useI18n();
 const { items, total, isLoading, hasLoaded, page, limit, term, isFiltered } =
   useListing("order", { sortBy: "orderDateTime", sortDirection: "DESC" });
 
-const breadcrumb = useBreadcrumb(() =>
+const breadcrumbs = useBreadcrumb(() =>
   hasLoaded.value
     ? t("common.titleWithCount", { title: t("orders.title"), n: total.value })
     : t("orders.title"),
@@ -37,7 +37,7 @@ const columns = computed<GridColumn[]>(() => [
 </script>
 
 <template>
-  <mt-page inset :breadcrumb="breadcrumb">
+  <mt-page inset :breadcrumbs="breadcrumbs">
     <template #actions>
       <mt-button variant="primary" size="default">
         {{ t("orders.add") }}

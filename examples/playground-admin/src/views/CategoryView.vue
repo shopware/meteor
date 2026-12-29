@@ -97,7 +97,7 @@ watch([category, categories], () => {
   expanded.value = next;
 });
 
-const breadcrumb = useBreadcrumb(() =>
+const breadcrumbs = useBreadcrumb(() =>
   category.value ? category.value.name : t("categories.title"),
 );
 
@@ -213,7 +213,7 @@ const productColumns = computed<GridColumn[]>(() => [
 </script>
 
 <template>
-  <mt-page width="m" :is-loading="isLoading" :breadcrumb="breadcrumb">
+  <mt-page width="m" :loading="isLoading" :breadcrumbs="breadcrumbs">
     <template #actions>
       <template v-if="category">
         <mt-button
@@ -236,7 +236,7 @@ const productColumns = computed<GridColumn[]>(() => [
       <app-header-actions />
     </template>
 
-    <template #start>
+    <template #panel-start>
       <mt-panel
         :label="t('categories.title')"
         icon="regular-folder"

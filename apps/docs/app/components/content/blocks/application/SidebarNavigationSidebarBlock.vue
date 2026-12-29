@@ -33,7 +33,7 @@ const sections: NavigationSection[] = [
   },
 ];
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Dashboard", icon: "dashboard" },
 ];
 </script>
@@ -60,7 +60,7 @@ const breadcrumb: BreadcrumbItem[] = [
       </mt-panel>
     </template>
 
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <placeholder-slot style="height: 24rem" />
     </mt-page>
 

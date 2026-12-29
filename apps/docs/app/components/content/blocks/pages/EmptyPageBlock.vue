@@ -7,7 +7,7 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Promotions", icon: "discount" },
 ];
 </script>
@@ -19,7 +19,7 @@ const breadcrumb: BreadcrumbItem[] = [
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page :breadcrumb="breadcrumb">
+    <mt-page :breadcrumbs="breadcrumbs">
       <div class="empty">
         <mt-empty-state
           icon="discount"

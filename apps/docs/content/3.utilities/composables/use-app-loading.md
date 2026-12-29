@@ -48,4 +48,4 @@ async function load() {
 ## Related components
 
 - [**App**](/components/app): the shell that shows the loading bar.
-- [**Page**](/components/page): its `is-loading` prop shows a placeholder in the header while the page loads.
+- [**Page**](/components/page): its `loading` prop shows a placeholder in the header while the page loads.

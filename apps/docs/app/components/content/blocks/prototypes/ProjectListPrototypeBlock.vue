@@ -175,7 +175,7 @@ watch([term, sort, statuses], () => {
   page.value = 1;
 });
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Projects", icon: "briefcase" }];
+const breadcrumbs: BreadcrumbItem[] = [{ label: "Projects", icon: "briefcase" }];
 
 const { addSnackbar } = useSnackbar();
 
@@ -197,7 +197,7 @@ function resetFilters() {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-button variant="primary" size="default" @click="createProject">
           <template #iconFront>

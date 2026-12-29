@@ -78,7 +78,7 @@ const groups = {
 } as const;
 
 const { t, locale } = useI18n();
-const breadcrumb = useBreadcrumb(() => t("settings.title"));
+const breadcrumbs = useBreadcrumb(() => t("settings.title"));
 
 const term = ref("");
 const isNoticeVisible = ref(true);
@@ -100,7 +100,7 @@ const visibleGroups = computed(() => {
 </script>
 
 <template>
-  <mt-page width="l" :breadcrumb="breadcrumb">
+  <mt-page width="l" :breadcrumbs="breadcrumbs">
     <template #actions>
       <app-header-actions />
     </template>

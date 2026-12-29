@@ -93,7 +93,7 @@ const title = computed(() =>
     : "",
 );
 
-const breadcrumb = useBreadcrumb(() => title.value);
+const breadcrumbs = useBreadcrumb(() => title.value);
 
 const activeTab = ref("general");
 
@@ -180,7 +180,7 @@ const documentColumns = computed<GridColumn[]>(() => [
 </script>
 
 <template>
-  <mt-page width="m" :is-loading="isLoading" :breadcrumb="breadcrumb">
+  <mt-page width="m" :loading="isLoading" :breadcrumbs="breadcrumbs">
     <template #actions>
       <mt-button variant="secondary" size="default" @click="cancel">
         {{ t("common.cancel") }}

@@ -33,7 +33,7 @@ import {
 } from "../composables/useLayoutSettings";
 
 const { t, locale } = useI18n();
-const breadcrumb = useBreadcrumb(() => t("profile.title"));
+const breadcrumbs = useBreadcrumb(() => t("profile.title"));
 const { theme } = useTheme();
 const { addSnackbar } = useSnackbar();
 const layout = useLayoutSettings();
@@ -111,7 +111,7 @@ function reset(close: () => void) {
 </script>
 
 <template>
-  <mt-page width="m" :breadcrumb="breadcrumb">
+  <mt-page width="m" :breadcrumbs="breadcrumbs">
     <template #actions>
       <mt-button variant="primary" size="default" @click="save">
         {{ t("common.save") }}

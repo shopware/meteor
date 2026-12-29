@@ -20,7 +20,7 @@ const meta: MtPageMeta = {
   },
   args: {
     width: "full",
-    breadcrumb: [{ label: "Products", to: "#", icon: "products" }, { label: "Running shoes" }],
+    breadcrumbs: [{ label: "Products", to: "#", icon: "products" }, { label: "Running shoes" }],
   },
   argTypes: {
     width: {
@@ -36,8 +36,8 @@ const meta: MtPageMeta = {
         <mt-page
           :width="args.width"
           :inset="args.inset"
-          :is-loading="args.isLoading"
-          :breadcrumb="args.breadcrumb"
+          :loading="args.loading"
+          :breadcrumbs="args.breadcrumbs"
           :breakpoint="args.breakpoint"
           :closable="args.closable"
         >
@@ -62,12 +62,12 @@ export const WithPanels: MtPageStory = {
     setup: () => ({ args }),
     template: `
       <div style="height: 480px;">
-        <mt-page :width="args.width" :breadcrumb="args.breadcrumb" :breakpoint="args.breakpoint">
+        <mt-page :width="args.width" :breadcrumbs="args.breadcrumbs" :breakpoint="args.breakpoint">
           <template #actions>
             <mt-button variant="primary" size="default">Save</mt-button>
           </template>
 
-          <template #start>
+          <template #panel-start>
             <mt-panel label="Filters">
               <mt-text size="xs" style="padding: var(--scale-size-16);">A panel before the content.</mt-text>
             </mt-panel>
@@ -75,7 +75,7 @@ export const WithPanels: MtPageStory = {
 
           <mt-text size="xs">The content of the page.</mt-text>
 
-          <template #end>
+          <template #panel-end>
             <mt-panel label="Details">
               <mt-text size="xs" style="padding: var(--scale-size-16);">A panel after the content.</mt-text>
             </mt-panel>

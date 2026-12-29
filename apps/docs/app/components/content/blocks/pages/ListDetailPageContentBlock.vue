@@ -73,7 +73,7 @@ const list = computed<NavigationSection[]>(() => [
   },
 ]);
 
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: "Customers", to: "/customers", icon: "users" },
   { label: customer.value.name },
 ]);
@@ -92,12 +92,12 @@ function select(item: NavigationItem) {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page :breadcrumb="breadcrumb">
+    <mt-page :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-button variant="secondary" size="default">Edit</mt-button>
       </template>
 
-      <template #start>
+      <template #panel-start>
         <mt-panel label="Customers" resizable>
           <div class="list">
             <mt-search

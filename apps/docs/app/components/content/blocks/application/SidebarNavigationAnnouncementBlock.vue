@@ -36,7 +36,7 @@ const sections: NavigationSection[] = [
   },
 ];
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Dashboard", icon: "dashboard" },
 ];
 
@@ -80,7 +80,7 @@ const isAnnouncementOpen = ref(true);
       </mt-panel>
     </template>
 
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <template v-if="!isAnnouncementOpen" #actions>
         <mt-button
           variant="secondary"

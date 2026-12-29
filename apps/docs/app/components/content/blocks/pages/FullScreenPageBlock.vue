@@ -9,7 +9,7 @@ import {
 // The shell as a full-screen route shows it. In your application, keep the shell with its
 // navigation in the root component and hide its regions in the meta of the route:
 // meta: { mtAppRegions: { header: false, navigation: false, sidebar: false, contentFrame: false } }
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   {
     label: "Shopping Experiences",
     to: "/shopping-experiences",
@@ -21,27 +21,27 @@ const breadcrumb: BreadcrumbItem[] = [
 
 <template>
   <mt-app>
-    <mt-page :breadcrumb="breadcrumb" closable inset>
+    <mt-page :breadcrumbs="breadcrumbs" closable inset>
       <template #actions>
         <placeholder-slot name="Page: actions" />
       </template>
 
-      <template #start>
+      <template #panel-start>
         <mt-panel label="Layers" icon="regular-layer-group" closable resizable>
-          <placeholder-slot name="Page: start" inset />
+          <placeholder-slot name="Page: panel-start" inset />
         </mt-panel>
       </template>
 
       <placeholder-slot name="Page: default" inset />
 
-      <template #end>
+      <template #panel-end>
         <mt-panel
           label="Properties"
           icon="regular-sliders-v"
           closable
           resizable
         >
-          <placeholder-slot name="Page: end" inset />
+          <placeholder-slot name="Page: panel-end" inset />
         </mt-panel>
       </template>
     </mt-page>

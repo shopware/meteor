@@ -49,7 +49,7 @@ const subpages: NavigationSection[] = [
 // finds the current one on its own.
 const subpage = ref("overview");
 
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: "Products", to: "/products", icon: "products" },
   {
     label:
@@ -84,7 +84,7 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
       </mt-app-header>
     </template>
 
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <div class="stack">
         <div class="subnav">
           <mt-scroll-area orientation="horizontal">

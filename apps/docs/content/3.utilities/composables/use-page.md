@@ -20,10 +20,10 @@ const page = useTemplateRef("page");
 </script>
 
 <template>
-  <mt-page ref="page" :breadcrumb="breadcrumb">
+  <mt-page ref="page" :breadcrumbs="breadcrumbs">
     <mt-button variant="secondary" @click="page?.open('end')">Show details</mt-button>
 
-    <template #end>
+    <template #panel-end>
       <mt-panel label="Details" :open="false">
         <ProductDetails />
       </mt-panel>

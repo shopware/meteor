@@ -37,7 +37,7 @@ const greeting = computed(() =>
   t(`dashboard.greeting.${daytime.value}`, { name: user.firstName }),
 );
 
-const breadcrumb = useBreadcrumb(() => t("nav.dashboard"));
+const breadcrumbs = useBreadcrumb(() => t("nav.dashboard"));
 
 const isLoading = ref(true);
 const statistics = shallowRef<OrderStatistics | null>(null);
@@ -93,7 +93,7 @@ const turnoverOptions = computed<ChartOptions>(() => ({
 </script>
 
 <template>
-  <mt-page width="m" :breadcrumb="breadcrumb">
+  <mt-page width="m" :breadcrumbs="breadcrumbs">
     <template #actions>
       <app-header-actions />
     </template>

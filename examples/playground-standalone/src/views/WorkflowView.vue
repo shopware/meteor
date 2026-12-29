@@ -40,7 +40,7 @@ const { isMobile } = useApp();
 const workflow = computed(() => workflows.find(({ id }) => id === props.id));
 const template = computed(() => templates.find(({ id }) => id === props.id));
 
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: t("overview.title"), icon: "home", to: { name: "overview" } },
   // The router only opens known ids.
   { label: (workflow.value ?? template.value)?.name ?? "" },
@@ -165,7 +165,7 @@ const controls = computed(() => [
 </script>
 
 <template>
-  <mt-page :breadcrumb="breadcrumb" closable inset>
+  <mt-page :breadcrumbs="breadcrumbs" closable inset>
     <template #actions>
       <!-- In the mobile layout, the actions next to saving move into a menu. -->
       <mt-dropdown-menu-root v-if="isMobile">
@@ -232,7 +232,7 @@ const controls = computed(() => [
       </mt-button>
     </template>
 
-    <template #start>
+    <template #panel-start>
       <mt-panel :label="t('workflow.connectors')" closable :width="320">
         <aside
           class="workflow-connectors"
