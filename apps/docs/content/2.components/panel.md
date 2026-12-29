@@ -59,7 +59,7 @@ import AppNavigation from "./AppNavigation.vue";
 
 ### Panels of a page
 
-The `start` and `end` slots of [**Page**](/components/page) work the same way.
+The `panel-start` and `panel-end` slots of [**Page**](/components/page) work the same way.
 
 ```vue
 <script setup lang="ts">
@@ -70,8 +70,8 @@ import ProductList from "./ProductList.vue";
 </script>
 
 <template>
-  <mt-page :breadcrumb="breadcrumb">
-    <template #start>
+  <mt-page :breadcrumbs="breadcrumbs">
+    <template #panel-start>
       <mt-panel label="Filters" resizable>
         <ProductFilters />
       </mt-panel>
@@ -79,7 +79,7 @@ import ProductList from "./ProductList.vue";
 
     <ProductList />
 
-    <template #end>
+    <template #panel-end>
       <mt-panel label="Details" closable>
         <ProductDetails />
       </mt-panel>
@@ -100,10 +100,10 @@ import WorkflowSettings from "./WorkflowSettings.vue";
 </script>
 
 <template>
-  <mt-page :breadcrumb="breadcrumb">
+  <mt-page :breadcrumbs="breadcrumbs">
     <WorkflowCanvas />
 
-    <template #end>
+    <template #panel-end>
       <mt-panel label="Settings" icon="regular-cog" closable :open="false">
         <WorkflowSettings />
       </mt-panel>

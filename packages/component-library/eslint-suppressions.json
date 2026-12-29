@@ -2023,9 +2023,6 @@
     },
     "vue-scoped-css/no-unused-selector": {
       "count": 7
-    },
-    "vue/no-restricted-props": {
-      "count": 1
     }
   },
   "src/components/mt-pagination/mt-pagination.interactive.stories.ts": {

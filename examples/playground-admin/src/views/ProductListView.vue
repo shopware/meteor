@@ -18,7 +18,7 @@ const { items, total, isLoading, hasLoaded, page, limit, term, isFiltered } =
   useListing("product", { sortBy: "createdAt", sortDirection: "DESC" });
 
 // The Administration shows the number of results next to the title once they are loaded.
-const breadcrumb = useBreadcrumb(() =>
+const breadcrumbs = useBreadcrumb(() =>
   hasLoaded.value
     ? t("common.titleWithCount", { title: t("products.title"), n: total.value })
     : t("products.title"),
@@ -46,7 +46,7 @@ const columns = computed<GridColumn[]>(() => [
 </script>
 
 <template>
-  <mt-page inset :breadcrumb="breadcrumb">
+  <mt-page inset :breadcrumbs="breadcrumbs">
     <template #actions>
       <app-header-actions />
     </template>

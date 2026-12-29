@@ -28,7 +28,7 @@ const navigation = computed<NavigationSection[]>(() => [
 
 <template>
   <mt-page width="m">
-    <template #start>
+    <template #panel-start>
       <mt-panel :label="t('settings.title')">
         <mt-navigation
           class="settings-navigation"

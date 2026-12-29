@@ -14,7 +14,7 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Dashboard", icon: "dashboard" },
 ];
 
@@ -180,7 +180,7 @@ const pagedOrders = computed(() =>
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <div class="stack">
         <mt-content-header heading="Dashboard">
           <template #actions>

@@ -22,7 +22,7 @@ import { layouts } from "../cmsLayouts";
 
 const { t } = useI18n();
 const format = useFormat();
-const breadcrumb = useBreadcrumb(() => t("cms.title"));
+const breadcrumbs = useBreadcrumb(() => t("cms.title"));
 
 const activeType = ref("all");
 const term = ref("");
@@ -45,7 +45,7 @@ const visibleLayouts = computed(() => {
 </script>
 
 <template>
-  <mt-page width="l" :breadcrumb="breadcrumb">
+  <mt-page width="l" :breadcrumbs="breadcrumbs">
     <template #actions>
       <mt-button variant="primary" size="default">
         {{ t("cms.create") }}

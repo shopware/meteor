@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MtPage } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb = [
+const breadcrumbs = [
   { label: "Products", to: "#", icon: "products" },
   { label: "Running shoes" },
 ];
@@ -9,7 +9,7 @@ const breadcrumb = [
 
 <template>
   <div style="height: 320px">
-    <mt-page :breadcrumb="breadcrumb">
+    <mt-page :breadcrumbs="breadcrumbs">
       <template #actions>
         <placeholder-slot name="actions" />
       </template>

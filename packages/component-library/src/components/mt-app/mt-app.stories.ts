@@ -60,7 +60,7 @@ const meta: MtAppMeta = {
           </mt-panel>
         </template>
 
-        <mt-page :breadcrumb="[{ label: 'Products', icon: 'products' }]">
+        <mt-page :breadcrumbs="[{ label: 'Products', icon: 'products' }]">
           <mt-text size="xs">The content of the current page.</mt-text>
         </mt-page>
 

@@ -47,7 +47,7 @@ watch(
 
 const title = computed(() => t(`nav.${key.value}`));
 
-const breadcrumb = useBreadcrumb(() =>
+const breadcrumbs = useBreadcrumb(() =>
   isLoading.value
     ? title.value
     : t("common.titleWithCount", { title: title.value, n: filtered.value.length }),
@@ -82,7 +82,7 @@ watch([term, limit], () => (page.value = 1));
 </script>
 
 <template>
-  <mt-page inset :breadcrumb="breadcrumb">
+  <mt-page inset :breadcrumbs="breadcrumbs">
     <template #actions>
       <mt-button v-if="config.add" variant="primary" size="default">
         {{ t(`modules.${key}.add`) }}

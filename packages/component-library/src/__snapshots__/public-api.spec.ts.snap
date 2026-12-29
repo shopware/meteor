@@ -692,19 +692,19 @@ slots
 
 exports[`public API > MtPage has the same props, events and slots as before 1`] = `
 "props
-  breadcrumb?: BreadcrumbItem[] | undefined = []
+  breadcrumbs?: BreadcrumbItem[] | undefined = []
   breakpoint?: number | undefined = 960
   closable?: boolean | undefined = false
   inset?: boolean | undefined = false
-  isLoading?: boolean | undefined = false
+  loading?: boolean | undefined = false
   width?: "m" | "s" | "l" | "xl" | "full" | undefined = "full"
 events
   close: []
 slots
   actions: any
   default: any
-  end: any
-  start: any"
+  panel-end: any
+  panel-start: any"
 `;
 
 exports[`public API > MtPagination has the same props, events and slots as before 1`] = `

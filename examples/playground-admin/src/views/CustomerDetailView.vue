@@ -65,7 +65,7 @@ const fullName = computed(() =>
     : "",
 );
 
-const breadcrumb = useBreadcrumb(() => fullName.value);
+const breadcrumbs = useBreadcrumb(() => fullName.value);
 
 const tabs = computed(() => [
   { name: "general", label: t("customers.tabs.general") },
@@ -93,7 +93,7 @@ function addressLines(address: Address) {
 </script>
 
 <template>
-  <mt-page width="m" :is-loading="isLoading" :breadcrumb="breadcrumb">
+  <mt-page width="m" :loading="isLoading" :breadcrumbs="breadcrumbs">
     <template #actions>
       <mt-button variant="primary" size="default" :disabled="!customer">
         {{ t("common.edit") }}

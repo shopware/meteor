@@ -185,7 +185,7 @@ const groupOptions = [
   { value: "VIP", label: "VIP" },
 ];
 
-const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
+const breadcrumbs: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
 </script>
 
 <template>
@@ -195,7 +195,7 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page :breadcrumb="breadcrumb">
+    <mt-page :breadcrumbs="breadcrumbs">
       <div class="stack">
         <mt-content-header heading="Customers" />
 
@@ -241,7 +241,7 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
         />
       </div>
 
-      <template v-if="draft" #end>
+      <template v-if="draft" #panel-end>
         <mt-panel
           label="Edit customer"
           icon="regular-pencil-s"

@@ -172,7 +172,7 @@ const members = ref<Member[]>([
   },
 ]);
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Settings", to: "/settings", icon: "cog" },
   { label: "Members" },
 ];
@@ -391,7 +391,7 @@ function invite() {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <div class="stack">
         <mt-content-header heading="Members">
           <template #actions>

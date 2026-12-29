@@ -16,7 +16,7 @@
       class="mt-page__header"
       :class="{
         'mt-page__header--breadcrumb-only': isBreadcrumbOnly(),
-        'mt-page__header--current-only': isBreadcrumbOnly() && breadcrumb.length === 1,
+        'mt-page__header--current-only': isBreadcrumbOnly() && breadcrumbs.length === 1,
       }"
     >
       <template v-if="navigationTrigger">
@@ -61,7 +61,7 @@
         :items="headerCrumbs"
         :show-current="!isHeadingVisible"
       />
-      <mt-skeleton-bar v-else-if="isLoading" class="mt-page__title-skeleton" aria-hidden="true" />
+      <mt-skeleton-bar v-else-if="loading" class="mt-page__title-skeleton" aria-hidden="true" />
 
       <div class="mt-page__header-end">
         <div v-if="hasSlot('actions')" class="mt-page__actions">
@@ -104,7 +104,7 @@
         :bordered="panelSettings('start').appearance === 'bordered'"
         :has-panel="hasPanel('start')"
       >
-        <slot name="start" />
+        <slot name="panel-start" />
       </mt-panel-region>
 
       <div
@@ -112,7 +112,7 @@
         class="mt-page__content"
         :class="{ 'mt-page__content--inset': inset }"
         tabindex="-1"
-        :aria-busy="isLoading || undefined"
+        :aria-busy="loading || undefined"
       >
         <mt-container v-if="width !== 'full'" :width="width">
           <slot />
@@ -131,7 +131,7 @@
         :bordered="panelSettings('end').appearance === 'bordered'"
         :has-panel="hasPanel('end')"
       >
-        <slot name="end" />
+        <slot name="panel-end" />
       </mt-panel-region>
     </div>
   </div>
@@ -191,12 +191,12 @@ const props = withDefaults(
      * Whether the page's data is loading. The header renders with a placeholder while the current
      * page has no label, and the content is marked busy for assistive technology.
      */
-    isLoading?: boolean;
+    loading?: boolean;
     /**
      * The trail from the root to this page, shown in the page header. The last item is the page
      * itself: its label is the page's `<h1>`. An `icon` on the first item marks the section.
      */
-    breadcrumb?: BreadcrumbItem[];
+    breadcrumbs?: BreadcrumbItem[];
     /**
      * The page width in pixels below which the panels become drawers. `0` keeps them next to the
      * content.
@@ -213,8 +213,8 @@ const props = withDefaults(
   {
     width: "full",
     inset: false,
-    isLoading: false,
-    breadcrumb: () => [],
+    loading: false,
+    breadcrumbs: () => [],
     breakpoint: 960,
     closable: false,
   },
@@ -231,9 +231,9 @@ const slots = defineSlots<{
   /** Buttons at the end of the page header. */
   actions?: () => unknown;
   /** A panel before the content, for example a list. Becomes a drawer in the mobile layout. */
-  start?: () => unknown;
+  "panel-start"?: () => unknown;
   /** A panel after the content, for example properties. Becomes a drawer in the mobile layout. */
-  end?: () => unknown;
+  "panel-end"?: () => unknown;
 }>();
 
 const { t } = useI18n({
@@ -284,16 +284,16 @@ const isMobile = computed(() => mobileWhileResizing.value ?? isMeasuredMobile.va
 const isCompact = computed(() => pageWidth.value !== null && pageWidth.value < COMPACT_WIDTH);
 
 /** The label of the current page, the last item of the breadcrumb. */
-const title = computed(() => props.breadcrumb.at(-1)?.label ?? "");
+const title = computed(() => props.breadcrumbs.at(-1)?.label ?? "");
 
 /** A compact page has no room for the trail, only for the current page. */
 const headerCrumbs = computed(() =>
-  isCompact.value ? props.breadcrumb.slice(-1) : props.breadcrumb,
+  isCompact.value ? props.breadcrumbs.slice(-1) : props.breadcrumbs,
 );
 
 const { panelSlot, panelSettings, hasPanel, registerPanelOptions } = usePanelSlots(
   PANELS,
-  (panel) => slots[panel]?.(),
+  (panel) => slots[`panel-${panel}`]?.(),
   (panel) => t(panel),
 );
 
@@ -349,7 +349,7 @@ function isBreadcrumbOnly() {
 function hasHeader() {
   return (
     props.closable ||
-    props.isLoading ||
+    props.loading ||
     Boolean(title.value) ||
     hasSlot("actions") ||
     PANELS.some(hasTrigger) ||
@@ -366,7 +366,7 @@ function close() {
     return;
   }
 
-  const parent = props.breadcrumb
+  const parent = props.breadcrumbs
     .slice(0, -1)
     .reverse()
     .find((item) => item.to !== undefined);

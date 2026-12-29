@@ -114,7 +114,7 @@ function open(item: NavigationItem) {
   activeFile.value = item.id;
 }
 
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: "Storefront theme", icon: "folder" },
   { label: labelOf(activeFile.value) },
 ]);
@@ -218,7 +218,7 @@ const term = ref("");
       </mt-panel>
     </template>
 
-    <mt-page :breadcrumb="breadcrumb" inset>
+    <mt-page :breadcrumbs="breadcrumbs" inset>
       <div class="editor">
         <div class="editor__tabs">
           <mt-tabs

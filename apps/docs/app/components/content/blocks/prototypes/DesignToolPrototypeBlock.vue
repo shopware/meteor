@@ -21,7 +21,7 @@ import {
 
 // The shell as a full-screen route shows it. In your application, keep the shell with its
 // navigation in the root component and hide its regions in the meta of the route.
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   {
     label: "Shopping Experiences",
     to: "/shopping-experiences",
@@ -129,7 +129,7 @@ const { addSnackbar } = useSnackbar();
 
 <template>
   <mt-app>
-    <mt-page :breadcrumb="breadcrumb" closable inset>
+    <mt-page :breadcrumbs="breadcrumbs" closable inset>
       <template #actions>
         <mt-button
           variant="secondary"
@@ -154,7 +154,7 @@ const { addSnackbar } = useSnackbar();
         </mt-button>
       </template>
 
-      <template #start>
+      <template #panel-start>
         <mt-panel label="Layers" icon="regular-layer-group" closable resizable>
           <aside class="panel" aria-label="Layers">
             <missing-feature title="Selectable tree">
@@ -244,7 +244,7 @@ const { addSnackbar } = useSnackbar();
         </missing-feature>
       </div>
 
-      <template #end>
+      <template #panel-end>
         <mt-panel
           label="Properties"
           icon="regular-sliders-v"

@@ -21,7 +21,7 @@ const localeOptions = [
 <template>
   <mt-page
     width="s"
-    :breadcrumb="[{ label: t('settings.title'), icon: 'cog' }]"
+    :breadcrumbs="[{ label: t('settings.title'), icon: 'cog' }]"
   >
     <mt-card>
       <div class="settings-fields">

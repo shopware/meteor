@@ -27,7 +27,7 @@ export const TestHidesCurrentCrumbOfPage: MtContentHeaderStory = {
     components: { MtContentHeader, MtPage },
     template: `
       <div style="height: 320px;">
-        <mt-page :breadcrumb="[{ label: 'Products', to: '#' }, { label: 'Running shoes' }]">
+        <mt-page :breadcrumbs="[{ label: 'Products', to: '#' }, { label: 'Running shoes' }]">
           <mt-content-header heading="Running shoes" />
           <p style="height: 1000px;">The description of the product.</p>
         </mt-page>

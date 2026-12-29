@@ -18,7 +18,7 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Orders", to: "/orders", icon: "shopping-bag" },
   { label: "Order 10482" },
 ];
@@ -152,7 +152,7 @@ function ship() {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-button
           variant="secondary"
@@ -289,7 +289,7 @@ function ship() {
         </mt-card>
       </div>
 
-      <template #end>
+      <template #panel-end>
         <mt-panel label="Details">
           <aside class="stack details" aria-label="Details">
             <mt-card title="Status">

@@ -238,7 +238,7 @@ const groups = computed(() => {
 
 <template>
   <mt-page width="l">
-    <template #start>
+    <template #panel-start>
       <mt-panel :label="t('integrations.filters')">
         <aside
           class="integration-filters"

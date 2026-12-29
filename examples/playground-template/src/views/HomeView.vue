@@ -6,7 +6,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <mt-page :breadcrumb="[{ label: t('home.title'), icon: 'home' }]">
+  <mt-page :breadcrumbs="[{ label: t('home.title'), icon: 'home' }]">
     <mt-text size="xs">{{ t("home.intro") }}</mt-text>
   </mt-page>
 </template>

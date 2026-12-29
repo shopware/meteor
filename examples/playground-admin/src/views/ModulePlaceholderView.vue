@@ -17,7 +17,7 @@ const { t } = useI18n();
 const route = useRoute();
 
 const key = computed(() => route.meta.module as "media" | "themes" | "store");
-const breadcrumb = useBreadcrumb(() => t(`nav.${key.value}`));
+const breadcrumbs = useBreadcrumb(() => t(`nav.${key.value}`));
 
 const icons = {
   media: "regular-image",
@@ -27,7 +27,7 @@ const icons = {
 </script>
 
 <template>
-  <mt-page width="m" :breadcrumb="breadcrumb">
+  <mt-page width="m" :breadcrumbs="breadcrumbs">
     <template #actions>
       <mt-button variant="primary" size="default">
         {{ t(`modules.${key}.add`) }}

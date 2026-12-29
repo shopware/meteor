@@ -18,13 +18,13 @@ description: The frame of a page in an application, with a header for the breadc
 import { MtPage, type BreadcrumbItem } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the trail from the root to the page as `breadcrumb`. The last item is the page itself: its label becomes the `<h1>` of the page. `width` limits the content to a centered maximum width, with the same sizes as [**Container**](/components/container). Put a [**Content Header**](/components/content-header) at the top of the content for the heading of what the page shows.
+Pass the trail from the root to the page as `breadcrumbs`. The last item is the page itself: its label becomes the `<h1>` of the page. `width` limits the content to a centered maximum width, with the same sizes as [**Container**](/components/container). Put a [**Content Header**](/components/content-header) at the top of the content for the heading of what the page shows.
 
 ## Examples
 
 ### Panels
 
-The `start` and `end` slots add panels next to the content. A page narrower than `breakpoint` (960px by default) uses the mobile layout, in which the panels become drawers that open from triggers in the header. [`usePage()`](/utilities/composables/use-page) and a template ref on the page open and close the panels from code. Drag the corner of the box to try it.
+The `panel-start` and `panel-end` slots add panels next to the content. A page narrower than `breakpoint` (960px by default) uses the mobile layout, in which the panels become drawers that open from triggers in the header. [`usePage()`](/utilities/composables/use-page) and a template ref on the page open and close the panels from code. Drag the corner of the box to try it.
 
 ::component-example{name="page-panels-example" fullWidth inset}
 ::
@@ -45,9 +45,9 @@ The `start` and `end` slots add panels next to the content. A page narrower than
 ::do-dont{vertical}
 #do
 
-- Use one **Page** per route, and end its `breadcrumb` with the page itself.
+- Use one **Page** per route, and end its `breadcrumbs` with the page itself.
 - Keep the actions in the header to the few that concern the whole page, such as saving.
-- Put a [**Panel**](/components/panel) with a `label` directly into the `start` and `end` slots, and its content into an `<aside>` with the same name.
+- Put a [**Panel**](/components/panel) with a `label` directly into the `panel-start` and `panel-end` slots, and its content into an `<aside>` with the same name.
 
 #dont
 

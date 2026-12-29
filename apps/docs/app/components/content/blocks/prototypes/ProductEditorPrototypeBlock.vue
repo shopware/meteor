@@ -61,7 +61,7 @@ const isSaving = ref(false);
 // Inside mt-app, this asks before a navigation or a reload discards the changes.
 useUnsavedChanges(isDirty);
 
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: "Products", to: "/products", icon: "products" },
   { label: savedProduct.name },
 ]);
@@ -131,7 +131,7 @@ function save() {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-button
           variant="secondary"
@@ -297,7 +297,7 @@ function save() {
         </mt-card>
       </div>
 
-      <template #end>
+      <template #panel-end>
         <mt-panel label="Details">
           <aside class="stack details" aria-label="Details">
             <mt-card title="Pricing">

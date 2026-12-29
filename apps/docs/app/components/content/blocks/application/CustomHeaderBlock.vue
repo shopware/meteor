@@ -17,7 +17,7 @@ import {
   type BreadcrumbItem,
 } from "@shopware-ag/meteor-component-library";
 
-const breadcrumb: BreadcrumbItem[] = [
+const breadcrumbs: BreadcrumbItem[] = [
   { label: "Dashboard", icon: "dashboard" },
 ];
 
@@ -104,7 +104,7 @@ const term = ref("");
       </div>
     </template>
 
-    <mt-page width="l" :breadcrumb="breadcrumb">
+    <mt-page width="l" :breadcrumbs="breadcrumbs">
       <placeholder-slot style="height: 24rem" />
     </mt-page>
   </mt-app>

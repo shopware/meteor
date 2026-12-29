@@ -11,11 +11,11 @@ import { useBreadcrumb } from "../composables/useBreadcrumb";
 
 const { t } = useI18n();
 const router = useRouter();
-const breadcrumb = useBreadcrumb(() => t("notFound.title"));
+const breadcrumbs = useBreadcrumb(() => t("notFound.title"));
 </script>
 
 <template>
-  <mt-page width="m" :breadcrumb="breadcrumb">
+  <mt-page width="m" :breadcrumbs="breadcrumbs">
     <template #actions>
       <app-header-actions />
     </template>

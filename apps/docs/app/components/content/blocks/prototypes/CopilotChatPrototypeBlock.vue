@@ -102,7 +102,7 @@ function startConversation() {
   selectedId.value = id;
 }
 
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: "Copilot", to: "/copilot", icon: "shopware-copilot" },
   { label: conversation.value.title },
 ]);
@@ -147,7 +147,7 @@ async function ask(text = prompt.value) {
     </template>
 
     <!-- The page: copy it into a route of your application, without the shell around it. -->
-    <mt-page width="m" :breadcrumb="breadcrumb">
+    <mt-page width="m" :breadcrumbs="breadcrumbs">
       <template #actions>
         <mt-button
           variant="secondary"
@@ -165,7 +165,7 @@ async function ask(text = prompt.value) {
         </mt-button>
       </template>
 
-      <template #start>
+      <template #panel-start>
         <mt-panel label="Conversations" icon="regular-comments" resizable>
           <div class="list">
             <mt-search
