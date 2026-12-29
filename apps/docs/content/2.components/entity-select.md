@@ -14,6 +14,8 @@ description: A repository-backed select that loads its options from an Admin SDK
 import { MtEntitySelect } from "@shopware-ag/meteor-component-library";
 ```
 
+In a TypeScript app, `entity` only accepts entities whose types are known. The Admin SDK docs explain how to [add the entity types](https://developer.shopware.com/resources/admin-extension-sdk/develop/entity-types.html).
+
 ## Examples
 
 ### With initial value

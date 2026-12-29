@@ -18,6 +18,8 @@ description: A repository-backed Data Table that owns loading and table state fo
 import { MtEntityDataTable } from "@shopware-ag/meteor-component-library";
 ```
 
+In a TypeScript app, `entity` only accepts entities whose types are known. The Admin SDK docs explain how to [add the entity types](https://developer.shopware.com/resources/admin-extension-sdk/develop/entity-types.html).
+
 ## API reference
 
 :component-api

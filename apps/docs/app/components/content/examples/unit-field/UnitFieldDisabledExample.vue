@@ -1,10 +1,9 @@
 <script setup lang="ts">
-  // @ts-nocheck -- demo SFC; the library component's dist types are incomplete for these props
 import { ref } from "vue";
 import MtUnitField from "@shopware-ag/meteor-component-library/MtUnitField";
 
 const value = ref<number | null>(12);
-const unit = ref("m");
+const unit = ref("m" as const);
 </script>
 
 <template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// @ts-nocheck -- demo SFC; the library component's dist types are incomplete for these props
 import { ref } from "vue";
 import MtEntitySelect from "@shopware-ag/meteor-component-library/MtEntitySelect";
 
@@ -36,7 +35,7 @@ const selected = ref<string[]>([]);
   <mt-entity-select
     v-model="selected"
     entity="product_manufacturer"
-    :repository="mockRepository"
+    :repository="(mockRepository as any)"
     enable-multi-selection
     label="Manufacturers"
     label-property="name"

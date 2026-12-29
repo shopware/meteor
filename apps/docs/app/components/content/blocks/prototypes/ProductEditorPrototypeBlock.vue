@@ -42,7 +42,7 @@ const savedProduct = {
   categories: ["running", "shoes"],
   tags: ["new"],
   weight: 640,
-  weightUnit: "g",
+  weightUnit: "g" as const,
   media: ["Side view", "Sole", "Detail", "On foot"],
   variants: [
     { id: 1, size: "41", price: 129.95, stock: 42 },
