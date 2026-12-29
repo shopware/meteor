@@ -6,7 +6,7 @@
           <mt-user
             class="mt-user-menu__user"
             :name="name"
-            :subtitle="subtitle"
+            :subheading="subheading"
             :image-url="imageUrl"
             :compact="compact"
           />
@@ -34,7 +34,7 @@ import MtIcon from "@/components/mt-icon/mt-icon.vue";
 import MtUser from "@/components/mt-user/mt-user.vue";
 
 /**
- * The logged-in user as a button with avatar, name and an optional subtitle, which opens a menu
+ * The logged-in user as a button with avatar, name and an optional subheading, which opens a menu
  * with the entries of the app.
  *
  * @experimental The API may still change in a future release.
@@ -44,14 +44,14 @@ withDefaults(
     /** The display name of the logged-in user. The avatar shows the initials of its first and last word. */
     name: string;
     /** A second line below the name, for example the role of the user. */
-    subtitle?: string;
+    subheading?: string;
     /** An image for the avatar instead of the initials. */
     imageUrl?: string;
-    /** Shows only the avatar. The name and the subtitle stay available to assistive technology. */
+    /** Shows only the avatar. The name and the subheading stay available to assistive technology. */
     compact?: boolean;
   }>(),
   {
-    subtitle: undefined,
+    subheading: undefined,
     imageUrl: undefined,
     compact: false,
   },
@@ -95,6 +95,10 @@ defineSlots<{
   background: var(--color-interaction-secondary-hover);
 }
 
+.mt-user-menu__trigger:active {
+  background: var(--color-interaction-secondary-pressed);
+}
+
 .mt-user-menu__trigger:focus-visible {
   outline: var(--scale-size-2) solid var(--color-border-brand-default);
   outline-offset: calc(-1 * var(--scale-size-2));
@@ -105,7 +109,7 @@ defineSlots<{
   border-radius: var(--border-radius-round);
 }
 
-.mt-user-menu--compact .mt-user-menu__trigger:hover,
+.mt-user-menu--compact .mt-user-menu__trigger:is(:hover, :active),
 .mt-user-menu--compact .mt-user-menu__trigger[data-state="open"] {
   background: transparent;
 }
@@ -114,6 +118,10 @@ defineSlots<{
 .mt-user-menu--compact .mt-user-menu__trigger:hover .mt-user-menu__user,
 .mt-user-menu--compact .mt-user-menu__trigger[data-state="open"] .mt-user-menu__user {
   opacity: 0.8;
+}
+
+.mt-user-menu--compact .mt-user-menu__trigger:active .mt-user-menu__user {
+  opacity: 0.6;
 }
 
 .mt-user-menu--compact .mt-user-menu__trigger:focus-visible {

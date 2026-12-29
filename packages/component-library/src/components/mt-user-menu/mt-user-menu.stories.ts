@@ -21,7 +21,7 @@ const meta: MtUserMenuMeta = {
   },
   args: {
     name: "Jane Doe",
-    subtitle: "Administrator",
+    subheading: "Administrator",
     compact: false,
   },
   render: (args) => ({
@@ -51,7 +51,7 @@ export const Default: MtUserMenuStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-user-menu name="Jane Doe" subtitle="Administrator">
+        code: `<mt-user-menu name="Jane Doe" subheading="Administrator">
   <mt-action-menu-group>
     <mt-action-menu-item icon="user">Your profile</mt-action-menu-item>
     <mt-action-menu-item icon="cog">Settings</mt-action-menu-item>
@@ -68,10 +68,10 @@ export const Default: MtUserMenuStory = {
   },
 };
 
-export const WithoutSubtitle: MtUserMenuStory = {
-  name: "Without subtitle",
+export const WithoutSubheading: MtUserMenuStory = {
+  name: "Without subheading",
   args: {
-    subtitle: undefined,
+    subheading: undefined,
   },
 };
 
@@ -79,12 +79,12 @@ export const LongName: MtUserMenuStory = {
   name: "Long name",
   args: {
     name: "Jane Elizabeth Alexandra Doe-Richardson",
-    subtitle: "Administrator of the demo shop",
+    subheading: "Administrator of the demo shop",
   },
   parameters: {
     docs: {
       description: {
-        story: "A name or subtitle that does not fit is cut off with an ellipsis.",
+        story: "A name or subheading that does not fit is cut off with an ellipsis.",
       },
     },
   },

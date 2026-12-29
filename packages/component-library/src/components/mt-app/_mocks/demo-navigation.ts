@@ -80,11 +80,11 @@ export const demoLinkComponent = markRaw(StoryLink);
 
 /** A brand in the start slot. */
 export const demoStartTemplate = `
-<mt-brand title="Demo shop" subtitle="Shopware" />`;
+<mt-brand heading="Demo shop" subheading="Shopware" />`;
 
 /** A user menu in the end slot. */
 export const demoEndTemplate = `
-<mt-user-menu name="Jane Doe" subtitle="Administrator">
+<mt-user-menu name="Jane Doe" subheading="Administrator">
   <mt-action-menu-group>
     <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
   </mt-action-menu-group>

@@ -127,13 +127,13 @@ const sections = computed<NavigationSection[]>(() => [
 <template>
   <mt-app-sidebar :sections="sections">
     <template #start>
-      <mt-brand title="Demostore" :subtitle="t('nav.administration')" />
+      <mt-brand heading="Demostore" :subheading="t('nav.administration')" />
     </template>
 
     <template #end>
       <mt-user-menu
         :name="`${user.firstName} ${user.lastName}`"
-        :subtitle="t('nav.administrator')"
+        :subheading="t('nav.administrator')"
       >
         <mt-action-menu-group>
           <mt-action-menu-item

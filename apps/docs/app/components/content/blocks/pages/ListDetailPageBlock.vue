@@ -32,7 +32,7 @@ const breadcrumb: BreadcrumbItem[] = [
       </template>
 
       <div class="stack">
-        <mt-content-header title="Anna Schmidt">
+        <mt-content-header heading="Anna Schmidt">
           <template #actions>
             <placeholder-slot name="Content Header: actions" />
           </template>

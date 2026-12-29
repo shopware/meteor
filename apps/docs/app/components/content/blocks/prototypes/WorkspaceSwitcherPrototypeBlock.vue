@@ -79,7 +79,7 @@ function switchTo(item: (typeof shops)[number]) {
                       class="switcher"
                       aria-label="Switch shop"
                     >
-                      <mt-brand :title="shop.name" :subtitle="shop.domain" />
+                      <mt-brand :heading="shop.name" :subheading="shop.domain" />
                       <mt-icon
                         name="regular-chevron-down-xs"
                         size="var(--scale-size-8)"
@@ -94,7 +94,7 @@ function switchTo(item: (typeof shops)[number]) {
                       <mt-action-menu-group>
                         <mt-user
                           name="Jane Doe"
-                          subtitle="jane.doe@example.com"
+                          subheading="jane.doe@example.com"
                           class="switcher__user"
                         />
                       </mt-action-menu-group>

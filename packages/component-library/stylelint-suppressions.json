@@ -59,11 +59,6 @@
       "count": 14
     }
   },
-  "src/components/mt-breadcrumb/mt-breadcrumb.vue": {
-    "selector-attribute-name-disallowed-list": {
-      "count": 2
-    }
-  },
   "src/components/mt-button/mt-button.vue": {
     "meteor/prefer-sizing-token": {
       "count": 2
@@ -648,11 +643,6 @@
   },
   "src/components/mt-app/mt-app.vue": {
     "selector-attribute-name-disallowed-list": {
-      "count": 1
-    }
-  },
-  "src/components/mt-brand/mt-brand.vue": {
-    "meteor/prefer-font-token": {
       "count": 1
     }
   },

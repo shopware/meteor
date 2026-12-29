@@ -186,12 +186,12 @@ async function ask(text = prompt.value) {
       </template>
 
       <div ref="thread" class="stack">
-        <mt-content-header :title="conversation.title" />
+        <mt-content-header :heading="conversation.title" />
 
         <div v-if="conversation.messages.length === 0" class="welcome">
           <mt-brand
-            title="Copilot"
-            subtitle="Ask anything about your shop"
+            heading="Copilot"
+            subheading="Ask anything about your shop"
             variant="copilot"
           />
           <div class="suggestions">
@@ -226,7 +226,7 @@ async function ask(text = prompt.value) {
                   last-name="Doe"
                   size="xs"
                 />
-                <mt-brand v-else title="Copilot" variant="copilot" compact />
+                <mt-brand v-else heading="Copilot" variant="copilot" compact />
                 <mt-text size="s" as="p" class="message__text">{{
                   message.text
                 }}</mt-text>

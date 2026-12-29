@@ -46,11 +46,11 @@ const sections: NavigationSection[] = [
   <div style="height: 480px">
     <mt-app-sidebar :sections="sections" :link-component="DemoLink">
       <template #start>
-        <mt-brand title="Demo shop" subtitle="Shopware" />
+        <mt-brand heading="Demo shop" subheading="Shopware" />
       </template>
 
       <template #end>
-        <mt-user-menu name="Jane Doe" subtitle="Administrator">
+        <mt-user-menu name="Jane Doe" subheading="Administrator">
           <mt-action-menu-group>
             <mt-action-menu-item icon="sign-out" variant="critical">
               Log out

@@ -131,7 +131,7 @@ const term = ref("");
     <template #header>
       <div class="header">
         <mt-app-panel-trigger panel="navigation" />
-        <mt-brand title="Shopware" subtitle="Meteor" compact />
+        <mt-brand heading="Shopware" subheading="Meteor" compact />
 
         <div class="header__search">
           <mt-search

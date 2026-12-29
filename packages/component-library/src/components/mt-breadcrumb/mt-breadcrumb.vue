@@ -6,7 +6,7 @@
     :class="[
       `mt-breadcrumb--size-${size}`,
       `mt-breadcrumb--overflow-${overflow}`,
-      { 'mt-breadcrumb--hide-current': hideCurrent, 'mt-breadcrumb--settled': isSettled },
+      { 'is--current-hidden': !showCurrent, 'is--settled': isSettled },
     ]"
     :aria-label="ariaLabel ?? t('ariaLabel')"
   >
@@ -16,7 +16,7 @@
           v-if="index > 0"
           :ref="(el) => setElement(separatorEls, index, el)"
           class="mt-breadcrumb__separator"
-          :class="{ 'mt-breadcrumb__separator--current': isCurrent(index) }"
+          :class="{ 'is--current': isCurrent(index) }"
           :hidden="collapsedSeparators.includes(index)"
           role="presentation"
           aria-hidden="true"
@@ -30,7 +30,7 @@
           class="mt-breadcrumb__ellipsis"
           :hidden="!showEllipsis"
         >
-          <dropdown-menu-root :open="overflowOpen" @update:open="overflowOpen = $event">
+          <dropdown-menu-root v-model:open="overflowOpen">
             <dropdown-menu-trigger as-child>
               <mt-button
                 square
@@ -68,7 +68,7 @@
           :ref="(el) => setElement(crumbEls, index, el)"
           class="mt-breadcrumb__crumb"
           :class="{
-            'mt-breadcrumb__crumb--icon': !!item.icon,
+            'has--icon': !!item.icon,
             'mt-breadcrumb__crumb--current': isCurrent(index),
           }"
           :hidden="collapsedCrumbs.includes(index)"
@@ -166,22 +166,23 @@ const props = withDefaults(
      */
     linkAs?: string | Component;
     /**
-     * Visually hides the current page and the separator before it. Both keep their space, and the
-     * current page stays available to assistive technology.
+     * Shows the current page and the separator before it. When switched off, both are only hidden
+     * visually: they keep their space, and the current page stays available to assistive
+     * technology.
      */
-    hideCurrent?: boolean;
+    showCurrent?: boolean;
   }>(),
   {
     size: "xs",
     overflow: "collapse",
     ariaLabel: undefined,
     linkAs: "router-link",
-    hideCurrent: false,
+    showCurrent: true,
   },
 );
 
 defineEmits<{
-  (e: "click", item: BreadcrumbItem, event: MouseEvent): void;
+  click: [item: BreadcrumbItem, event: MouseEvent];
 }>();
 
 const { t } = useI18n({
@@ -201,8 +202,8 @@ const SHRINK_SCALE = 1000;
 
 const navEl = ref<HTMLElement | null>(null);
 const listEl = ref<HTMLElement | null>(null);
-const crumbEls: Array<HTMLElement | null> = [];
-const separatorEls: Array<HTMLElement | null> = [];
+const crumbEls: (HTMLElement | null)[] = [];
+const separatorEls: (HTMLElement | null)[] = [];
 let ellipsisEl: HTMLElement | null = null;
 
 const collapsedCrumbs = ref<number[]>([]);
@@ -227,7 +228,7 @@ let settleFrame: number | undefined;
 let lastWidth = 0;
 let unmounted = false;
 
-function setElement(target: Array<HTMLElement | null>, index: number, el: unknown) {
+function setElement(target: (HTMLElement | null)[], index: number, el: unknown) {
   target[index] = el instanceof HTMLElement ? el : null;
 }
 
@@ -274,7 +275,7 @@ function requestLayout() {
   });
 }
 
-// The current page fades when `hideCurrent` changes on a trail that is on screen. When the
+// The current page fades when `showCurrent` changes on a trail that is on screen. When the
 // breadcrumb renders or the current page moves to another crumb, the new state applies at once,
 // so a page that hides its title right after rendering or navigating doesn't fade it.
 function settle() {
@@ -372,7 +373,7 @@ function layout() {
     return;
   }
 
-  list.setAttribute("data-measuring", "");
+  list.classList.add("is--measuring");
   children.forEach((child) => {
     child.width = measureChild(child);
   });
@@ -385,7 +386,7 @@ function layout() {
   const padding =
     (parseFloat(navStyle.paddingLeft) || 0) + (parseFloat(navStyle.paddingRight) || 0);
   const available = nav.getBoundingClientRect().width - padding;
-  list.removeAttribute("data-measuring");
+  list.classList.remove("is--measuring");
 
   const hidden = computeCollapsed(children, available, gap).map((index) => children[index]);
   applyCollapsed(children, hidden);
@@ -463,11 +464,11 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
-.mt-breadcrumb__list[data-measuring] {
+.mt-breadcrumb__list.is--measuring {
   width: max-content;
 }
 
-.mt-breadcrumb__list[data-measuring] > .mt-breadcrumb__crumb {
+.mt-breadcrumb__list.is--measuring > * {
   flex-shrink: 0;
 }
 
@@ -485,7 +486,7 @@ onBeforeUnmount(() => {
 }
 
 /* The icon comes on top of the minimum, so the label keeps its full minimum width. */
-.mt-breadcrumb__crumb--icon {
+.mt-breadcrumb__crumb.has--icon {
   min-width: min(
     calc(
       var(--mt-breadcrumb-item-min-width) + var(--mt-breadcrumb-icon-size) +
@@ -509,13 +510,14 @@ onBeforeUnmount(() => {
 }
 
 /* The current page and its separator keep their space, so nothing shifts when they show. */
-.mt-breadcrumb--hide-current
-  :is(.mt-breadcrumb__crumb--current, .mt-breadcrumb__separator--current) {
+.mt-breadcrumb.is--current-hidden
+  :is(.mt-breadcrumb__crumb--current, .mt-breadcrumb__separator.is--current) {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mt-breadcrumb--settled :is(.mt-breadcrumb__crumb--current, .mt-breadcrumb__separator--current) {
+  .mt-breadcrumb.is--settled
+    :is(.mt-breadcrumb__crumb--current, .mt-breadcrumb__separator.is--current) {
     transition: opacity 150ms ease-out;
   }
 }

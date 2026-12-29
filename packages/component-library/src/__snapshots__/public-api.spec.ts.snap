@@ -126,10 +126,10 @@ slots
 
 exports[`public API > MtBrand has the same props, events and slots as before 1`] = `
 "props
-  appearance?: "dark" | "light" | undefined = "dark"
+  appearance?: "primary" | "secondary" | undefined = "primary"
   compact?: boolean | undefined = false
-  subtitle?: string | undefined = undefined
-  title: string
+  heading: string
+  subheading?: string | undefined = undefined
   variant?: "shopware" | "copilot" | "intelligence" | "nexus" | "payments" | undefined = "shopware"
 slots
   logo: any"
@@ -138,10 +138,10 @@ slots
 exports[`public API > MtBreadcrumb has the same props, events and slots as before 1`] = `
 "props
   ariaLabel?: string | undefined = undefined
-  hideCurrent?: boolean | undefined = false
   items: BreadcrumbItem[]
   linkAs?: string | Component | undefined = "router-link"
   overflow?: "collapse" | "wrap" | undefined = "collapse"
+  showCurrent?: boolean | undefined = true
   size?: "xs" | "s" | undefined = "xs"
 events
   click: [item: BreadcrumbItem, event: MouseEvent]"
@@ -157,7 +157,7 @@ exports[`public API > MtButton has the same props, events and slots as before 1`
   link?: string | undefined = undefined
   size?: "default" | "small" | "x-small" | "large" | undefined = "small"
   square?: boolean | undefined
-  variant?: "critical" | "secondary" | "primary" | "tertiary" | "action" | undefined = "secondary"
+  variant?: "critical" | "primary" | "secondary" | "tertiary" | "action" | undefined = "secondary"
 slots
   default: any
   iconBack: any
@@ -292,7 +292,7 @@ slots
 
 exports[`public API > MtContentHeader has the same props, events and slots as before 1`] = `
 "props
-  title: string
+  heading: string
 slots
   actions: any
   default: any"
@@ -1285,7 +1285,7 @@ exports[`public API > MtUser has the same props, events and slots as before 1`] 
   compact?: boolean | undefined = false
   imageUrl?: string | undefined = undefined
   name: string
-  subtitle?: string | undefined = undefined"
+  subheading?: string | undefined = undefined"
 `;
 
 exports[`public API > MtUserMenu has the same props, events and slots as before 1`] = `
@@ -1293,7 +1293,7 @@ exports[`public API > MtUserMenu has the same props, events and slots as before 
   compact?: boolean | undefined = false
   imageUrl?: string | undefined = undefined
   name: string
-  subtitle?: string | undefined = undefined
+  subheading?: string | undefined = undefined
 slots
   default: any"
 `;

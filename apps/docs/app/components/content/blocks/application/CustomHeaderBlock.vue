@@ -32,7 +32,7 @@ const term = ref("");
         <mt-dropdown-menu-root>
           <mt-dropdown-menu-trigger as-child>
             <button type="button" class="brand-menu">
-              <mt-brand title="Shopware" subtitle="Meteor" />
+              <mt-brand heading="Shopware" subheading="Meteor" />
 
               <mt-icon
                 name="regular-chevron-down-xs"
@@ -48,7 +48,7 @@ const term = ref("");
               <mt-action-menu-group>
                 <mt-user
                   name="Jane Doe"
-                  subtitle="Administrator"
+                  subheading="Administrator"
                   class="brand-menu__account"
                 />
               </mt-action-menu-group>

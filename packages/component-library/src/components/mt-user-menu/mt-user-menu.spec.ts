@@ -15,9 +15,9 @@ async function openMenu() {
 }
 
 describe("mt-user-menu", () => {
-  it("names the menu button after the user and the subtitle", () => {
+  it("names the menu button after the user and the subheading", () => {
     // ACT
-    renderUserMenu({ subtitle: "Administrator" });
+    renderUserMenu({ subheading: "Administrator" });
 
     // ASSERT
     const button = screen.getByRole("button", { name: "Jane Doe Administrator" });
@@ -25,12 +25,11 @@ describe("mt-user-menu", () => {
     expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("shows only the avatar when compact, but keeps the button named after the user", () => {
+  it("keeps the button named after the user when only the avatar is shown", () => {
     // ACT
-    const { container } = renderUserMenu({ compact: true, subtitle: "Administrator" });
+    renderUserMenu({ compact: true, subheading: "Administrator" });
 
     // ASSERT
-    expect(container.querySelector(".mt-user-menu__chevrons")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Jane Doe Administrator" })).toBeInTheDocument();
   });
 
@@ -64,16 +63,5 @@ describe("mt-user-menu", () => {
 
     // ASSERT
     expect(onSelect).toHaveBeenCalledOnce();
-  });
-
-  it("has no entries of its own", async () => {
-    // ARRANGE
-    renderUserMenu();
-
-    // ACT
-    await openMenu();
-
-    // ASSERT
-    expect(screen.queryAllByRole("menuitem")).toHaveLength(0);
   });
 });

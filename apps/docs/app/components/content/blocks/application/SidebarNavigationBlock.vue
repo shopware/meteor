@@ -44,11 +44,11 @@ const breadcrumb: BreadcrumbItem[] = [
       <mt-panel resizable>
         <mt-app-sidebar :sections="sections">
           <template #start>
-            <mt-brand title="Shopware" subtitle="Meteor" />
+            <mt-brand heading="Shopware" subheading="Meteor" />
           </template>
 
           <template #end>
-            <mt-user-menu name="Jane Doe" subtitle="Administrator">
+            <mt-user-menu name="Jane Doe" subheading="Administrator">
               <mt-action-menu-group>
                 <mt-action-menu-item icon="sign-out" variant="critical">
                   Log out

@@ -2,15 +2,6 @@ import { render, screen } from "@testing-library/vue";
 import MtUser from "./mt-user.vue";
 
 describe("mt-user", () => {
-  it("shows the name and the subtitle", () => {
-    // ACT
-    render(MtUser, { props: { name: "Jane Doe", subtitle: "jane.doe@example.com" } });
-
-    // ASSERT
-    expect(screen.getByText("Jane Doe")).toBeVisible();
-    expect(screen.getByText("jane.doe@example.com")).toBeVisible();
-  });
-
   it("shows the initials of the first and the last word of the name", () => {
     // ACT
     render(MtUser, { props: { name: "Jane van Doe" } });

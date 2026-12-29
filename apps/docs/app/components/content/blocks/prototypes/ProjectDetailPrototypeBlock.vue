@@ -248,7 +248,7 @@ function share() {
       </template>
 
       <div class="stack">
-        <mt-content-header title="Storefront relaunch">
+        <mt-content-header heading="Storefront relaunch">
           <div class="meta">
             <mt-badge variant="positive">Active</mt-badge>
             <mt-badge>Priority medium</mt-badge>

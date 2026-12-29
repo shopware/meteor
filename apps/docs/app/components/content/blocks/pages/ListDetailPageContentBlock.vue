@@ -120,7 +120,7 @@ function select(item: NavigationItem) {
       </template>
 
       <div class="stack">
-        <mt-content-header :title="customer.name">
+        <mt-content-header :heading="customer.name">
           <mt-badge :variant="customer.active ? 'positive' : 'neutral'">
             {{ customer.active ? "Active" : "Inactive" }}
           </mt-badge>

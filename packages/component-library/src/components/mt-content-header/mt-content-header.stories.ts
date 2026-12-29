@@ -17,13 +17,13 @@ const meta: MtContentHeaderMeta = {
     },
   },
   args: {
-    title: "Running shoes",
+    heading: "Running shoes",
   },
   render: (args) => ({
     components: { MtContentHeader, MtButton, MtText },
     setup: () => ({ args }),
     template: `
-      <mt-content-header :title="args.title">
+      <mt-content-header :heading="args.heading">
         <template #actions>
           <mt-button variant="secondary" size="default">Duplicate</mt-button>
         </template>

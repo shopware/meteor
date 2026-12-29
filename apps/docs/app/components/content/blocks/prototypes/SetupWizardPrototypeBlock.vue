@@ -70,7 +70,7 @@ function finish() {
   <mt-app>
     <mt-page width="s" :breadcrumb="breadcrumb" closable>
       <div class="stack">
-        <mt-content-header :title="current.label">
+        <mt-content-header :heading="current.label">
           <mt-text size="xs" color="color-text-secondary-default" as="span">
             Step {{ step + 1 }} of {{ steps.length }}
           </mt-text>

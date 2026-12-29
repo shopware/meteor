@@ -39,7 +39,7 @@ const navigation = computed<NavigationSection[]>(() => [
     </template>
 
     <div class="settings">
-      <mt-content-header :title="t('settings.title')" />
+      <mt-content-header :heading="t('settings.title')" />
 
       <RouterView />
     </div>

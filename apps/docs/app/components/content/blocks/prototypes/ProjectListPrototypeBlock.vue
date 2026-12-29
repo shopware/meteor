@@ -212,7 +212,7 @@ function resetFilters() {
       </template>
 
       <div class="stack">
-        <mt-content-header title="Projects">
+        <mt-content-header heading="Projects">
           <mt-text size="xs" color="color-text-secondary-default" as="span">
             {{ matches.length }} of {{ projects.length }} projects
           </mt-text>

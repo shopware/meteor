@@ -5,6 +5,29 @@ import path from "node:path";
 const customSnapshotsDir = path.resolve(path.join(__dirname, "..", "/__snapshots__"));
 const customReceivedDir = path.resolve(path.join(__dirname, "..", "/__snapshots__/__received__"));
 
+type Page = Parameters<NonNullable<TestRunnerConfig["postRender"]>>[0];
+type TargetsByStory = Partial<Record<string, (page: Page) => ReturnType<Page["getByRole"]>>>;
+
+const deliveryCard = (page: Page) => page.getByText("Express delivery", { exact: true });
+const deliveryRadio = (page: Page) =>
+  page.getByRole("radio", { name: "Standard delivery", exact: true });
+
+// Native input activates CSS states that userEvent cannot simulate.
+const hoverTargets: TargetsByStory = {
+  "components-breadcrumb-interaction-tests--visual-test-hover-link": (page) =>
+    page.getByRole("link", { name: "Products" }),
+  "components-radio-group-interaction-tests--visual-test-hovered-card-item": deliveryCard,
+  "components-radio-group-interaction-tests--visual-test-pressed-card-item": deliveryCard,
+};
+
+const focusTargets: TargetsByStory = {
+  "components-radio-group-interaction-tests--visual-test-focused-selected-card-item": deliveryRadio,
+  "components-radio-group-interaction-tests--visual-test-focused-unselected-card-item":
+    deliveryRadio,
+};
+
+const pressedStories = ["components-radio-group-interaction-tests--visual-test-pressed-card-item"];
+
 export default {
   setup() {
     expect.extend({ toMatchImageSnapshot });
@@ -37,29 +60,20 @@ export default {
       return;
     }
 
-    const pressedCard =
-      context.id === "components-radio-group-interaction-tests--visual-test-pressed-card-item";
-    const hoveredCard =
-      context.id === "components-radio-group-interaction-tests--visual-test-hovered-card-item";
-    const focusedCard =
-      context.id ===
-        "components-radio-group-interaction-tests--visual-test-focused-selected-card-item" ||
-      context.id ===
-        "components-radio-group-interaction-tests--visual-test-focused-unselected-card-item";
+    const hoverTarget = hoverTargets[context.id]?.(page);
+    const focusTarget = focusTargets[context.id]?.(page);
+    const isPressed = pressedStories.includes(context.id);
 
-    // Native pointer input activates CSS states that userEvent cannot simulate.
-    if (pressedCard || hoveredCard) {
-      await page.getByText("Express delivery", { exact: true }).hover();
-    }
+    await hoverTarget?.hover();
 
-    if (pressedCard) {
+    if (isPressed) {
       await page.mouse.down();
     }
 
-    if (focusedCard) {
+    if (focusTarget) {
       // Restore keyboard modality after native pointer tests so :focus-visible applies.
       await page.keyboard.press("Tab");
-      await page.getByRole("radio", { name: "Standard delivery", exact: true }).focus();
+      await focusTarget.focus();
     }
 
     // wait 300ms before screenshot to make sure any pending animation is finished
@@ -72,15 +86,15 @@ export default {
       animations: keepAnimations ? "allow" : "disabled",
     });
 
-    if (pressedCard) {
+    if (isPressed) {
       await page.mouse.up();
     }
 
-    if (pressedCard || hoveredCard) {
+    if (hoverTarget) {
       await page.mouse.move(0, 0);
     }
 
-    if (focusedCard) {
+    if (focusTarget) {
       await page.mouse.click(0, 0);
     }
 

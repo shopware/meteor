@@ -1,7 +1,7 @@
 <template>
   <div
     class="mt-announcement"
-    :class="[`mt-announcement--variant-${variant}`, { 'mt-announcement--closable': closable }]"
+    :class="[`mt-announcement--${variant}`, { 'mt-announcement--closable': closable }]"
   >
     <div class="mt-announcement__message">
       <span v-if="icon" class="mt-announcement__icon">
@@ -172,17 +172,22 @@ const { t } = useI18n({
   opacity: 0.8;
 }
 
-.mt-announcement :deep(a:focus-visible) {
-  outline-color: var(--color-border-brand-default);
+.mt-announcement :deep(a:active) {
+  opacity: 0.6;
 }
 
-.mt-announcement--variant-neutral {
+.mt-announcement :deep(a:focus-visible) {
+  outline: 2px solid var(--color-border-brand-default);
+  outline-offset: 2px;
+}
+
+.mt-announcement--neutral {
   --mt-announcement-background: var(--color-background-secondary-default);
   --mt-announcement-icon-color: var(--color-icon-primary-default);
   --mt-announcement-border-color: var(--color-border-secondary-default);
 }
 
-.mt-announcement--variant-info {
+.mt-announcement--info {
   --mt-announcement-background: var(--color-background-brand-default);
   --mt-announcement-icon-color: var(--color-icon-brand-default);
   --mt-announcement-border-color: color-mix(
@@ -192,7 +197,7 @@ const { t } = useI18n({
   );
 }
 
-.mt-announcement--variant-attention {
+.mt-announcement--attention {
   --mt-announcement-background: var(--color-background-attention-default);
   --mt-announcement-icon-color: var(--color-icon-attention-default);
   --mt-announcement-border-color: color-mix(
@@ -202,7 +207,7 @@ const { t } = useI18n({
   );
 }
 
-.mt-announcement--variant-critical {
+.mt-announcement--critical {
   --mt-announcement-background: var(--color-background-critical-default);
   --mt-announcement-icon-color: var(--color-icon-critical-default);
   --mt-announcement-border-color: color-mix(
@@ -212,7 +217,7 @@ const { t } = useI18n({
   );
 }
 
-.mt-announcement--variant-positive {
+.mt-announcement--positive {
   --mt-announcement-background: var(--color-background-positive-default);
   --mt-announcement-icon-color: var(--color-icon-positive-default);
   --mt-announcement-border-color: color-mix(

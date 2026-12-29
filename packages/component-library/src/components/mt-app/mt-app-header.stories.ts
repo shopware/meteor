@@ -9,7 +9,7 @@ export type MtAppHeaderMeta = Meta<typeof MtAppHeader>;
 const headerTemplate = `
 <mt-app-header v-bind="args" :link-component="linkComponent">
   <template #start>
-    <mt-brand title="Demo shop" subtitle="Shopware" />
+    <mt-brand heading="Demo shop" subheading="Shopware" />
   </template>
 
   <template #actions>
@@ -21,7 +21,7 @@ const headerTemplate = `
   </template>
 
   <template #end="{ isMobile }">
-    <mt-user-menu name="Jane Doe" subtitle="Administrator" :compact="!isMobile">
+    <mt-user-menu name="Jane Doe" subheading="Administrator" :compact="!isMobile">
       <mt-action-menu-group>
         <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
       </mt-action-menu-group>

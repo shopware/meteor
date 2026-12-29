@@ -119,7 +119,7 @@ function save() {
       </template>
 
       <div class="stack">
-        <mt-content-header title="Basic information" />
+        <mt-content-header heading="Basic information" />
 
         <mt-card title="Shop">
           <div class="stack">

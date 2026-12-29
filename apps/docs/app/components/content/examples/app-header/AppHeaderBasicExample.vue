@@ -53,7 +53,7 @@ const sections: NavigationSection[] = [
       :breakpoint="480"
     >
       <template #start>
-        <mt-brand title="Demo shop" subtitle="Shopware" />
+        <mt-brand heading="Demo shop" subheading="Shopware" />
       </template>
 
       <template #actions>
@@ -76,7 +76,7 @@ const sections: NavigationSection[] = [
       <template #end="{ isMobile }">
         <mt-user-menu
           name="Jane Doe"
-          subtitle="Administrator"
+          subheading="Administrator"
           :compact="!isMobile"
         >
           <mt-action-menu-group>

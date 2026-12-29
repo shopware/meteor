@@ -11,13 +11,13 @@ import { MtBrand } from "@shopware-ag/meteor-component-library";
       "
     >
       <mt-brand
-        title="Shopware Payments"
+        heading="Shopware Payments"
         variant="payments"
-        appearance="dark"
+        appearance="primary"
       />
     </div>
 
-    <!-- The light appearance is made for dark backgrounds, shown here with the dark theme. -->
+    <!-- `secondary` is made for dark backgrounds, shown here with the dark theme. -->
     <div
       data-theme="dark"
       style="
@@ -26,9 +26,9 @@ import { MtBrand } from "@shopware-ag/meteor-component-library";
       "
     >
       <mt-brand
-        title="Shopware Payments"
+        heading="Shopware Payments"
         variant="payments"
-        appearance="light"
+        appearance="secondary"
       />
     </div>
   </div>

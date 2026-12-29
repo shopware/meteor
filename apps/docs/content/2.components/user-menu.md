@@ -1,6 +1,6 @@
 ---
 title: User Menu
-description: The logged-in user as a button with avatar, name and subtitle, which opens a menu with the entries of the app.
+description: The logged-in user as a button with avatar, name and subheading, which opens a menu with the entries of the app.
 ---
 
 ::warning
@@ -12,7 +12,7 @@ description: The logged-in user as a button with avatar, name and subtitle, whic
 
 ## Usage
 
-**User Menu** shows who is logged in and opens a menu with what concerns their account, such as the profile, the settings and the logout. It is made for the `end` slot of [**App Sidebar**](/components/app-sidebar) and [**App Header**](/components/app-header) and fills the width of its container.
+**User Menu** shows who is logged in and opens a menu with what concerns their account, such as the profile, the settings and the logout. It is made for the `end` slot of [**App Sidebar**](/components/app-sidebar) and the `end` slot of [**App Header**](/components/app-header), and fills the width of its container.
 
 ```ts
 import { MtUserMenu } from "@shopware-ag/meteor-component-library";
@@ -40,7 +40,7 @@ Only the avatar shows. The menu keeps its own width instead of the width of the 
 
 - Group the entries, and put the logout into a group of its own at the end.
 - Use the `critical` variant for the logout.
-- Use `subtitle` for the role or the email address of the user.
+- Use `subheading` for the role or the email address of the user.
 
 #dont
 
@@ -52,12 +52,12 @@ Only the avatar shows. The menu keeps its own width instead of the width of the 
 
 - The menu opens above the button when there is room for it, and is as wide as the button. When compact, it keeps its own width.
 - The avatar shows the initials of the first and the last word of `name`, or the image of `image-url`.
-- A name or subtitle that does not fit is cut off with an ellipsis.
+- A name or subheading that does not fit is cut off with an ellipsis.
 
 ## Accessibility
 
-- The button is named by the visible name and subtitle, and screen readers hear that it opens a menu. The avatar is hidden from them.
-- When compact, the name and subtitle are hidden visually but still name the button.
+- The button is named by the visible name and subheading, and screen readers hear that it opens a menu. The avatar is hidden from them.
+- When compact, the name and subheading are hidden visually but still name the button.
 - The menu is named after the button. The arrow keys move through the entries, Enter or Space chooses one, and Escape closes the menu and returns to the button.
 
 ## Related components
