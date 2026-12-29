@@ -227,13 +227,13 @@ const emit = defineEmits<{
 
 const slots = defineSlots<{
   /** The scrollable content of the page. */
-  default?(): unknown;
+  default?: () => unknown;
   /** Buttons at the end of the page header. */
-  actions?(): unknown;
+  actions?: () => unknown;
   /** A panel before the content, for example a list. Becomes a drawer in the mobile layout. */
-  start?(): unknown;
+  start?: () => unknown;
   /** A panel after the content, for example properties. Becomes a drawer in the mobile layout. */
-  end?(): unknown;
+  end?: () => unknown;
 }>();
 
 const { t } = useI18n({

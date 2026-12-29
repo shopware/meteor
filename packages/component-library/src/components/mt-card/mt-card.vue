@@ -136,18 +136,18 @@ const { t } = useI18n({
 });
 
 const slots = defineSlots<{
-  title(): void;
-  subtitle(): void;
-  avatar(): void;
-  grid(): void;
-  footer(): void;
-  default(): void;
-  toolbar(): void;
-  tabs(): void;
-  "before-card"(): void;
-  "after-card"(): void;
-  headerRight(): void;
-  "context-actions"(): void;
+  title: () => void;
+  subtitle: () => void;
+  avatar: () => void;
+  grid: () => void;
+  footer: () => void;
+  default: () => void;
+  toolbar: () => void;
+  tabs: () => void;
+  "before-card": () => void;
+  "after-card": () => void;
+  headerRight: () => void;
+  "context-actions": () => void;
 }>();
 
 const showHeader = computed(

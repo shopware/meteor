@@ -20,13 +20,13 @@ export interface MtPageContext {
    * Whether the panel is open: shown in the desktop layout, or open as a drawer in the mobile
    * layout.
    */
-  isOpen(panel: MtPagePanel): boolean;
+  isOpen: (panel: MtPagePanel) => boolean;
   /** Shows the panel, or opens its drawer in the mobile layout. */
-  open(panel: MtPagePanel): void;
+  open: (panel: MtPagePanel) => void;
   /** Hides the panel, or closes its drawer in the mobile layout. */
-  close(panel: MtPagePanel): void;
+  close: (panel: MtPagePanel) => void;
   /** Opens the panel when it is closed, and closes it when it is open. */
-  toggle(panel: MtPagePanel): void;
+  toggle: (panel: MtPagePanel) => void;
 }
 
 /**

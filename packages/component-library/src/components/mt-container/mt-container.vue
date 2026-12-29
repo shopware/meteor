@@ -30,7 +30,7 @@ withDefaults(
 );
 
 defineSlots<{
-  default?(): unknown;
+  default?: () => unknown;
 }>();
 </script>
 

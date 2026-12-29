@@ -2,32 +2,32 @@ import { readonly, shallowReactive, shallowRef, watch, type Ref } from "vue";
 import type { PanelOptions, PanelPlace } from "@/components/mt-panel/panel-settings";
 
 /** What a panel region needs from the layout it belongs to: the shell or a page. */
-export interface PanelController<Place extends PanelPlace = PanelPlace> {
+export interface PanelController<Place extends PanelPlace> {
   /** Whether the layout shows its panels as drawers. */
   isDrawer: Readonly<Ref<boolean>>;
-  isOpen(place: Place): boolean;
-  open(place: Place): void;
-  close(place: Place): void;
+  isOpen: (place: Place) => boolean;
+  open: (place: Place) => void;
+  close: (place: Place) => void;
   /** Moves the focus to the layout's content, for example when the focused panel disappears. */
-  focusContent(): void;
+  focusContent: () => void;
   /** Reports the options of the `MtPanel` in the place until the returned function is called. */
-  registerPanelOptions(place: Place, options: () => PanelOptions): () => void;
+  registerPanelOptions: (place: Place, options: () => PanelOptions) => () => void;
   /** Reports the open state of the `MtPanel` in the place until the returned function is called. */
-  registerPanelOpen(place: Place, open: Ref<boolean>): () => void;
+  registerPanelOpen: (place: Place, open: Ref<boolean>) => () => void;
   /** Forgets whether the layout opened or closed the place, when its content goes away. */
-  forgetPanelOpen(place: Place): void;
+  forgetPanelOpen: (place: Place) => void;
   /** Reports that a panel is being resized. */
-  setResizing(resizing: boolean): void;
+  setResizing: (resizing: boolean) => void;
 }
 
 export interface CreatePanelStateOptions<Place extends PanelPlace> {
   isDrawer: Readonly<Ref<boolean>>;
   /** Whether the place's slot shows anything. */
-  hasContent(place: Place): boolean;
+  hasContent: (place: Place) => boolean;
   /** Whether the place's drawer can open: its slot is filled and no view hides it. */
-  canOpenDrawer(place: Place): boolean;
+  canOpenDrawer: (place: Place) => boolean;
   /** Whether the `MtPanel` at the top of the place's slot starts open, when the slot holds one. */
-  startsOpen(place: Place): boolean | undefined;
+  startsOpen: (place: Place) => boolean | undefined;
 }
 
 /**

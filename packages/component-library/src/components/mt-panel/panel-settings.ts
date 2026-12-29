@@ -38,23 +38,23 @@ export interface PanelContext {
   /** Whether the layout shows the panel as a drawer. */
   isDrawer: Readonly<Ref<boolean>>;
   /** The label of the panel, with the default of its place. */
-  label(): string;
+  label: () => string;
   /** The width of the layout around the panel. A panel is at most half as wide. */
-  layoutWidth(): number;
+  layoutWidth: () => number;
   /** Reports the options of the `MtPanel` until the returned function is called. */
-  registerOptions(options: () => PanelOptions): () => void;
+  registerOptions: (options: () => PanelOptions) => () => void;
   /** Reports the open state of the `MtPanel` until the returned function is called. */
-  registerOpen(open: Ref<boolean>): () => void;
+  registerOpen: (open: Ref<boolean>) => () => void;
   /** Reports that the panel is being resized, so layouts can wait with switching layouts. */
-  setResizing(resizing: boolean): void;
+  setResizing: (resizing: boolean) => void;
   /** Whether the panel is open in the current layout. */
-  isOpen(): boolean;
+  isOpen: () => boolean;
   /** Closes the panel in the current layout. */
-  close(): void;
+  close: () => void;
   /** Pushes the panel out over its outer edge by `offset` pixels during a drag, without animation. */
-  slideOut(offset: number): void;
+  slideOut: (offset: number) => void;
   /** Ends a drag that pushed the panel out: closes it from where it is, or slides it back. */
-  release(close: boolean): void;
+  release: (close: boolean) => void;
 }
 
 /** The marker on `MtPanel`'s definition, by which layouts find it in their slots. */

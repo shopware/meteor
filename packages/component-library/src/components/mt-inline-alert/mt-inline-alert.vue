@@ -30,7 +30,7 @@ const props = withDefaults(
 
 defineSlots<{
   /** The message. Can contain inline elements such as links or tooltips. */
-  default(): unknown;
+  default: () => unknown;
 }>();
 
 const variantIcons = {

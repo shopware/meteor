@@ -52,7 +52,7 @@
   </Transition>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="Place extends PanelPlace">
 import {
   computed,
   nextTick,
@@ -79,9 +79,9 @@ import type { PanelController } from "./panel-controller";
  * hydrated and enabled reliably).
  */
 const props = defineProps<{
-  place: PanelPlace;
+  place: Place;
   /** The layout the panel belongs to, which opens and closes it. */
-  controller: PanelController;
+  controller: PanelController<Place>;
   /** The edge the panel sits on, and its drawer slides in from. */
   side: "start" | "end";
   /** The id of the panel next to the content and of its drawer, which its trigger points to. */
@@ -100,7 +100,7 @@ const props = defineProps<{
 }>();
 
 defineSlots<{
-  default?(): unknown;
+  default?: () => unknown;
 }>();
 
 /** The shortest settle after a drag, so a panel that is nearly there doesn't snap. */

@@ -283,7 +283,7 @@ const emit = defineEmits<{
 }>();
 
 const slots = defineSlots<{
-  hint?(): void;
+  hint?: () => void;
 }>();
 
 const showFieldHint = () =>

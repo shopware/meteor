@@ -161,16 +161,16 @@ interface AppHeaderSlotProps {
 
 defineSlots<{
   /** The start of the header, for example `mt-brand`. Moves into the drawer in the mobile layout. */
-  start?(props: AppHeaderSlotProps): unknown;
+  start?: (props: AppHeaderSlotProps) => unknown;
   /**
    * Buttons after the navigation, followed by the trigger of the shell's sidebar. They stay in the
    * header in the mobile layout.
    */
-  actions?(props: AppHeaderSlotProps): unknown;
+  actions?: (props: AppHeaderSlotProps) => unknown;
   /** Rendered after the label of every item of the navigation, e.g. for a badge or counter. */
-  suffix?(props: { item: NavigationItem }): unknown;
+  suffix?: (props: { item: NavigationItem }) => unknown;
   /** The end of the header, for example `mt-user-menu`. Moves into the drawer in the mobile layout. */
-  end?(props: AppHeaderSlotProps): unknown;
+  end?: (props: AppHeaderSlotProps) => unknown;
 }>();
 
 const { t } = useI18n({
