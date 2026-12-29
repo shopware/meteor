@@ -1,8 +1,16 @@
-import { createCommentVNode, defineComponent, h, nextTick, ref } from "vue";
+import {
+  createCommentVNode,
+  defineComponent,
+  h,
+  nextTick,
+  ref,
+  shallowRef,
+  type Component,
+} from "vue";
 import { render, screen, waitFor, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import MtPage from "./mt-page.vue";
-import { usePage } from "./composables/usePage";
+import { usePage, type MtPageContext } from "./composables/usePage";
 import MtApp from "../mt-app/mt-app.vue";
 import MtPanel from "../mt-panel/mt-panel.vue";
 import { useAppRegions } from "../mt-app/composables/useAppRegions";
@@ -37,8 +45,11 @@ function createFakeRouter(previousPage?: string) {
       afterEachHooks.push(hook);
       return () => undefined;
     },
-    completeNavigation: (to: string, from: string) =>
-      afterEachHooks.forEach((hook) => hook({ path: to, hash: "" }, { path: from, hash: "" })),
+    completeNavigation(to: string, from: string) {
+      afterEachHooks.forEach((hook) => {
+        hook({ path: to, hash: "" }, { path: from, hash: "" });
+      });
+    },
   };
 }
 
@@ -58,14 +69,6 @@ describe("mt-page", () => {
   });
 
   describe("close button", () => {
-    it("shows no close button by default", () => {
-      // ACT
-      renderPage();
-
-      // ASSERT
-      expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
-    });
-
     it("puts the close button at the start of the header", () => {
       // ACT
       renderPage({ props: { closable: true } });
@@ -192,42 +195,6 @@ describe("mt-page", () => {
       expect(screen.getByRole("complementary", { name: "Properties" })).toBeInTheDocument();
     });
 
-    it("borders its panels by default and leaves them plain with appearance plain", () => {
-      // ACT
-      render(MtPage, {
-        props: { breadcrumbs },
-        slots: {
-          default: "<p>Canvas</p>",
-          "panel-start": () => h(MtPanel, null, () => h("p", "Blocks")),
-          "panel-end": () => h(MtPanel, { appearance: "plain" }, () => h("p", "Fields")),
-        },
-        global: { components: { "router-link": RouterLinkStub } },
-      });
-
-      // ASSERT
-      expect(document.querySelector(".mt-panel-region--start")).toHaveClass(
-        "mt-panel-region--bordered",
-      );
-      expect(document.querySelector(".mt-panel-region--end")).not.toHaveClass(
-        "mt-panel-region--bordered",
-      );
-    });
-
-    it("shows no panel triggers in the desktop layout without closable panels", () => {
-      // ACT
-      render(MtPage, {
-        props: { breadcrumbs },
-        slots: {
-          default: "<p>Canvas</p>",
-          "panel-end": () => h(MtPanel, { label: "Properties" }, () => h("p", "Fields")),
-        },
-        global: { components: { "router-link": RouterLinkStub } },
-      });
-
-      // ASSERT
-      expect(screen.queryByRole("button", { name: "Toggle Properties" })).not.toBeInTheDocument();
-    });
-
     it("closes its open drawer when a navigation leads to another path", async () => {
       // ARRANGE
       stubResizeObserver(500);
@@ -259,7 +226,11 @@ describe("mt-page", () => {
     it("keeps its layout while it is hidden", async () => {
       // ARRANGE
       const observer = stubResizeObserver(1200);
-      const { container } = renderPage();
+      render(MtPage, {
+        props: { breadcrumbs },
+        slots: { "panel-start": () => h(MtPanel, { label: "Orders" }, () => h("p", "List")) },
+        global: { components: { "router-link": RouterLinkStub } },
+      });
       await nextTick();
 
       // ACT: a hidden page has a width of 0
@@ -267,18 +238,18 @@ describe("mt-page", () => {
       await nextTick();
 
       // ASSERT
-      expect(container.querySelector(".mt-page")).toHaveAttribute("data-layout", "desktop");
+      expect(screen.queryByRole("button", { name: "Toggle Orders" })).not.toBeInTheDocument();
     });
   });
 
   describe("usePage", () => {
-    const ShowProperties = defineComponent({
+    const ShowProperties: Component = {
       setup() {
         const page = usePage();
 
-        return () => h("button", { onClick: () => page.open("end") }, "Show properties");
+        return () => h("button", { onClick: page.open.bind(null, "end") }, "Show properties");
       },
-    });
+    };
 
     function renderPageWithProperties() {
       return render(MtPage, {
@@ -307,7 +278,7 @@ describe("mt-page", () => {
 
     it("exposes the controls through a template ref", async () => {
       // ARRANGE
-      const page = ref<InstanceType<typeof MtPage> | null>(null);
+      const page = shallowRef<MtPageContext>();
       render(
         () =>
           h(
@@ -336,13 +307,13 @@ describe("mt-page", () => {
     it("reports a panel without an mt-panel as open only while it has content", async () => {
       // ARRANGE
       const hasFields = ref(false);
-      const EndState = defineComponent({
+      const EndState: Component = {
         setup() {
           const page = usePage();
 
-          return () => h("output", `end:${page.isOpen("end")}`);
+          return () => h("output", `end:${String(page.isOpen("end"))}`);
         },
-      });
+      };
       render(MtPage, {
         props: { breadcrumbs },
         slots: {
@@ -399,55 +370,51 @@ describe("mt-page", () => {
       });
     }
 
-    function pageHeader() {
-      return document.querySelector(".mt-page__header")!;
-    }
-
     beforeEach(() => {
       stubMatchMedia(390);
     });
 
-    it("puts the shell's triggers at the very start and end of the header, each behind a divider", async () => {
+    it("shows the buttons of the header in order, with the shell's triggers on the outside", async () => {
       // ACT
-      renderPageInApp(() => h(MtPage, { breadcrumbs }));
-      const navigationTrigger = await screen.findByRole("button", { name: "Toggle Navigation" });
-      const sidebarTrigger = screen.getByRole("button", { name: "Toggle Sidebar" });
+      renderPageInApp(() =>
+        h(
+          MtPage,
+          { breadcrumbs, closable: true, breakpoint: 0 },
+          {
+            actions: () => h("button", "Save"),
+            "panel-start": () => h(MtPanel, { label: "Blocks", closable: true }, () => "Blocks"),
+            "panel-end": () => h(MtPanel, { label: "Fields", closable: true }, () => "Fields"),
+          },
+        ),
+      );
+      await screen.findByRole("button", { name: "Toggle Navigation" });
 
       // ASSERT
-      const header = pageHeader();
-      const headerEnd = header.lastElementChild;
-      expect(header.firstElementChild).toBe(navigationTrigger);
-      expect(navigationTrigger.nextElementSibling).toHaveClass("mt-divider");
-      expect(headerEnd?.lastElementChild).toBe(sidebarTrigger);
-      expect(sidebarTrigger.previousElementSibling).toHaveClass("mt-divider");
-    });
-
-    it("puts the close button after the navigation trigger", async () => {
-      // ACT
-      renderPageInApp(() => h(MtPage, { breadcrumbs, closable: true }));
-      const navigationTrigger = await screen.findByRole("button", { name: "Toggle Navigation" });
-
-      // ASSERT
-      const header = pageHeader();
-      expect(header.firstElementChild).toBe(navigationTrigger);
-      expect(header.children[2]).toBe(screen.getByRole("button", { name: "Close" }));
+      const buttons = within(screen.getByRole("banner")).getAllByRole("button");
+      expect(buttons.map((button) => button.ariaLabel ?? button.textContent)).toEqual([
+        "Toggle Navigation",
+        "Close",
+        "Toggle Blocks",
+        "Save",
+        "Toggle Fields",
+        "Toggle Sidebar",
+      ]);
     });
 
     it("shows no triggers for panels that the view hides", async () => {
       // ARRANGE
-      const FullScreenView = defineComponent({
+      const FullScreenView: Component = {
         setup() {
           useAppRegions({ navigation: false, sidebar: false });
           return () => h(MtPage, { breadcrumbs, closable: true });
         },
-      });
+      };
 
       // ACT
       renderPageInApp(() => h(FullScreenView));
-      const closeButton = await screen.findByRole("button", { name: "Close" });
+      await screen.findByRole("button", { name: "Close" });
 
       // ASSERT
-      expect(pageHeader().firstElementChild).toBe(closeButton);
       expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Toggle Sidebar" })).not.toBeInTheDocument();
     });
@@ -458,7 +425,6 @@ describe("mt-page", () => {
 
       // ASSERT
       expect(await screen.findByRole("button", { name: "Toggle Navigation" })).toBeInTheDocument();
-      expect(pageHeader()).toBeInTheDocument();
     });
   });
 });

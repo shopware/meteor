@@ -32,7 +32,7 @@ import AppNavigation from "./AppNavigation.vue";
 </script>
 
 <template>
-  <mt-app loading-bar>
+  <mt-app show-loading-bar>
     <template #navigation>
       <mt-panel closable>
         <AppNavigation />
@@ -81,7 +81,7 @@ import { MtAnnouncement, MtApp } from "@shopware-ag/meteor-component-library";
 - `header`: the application's own bar above the other regions, for example [**App Header**](/components/app-header).
 - `navigation`: the main navigation, such as [**App Sidebar**](/components/app-sidebar), next to the content, usually in a [**Panel**](/components/panel).
 - default slot: the scrollable main content in a frame, usually a [**Page**](/components/page).
-- `sidebar`: a panel next to the content, for example an assistant, usually in a [**Panel**](/components/panel). It is framed like the content unless its `appearance` is `plain`.
+- `sidebar`: a panel next to the content, for example an assistant, usually in a [**Panel**](/components/panel). It is framed like the content unless its `bordered` is `false`.
 
 ## API reference
 
@@ -114,7 +114,7 @@ import { MtAnnouncement, MtApp } from "@shopware-ag/meteor-component-library";
 - Views can hide the announcement, the header, the navigation and the sidebar with [`useAppRegions()`](/utilities/composables/use-app-regions).
 - **App** applies the stored theme preference, enables all future flags for the components inside, and mounts the [**Snackbar**](/components/snackbar) host. Set `apply-theme` to `false` when the app applies the theme itself, for example with its own options for [`useTheme()`](/utilities/composables/use-theme).
 - With Vue Router installed, a navigation closes the open drawer and shows the new page from its top, or from the element of its URL hash.
-- With `loading-bar`, a thin bar runs along the top edge while a navigation is pending or while a view reports loading with [`useAppLoading()`](/utilities/composables/use-app-loading). It appears after 200ms, so quick navigations don't show it.
+- With `show-loading-bar`, a thin bar runs along the top edge while a navigation is pending or while a view reports loading with [`useAppLoading()`](/utilities/composables/use-app-loading). It appears after 200ms, so quick navigations don't show it.
 - Views report unsaved changes with [`useUnsavedChanges()`](/utilities/composables/use-unsaved-changes). **App** then asks before a navigation or a reload loses them.
 
 ## Accessibility
@@ -122,6 +122,8 @@ import { MtAnnouncement, MtApp } from "@shopware-ag/meteor-component-library";
 - The announcement comes before the header in the reading order and adds no landmark of its own.
 - The header is a `<header>` landmark and the content a `<main>` landmark. The navigation and the sidebar add no landmark of their own, so their content brings one, such as the `<nav>` of [**Navigation**](/components/navigation) or an `<aside>` named after its content.
 - The first focusable element of the shell is a "Skip to content" button. It becomes visible when it receives the focus and moves the focus to the content.
+- Tab moves through the shell in the order of the page: the announcement, the header, the navigation, the content and the sidebar.
+- While a drawer is open, Tab stays inside it. Escape closes it and returns the focus to its trigger.
 - When a region hides or unmounts while it holds the focus, the focus moves to the content. From the announcement, it moves to the header while one shows.
 - After a navigation, screen readers announce the new document title, as after a full page load.
 - The drawers and their triggers are named by the `label` of their [**Panel**](/components/panel), or "Navigation" and "Sidebar". These defaults and the other texts of the shell are translated for English and German.

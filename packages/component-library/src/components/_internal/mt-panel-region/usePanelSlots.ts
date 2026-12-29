@@ -43,7 +43,7 @@ export function usePanelSlots<Place extends PanelPlace>(
     };
   }
 
-  /** The label, the trigger icon, whether the panel is closable and its appearance. */
+  /** The options of the panel, with the defaults of its place filled in. */
   function panelSettings(place: Place) {
     const options = panelSlot(place).options ?? registeredOptions.get(place)?.();
 

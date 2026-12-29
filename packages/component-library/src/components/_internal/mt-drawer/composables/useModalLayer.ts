@@ -1,4 +1,4 @@
-import { onMounted, onScopeDispose, watch, type Ref } from "vue";
+import { onMounted, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 import { useEventListener } from "@vueuse/core";
 import { getTabbables } from "@/utils/focus";
 
@@ -84,7 +84,7 @@ function wrapTab(event: KeyboardEvent, root: HTMLElement) {
  */
 export function useModalLayer(options: UseModalLayerOptions): void {
   const layer = Symbol("mt-modal-layer");
-  let isActivated = false;
+  const isActivated = shallowRef(false);
   let acquired: Element[] = [];
   let previousFocus: HTMLElement | null = null;
 
@@ -103,12 +103,11 @@ export function useModalLayer(options: UseModalLayerOptions): void {
   }
 
   function activate() {
-    if (isActivated) return;
-    isActivated = true;
+    if (isActivated.value) return;
+    isActivated.value = true;
 
     previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     activeLayers.push(layer);
-    document.addEventListener("keydown", onEscape);
 
     for (const element of options.inertTargets?.() ?? []) {
       if (element && acquireInert(element)) acquired.push(element);
@@ -118,11 +117,10 @@ export function useModalLayer(options: UseModalLayerOptions): void {
   }
 
   function deactivate() {
-    if (!isActivated) return;
-    isActivated = false;
+    if (!isActivated.value) return;
+    isActivated.value = false;
 
     activeLayers.splice(activeLayers.indexOf(layer), 1);
-    document.removeEventListener("keydown", onEscape);
     acquired.forEach(releaseInert);
     acquired = [];
 
@@ -154,8 +152,11 @@ export function useModalLayer(options: UseModalLayerOptions): void {
 
   onScopeDispose(deactivate);
 
+  // Only while the layer is active, so an overlay that listened first can handle Escape before it.
+  useEventListener(() => (isActivated.value ? document : undefined), "keydown", onEscape);
+
   useEventListener(options.panel, "keydown", (event: KeyboardEvent) => {
-    if (event.key === "Tab" && isActivated && options.panel.value) {
+    if (event.key === "Tab" && isActivated.value && options.panel.value) {
       wrapTab(event, options.panel.value);
     }
   });

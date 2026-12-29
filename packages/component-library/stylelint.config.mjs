@@ -15,6 +15,7 @@ const selectableDataAttributes = [
   "orientation",
   "side",
   "align",
+  "swiping",
   "theme",
 ];
 

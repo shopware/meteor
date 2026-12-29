@@ -197,7 +197,9 @@ describe("useModalLayer", () => {
     const background = document.createElement("div");
     background.textContent = "Background";
     document.body.appendChild(background);
-    onTestFinished(() => background.remove());
+    onTestFinished(() => {
+      background.remove();
+    });
     const first = ref(false);
     const second = ref(false);
     const Layers: Component = {

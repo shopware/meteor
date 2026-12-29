@@ -42,7 +42,7 @@ exports[`public API > MtApp has the same props, events and slots as before 1`] =
   applyTheme?: boolean | undefined = true
   breakpoint?: number | undefined = 1280
   future?: FutureFlagsInput | undefined = undefined
-  loadingBar?: boolean | undefined = false
+  showLoadingBar?: boolean | undefined = false
 slots
   announcement: any
   default: any
@@ -718,7 +718,7 @@ events
 
 exports[`public API > MtPanel has the same props, events and slots as before 1`] = `
 "props
-  appearance?: PanelAppearance | undefined = undefined
+  bordered?: boolean | undefined = undefined
   closable?: boolean | undefined = false
   defaultWidth?: number | undefined = undefined
   icon?: string | undefined = undefined

@@ -1,5 +1,5 @@
 <template>
-  <Transition
+  <transition
     name="mt-panel-region-slide"
     :css="slides"
     @enter="setSlideDistance"
@@ -13,12 +13,10 @@
       ref="inline"
       class="mt-panel-region"
       :class="[
-        `mt-panel-region--${place}`,
-        `mt-panel-region--at-${side}`,
+        `mt-panel-region--${side}`,
         {
-          'mt-panel-region--bordered': bordered,
-          'mt-panel-region--with-panel': hasPanel,
-          'mt-panel-region--settling': settleDuration !== null,
+          'mt-panel-region--scrollable': scrollable,
+          'is--settling': settleDuration !== null,
         },
       ]"
       :style="{
@@ -43,13 +41,13 @@
         :id="id"
         :open="isDrawerOpen"
         :side="side"
-        :title="label"
+        :heading="label"
         @update:open="(open: boolean) => (open ? controller.open(place) : controller.close(place))"
       >
         <div ref="drawerBody" class="mt-panel-region__drawer-body" />
       </mt-drawer>
     </div>
-  </Transition>
+  </transition>
 </template>
 
 <script setup lang="ts" generic="Place extends PanelPlace">
@@ -63,6 +61,7 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
+import { useTimeoutFn } from "@vueuse/core";
 import MtDrawer from "@/components/_internal/mt-drawer/mt-drawer.vue";
 import {
   PANEL_SLIDE_DURATION,
@@ -79,6 +78,7 @@ import type { PanelController } from "./panel-controller";
  * hydrated and enabled reliably).
  */
 const props = defineProps<{
+  /** The slot of the layout that the panel fills. */
   place: Place;
   /** The layout the panel belongs to, which opens and closes it. */
   controller: PanelController<Place>;
@@ -93,10 +93,8 @@ const props = defineProps<{
    * when it changes, but not when the layout switches to drawers, so it doesn't depend on that.
    */
   hiddenInline?: boolean;
-  /** Sets the panel off from the content with a border, which the layout draws. */
-  bordered?: boolean;
-  /** Whether the slot holds an `mt-panel`, which scrolls its content itself. */
-  hasPanel?: boolean;
+  /** Scrolls the content. Not for an `mt-panel`, which scrolls its content itself. */
+  scrollable?: boolean;
 }>();
 
 defineSlots<{
@@ -117,7 +115,13 @@ const isDrawerOpen = computed(() => isDrawer.value && props.controller.isOpen(pr
 const dragOffset = ref(0);
 // While set, the panel settles after such a drag, from where the pointer left it.
 const settleDuration = ref<number | null>(null);
-let settleTimeout: ReturnType<typeof setTimeout> | undefined;
+const { start: startSettleTimeout, stop: stopSettleTimeout } = useTimeoutFn(
+  () => {
+    settleDuration.value = null;
+  },
+  () => settleDuration.value ?? 0,
+  { immediate: false },
+);
 // A panel doesn't slide into the state it starts with: not while the layout mounts, and not when
 // an `MtPanel` sets up, which only then tells whether it starts open.
 const slides = ref(false);
@@ -130,14 +134,12 @@ function skipSlide() {
 /** Whether the panel holds the focus: its content, or its drawer, which takes the focus when it opens. */
 function containsFocus() {
   const active = document.activeElement;
-  if (!active) return false;
 
-  return Boolean(
-    host.value?.contains(active) || document.getElementById(props.id)?.contains(active),
+  return [host.value, document.getElementById(props.id)].some((element) =>
+    element?.contains(active),
   );
 }
 
-/** Moves the slot content into the drawer, and back next to the content. */
 function placeContent() {
   const target = isDrawer.value && drawerBody.value ? drawerBody.value : inline.value;
 
@@ -173,11 +175,8 @@ function release(close: boolean) {
   const share = distance > 0 ? left / distance : 0;
   const duration = Math.max(Math.round(PANEL_SLIDE_DURATION * share), SHORTEST_SETTLE_DURATION);
 
-  clearTimeout(settleTimeout);
   settleDuration.value = duration;
-  settleTimeout = setTimeout(() => {
-    settleDuration.value = null;
-  }, duration);
+  startSettleTimeout();
 
   if (!close) {
     dragOffset.value = 0;
@@ -194,16 +193,22 @@ function release(close: boolean) {
 }
 
 function endSettling() {
-  clearTimeout(settleTimeout);
+  stopSettleTimeout();
   settleDuration.value = null;
   dragOffset.value = 0;
 }
 
 provide(panelContextKey, {
-  place: props.place,
+  get place() {
+    return props.place;
+  },
   isDrawer,
   label: () => props.label,
-  layoutWidth: () => inline.value?.parentElement?.clientWidth || window.innerWidth,
+  layoutWidth() {
+    const width = inline.value?.parentElement?.clientWidth ?? 0;
+
+    return width > 0 ? width : window.innerWidth;
+  },
   registerOptions: (options) => props.controller.registerPanelOptions(props.place, options),
   registerOpen(open) {
     const unregister = props.controller.registerPanelOpen(props.place, open);
@@ -211,9 +216,13 @@ provide(panelContextKey, {
 
     return unregister;
   },
-  setResizing: (resizing) => props.controller.setResizing(resizing),
+  setResizing(resizing) {
+    props.controller.setResizing(resizing);
+  },
   isOpen: () => props.controller.isOpen(props.place),
-  close: () => props.controller.close(props.place),
+  close() {
+    props.controller.close(props.place);
+  },
   slideOut,
   release,
 });
@@ -249,8 +258,6 @@ watch(
 onMounted(skipSlide);
 
 onBeforeUnmount(() => {
-  clearTimeout(settleTimeout);
-
   const holdsFocus = containsFocus();
   if (isDrawerOpen.value) props.controller.close(props.place);
   if (holdsFocus) props.controller.focusContent();
@@ -265,6 +272,9 @@ onBeforeUnmount(() => {
   flex: none;
   min-width: 0;
   min-height: 0;
+}
+
+.mt-panel-region--scrollable {
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -274,11 +284,11 @@ onBeforeUnmount(() => {
 }
 
 /* A drag past the panel's smallest width pushes it out over its outer edge, with the pointer. */
-.mt-panel-region--at-start {
+.mt-panel-region--start {
   margin-inline-start: calc(var(--mt-panel-region-drag-offset, 0px) * -1);
 }
 
-.mt-panel-region--at-end {
+.mt-panel-region--end {
   margin-inline-end: calc(var(--mt-panel-region-drag-offset, 0px) * -1);
 }
 
@@ -291,27 +301,27 @@ onBeforeUnmount(() => {
   transition: margin var(--mt-panel-slide-duration) var(--mt-panel-slide-easing);
 }
 
-.mt-panel-region--at-start.mt-panel-region-slide-enter-from,
-.mt-panel-region--at-start.mt-panel-region-slide-leave-to {
+.mt-panel-region--start.mt-panel-region-slide-enter-from,
+.mt-panel-region--start.mt-panel-region-slide-leave-to {
   margin-inline-start: calc(var(--mt-panel-region-slide, 0px) * -1);
 }
 
-.mt-panel-region--at-end.mt-panel-region-slide-enter-from,
-.mt-panel-region--at-end.mt-panel-region-slide-leave-to {
+.mt-panel-region--end.mt-panel-region-slide-enter-from,
+.mt-panel-region--end.mt-panel-region-slide-leave-to {
   margin-inline-end: calc(var(--mt-panel-region-slide, 0px) * -1);
 }
 
 /* After a drag, the panel is already moving, so it decelerates from the start. */
-.mt-panel-region--settling,
-.mt-panel-region--settling.mt-panel-region-slide-leave-to {
+.mt-panel-region.is--settling,
+.mt-panel-region.is--settling.mt-panel-region-slide-leave-to {
   transition: margin var(--mt-panel-region-settle-duration) cubic-bezier(0, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mt-panel-region-slide-enter-to,
   .mt-panel-region-slide-leave-to,
-  .mt-panel-region--settling,
-  .mt-panel-region--settling.mt-panel-region-slide-leave-to {
+  .mt-panel-region.is--settling,
+  .mt-panel-region.is--settling.mt-panel-region-slide-leave-to {
     transition: none;
   }
 }
@@ -326,11 +336,7 @@ onBeforeUnmount(() => {
  * An mt-panel scrolls its content itself, so its resize handle can reach over the panel's edge. The
  * region around it then neither scrolls nor clips, and passes its height and corners on to it.
  */
-.mt-panel-region--with-panel {
-  overflow: visible;
-}
-
-.mt-panel-region--with-panel > .mt-panel-region__content {
+.mt-panel-region:not(.mt-panel-region--scrollable) > .mt-panel-region__content {
   flex: 1 1 0;
   min-height: 0;
   border-radius: inherit;

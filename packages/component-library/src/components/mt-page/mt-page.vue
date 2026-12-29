@@ -2,11 +2,7 @@
   <div
     ref="root"
     class="mt-page"
-    :class="{
-      'mt-page--responsive': breakpoint > 0,
-      'mt-page--header-border': closable || hasSlot('start') || hasSlot('end') || hasAppTriggers(),
-    }"
-    :data-layout="isMeasured ? (isMobile ? 'mobile' : 'desktop') : undefined"
+    :class="{ 'is--layout-pending': breakpoint > 0 && pageWidth === null }"
   >
     <!-- Outside the header, so the page keeps its heading when the header is left out. -->
     <h1 v-if="title" class="visually-hidden">{{ title }}</h1>
@@ -15,8 +11,9 @@
       v-if="hasHeader()"
       class="mt-page__header"
       :class="{
-        'mt-page__header--breadcrumb-only': isBreadcrumbOnly(),
-        'mt-page__header--current-only': isBreadcrumbOnly() && breadcrumbs.length === 1,
+        'has--border': closable || hasPanelSlot('start') || hasPanelSlot('end') || hasAppTriggers(),
+        'has--only-breadcrumb': isBreadcrumbOnly(),
+        'has--only-current': isBreadcrumbOnly() && breadcrumbs.length === 1,
       }"
     >
       <template v-if="navigationTrigger">
@@ -64,7 +61,7 @@
       <mt-skeleton-bar v-else-if="loading" class="mt-page__title-skeleton" aria-hidden="true" />
 
       <div class="mt-page__header-end">
-        <div v-if="hasSlot('actions')" class="mt-page__actions">
+        <div v-if="renderedSlots().actions" class="mt-page__actions">
           <slot name="actions" />
         </div>
 
@@ -94,15 +91,16 @@
 
     <div class="mt-page__body">
       <mt-panel-region
-        v-if="hasSlot('start')"
+        v-if="hasPanelSlot('start')"
         :id="panelIds.start"
+        class="mt-page__panel mt-page__panel--start"
+        :class="{ 'mt-page__panel--bordered': panelSettings('start').bordered }"
         place="start"
         side="start"
         :controller="regionController"
         :label="panelSettings('start').label"
         :hidden-inline="!panels.isInlineOpen('start')"
-        :bordered="panelSettings('start').appearance === 'bordered'"
-        :has-panel="hasPanel('start')"
+        :scrollable="!hasPanel('start')"
       >
         <slot name="panel-start" />
       </mt-panel-region>
@@ -110,8 +108,8 @@
       <div
         ref="content"
         class="mt-page__content"
-        :class="{ 'mt-page__content--inset': inset }"
-        tabindex="-1"
+        :class="{ 'mt-page__content--inset': inset, 'is--tab-stop': isContentTabStop }"
+        :tabindex="isContentTabStop ? 0 : -1"
         :aria-busy="loading || undefined"
       >
         <mt-container v-if="width !== 'full'" :width="width">
@@ -121,15 +119,16 @@
       </div>
 
       <mt-panel-region
-        v-if="hasSlot('end')"
+        v-if="hasPanelSlot('end')"
         :id="panelIds.end"
+        class="mt-page__panel mt-page__panel--end"
+        :class="{ 'mt-page__panel--bordered': panelSettings('end').bordered }"
         place="end"
         side="end"
         :controller="regionController"
         :label="panelSettings('end').label"
         :hidden-inline="!panels.isInlineOpen('end')"
-        :bordered="panelSettings('end').appearance === 'bordered'"
-        :has-panel="hasPanel('end')"
+        :scrollable="!hasPanel('end')"
       >
         <slot name="panel-end" />
       </mt-panel-region>
@@ -144,6 +143,7 @@ import {
   inject,
   nextTick,
   onBeforeUnmount,
+  onMounted,
   provide,
   ref,
   shallowRef,
@@ -151,7 +151,12 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { useEventListener, useResizeObserver } from "@vueuse/core";
+import {
+  useEventListener,
+  useIntersectionObserver,
+  useMutationObserver,
+  useResizeObserver,
+} from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import MtBreadcrumb, { type BreadcrumbItem } from "@/components/mt-breadcrumb/mt-breadcrumb.vue";
 import MtButton from "@/components/mt-button/mt-button.vue";
@@ -167,6 +172,7 @@ import {
   type PanelController,
 } from "@/components/_internal/mt-panel-region/panel-controller";
 import { usePanelSlots } from "@/components/_internal/mt-panel-region/usePanelSlots";
+import { getTabbables } from "@/utils/focus";
 import { scrollToRoute, useRouteChange, useRouterBack } from "@/utils/router";
 import { hasSlotContent, useRenderCache } from "@/utils/slot";
 import { pageContextKey } from "./_internal/mt-page-context";
@@ -275,8 +281,9 @@ const pageWidth = ref<number | null>(null);
 const mobileWhileResizing = shallowRef<boolean | null>(null);
 const heading = shallowRef<HTMLElement | null>(null);
 const isHeadingVisible = ref(false);
+const contentChildren = shallowRef<Element[]>([]);
+const isContentTabStop = ref(false);
 
-const isMeasured = computed(() => pageWidth.value !== null);
 const isMeasuredMobile = computed(
   () => pageWidth.value !== null && props.breakpoint > 0 && pageWidth.value < props.breakpoint,
 );
@@ -299,8 +306,8 @@ const { panelSlot, panelSettings, hasPanel, registerPanelOptions } = usePanelSlo
 
 const panels = createPanelState<MtPagePanel>({
   isDrawer: isMobile,
-  hasContent: hasSlot,
-  canOpenDrawer: hasSlot,
+  hasContent: hasPanelSlot,
+  canOpenDrawer: hasPanelSlot,
   startsOpen: (panel) => panelSlot(panel).options?.open,
 });
 
@@ -314,13 +321,13 @@ const api: MtPageContext = {
 
 const renderedSlots = useRenderCache(() => ({ actions: hasSlotContent(slots.actions) }));
 
-function hasSlot(name: MtPagePanel | "actions") {
-  return name === "actions" ? renderedSlots().actions : panelSlot(name).isFilled;
+function hasPanelSlot(panel: MtPagePanel) {
+  return panelSlot(panel).isFilled;
 }
 
 /** A panel's trigger shows in the mobile layout, and in the desktop layout for a closable panel. */
 function hasTrigger(panel: MtPagePanel) {
-  return hasSlot(panel) && (isMobile.value || panelSettings(panel).closable);
+  return hasPanelSlot(panel) && (isMobile.value || panelSettings(panel).closable);
 }
 
 /**
@@ -329,7 +336,7 @@ function hasTrigger(panel: MtPagePanel) {
  * that the app places itself.
  */
 function hasAppTriggers() {
-  return Boolean(navigationTrigger.value || sidebarTrigger.value);
+  return navigationTrigger.value !== undefined || sidebarTrigger.value !== undefined;
 }
 
 /**
@@ -340,7 +347,7 @@ function isBreadcrumbOnly() {
   return (
     Boolean(title.value) &&
     !props.closable &&
-    !hasSlot("actions") &&
+    !renderedSlots().actions &&
     !PANELS.some(hasTrigger) &&
     !hasAppTriggers()
   );
@@ -351,7 +358,7 @@ function hasHeader() {
     props.closable ||
     props.loading ||
     Boolean(title.value) ||
-    hasSlot("actions") ||
+    renderedSlots().actions ||
     PANELS.some(hasTrigger) ||
     hasAppTriggers()
   );
@@ -379,9 +386,14 @@ function focusContent() {
 
 function registerHeading(element: HTMLElement) {
   heading.value = element;
+  // Until the observer reports, the heading counts as on screen, so the header never flashes.
+  isHeadingVisible.value = true;
 
   return () => {
-    if (heading.value === element) heading.value = null;
+    if (heading.value !== element) return;
+
+    heading.value = null;
+    isHeadingVisible.value = false;
   };
 }
 
@@ -421,9 +433,32 @@ useResizeObserver(contentElement, () => {
   scheduleHeaderBorderUpdate();
 });
 
+function updateContentChildren() {
+  contentChildren.value = Array.from(contentElement.value?.children ?? []);
+}
+
+onMounted(updateContentChildren);
+useMutationObserver(contentElement, updateContentChildren, { childList: true });
+
+// The keys only scroll an area that holds the focus. Content without a control, such as plain text,
+// can't take it, so the area itself becomes a tab stop while it overflows.
+useResizeObserver(
+  () => [contentElement.value, ...contentChildren.value] as HTMLElement[],
+  () => {
+    const element = contentElement.value;
+    if (!element) return;
+
+    // Scroll and client sizes are rounded, so content that fits can still differ by a pixel.
+    const isOverflowing = element.scrollHeight - element.clientHeight > 1;
+    isContentTabStop.value = isOverflowing && getTabbables(element).length === 0;
+  },
+);
+
 useEventListener(contentElement, "scroll", scheduleHeaderBorderUpdate, { passive: true });
 
-onBeforeUnmount(() => cancelAnimationFrame(headerBorderFrame));
+onBeforeUnmount(() => {
+  cancelAnimationFrame(headerBorderFrame);
+});
 
 // Sync, so the layout is kept from the first move on.
 watch(
@@ -434,38 +469,24 @@ watch(
   { flush: "sync" },
 );
 
-// While the heading of a content header is on screen, the breadcrumb hides its current crumb. The
-// observer follows the heading's real box in the scroll area, so wrapping and resizing need no
-// extra handling.
-watch(
-  [heading, contentElement],
-  ([element, scrollArea], _, onCleanup) => {
-    // Until the observer reports, a registered heading counts as on screen, so the header never
-    // flashes.
-    isHeadingVisible.value = element !== null;
-    if (!element || !scrollArea) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries.at(-1);
-        if (entry) isHeadingVisible.value = entry.isIntersecting;
-      },
-      { root: scrollArea },
-    );
-
-    observer.observe(element);
-    onCleanup(() => observer.disconnect());
+// While the heading of a content header is on screen, the breadcrumb hides its current crumb.
+useIntersectionObserver(
+  heading,
+  (entries) => {
+    const entry = entries.at(-1);
+    if (entry) isHeadingVisible.value = entry.isIntersecting;
   },
-  { flush: "post" },
+  { root: contentElement },
 );
 
 // Query and hash changes, such as filters in a panel, keep the drawer open.
 useRouteChange({
-  async onNavigate(to, from) {
+  onNavigate(to, from) {
     if (to.path !== from.path) panels.closeDrawer();
-    await nextTick();
 
-    scrollToRoute(contentElement.value, to, from);
+    nextTick(() => {
+      scrollToRoute(contentElement.value, to, from);
+    });
   },
 });
 
@@ -519,20 +540,20 @@ defineExpose(api);
  * header until hydration.
  */
 .mt-page:has(> .mt-page__body > .mt-page__content .mt-content-header)
-  > .mt-page__header--current-only {
+  > .mt-page__header.has--only-current {
   display: none;
 }
 
 /* Below COMPACT_WIDTH of the script. */
 @container (width < 640px) {
   .mt-page:has(> .mt-page__body > .mt-page__content .mt-content-header)
-    > .mt-page__header--breadcrumb-only {
+    > .mt-page__header.has--only-breadcrumb {
     display: none;
   }
 }
 
 /* With panels, a close button or the shell's triggers, the border is always shown. */
-.mt-page--header-border .mt-page__header {
+.mt-page__header.has--border {
   border-bottom-color: var(--color-border-secondary-default);
 }
 
@@ -566,12 +587,8 @@ defineExpose(api);
  * After a divider, the title is as far from it as the icon before it, which sits inset in its
  * square button.
  */
-.mt-page__divider + .mt-page__breadcrumb {
-  padding-inline-start: var(--scale-size-12);
-}
-
-.mt-page .mt-page__divider + .mt-page__title-skeleton {
-  margin-inline-start: var(--scale-size-12);
+.mt-page__divider:has(+ :is(.mt-page__breadcrumb, .mt-page__title-skeleton)) {
+  margin-inline-end: var(--scale-size-4);
 }
 
 /*
@@ -606,6 +623,11 @@ defineExpose(api);
   outline: none;
 }
 
+.mt-page__content.is--tab-stop:focus-visible {
+  outline: 2px solid var(--color-border-brand-default);
+  outline-offset: -2px;
+}
+
 /* Below COMPACT_WIDTH of the script. */
 @container (width < 640px) {
   .mt-page__content {
@@ -617,29 +639,29 @@ defineExpose(api);
   padding: 0;
 }
 
-.mt-page__body > .mt-panel-region--start {
+.mt-page__panel--start {
   grid-column: 1;
 }
 
-.mt-page__body > .mt-panel-region--end {
+.mt-page__panel--end {
   grid-column: 3;
 }
 
 /* Inside the content's frame, a bordered panel is set off by a line on its inner edge. */
-.mt-page__body > .mt-panel-region--start.mt-panel-region--bordered {
+.mt-page__panel--start.mt-page__panel--bordered {
   border-inline-end: 1px solid var(--color-border-secondary-default);
 }
 
-.mt-page__body > .mt-panel-region--end.mt-panel-region--bordered {
+.mt-page__panel--end.mt-page__panel--bordered {
   border-inline-start: 1px solid var(--color-border-secondary-default);
 }
 
 /*
- * Until the page is measured, its layout is unknown (see isMeasured). Below the default breakpoint,
+ * Until the page is measured, its layout is unknown (see pageWidth). Below the default breakpoint,
  * the panels stay hidden so pages in the mobile layout don't show them before the drawers take over.
  */
 @container (width < 960px) {
-  .mt-page--responsive:not([data-layout]) .mt-page__body > .mt-panel-region {
+  .mt-page.is--layout-pending .mt-page__panel {
     display: none;
   }
 }

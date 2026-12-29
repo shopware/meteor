@@ -74,7 +74,7 @@ const themeIcon = computed(
 </script>
 
 <template>
-  <mt-app loading-bar>
+  <mt-app show-loading-bar>
     <template #header>
       <mt-app-header class="app-header" :sections="sections">
         <template #header-start="{ isMobile }">

@@ -11,16 +11,19 @@ type TargetsByStory = Partial<Record<string, (page: Page) => ReturnType<Page["ge
 const deliveryCard = (page: Page) => page.getByText("Express delivery", { exact: true });
 const deliveryRadio = (page: Page) =>
   page.getByRole("radio", { name: "Standard delivery", exact: true });
+const resizeHandle = (page: Page) => page.getByRole("separator");
 
 // Native input activates CSS states that userEvent cannot simulate.
 const hoverTargets: TargetsByStory = {
   "components-breadcrumb-interaction-tests--visual-test-hover-link": (page) =>
     page.getByRole("link", { name: "Products" }),
+  "components-panel-interaction-tests--visual-test-hovered-handle": resizeHandle,
   "components-radio-group-interaction-tests--visual-test-hovered-card-item": deliveryCard,
   "components-radio-group-interaction-tests--visual-test-pressed-card-item": deliveryCard,
 };
 
 const focusTargets: TargetsByStory = {
+  "components-panel-interaction-tests--visual-test-focused-handle": resizeHandle,
   "components-radio-group-interaction-tests--visual-test-focused-selected-card-item": deliveryRadio,
   "components-radio-group-interaction-tests--visual-test-focused-unselected-card-item":
     deliveryRadio,

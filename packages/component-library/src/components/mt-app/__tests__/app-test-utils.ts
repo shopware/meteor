@@ -25,8 +25,12 @@ export function stubMatchMedia(width = 1440) {
         },
         media: query,
         onchange: null,
-        addEventListener: (_type: string, listener: MediaListener) => listeners.add(listener),
-        removeEventListener: (_type: string, listener: MediaListener) => listeners.delete(listener),
+        addEventListener(_type: string, listener: MediaListener) {
+          listeners.add(listener);
+        },
+        removeEventListener(_type: string, listener: MediaListener) {
+          listeners.delete(listener);
+        },
         dispatchEvent: () => true,
       };
     }),
@@ -35,11 +39,11 @@ export function stubMatchMedia(width = 1440) {
   return {
     setWidth(next: number) {
       viewport.width = next;
-      widthQueries.forEach(({ maxWidth, listeners }) =>
-        listeners.forEach((listener) =>
-          listener({ matches: next < maxWidth } as MediaQueryListEvent),
-        ),
-      );
+      widthQueries.forEach(({ maxWidth, listeners }) => {
+        listeners.forEach((listener) => {
+          listener({ matches: next < maxWidth } as MediaQueryListEvent);
+        });
+      });
     },
   };
 }
@@ -49,9 +53,11 @@ export function createLocalStorageMock(): Storage {
 
   return {
     getItem: (key) => store.get(key) ?? null,
-    setItem: (key, value) => void store.set(key, String(value)),
+    setItem: (key, value) => void store.set(key, value),
     removeItem: (key) => void store.delete(key),
-    clear: () => store.clear(),
+    clear() {
+      store.clear();
+    },
     key: (index) => [...store.keys()][index] ?? null,
     get length() {
       return store.size;
@@ -81,25 +87,28 @@ export function stubResizeObserver(width: number) {
       constructor(private callback: ResizeObserverCallback) {}
 
       observe(target: Element) {
-        const report = (width: number) =>
+        const report = (width: number) => {
           this.callback(
             [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
-            this as unknown as ResizeObserver,
+            this,
           );
+        };
 
         observations.push(report);
         report(width);
       }
 
-      unobserve() {}
+      unobserve = () => undefined;
 
-      disconnect() {}
+      disconnect = () => undefined;
     },
   );
 
   return {
     resize(next: number) {
-      observations.forEach((report) => report(next));
+      observations.forEach((report) => {
+        report(next);
+      });
     },
   };
 }
@@ -115,13 +124,12 @@ class PointerEventStub extends MouseEvent {
 }
 
 export function stubPointerEvents() {
-  const setPointerCapture = HTMLElement.prototype.setPointerCapture;
-
   vi.stubGlobal("PointerEvent", PointerEventStub);
+  // jsdom doesn't have it, so there is nothing to spy on and nothing to restore.
   HTMLElement.prototype.setPointerCapture = vi.fn();
 
   onTestFinished(() => {
-    HTMLElement.prototype.setPointerCapture = setPointerCapture;
+    Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture");
   });
 }
 

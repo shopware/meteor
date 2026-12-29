@@ -23,7 +23,7 @@
         :id="drawerId"
         v-model:open="isDrawerOpen"
         side="start"
-        :title="t('navigation')"
+        :heading="t('navigation')"
       >
         <mt-app-sidebar
           :sections="sections"

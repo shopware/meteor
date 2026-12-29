@@ -5,7 +5,7 @@ import AppNavigation from "./components/AppNavigation.vue";
 </script>
 
 <template>
-  <mt-app loading-bar>
+  <mt-app show-loading-bar>
     <template #navigation>
       <AppNavigation />
     </template>

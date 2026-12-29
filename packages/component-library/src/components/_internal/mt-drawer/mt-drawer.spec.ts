@@ -11,7 +11,7 @@ function renderDrawer(content = `<input aria-label="Customer" />`) {
     template: `
       <button>Outside</button>
       <button @click="open = true">Edit order</button>
-      <mt-drawer v-model:open="open" side="end" title="Order details">${content}</mt-drawer>
+      <mt-drawer v-model:open="open" side="end" heading="Order details">${content}</mt-drawer>
       <output>{{ open }}</output>
     `,
   });
@@ -28,7 +28,7 @@ async function openDrawer() {
 }
 
 describe("mt-drawer", () => {
-  it("names the dialog by its title without a description", async () => {
+  it("names the dialog by its heading without a description", async () => {
     // ARRANGE
     renderDrawer();
 

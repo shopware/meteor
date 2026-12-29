@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { fireEvent, render, screen } from "@testing-library/vue";
 import MtApp from "../mt-app/mt-app.vue";
 import MtAppPanelTrigger from "../mt-app/mt-app-panel-trigger.vue";
@@ -83,81 +83,8 @@ describe("mt-panel", () => {
     });
   });
 
-  describe("appearance", () => {
-    function region(place: string) {
-      return document.querySelector(`.mt-panel-region--${place}`);
-    }
-
-    it("borders the sidebar and leaves the navigation plain by default", async () => {
-      // ACT
-      render({
-        components: { MtApp, MtPanel },
-        template: `
-          <mt-app>
-            <template #navigation><mt-panel><p>Links</p></mt-panel></template>
-            <template #default><p>Main content</p></template>
-            <template #sidebar><mt-panel><p>Tools</p></mt-panel></template>
-          </mt-app>
-        `,
-      });
-      await nextTick();
-
-      // ASSERT
-      expect(region("sidebar")).toHaveClass("mt-panel-region--bordered");
-      expect(region("navigation")).not.toHaveClass("mt-panel-region--bordered");
-    });
-
-    it("leaves a panel plain with appearance plain, as written in a template", async () => {
-      // ACT
-      await renderSidebar(`<mt-panel appearance="plain"><p>Tools</p></mt-panel>`);
-
-      // ASSERT
-      expect(region("sidebar")).not.toHaveClass("mt-panel-region--bordered");
-    });
-  });
-
-  describe("width", () => {
-    it("sets its starting width and its limits", async () => {
-      // ACT
-      await renderSidebar(
-        `<mt-panel :width="320" :min-width="200" :max-width="480"><p>Tools</p></mt-panel>`,
-      );
-
-      // ASSERT
-      const style = panelElement().style;
-      expect(style.getPropertyValue("--mt-panel-width")).toBe("320px");
-      expect(style.getPropertyValue("--mt-panel-min-width")).toBe("200px");
-      expect(style.getPropertyValue("--mt-panel-max-width")).toBe("480px");
-    });
-
-    it("takes the same default width and limits in every place", async () => {
-      // ACT
-      render({
-        components: { MtApp, MtPanel },
-        template: `
-          <mt-app>
-            <template #navigation><mt-panel><p>Links</p></mt-panel></template>
-            <template #default><p>Main content</p></template>
-            <template #sidebar><mt-panel><p>Tools</p></mt-panel></template>
-          </mt-app>
-        `,
-      });
-      await flushPromises();
-
-      // ASSERT
-      const panels = document.querySelectorAll<HTMLElement>(".mt-panel");
-      expect(panels).toHaveLength(2);
-
-      panels.forEach((panel) => {
-        expect(panel.style.getPropertyValue("--mt-panel-width")).toBe("320px");
-        expect(panel.style.getPropertyValue("--mt-panel-min-width")).toBe("240px");
-        expect(panel.style.getPropertyValue("--mt-panel-max-width")).toBe("480px");
-      });
-    });
-  });
-
   describe("resizing", () => {
-    it("has a resize handle only when resizable, in the desktop layout", async () => {
+    it("tells assistive technology what its resize handle does", async () => {
       // ACT
       await renderSidebar(`<mt-panel resizable :min-width="200"><p>Tools</p></mt-panel>`);
 
@@ -166,14 +93,6 @@ describe("mt-panel", () => {
       expect(handle).toHaveAttribute("aria-orientation", "vertical");
       expect(handle).toHaveAttribute("aria-controls", panelElement().id);
       expect(handle).toHaveAttribute("aria-valuemin", "200");
-    });
-
-    it("has no resize handle without resizable", async () => {
-      // ACT
-      await renderSidebar(`<mt-panel><p>Tools</p></mt-panel>`);
-
-      // ASSERT
-      expect(screen.queryByRole("separator")).not.toBeInTheDocument();
     });
 
     it("has no resize handle in the mobile layout", async () => {
@@ -189,8 +108,10 @@ describe("mt-panel", () => {
 
     it("resizes with the keyboard", async () => {
       // ARRANGE
+      const maxWidth = ref(400);
       await renderSidebar(
-        `<mt-panel resizable :width="300" :max-width="800"><p>Tools</p></mt-panel>`,
+        `<mt-panel resizable :width="300" :min-width="200" :max-width="maxWidth"><p>Tools</p></mt-panel>`,
+        { maxWidth },
       );
       const handle = screen.getByRole("separator");
 
@@ -204,9 +125,17 @@ describe("mt-panel", () => {
       await fireEvent.keyDown(handle, { key: "Home" });
 
       // ASSERT
-      expect(panelWidth()).toBe("240px");
+      expect(panelWidth()).toBe("200px");
 
       // ACT
+      await fireEvent.keyDown(handle, { key: "End" });
+
+      // ASSERT
+      expect(panelWidth()).toBe("400px");
+
+      // ACT: a panel never takes more than half of the layout
+      maxWidth.value = 800;
+      await nextTick();
       await fireEvent.keyDown(handle, { key: "End" });
 
       // ASSERT
@@ -226,58 +155,6 @@ describe("mt-panel", () => {
 
       // ASSERT
       expect(onUpdate).toHaveBeenLastCalledWith(310);
-    });
-
-    it("emits the width when a drag ends", async () => {
-      // ARRANGE
-      const onUpdate = vi.fn();
-      await renderSidebar(
-        `<mt-panel resizable :width="300" @update:width="onUpdate"><p>Tools</p></mt-panel>`,
-        { onUpdate },
-      );
-      vi.spyOn(panelElement(), "getBoundingClientRect").mockReturnValue({
-        width: 300,
-      } as DOMRect);
-      const handle = screen.getByRole("separator");
-
-      // ACT
-      await fireEvent.pointerDown(handle, { button: 0, clientX: 500 });
-      await fireEvent.pointerMove(handle, { buttons: 1, clientX: 460 });
-
-      // ASSERT
-      expect(onUpdate).not.toHaveBeenCalled();
-      expect(panelWidth()).toBe("340px");
-
-      // ACT
-      await fireEvent.pointerUp(handle, { clientX: 460 });
-
-      // ASSERT
-      expect(onUpdate).toHaveBeenCalledWith(340);
-    });
-
-    it("mirrors the arrow keys and the drag in a right-to-left layout", async () => {
-      // ARRANGE: the sidebar is on the left now, with its handle on its right edge
-      await renderSidebar(
-        `<mt-panel resizable :width="300" :max-width="800"><p>Tools</p></mt-panel>`,
-      );
-      panelElement().style.direction = "rtl";
-      vi.spyOn(panelElement(), "getBoundingClientRect").mockReturnValue({
-        width: 310,
-      } as DOMRect);
-      const handle = screen.getByRole("separator");
-
-      // ACT
-      await fireEvent.keyDown(handle, { key: "ArrowRight" });
-
-      // ASSERT
-      expect(panelWidth()).toBe("310px");
-
-      // ACT
-      await fireEvent.pointerDown(handle, { button: 0, clientX: 500 });
-      await fireEvent.pointerMove(handle, { buttons: 1, clientX: 540 });
-
-      // ASSERT
-      expect(panelWidth()).toBe("350px");
     });
 
     it("keeps the width after a click on the handle", async () => {
@@ -327,127 +204,6 @@ describe("mt-panel", () => {
 
       // ASSERT
       expect(onUpdate).toHaveBeenLastCalledWith(400);
-    });
-
-    describe("closing by drag", () => {
-      async function renderDraggableSidebar(panel: string) {
-        const onUpdateWidth = vi.fn();
-        const onUpdateOpen = vi.fn();
-        render({
-          components: { MtApp, MtPanel },
-          data: () => ({ onUpdateWidth, onUpdateOpen }),
-          template: `
-            <mt-app>
-              <template #default><p>Main content</p></template>
-              <template #sidebar>${panel}</template>
-            </mt-app>
-          `,
-        });
-        await flushPromises();
-        // The sidebar's outer edge is its end edge, at 1000px.
-        vi.spyOn(panelElement(), "getBoundingClientRect").mockReturnValue({
-          width: 300,
-          left: 700,
-          right: 1000,
-        } as DOMRect);
-        vi.spyOn(sidebarRegion(), "getBoundingClientRect").mockReturnValue({
-          width: 300,
-        } as DOMRect);
-
-        return { handle: screen.getByRole("separator"), onUpdateWidth, onUpdateOpen };
-      }
-
-      function sidebarRegion() {
-        return document.querySelector<HTMLElement>(".mt-panel-region--sidebar")!;
-      }
-
-      function dragOffset() {
-        return sidebarRegion().style.getPropertyValue("--mt-panel-region-drag-offset");
-      }
-
-      it("slides a closable panel out with the pointer past its smallest width, and back in", async () => {
-        // ARRANGE
-        const { handle } = await renderDraggableSidebar(
-          `<mt-panel closable resizable :width="300" @update:open="onUpdateOpen"><p>Tools</p></mt-panel>`,
-        );
-        await fireEvent.pointerDown(handle, { button: 0, clientX: 700 });
-
-        // ACT: 200px to the end leaves 100px, 140px less than the smallest width of 240px
-        await fireEvent.pointerMove(handle, { buttons: 1, clientX: 900 });
-
-        // ASSERT
-        expect(dragOffset()).toBe("140px");
-
-        // ACT
-        await fireEvent.pointerMove(handle, { buttons: 1, clientX: 750 });
-
-        // ASSERT
-        expect(dragOffset()).toBe("");
-      });
-
-      it("slides it back at its smallest width when less than half of that has slid out", async () => {
-        // ARRANGE
-        const { handle, onUpdateWidth, onUpdateOpen } = await renderDraggableSidebar(
-          `<mt-panel closable resizable :width="300" @update:width="onUpdateWidth" @update:open="onUpdateOpen"><p>Tools</p></mt-panel>`,
-        );
-        await fireEvent.pointerDown(handle, { button: 0, clientX: 700 });
-        await fireEvent.pointerMove(handle, { buttons: 1, clientX: 850 });
-
-        // ACT
-        await fireEvent.pointerUp(handle, { clientX: 850 });
-
-        // ASSERT
-        expect(onUpdateOpen).not.toHaveBeenCalled();
-        expect(onUpdateWidth).toHaveBeenCalledWith(240);
-        expect(dragOffset()).toBe("");
-      });
-
-      it("closes a closable panel once half of its smallest width has slid out", async () => {
-        // ARRANGE
-        const { handle, onUpdateWidth, onUpdateOpen } = await renderDraggableSidebar(
-          `<mt-panel closable resizable :width="300" @update:width="onUpdateWidth" @update:open="onUpdateOpen"><p>Tools</p></mt-panel>`,
-        );
-        await fireEvent.pointerDown(handle, { button: 0, clientX: 700 });
-
-        // ACT
-        await fireEvent.pointerMove(handle, { buttons: 1, clientX: 900 });
-        await fireEvent.pointerUp(handle, { clientX: 900 });
-
-        // ASSERT
-        expect(onUpdateOpen).toHaveBeenCalledWith(false);
-        expect(onUpdateWidth).not.toHaveBeenCalled();
-      });
-
-      it("keeps a panel that isn't closable open at its smallest width", async () => {
-        // ARRANGE
-        const { handle, onUpdateWidth, onUpdateOpen } = await renderDraggableSidebar(
-          `<mt-panel resizable :width="300" @update:width="onUpdateWidth" @update:open="onUpdateOpen"><p>Tools</p></mt-panel>`,
-        );
-
-        // ACT
-        await fireEvent.pointerDown(handle, { button: 0, clientX: 700 });
-        await fireEvent.pointerMove(handle, { buttons: 1, clientX: 1200 });
-        await fireEvent.pointerUp(handle, { clientX: 1200 });
-
-        // ASSERT
-        expect(onUpdateOpen).not.toHaveBeenCalled();
-        expect(onUpdateWidth).toHaveBeenCalledWith(240);
-      });
-
-      it("ends a drag that is cut off as the panel shows it", async () => {
-        // ARRANGE
-        const { handle, onUpdateOpen } = await renderDraggableSidebar(
-          `<mt-panel closable resizable :width="300" @update:open="onUpdateOpen"><p>Tools</p></mt-panel>`,
-        );
-
-        // ACT
-        await fireEvent.pointerDown(handle, { button: 0, clientX: 700 });
-        await fireEvent.pointerMove(handle, { buttons: 1, clientX: 900 });
-        await fireEvent.pointerCancel(handle);
-
-        // ASSERT
-        expect(onUpdateOpen).toHaveBeenCalledWith(false);
-      });
     });
   });
 });

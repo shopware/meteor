@@ -70,6 +70,7 @@ export function createPanelState<Place extends PanelPlace>({
     panelOpen.set(place, open);
 
     return () => {
+      // eslint-disable-next-line vue/no-ref-as-operand -- Compares the refs, not their values.
       if (panelOpen.get(place) === open) panelOpen.delete(place);
     };
   }

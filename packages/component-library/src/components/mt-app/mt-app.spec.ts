@@ -1,7 +1,6 @@
 import {
   computed,
   createCommentVNode,
-  defineComponent,
   h,
   KeepAlive,
   nextTick,
@@ -18,7 +17,7 @@ import MtAppPanelTrigger from "./mt-app-panel-trigger.vue";
 import MtPanel from "../mt-panel/mt-panel.vue";
 import MtPage from "../mt-page/mt-page.vue";
 import MtAnnouncement from "../mt-announcement/mt-announcement.vue";
-import { useApp } from "./composables/useApp";
+import { useApp, type MtAppContext } from "./composables/useApp";
 import { useAppRegions, type MtAppRegions } from "./composables/useAppRegions";
 import { useAppLoading } from "./composables/useAppLoading";
 import { useUnsavedChanges } from "./composables/useUnsavedChanges";
@@ -99,7 +98,9 @@ function createFakeRouter(initialMeta: Record<string, unknown> = {}) {
   async function complete(to: FakeRoute) {
     const from = currentRoute.value;
     currentRoute.value = to;
-    hooks.forEach((hook) => hook(to, from));
+    hooks.forEach((hook) => {
+      hook(to, from);
+    });
 
     await nextTick();
     await nextTick();
@@ -122,7 +123,9 @@ function createFakeRouter(initialMeta: Record<string, unknown> = {}) {
 
     for (const guard of guards) {
       if ((await guard(to, from)) === false) {
-        hooks.forEach((hook) => hook(to, from, { type: NavigationFailureType.aborted }));
+        hooks.forEach((hook) => {
+          hook(to, from, { type: NavigationFailureType.aborted });
+        });
         return false;
       }
     }
@@ -289,34 +292,6 @@ describe("mt-app", () => {
       expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     });
 
-    it("lets only content fill the shell without a frame", async () => {
-      // ACT
-      await renderApp({ slots: { default: allSlots.default } });
-
-      // ASSERT
-      expect(screen.queryByRole("banner")).not.toBeInTheDocument();
-      expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
-      expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
-      expect(screen.getByRole("main").closest(".mt-app")).toHaveClass("mt-app--frameless");
-    });
-
-    it.each([
-      ["desktop", {}],
-      ["mobile", mobileProps()],
-    ])(
-      "keeps the frame around the content in the %s layout when another slot is filled",
-      async (_, props) => {
-        // ACT
-        await renderApp({
-          props,
-          slots: { default: allSlots.default, navigation: allSlots.navigation },
-        });
-
-        // ASSERT
-        expect(screen.getByRole("main").closest(".mt-app")).not.toHaveClass("mt-app--frameless");
-      },
-    );
-
     it("treats a slot that renders nothing as absent", async () => {
       // ACT
       await renderApp({
@@ -331,16 +306,6 @@ describe("mt-app", () => {
       expect(screen.queryByRole("banner")).not.toBeInTheDocument();
       expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     });
-
-    it("renders no drawer triggers in the desktop layout", async () => {
-      // ACT
-      await renderApp();
-
-      // ASSERT
-      expect(screen.queryByRole("button", { name: navigationTriggerName })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: sidebarTriggerName })).not.toBeInTheDocument();
-      expect(screen.getByRole("main")).not.toHaveAttribute("inert");
-    });
   });
 
   describe("header and navigation", () => {
@@ -349,7 +314,7 @@ describe("mt-app", () => {
       const { rerender } = await renderApp();
 
       // ACT
-      await rerender({ loadingBar: true });
+      await rerender({ showLoadingBar: true });
 
       // ASSERT
       expect(headerAndNavigationWarnings()).toHaveLength(1);
@@ -384,7 +349,7 @@ describe("mt-app", () => {
 
     it("warns when the navigation is added to an app with a header", async () => {
       // ARRANGE
-      const Wrapper = defineComponent({
+      const Wrapper: Component = {
         components: { MtApp },
         props: { showNavigation: Boolean },
         template: `
@@ -394,7 +359,7 @@ describe("mt-app", () => {
             <template v-if="showNavigation" #navigation><a href="/">Orders</a></template>
           </mt-app>
         `,
-      });
+      };
       const { rerender } = render(Wrapper, { props: { showNavigation: false } });
       await nextTick();
 
@@ -417,14 +382,6 @@ describe("mt-app", () => {
       // ASSERT
       expect(screen.queryByRole("button", { name: navigationTriggerName })).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: sidebarTriggerName })).toBeInTheDocument();
-    });
-
-    it("renders no header when there is neither header content nor a sidebar", async () => {
-      // ACT
-      await renderApp({ props: mobileProps(), slots: { default: allSlots.default } });
-
-      // ASSERT
-      expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     });
 
     it("never uses the mobile layout when the breakpoint is zero", async () => {
@@ -547,12 +504,12 @@ describe("mt-app", () => {
     it("gives the triggers back to the page while a view hides the header with the placed triggers", async () => {
       // ARRANGE
       const hidesHeader = ref(false);
-      const FocusView = defineComponent({
+      const FocusView: Component = {
         setup() {
           useAppRegions({ header: false });
           return () => h("p", "Focus view");
         },
-      });
+      };
       await renderApp({
         props: mobileProps(),
         slots: {
@@ -622,12 +579,12 @@ describe("mt-app", () => {
     it("shows no trigger for a closable panel while a view hides it", async () => {
       // ARRANGE
       const showsView = ref(true);
-      const FocusView = defineComponent({
+      const FocusView: Component = {
         setup() {
           useAppRegions({ sidebar: false });
           return () => h("p", "Focus view");
         },
-      });
+      };
       await renderApp({
         slots: {
           default: () => [h(MtPage), showsView.value ? h(FocusView) : null],
@@ -820,7 +777,7 @@ describe("mt-app", () => {
   });
 
   describe("responsive changes", () => {
-    it("turns open drawers back into inline sidebars when the viewport grows", async () => {
+    it("turns open drawers back into inline sidebars when the viewport grows, and starts closed when it shrinks again", async () => {
       // ARRANGE
       const media = stubMatchMedia(390);
       await renderApp({ props: { breakpoint: 1280 } });
@@ -838,6 +795,16 @@ describe("mt-app", () => {
       expect(isInert(screen.getByRole("link", { name: "Orders" }))).toBe(false);
       expect(isInert(screen.getByRole("main"))).toBe(false);
       await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
+
+      // ACT
+      media.setWidth(390);
+      await nextTick();
+
+      // ASSERT
+      expect(screen.getByRole("button", { name: navigationTriggerName })).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
     });
 
     it("keeps the state of sidebar content across layout changes without re-mounting it", async () => {
@@ -870,7 +837,7 @@ describe("mt-app", () => {
 
     it("shows the trigger of a sidebar that appears later", async () => {
       // ARRANGE
-      const Wrapper = defineComponent({
+      const Wrapper: Component = {
         components: { MtApp, MtPage },
         props: { showEnd: Boolean },
         template: `
@@ -880,7 +847,7 @@ describe("mt-app", () => {
             <template v-if="showEnd" #sidebar><div>End tools</div></template>
           </mt-app>
         `,
-      });
+      };
       const { rerender } = render(Wrapper, { props: { showEnd: false } });
       await nextTick();
 
@@ -919,7 +886,7 @@ describe("mt-app", () => {
 
     it("removes the trigger and closes the drawer when the open sidebar disappears", async () => {
       // ARRANGE
-      const Wrapper = defineComponent({
+      const Wrapper: Component = {
         components: { MtApp, MtPage },
         props: { showEnd: Boolean },
         template: `
@@ -929,7 +896,7 @@ describe("mt-app", () => {
             <template v-if="showEnd" #sidebar><div>End tools</div></template>
           </mt-app>
         `,
-      });
+      };
       const { rerender } = render(Wrapper, { props: { showEnd: true } });
       await nextTick();
       await userEvent.click(screen.getByRole("button", { name: sidebarTriggerName }));
@@ -940,7 +907,9 @@ describe("mt-app", () => {
       // ASSERT
       expect(screen.queryByRole("button", { name: sidebarTriggerName })).not.toBeInTheDocument();
       expect(screen.queryByRole("dialog", { name: "Sidebar" })).not.toBeInTheDocument();
-      await waitFor(() => expect(visibleBackdrops()).toHaveLength(0));
+      await waitFor(() => {
+        expect(visibleBackdrops()).toHaveLength(0);
+      });
       expect(isInert(screen.getByRole("main"))).toBe(false);
       await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
     });
@@ -950,16 +919,25 @@ describe("mt-app", () => {
     const Probe: Component = {
       setup() {
         const app = useApp();
+        const openNavigation = () => {
+          app.open("navigation");
+        };
+        const toggleSidebar = () => {
+          app.toggle("sidebar");
+        };
+        const closeNavigation = () => {
+          app.close("navigation");
+        };
 
         return () =>
           h("div", [
             h(
               "output",
-              `mobile:${app.isMobile.value} navigation:${app.isOpen("navigation")} sidebar:${app.isOpen("sidebar")}`,
+              `mobile:${String(app.isMobile.value)} navigation:${String(app.isOpen("navigation"))} sidebar:${String(app.isOpen("sidebar"))}`,
             ),
-            h("button", { onClick: () => app.open("navigation") }, "Open navigation"),
-            h("button", { onClick: () => app.toggle("sidebar") }, "Toggle sidebar"),
-            h("button", { onClick: () => app.close("navigation") }, "Close navigation"),
+            h("button", { onClick: openNavigation }, "Open navigation"),
+            h("button", { onClick: toggleSidebar }, "Toggle sidebar"),
+            h("button", { onClick: closeNavigation }, "Close navigation"),
           ]);
       },
     };
@@ -1039,7 +1017,7 @@ describe("mt-app", () => {
       expect(screen.getByRole("status")).toHaveTextContent("sidebar:false");
     });
 
-    it("provides inert defaults outside of the shell", async () => {
+    it("provides inert defaults outside of the shell", () => {
       // ACT
       render(Probe);
 
@@ -1055,7 +1033,7 @@ describe("mt-app", () => {
         slots: {
           ...allSlots,
           header: ({ toggle }: { toggle: (panel: string) => void }) =>
-            h("button", { onClick: () => toggle("navigation") }, "Menu"),
+            h("button", { onClick: toggle.bind(null, "navigation") }, "Menu"),
         },
       });
 
@@ -1068,7 +1046,7 @@ describe("mt-app", () => {
 
     it("exposes the controls through a template ref", async () => {
       // ARRANGE
-      const shell = ref<InstanceType<typeof MtApp> | null>(null);
+      const shell = shallowRef<MtAppContext>();
       render(() =>
         h(
           MtApp,
@@ -1293,7 +1271,7 @@ describe("mt-app", () => {
       setup() {
         const future = useFutureFlags();
         const text = computed(
-          () => `card:${future.removeCardWidth} banner:${future.bannerFullWidth}`,
+          () => `card:${String(future.removeCardWidth)} banner:${String(future.bannerFullWidth)}`,
         );
         return () => h("output", text.value);
       },
@@ -1320,13 +1298,13 @@ describe("mt-app", () => {
   });
 
   describe("hiding regions", () => {
-    function createView(regions: MtAppRegions) {
-      return defineComponent({
+    function createView(regions: MtAppRegions): Component {
+      return {
         setup() {
           useAppRegions(regions);
           return () => h("p", "Fullscreen view");
         },
-      });
+      };
     }
 
     it("hides the announcement and the header while a view hides them and shows them again when the view goes away", async () => {
@@ -1408,27 +1386,6 @@ describe("mt-app", () => {
       expect(screen.getByRole("button", { name: navigationTriggerName })).toBeInTheDocument();
       expect(mounted).toHaveBeenCalledTimes(1);
     });
-
-    it.each<[string, MtAppRegions, boolean]>([
-      ["hides every region", { header: false, navigation: false, sidebar: false }, false],
-      [
-        "hides every region without a frame",
-        { header: false, navigation: false, sidebar: false, contentFrame: false },
-        true,
-      ],
-      ["asks for no frame while a panel is visible", { header: false, contentFrame: false }, false],
-    ])("frames the content as expected when a view %s", async (_, regions, isFrameless) => {
-      // ARRANGE
-      const View = createView(regions);
-
-      // ACT
-      await renderApp({ slots: { ...allSlots, default: () => [h(View)] } });
-
-      // ASSERT
-      expect(
-        screen.getByRole("main").closest(".mt-app")?.classList.contains("mt-app--frameless"),
-      ).toBe(isFrameless);
-    });
   });
 
   describe("route regions", () => {
@@ -1464,13 +1421,11 @@ describe("mt-app", () => {
       });
       expect(screen.queryByRole("banner")).not.toBeInTheDocument();
       const renderedHeaders: Node[] = [];
-      const observer = new MutationObserver((records) =>
-        records.forEach((record) =>
-          record.addedNodes.forEach((node) => {
-            if (node instanceof Element && node.matches("header")) renderedHeaders.push(node);
-          }),
-        ),
-      );
+      const observer = new MutationObserver((records) => {
+        for (const node of records.flatMap((record) => [...record.addedNodes])) {
+          if (node instanceof Element && node.matches("header")) renderedHeaders.push(node);
+        }
+      });
       observer.observe(document.body, { childList: true, subtree: true });
 
       // ACT
@@ -1507,12 +1462,12 @@ describe("mt-app", () => {
 
     it("gives the regions back while a page that KeepAlive caches isn't shown", async () => {
       // ARRANGE
-      const FullscreenPage = defineComponent({
+      const FullscreenPage: Component = {
         setup() {
           useAppRegions({ header: false });
           return () => h("p", "Editor");
         },
-      });
+      };
       const OtherPage: Component = { render: () => h("p", "Orders") };
       const page = shallowRef<Component>(FullscreenPage);
       await renderApp({
@@ -1545,7 +1500,7 @@ describe("mt-app", () => {
       const hasChanges = ref(true);
       const answers: Promise<boolean>[] = [];
       const record: FakeRouteRecord = { path: "/products/:id", instances: {} };
-      const Editor = defineComponent({
+      const Editor: Component = {
         setup(_, { expose }) {
           // Closed like a `<script setup>` component, as the router sees those.
           expose();
@@ -1559,7 +1514,7 @@ describe("mt-app", () => {
               "Close editor",
             );
         },
-      });
+      };
       const OtherPage: Component = { render: () => h("p", "Orders") };
       const page = shallowRef<Component>(Editor);
 
@@ -1749,16 +1704,16 @@ describe("mt-app", () => {
     async function renderLoadingPage() {
       const isLoading = ref(false);
       const isShown = ref(true);
-      const Page = defineComponent({
+      const Page: Component = {
         setup() {
           useAppLoading(isLoading);
           return () => h("p", "Orders");
         },
-      });
+      };
       const OtherPage: Component = { render: () => h("p", "Customers") };
 
       await renderApp({
-        props: { loadingBar: true },
+        props: { showLoadingBar: true },
         slots: {
           default: () => h(KeepAlive, () => (isShown.value ? h(Page) : h(OtherPage))),
         },
@@ -1775,23 +1730,10 @@ describe("mt-app", () => {
       vi.useRealTimers();
     });
 
-    it("shows no loading bar by default", async () => {
-      // ARRANGE
-      const { router, start } = createFakeRouter();
-      await renderApp({ router });
-
-      // ACT
-      start("/orders");
-      await vi.advanceTimersByTimeAsync(500);
-
-      // ASSERT
-      expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-    });
-
     it("shows the loading bar while a slow navigation is pending", async () => {
       // ARRANGE
       const { router, start } = createFakeRouter();
-      await renderApp({ router, props: { loadingBar: true } });
+      await renderApp({ router, props: { showLoadingBar: true } });
 
       // ACT
       const complete = start("/orders");

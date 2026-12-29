@@ -50,28 +50,6 @@
       "count": 2
     }
   },
-  "src/components/_internal/mt-drawer/composables/useModalLayer.spec.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "src/components/_internal/mt-drawer/mt-drawer.vue": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
-    "vue/component-name-in-template-casing": {
-      "count": 6
-    },
-    "vue/define-macros-order": {
-      "count": 1
-    },
-    "vue/no-restricted-props": {
-      "count": 1
-    },
-    "vue/require-prop-comment": {
-      "count": 1
-    }
-  },
   "src/components/_internal/mt-field-affix/mt-field-affix.vue": {
     "vue/require-explicit-slots": {
       "count": 1
@@ -211,36 +189,6 @@
       "count": 1
     },
     "vuejs-accessibility/no-static-element-interactions": {
-      "count": 1
-    }
-  },
-  "src/components/_internal/mt-panel-region/mt-panel-region.vue": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 2
-    },
-    "vue/component-name-in-template-casing": {
-      "count": 1
-    },
-    "vue/no-restricted-props": {
-      "count": 1
-    },
-    "vue/no-setup-props-reactivity-loss": {
-      "count": 1
-    },
-    "vue/require-prop-comment": {
-      "count": 1
-    }
-  },
-  "src/components/_internal/mt-panel-region/mt-panel-trigger-button.vue": {
-    "vue/require-prop-comment": {
-      "count": 1
-    }
-  },
-  "src/components/_internal/mt-panel-region/panel-controller.ts": {
-    "vue/no-ref-as-operand": {
       "count": 1
     }
   },
@@ -552,80 +500,6 @@
       "count": 1
     },
     "vue/require-prop-comment": {
-      "count": 1
-    }
-  },
-  "src/components/mt-app/__tests__/app-test-utils.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 5
-    },
-    "@typescript-eslint/no-empty-function": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 1
-    },
-    "@typescript-eslint/unbound-method": {
-      "count": 1
-    }
-  },
-  "src/components/mt-app/_internal/mt-app-context.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "src/components/mt-app/_internal/mt-app-header-region.vue": {
-    "vue/require-explicit-slots": {
-      "count": 1
-    }
-  },
-  "src/components/mt-app/composables/createAppUnsavedChanges.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "src/components/mt-app/mt-app-panel-trigger.vue": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "src/components/mt-app/mt-app.spec.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 9
-    },
-    "@typescript-eslint/no-redundant-type-constituents": {
-      "count": 1
-    },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 5
-    },
-    "vue/one-component-per-file": {
-      "count": 9
-    }
-  },
-  "src/components/mt-app/mt-app.vue": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
-    "@typescript-eslint/no-misused-promises": {
-      "count": 1
-    },
-    "vue-scoped-css/no-unused-selector": {
-      "count": 3
-    },
-    "vue/component-name-in-template-casing": {
-      "count": 1
-    },
-    "vue/define-macros-order": {
-      "count": 1
-    },
-    "vue/enforce-style-attribute": {
       "count": 1
     }
   },
@@ -1997,34 +1871,6 @@
       "count": 1
     }
   },
-  "src/components/mt-page/mt-page.spec.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 3
-    },
-    "@typescript-eslint/no-redundant-type-constituents": {
-      "count": 1
-    },
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    },
-    "vue/one-component-per-file": {
-      "count": 4
-    }
-  },
-  "src/components/mt-page/mt-page.vue": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
-    "@typescript-eslint/no-misused-promises": {
-      "count": 1
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 1
-    },
-    "vue-scoped-css/no-unused-selector": {
-      "count": 7
-    }
-  },
   "src/components/mt-pagination/mt-pagination.interactive.stories.ts": {
     "@typescript-eslint/no-floating-promises": {
       "count": 6
@@ -2053,37 +1899,6 @@
     },
     "vue/require-prop-comment": {
       "count": 3
-    }
-  },
-  "src/components/mt-panel/mt-panel.vue": {
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 2
-    },
-    "vue/define-macros-order": {
-      "count": 1
-    },
-    "vue/no-define-model-default": {
-      "count": 1
-    },
-    "vue/no-ref-object-reactivity-loss": {
-      "count": 1
-    },
-    "vue/no-restricted-props": {
-      "count": 1
-    },
-    "vue/prefer-define-options": {
-      "count": 1
-    },
-    "vuejs-accessibility/no-static-element-interactions": {
-      "count": 1
-    }
-  },
-  "src/components/mt-panel/panel-settings.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 3
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 2
     }
   },
   "src/components/mt-password-field/mt-password-field.interactive.stories.ts": {

@@ -1,4 +1,5 @@
-import { computed, onScopeDispose, readonly, ref, watch } from "vue";
+import { computed, readonly, ref, watch } from "vue";
+import { useTimeoutFn } from "@vueuse/core";
 
 /** How long loading has to last before it shows, so quick navigations don't flash the bar. */
 const SHOW_DELAY = 200;
@@ -14,9 +15,23 @@ export function createAppLoading() {
   const pendingCount = ref(0);
   const isPending = computed(() => pendingCount.value > 0);
   const isLoading = ref(false);
-  let showTimer: ReturnType<typeof setTimeout> | undefined;
-  let hideTimer: ReturnType<typeof setTimeout> | undefined;
   let shownAt = 0;
+
+  const { start: scheduleShow, stop: cancelShow } = useTimeoutFn(
+    () => {
+      isLoading.value = true;
+      shownAt = Date.now();
+    },
+    SHOW_DELAY,
+    { immediate: false },
+  );
+  const { start: scheduleHide, stop: cancelHide } = useTimeoutFn(
+    () => {
+      isLoading.value = false;
+    },
+    () => Math.max(MIN_VISIBLE - (Date.now() - shownAt), 0),
+    { immediate: false },
+  );
 
   /** Reports loading until the returned function is called. */
   function startLoading(): () => void {
@@ -32,32 +47,13 @@ export function createAppLoading() {
   }
 
   watch(isPending, (pending) => {
-    clearTimeout(showTimer);
-    clearTimeout(hideTimer);
+    cancelShow();
+    cancelHide();
 
-    if (pending) {
-      if (isLoading.value) return;
+    if (pending === isLoading.value) return;
 
-      showTimer = setTimeout(() => {
-        isLoading.value = true;
-        shownAt = Date.now();
-      }, SHOW_DELAY);
-
-      return;
-    }
-
-    const remaining = MIN_VISIBLE - (Date.now() - shownAt);
-
-    if (isLoading.value && remaining > 0) {
-      hideTimer = setTimeout(() => (isLoading.value = false), remaining);
-    } else {
-      isLoading.value = false;
-    }
-  });
-
-  onScopeDispose(() => {
-    clearTimeout(showTimer);
-    clearTimeout(hideTimer);
+    if (pending) scheduleShow();
+    else scheduleHide();
   });
 
   return {

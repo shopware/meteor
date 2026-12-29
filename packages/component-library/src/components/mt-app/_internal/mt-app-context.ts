@@ -86,6 +86,12 @@ export function useAppPanelTrigger(
     const trigger = app?.panelTrigger(panel(), region);
     if (!app || !trigger) return undefined;
 
-    return { ...trigger, expanded: app.isOpen(panel()), toggle: () => app.toggle(panel()) };
+    return {
+      ...trigger,
+      expanded: app.isOpen(panel()),
+      toggle() {
+        app.toggle(panel());
+      },
+    };
   });
 }

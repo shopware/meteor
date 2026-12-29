@@ -2,11 +2,10 @@
   <div
     class="mt-app"
     :class="{
-      'mt-app--responsive': breakpoint > 0,
-      'mt-app--frameless': isFrameless(),
-      'mt-app--panel-sliding': isPanelSliding,
+      'is--layout-pending': breakpoint > 0 && !isMounted,
+      'is--frameless': isFrameless(),
+      'has--sliding-panel': isPanelSliding,
     }"
-    :data-layout="isMounted ? (isMobile ? 'mobile' : 'desktop') : undefined"
   >
     <div
       v-if="isLoadingBarShown"
@@ -21,7 +20,7 @@
       </mt-button>
     </div>
 
-    <Transition name="mt-app-announcement-slide" @before-leave="onAnnouncementLeave">
+    <transition name="mt-app-announcement-slide" @before-leave="onAnnouncementLeave">
       <div
         v-if="hasSlot('announcement')"
         ref="announcement"
@@ -34,7 +33,7 @@
           </div>
         </div>
       </div>
-    </Transition>
+    </transition>
 
     <header
       v-if="hasSlot('header')"
@@ -54,13 +53,14 @@
       <mt-panel-region
         v-if="hasSlot('navigation')"
         :id="panelIds.navigation"
+        class="mt-app__panel"
+        :class="{ 'mt-app__panel--bordered': panelSettings('navigation').bordered }"
         place="navigation"
         side="start"
         :controller="regionController"
         :label="panelSettings('navigation').label"
         :hidden-inline="isHiddenInline('navigation')"
-        :bordered="panelSettings('navigation').appearance === 'bordered'"
-        :has-panel="hasPanel('navigation')"
+        :scrollable="!hasPanel('navigation')"
       >
         <slot name="navigation" />
       </mt-panel-region>
@@ -78,13 +78,14 @@
       <mt-panel-region
         v-if="hasSlot('sidebar')"
         :id="panelIds.sidebar"
+        class="mt-app__panel"
+        :class="{ 'mt-app__panel--bordered': panelSettings('sidebar').bordered }"
         place="sidebar"
         side="end"
         :controller="regionController"
         :label="panelSettings('sidebar').label"
         :hidden-inline="isHiddenInline('sidebar')"
-        :bordered="panelSettings('sidebar').appearance === 'bordered'"
-        :has-panel="hasPanel('sidebar')"
+        :scrollable="!hasPanel('sidebar')"
       >
         <slot name="sidebar" />
       </mt-panel-region>
@@ -171,6 +172,8 @@ import { createAppUnsavedChanges } from "./composables/createAppUnsavedChanges";
 import type { MtAppContext, MtAppPanel } from "./composables/useApp";
 import type { MtAppRegions } from "./composables/useAppRegions";
 
+type HeaderSlotProps = Omit<MtAppContext, "isMobile"> & { isMobile: boolean };
+
 /**
  * The root shell of a standalone application: an announcement, a header or the navigation, the
  * content and a sidebar, whose panels become drawers on small screens. Use one shell per application.
@@ -199,7 +202,7 @@ const props = withDefaults(
      * from the shell's own guard on, so global guards that the app registers before it are not
      * part of it.
      */
-    loadingBar?: boolean;
+    showLoadingBar?: boolean;
     /**
      * Applies the theme that the user chose, or the one of the operating system, to the document,
      * as `useTheme()` does. `false` leaves the theme to the app, for example to call `useTheme()`
@@ -210,12 +213,10 @@ const props = withDefaults(
   {
     future: undefined,
     breakpoint: 1280,
-    loadingBar: false,
+    showLoadingBar: false,
     applyTheme: true,
   },
 );
-
-type HeaderSlotProps = Omit<MtAppContext, "isMobile"> & { isMobile: boolean };
 
 const slots = defineSlots<{
   /**
@@ -326,9 +327,9 @@ const renderedSlots = useRenderCache(() => ({
   default: hasSlotContent(slots.default),
 }));
 
-const isLoadingBarShown = computed(() => props.loadingBar && isLoading.value);
+const isLoadingBarShown = computed(() => props.showLoadingBar && isLoading.value);
 // The content is busy for as long as the loading lasts, while the bar may stay a bit longer.
-const isBusy = computed(() => props.loadingBar && isPending.value);
+const isBusy = computed(() => props.showLoadingBar && isPending.value);
 
 function hasSlot(name: "announcement" | "header" | "default" | MtAppPanel) {
   return name === "navigation" || name === "sidebar"
@@ -466,7 +467,9 @@ useRouteGuard(guardNavigation);
 useEventListener(
   () => (hasUnsavedChanges.value ? defaultWindow : undefined),
   "beforeunload",
-  (event: BeforeUnloadEvent) => event.preventDefault(),
+  (event: BeforeUnloadEvent) => {
+    event.preventDefault();
+  },
 );
 
 let finishNavigationLoading: (() => void) | undefined;
@@ -480,16 +483,17 @@ useRouteChange({
     finishNavigationLoading?.();
     finishNavigationLoading = undefined;
   },
-  async onNavigate(to, from) {
+  onNavigate(to, from) {
     panels.closeDrawer();
-    await nextTick();
 
-    scrollToRoute(mainElement.value, to, from);
+    nextTick(() => {
+      scrollToRoute(mainElement.value, to, from);
 
-    if (to.path !== from.path) {
-      awaitsTitle = true;
-      announcePage();
-    }
+      if (to.path !== from.path) {
+        awaitsTitle = true;
+        announcePage();
+      }
+    });
   },
 });
 
@@ -655,7 +659,7 @@ defineExpose(api);
 }
 
 .mt-app__content,
-.mt-app__body > .mt-panel-region--bordered {
+.mt-app__panel--bordered {
   background-color: var(--color-elevation-surface-default);
   border: 1px solid var(--color-border-secondary-default);
   border-radius: var(--border-radius-m);
@@ -665,34 +669,34 @@ defineExpose(api);
  * Next to a plain panel, the nearest visible edge is the content frame's border, one gap away, so
  * the resize handle of an mt-panel moves onto it.
  */
-.mt-app__body > .mt-panel-region:not(.mt-panel-region--bordered) {
+.mt-app__panel:not(.mt-app__panel--bordered) {
   --mt-panel-edge-offset: var(--mt-app-gap);
 }
 
 /* The same look as the printed content. */
-.mt-app--frameless .mt-app__body {
+.mt-app.is--frameless .mt-app__body {
   padding: 0;
 }
 
-.mt-app--frameless .mt-app__content {
+.mt-app.is--frameless .mt-app__content {
   border-width: 0;
   border-radius: var(--border-radius-none);
 }
 
 /* The frame comes and goes together with a panel that slides in or out next to the content. */
-.mt-app--panel-sliding .mt-app__body {
+.mt-app.has--sliding-panel .mt-app__body {
   transition: padding 200ms cubic-bezier(0.3, 0, 0, 1);
 }
 
-.mt-app--panel-sliding .mt-app__content {
+.mt-app.has--sliding-panel .mt-app__content {
   transition:
     border-width 200ms cubic-bezier(0.3, 0, 0, 1),
     border-radius 200ms cubic-bezier(0.3, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mt-app--panel-sliding .mt-app__body,
-  .mt-app--panel-sliding .mt-app__content {
+  .mt-app.has--sliding-panel .mt-app__body,
+  .mt-app.has--sliding-panel .mt-app__content {
     transition: none;
   }
 }
@@ -758,7 +762,7 @@ defineExpose(api);
  * the panels stay hidden so small screens don't show them before the drawers take over.
  */
 @media (width < 1280px) {
-  .mt-app--responsive:not([data-layout]) .mt-app__body > .mt-panel-region {
+  .mt-app.is--layout-pending .mt-app__panel {
     display: none;
   }
 }
@@ -785,20 +789,18 @@ defineExpose(api);
     border-radius: var(--border-radius-none);
   }
 }
-</style>
 
-<style>
 /*
  * The document never scrolls while a shell is mounted, only its content does, also when body-level
  * overlays (such as a date picker menu) reach beyond the viewport.
  */
-:root:has(.mt-app) {
+:global(:root:has(.mt-app)) {
   overflow: hidden;
   background-color: var(--color-elevation-surface-sunken);
 }
 
 @media print {
-  :root:has(.mt-app) {
+  :global(:root:has(.mt-app)) {
     overflow: visible;
   }
 }

@@ -11,7 +11,7 @@ const layout = useLayoutSettings();
 </script>
 
 <template>
-  <mt-app loading-bar>
+  <mt-app show-loading-bar>
     <template #navigation>
       <mt-panel
         :label="t('nav.label')"
