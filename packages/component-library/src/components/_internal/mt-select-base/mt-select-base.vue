@@ -89,7 +89,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent, type PropType } from "vue";
 import MtBaseField from "../mt-base-field/mt-base-field.vue";
 import MtIcon from "../../mt-icon/mt-icon.vue";
 import MtLoader from "../../mt-loader/mt-loader.vue";
@@ -147,7 +147,7 @@ export default defineComponent({
      * @example {"code": 500, "detail": "Error while saving"}
      */
     error: {
-      type: Object,
+      type: Object as PropType<object | null>,
       required: false,
       default: null,
     },

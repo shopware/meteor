@@ -1,10 +1,12 @@
-import { defineComponent } from "vue";
+import { defineComponent, type PropType } from "vue";
 import validationService from "../utils/validation";
 
 export default defineComponent({
   props: {
     validation: {
-      type: [String, Array, Object, Boolean],
+      type: [String, Array, Object, Boolean] as PropType<
+        string | unknown[] | object | boolean | null
+      >,
       required: false,
       default: null,
     },
@@ -45,7 +47,7 @@ export default defineComponent({
             return validationRule;
           }
 
-          return this.validateRule(value, validationRule.trim());
+          return this.validateRule(value, (validationRule as string).trim());
         });
       }
 

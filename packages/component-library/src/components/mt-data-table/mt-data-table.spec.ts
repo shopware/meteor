@@ -41,7 +41,6 @@ const columnsFixture: ColumnDefinition[] = [
     renderer: "badge",
     rendererOptions: {
       renderItemBadge: (data, columnDefinition) => {
-        // @ts-expect-error
         const value = get(data, columnDefinition.property);
 
         return value

@@ -328,7 +328,7 @@ export default defineComponent({
      * For example: {"code": 500, "detail": "Error while saving"}
      */
     error: {
-      type: Object,
+      type: Object as PropType<object | null>,
       required: false,
       default: null,
     },

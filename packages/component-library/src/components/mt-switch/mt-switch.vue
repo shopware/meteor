@@ -67,6 +67,7 @@
 <script setup lang="ts">
 import { useId } from "vue";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import { useFutureFlags } from "@/composables/useFutureFlags";
@@ -82,7 +83,12 @@ defineProps<{
   checked?: boolean;
   bordered?: boolean;
   helpText?: string;
-  error?: { detail: string };
+  /**
+   * An error in your business logic related to this field.
+   *
+   * For example: {"code": 500, "detail": "Error while saving"}
+   */
+  error?: FieldError | null;
   removeTopMargin?: boolean;
   name?: string;
 }>();

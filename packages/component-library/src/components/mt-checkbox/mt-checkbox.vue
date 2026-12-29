@@ -50,10 +50,11 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from "vue";
+import { computed, defineComponent, type PropType } from "vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import MtBaseField from "../_internal/mt-base-field/mt-base-field.vue";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import MtFormFieldMixin from "../../mixins/form-field.mixin";
 import { createId } from "../../utils/id";
 import { deprecate } from "@/utils/log";
@@ -129,7 +130,7 @@ export default defineComponent({
      * Inherited value from another SalesChannel.
      */
     inheritedValue: {
-      type: Boolean,
+      type: Boolean as PropType<boolean | null>,
       required: false,
       default: null,
     },
@@ -147,7 +148,7 @@ export default defineComponent({
      * Error object for this field.
      */
     error: {
-      type: Object,
+      type: Object as PropType<object | null>,
       required: false,
       default: null,
     },
@@ -165,7 +166,7 @@ export default defineComponent({
      * Help text with additional information for the field.
      */
     helpText: {
-      type: String,
+      type: String as PropType<string | null>,
       required: false,
       default: null,
     },
@@ -227,16 +228,20 @@ export default defineComponent({
     },
 
     identification(): string {
-      return this.name || `mt-field--${this.id}`;
+      if (this.name) {
+        return this.name;
+      }
+
+      return `mt-field--${this.id}`;
     },
 
     hasError(): boolean {
-      return this.error && this.error.code !== 0;
+      return !!this.error && (this.error as FieldError).code !== 0;
     },
 
     inputState(): boolean {
       if (this.isInheritedComputed) {
-        return this.inheritedValue;
+        return this.inheritedValue ?? false;
       }
 
       if (this.checked !== undefined) {

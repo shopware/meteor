@@ -49,6 +49,51 @@ export function getAllComponents() {
   return components;
 }
 
+/**
+ * Writes the type file for the public path of every component, for example dist/esm/MtButton.d.ts.
+ * It points to the type file of the component, which has to stay in its folder. If it moved, its
+ * relative imports would lead nowhere, and TypeScript would silently type what they import as `any`.
+ */
+export function writeComponentTypeEntries(components: Record<string, string>) {
+  const sourceDirectory = path.resolve(__dirname, "../src");
+
+  for (const format of ["esm", "common"]) {
+    const outputDirectory = path.resolve(__dirname, "../dist", format);
+
+    for (const [name, componentPath] of Object.entries(components)) {
+      const typePath = path.relative(sourceDirectory, componentPath).replace(/\.vue$/, "");
+      if (!fs.existsSync(path.join(outputDirectory, `${typePath}.d.ts`))) continue;
+
+      fs.writeFileSync(
+        path.join(outputDirectory, `${name}.d.ts`),
+        `export * from "./${typePath}";\nexport { default } from "./${typePath}";\n`,
+      );
+    }
+  }
+}
+
+/**
+ * Fails the build when a relative import in a type file leads nowhere.
+ */
+export function checkTypeImports(typeFiles: ReadonlyMap<string, string>) {
+  const isFile = (file: string) => fs.existsSync(file) && fs.statSync(file).isFile();
+  const brokenImports: string[] = [];
+
+  for (const [filePath, content] of typeFiles) {
+    for (const [, importPath] of content.matchAll(/(?:from|import)\s*\(?\s*["'](\.[^"']*)["']/g)) {
+      const target = path.resolve(path.dirname(filePath), importPath);
+
+      if (![target, `${target}.d.ts`, `${target}/index.d.ts`].some(isFile)) {
+        brokenImports.push(`${filePath}: ${importPath}`);
+      }
+    }
+  }
+
+  if (brokenImports.length > 0) {
+    throw new Error(`Imports in type files that lead nowhere:\n${brokenImports.join("\n")}`);
+  }
+}
+
 function toRelativeImportPath(fromFileName: string, toFileName: string): string {
   let relativePath = path.posix.relative(path.posix.dirname(fromFileName), toFileName);
 

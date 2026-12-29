@@ -35,6 +35,7 @@
 <script setup lang="ts">
 import MtFieldLabel from "@/components/_internal/mt-field-label/mt-field-label.vue";
 import MtFieldError from "@/components/_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "@/components/_internal/mt-field-error/field-error";
 import MtText from "@/components/mt-text/mt-text.vue";
 import { computed, useId } from "vue";
 
@@ -44,7 +45,12 @@ const props = withDefaults(
   defineProps<{
     label: string;
     maxValue: number;
-    error?: { detail: string; code: number } | null;
+    /**
+     * An error in your business logic related to this field.
+     *
+     * For example: {"code": 500, "detail": "Error while saving"}
+     */
+    error?: FieldError | null;
     progressLabelType?: string;
   }>(),
   {

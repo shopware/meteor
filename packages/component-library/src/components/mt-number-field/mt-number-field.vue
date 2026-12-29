@@ -142,7 +142,7 @@ export default defineComponent({
      * Defines the amount of which the number is increased or decreased per step.
      */
     step: {
-      type: Number,
+      type: Number as PropType<number | null>,
       required: false,
       default: null,
     },
@@ -151,7 +151,7 @@ export default defineComponent({
      * Defines the minimum value of the number.
      */
     min: {
-      type: Number,
+      type: Number as PropType<number | null>,
       required: false,
       default: null,
     },
@@ -160,7 +160,7 @@ export default defineComponent({
      * Defines the maximum value of the number.
      */
     max: {
-      type: Number,
+      type: Number as PropType<number | null>,
       required: false,
       default: null,
     },
@@ -312,7 +312,6 @@ export default defineComponent({
         }
 
         if (this.modelValue === null || this.modelValue === undefined) {
-          // @ts-expect-error - defined in parent
           this.currentValue = null;
           return;
         }
@@ -384,7 +383,6 @@ export default defineComponent({
       this.rawUserInput = inputValue;
 
       if (inputValue === "" && this.allowEmptyWithDefault) {
-        // @ts-expect-error - defined in parent
         this.currentValue = null;
         this.$emit("input-change", null);
         return;
@@ -396,7 +394,6 @@ export default defineComponent({
         this.computeValue(inputValue, true);
         this.$emit("input-change", this.currentValue);
       } else if (inputValue === "" || inputValue === "-" || inputValue === ".") {
-        // @ts-expect-error - defined in parent
         this.currentValue = null;
         this.$emit("input-change", null);
       }

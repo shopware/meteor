@@ -55,6 +55,29 @@ describe("mt-unit-field", () => {
     expect(unitHandler).toHaveBeenCalledWith("yd");
   });
 
+  it("keeps an empty value when the unit is changed", async () => {
+    // ARRANGE
+    const modelValueHandler = vi.fn();
+    const unitHandler = vi.fn();
+
+    render(MtUnitField, {
+      props: {
+        modelValue: null,
+        defaultUnit: "m",
+        "onUpdate:modelValue": modelValueHandler,
+        "onUpdate:defaultUnit": unitHandler,
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByTestId("unit-select-trigger"));
+    await userEvent.click(screen.getByTestId("unit-select-option-yd"));
+
+    // ASSERT
+    expect(unitHandler).toHaveBeenCalledWith("yd");
+    expect(modelValueHandler).not.toHaveBeenCalled();
+  });
+
   it("displays different units when property measurementType is changed", async () => {
     // ARRANGE
     render(MtUnitField, {
