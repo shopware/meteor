@@ -183,17 +183,6 @@ export const VisualTestError: MtTextFieldStory = {
   },
 };
 
-export const TestCopyable: MtTextFieldStory = {
-  name: "Should be able to copy",
-  args: {
-    copyable: true,
-  },
-  play: async () => {
-    // TODO: Currently it is not possible to test Clipboard copying
-    //  @see https://github.com/microsoft/playwright/issues/8114
-  },
-};
-
 export const VisualTestInheritance: MtTextFieldStory = {
   name: "Should remove and restore inheritance",
   args: {

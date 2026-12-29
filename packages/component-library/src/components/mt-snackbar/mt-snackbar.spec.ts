@@ -1,5 +1,6 @@
 import { defineComponent, h, nextTick, ref } from "vue";
 import { fireEvent, render, screen } from "@testing-library/vue";
+import userEvent from "@testing-library/user-event";
 import MtSnackbar from "./mt-snackbar.vue";
 import MtSnackbarNotification from "./_internal/mt-snackbar-notification.vue";
 import { useSnackbar } from "./composables/use-snackbar";
@@ -42,6 +43,73 @@ describe("mt-snackbar", () => {
 
     // ASSERT
     expect(screen.getAllByText("Saved successfully")).toHaveLength(1);
+  });
+
+  it("stays open while the pointer is on it and closes afterwards", async () => {
+    // ARRANGE
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(MtSnackbar);
+    useSnackbar().addSnackbar({ message: "Saved successfully", duration: 1000 });
+    await nextTick();
+
+    // ACT
+    await user.hover(screen.getByText("Saved successfully"));
+    await vi.advanceTimersByTimeAsync(2000);
+
+    // ASSERT
+    expect(screen.getByText("Saved successfully")).toBeVisible();
+
+    // ACT
+    await user.unhover(screen.getByText("Saved successfully"));
+    // Run past the remaining time and the exit animation
+    await vi.advanceTimersByTimeAsync(2000);
+
+    // ASSERT
+    expect(screen.queryByText("Saved successfully")).not.toBeInTheDocument();
+  });
+
+  it("shows the progress of an upload and says when it is done", async () => {
+    // ARRANGE
+    render(MtSnackbar);
+    const snackbar = useSnackbar().addSnackbar({
+      message: "Uploading file",
+      variant: "progress",
+      progressPercentage: 0,
+      successMessage: "File uploaded successfully",
+    });
+
+    // ACT
+    snackbar.progressPercentage = 40;
+    await nextTick();
+
+    // ASSERT
+    expect(screen.getByText(/40%/)).toBeVisible();
+
+    // ACT
+    snackbar.progressPercentage = 100;
+    snackbar.uploadState = "success";
+    await nextTick();
+
+    // ASSERT
+    expect(screen.getByText("File uploaded successfully")).toBeVisible();
+  });
+
+  it("removes all notifications at once", async () => {
+    // ARRANGE
+    render(MtSnackbar);
+    useSnackbar().addSnackbar({ message: "Saved successfully" });
+    useSnackbar().addSnackbar({ message: "Upload failed", variant: "error" });
+    await nextTick();
+    expect(screen.getByText("Saved successfully")).toBeVisible();
+
+    // ACT
+    useSnackbar().clearSnackbars();
+    await nextTick();
+
+    // ASSERT
+    expect(screen.queryByText("Saved successfully")).not.toBeInTheDocument();
+    expect(screen.queryByText("Upload failed")).not.toBeInTheDocument();
   });
 
   describe("link action", () => {

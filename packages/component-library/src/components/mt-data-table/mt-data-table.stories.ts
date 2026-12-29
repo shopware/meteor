@@ -363,7 +363,7 @@ export default {
           searchValueValue: "",
           sortByValue: "",
           sortDirectionValue: "",
-          isLoadingValue: true,
+          isLoadingValue: args.isLoading ?? false,
           selectedRowsValue: [],
           showOutlinesValue: true,
           showStripesValue: true,
@@ -543,20 +543,13 @@ export default {
           immediate: true,
         },
       },
-      created() {
-        if (!args.isLoading) {
-          this.simulateLoading();
-        }
-      },
       methods: {
         simulateLoading() {
-          // random loading time between 300 and 600ms
-          const loadingTime = Math.floor(Math.random() * 300) + 300;
           this.isLoadingValue = true;
 
           window.setTimeout(() => {
             this.isLoadingValue = false;
-          }, loadingTime);
+          }, 300);
         },
         paginationLimitChangeHandler(event: number) {
           args.paginationLimitChange(event);

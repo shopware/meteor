@@ -11,7 +11,6 @@ const withoutSpec = [
   "MtActionMenuGroup",
   "MtBadge",
   "MtChart",
-  "MtEntityDataTable",
   "MtEntitySelect",
   "MtInset",
   "MtProgressBar",
