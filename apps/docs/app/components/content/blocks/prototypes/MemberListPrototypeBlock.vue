@@ -393,7 +393,7 @@ function invite() {
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page width="l" :breadcrumb="breadcrumb">
       <div class="stack">
-        <mt-content-header title="Members">
+        <mt-content-header heading="Members">
           <template #actions>
             <mt-modal-root>
               <mt-modal-trigger :as="MtButton" variant="primary" size="default">
@@ -506,7 +506,7 @@ function invite() {
           @context-select="onContext"
         >
           <template #column-name="{ data }">
-            <mt-user :name="data.name" :subtitle="data.email" />
+            <mt-user :name="data.name" :subheading="data.email" />
           </template>
         </mt-data-table>
       </div>

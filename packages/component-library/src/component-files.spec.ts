@@ -25,7 +25,6 @@ const withoutSpec = [
 const withoutVisualTest = [
   "MtActionMenuGroup",
   "MtActionMenuItem",
-  "MtContainer",
   "MtGrantPermissionServiceBanner",
   "MtInset",
   "MtPanel",
@@ -33,7 +32,6 @@ const withoutVisualTest = [
   "MtPopoverItemResult",
   "MtThemeProvider",
   "MtThemeSelect",
-  "MtUser",
 ];
 
 const src = fileURLToPath(new URL(".", import.meta.url));

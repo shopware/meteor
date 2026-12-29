@@ -179,7 +179,7 @@ function ship() {
       </template>
 
       <div class="stack">
-        <mt-content-header title="Order 10482">
+        <mt-content-header heading="Order 10482">
           <div class="meta">
             <mt-badge
               :variant="paymentStatus === 'paid' ? 'positive' : 'attention'"
@@ -322,7 +322,7 @@ function ship() {
               <div class="stack">
                 <mt-user
                   name="Anna Schmidt"
-                  subtitle="anna.schmidt@example.com"
+                  subheading="anna.schmidt@example.com"
                 />
                 <mt-link to="/customers/1">View customer</mt-link>
               </div>

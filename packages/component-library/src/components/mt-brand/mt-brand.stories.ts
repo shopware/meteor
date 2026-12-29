@@ -15,10 +15,10 @@ const meta: MtBrandMeta = {
     },
   },
   args: {
-    title: "Meteor",
-    subtitle: "Shopware",
+    heading: "Meteor",
+    subheading: "Shopware",
     variant: "shopware",
-    appearance: "dark",
+    appearance: "primary",
     compact: false,
   },
   argTypes: {
@@ -28,7 +28,7 @@ const meta: MtBrandMeta = {
     },
     appearance: {
       control: { type: "select" },
-      options: ["dark", "light"],
+      options: ["primary", "secondary"],
     },
   },
   render: (args) => ({
@@ -49,28 +49,28 @@ export const Default: MtBrandStory = {
     docs: {
       source: {
         language: "html",
-        code: `<mt-brand />`,
+        code: `<mt-brand heading="Meteor" subheading="Shopware" />`,
       },
     },
   },
 };
 
-export const WithoutSubtitle: MtBrandStory = {
-  name: "Without subtitle",
+export const WithoutSubheading: MtBrandStory = {
+  name: "Without subheading",
   args: {
-    subtitle: undefined,
+    subheading: undefined,
   },
 };
 
-export const LongTitle: MtBrandStory = {
-  name: "Long title",
+export const LongHeading: MtBrandStory = {
+  name: "Long heading",
   args: {
-    title: "The demo shop with a very long name that does not fit",
+    heading: "The demo shop with a very long name that does not fit",
   },
   parameters: {
     docs: {
       description: {
-        story: "A title that does not fit is cut off with an ellipsis.",
+        story: "A heading that does not fit is cut off with an ellipsis.",
       },
     },
   },
@@ -78,7 +78,7 @@ export const LongTitle: MtBrandStory = {
 
 export const Variants: MtBrandStory = {
   args: {
-    subtitle: undefined,
+    subheading: undefined,
   },
   parameters: {
     docs: {
@@ -87,7 +87,7 @@ export const Variants: MtBrandStory = {
       },
       source: {
         language: "html",
-        code: `<mt-brand title="Shopware Copilot" variant="copilot" />`,
+        code: `<mt-brand heading="Shopware Copilot" variant="copilot" />`,
       },
     },
   },
@@ -96,30 +96,30 @@ export const Variants: MtBrandStory = {
     setup: () => ({ args }),
     template: `
 <div style="display: flex; flex-direction: column; gap: 16px; width: 300px;">
-  <mt-brand v-bind="args" variant="shopware" title="Shopware" />
-  <mt-brand v-bind="args" variant="copilot" title="Shopware Copilot" />
-  <mt-brand v-bind="args" variant="intelligence" title="Shopware Intelligence" />
-  <mt-brand v-bind="args" variant="nexus" title="Shopware Nexus" />
-  <mt-brand v-bind="args" variant="payments" title="Shopware Payments" />
+  <mt-brand v-bind="args" variant="shopware" heading="Shopware" />
+  <mt-brand v-bind="args" variant="copilot" heading="Shopware Copilot" />
+  <mt-brand v-bind="args" variant="intelligence" heading="Shopware Intelligence" />
+  <mt-brand v-bind="args" variant="nexus" heading="Shopware Nexus" />
+  <mt-brand v-bind="args" variant="payments" heading="Shopware Payments" />
 </div>`,
   }),
 };
 
 export const Appearances: MtBrandStory = {
   args: {
-    title: "Shopware Payments",
-    subtitle: undefined,
+    heading: "Shopware Payments",
+    subheading: undefined,
     variant: "payments",
   },
   parameters: {
     docs: {
       description: {
         story:
-          "The dark appearance shows a white mark on a brand box, the light appearance a brand mark on a white box.",
+          "The primary appearance shows a white mark on a brand box, the secondary appearance a brand mark on a white box.",
       },
       source: {
         language: "html",
-        code: `<mt-brand title="Shopware Payments" variant="payments" appearance="light" />`,
+        code: `<mt-brand heading="Shopware Payments" variant="payments" appearance="secondary" />`,
       },
     },
   },
@@ -128,9 +128,9 @@ export const Appearances: MtBrandStory = {
     setup: () => ({ args }),
     template: `
 <div style="display: flex; flex-direction: column; gap: 16px; width: 300px;">
-  <mt-brand v-bind="args" appearance="dark" />
+  <mt-brand v-bind="args" appearance="primary" />
   <div style="padding: 16px; background: var(--color-background-tertiary-default);">
-    <mt-brand v-bind="args" appearance="light" />
+    <mt-brand v-bind="args" appearance="secondary" />
   </div>
 </div>`,
   }),
@@ -143,11 +143,11 @@ export const Compact: MtBrandStory = {
   parameters: {
     docs: {
       description: {
-        story: "Shows only the logo. The title stays available to screen readers.",
+        story: "Shows only the logo. The heading stays available to screen readers.",
       },
       source: {
         language: "html",
-        code: `<mt-brand title="Demo shop" compact />`,
+        code: `<mt-brand heading="Demo shop" compact />`,
       },
     },
   },

@@ -14,13 +14,13 @@
       </mt-text>
 
       <mt-text
-        v-if="subtitle"
+        v-if="subheading"
         as="span"
-        class="mt-user__subtitle"
+        class="mt-user__subheading"
         size="2xs"
         color="color-text-secondary-default"
       >
-        {{ subtitle }}
+        {{ subheading }}
       </mt-text>
     </span>
   </span>
@@ -42,14 +42,14 @@ const props = withDefaults(
     /** The display name. The avatar shows the initials of its first and last word. */
     name: string;
     /** A secondary line below the name, such as a role, an email address or a workspace. */
-    subtitle?: string;
+    subheading?: string;
     /** An image for the avatar instead of the initials. */
     imageUrl?: string;
-    /** Shows only the avatar. The name and the subtitle stay available to assistive technology. */
+    /** Shows only the avatar. The name and the subheading stay available to assistive technology. */
     compact?: boolean;
   }>(),
   {
-    subtitle: undefined,
+    subheading: undefined,
     imageUrl: undefined,
     compact: false,
   },
@@ -70,7 +70,7 @@ const nameParts = computed(() => {
   min-width: 0;
 }
 
-/* Between the sizes of mt-avatar, as high as the name and the subtitle together. */
+/* Between the sizes of mt-avatar, as high as the name and the subheading together. */
 .mt-user .mt-user__avatar {
   --mt-avatar-size: var(--scale-size-36);
 
@@ -85,7 +85,7 @@ const nameParts = computed(() => {
 }
 
 .mt-user__name,
-.mt-user__subtitle {
+.mt-user__subheading {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;

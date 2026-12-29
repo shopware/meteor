@@ -58,7 +58,7 @@ const columns = ["name", "status", "steps", "updated"];
 <template>
   <mt-page width="l">
     <div class="overview">
-      <mt-content-header :title="t('overview.workflows.title')">
+      <mt-content-header :heading="t('overview.workflows.title')">
         <template #actions>
           <mt-button
             variant="secondary"

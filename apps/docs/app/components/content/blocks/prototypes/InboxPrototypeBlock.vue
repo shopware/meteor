@@ -253,7 +253,7 @@ function send() {
       <mt-panel resizable>
         <mt-app-sidebar :sections="folders">
           <template #start>
-            <mt-brand title="Shopware" subtitle="Meteor" />
+            <mt-brand heading="Shopware" subheading="Meteor" />
           </template>
 
           <template #actions>
@@ -278,7 +278,7 @@ function send() {
           </template>
 
           <template #end>
-            <mt-user-menu name="Jane Doe" subtitle="Administrator">
+            <mt-user-menu name="Jane Doe" subheading="Administrator">
               <mt-action-menu-group>
                 <mt-action-menu-item icon="sign-out" variant="critical">
                   Log out
@@ -338,7 +338,7 @@ function send() {
       </template>
 
       <div class="stack">
-        <mt-content-header :title="ticket.subject">
+        <mt-content-header :heading="ticket.subject">
           <div class="meta">
             <mt-badge
               :variant="ticket.status === 'closed' ? 'neutral' : 'info'"
@@ -412,7 +412,7 @@ function send() {
           <aside class="customer" aria-label="Customer">
             <mt-user
               :name="ticket.customer.name"
-              :subtitle="ticket.customer.email"
+              :subheading="ticket.customer.email"
             />
 
             <missing-feature title="Description list" inline>

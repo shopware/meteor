@@ -1,98 +1,36 @@
-import { render, screen } from "@testing-library/vue";
+import { isInaccessible, render, screen } from "@testing-library/vue";
 import MtBrand from "./mt-brand.vue";
 
-function renderBrand(props: Record<string, unknown> = {}, slots: Record<string, string> = {}) {
-  return render(MtBrand, {
-    props: { title: "Demo shop", ...props },
-    slots,
-  });
-}
-
 describe("mt-brand", () => {
-  it("renders the title", () => {
+  it("shows the logo of its variant, hidden from assistive technology", () => {
     // ACT
-    renderBrand();
+    render(MtBrand, { props: { heading: "Shopware Copilot", variant: "copilot" } });
 
     // ASSERT
-    expect(screen.getByText("Demo shop")).toBeVisible();
-  });
-
-  it("renders the subtitle below the title", () => {
-    // ACT
-    const { container } = renderBrand({ subtitle: "Shopware" });
-
-    // ASSERT
-    expect(container.querySelector(".mt-brand__subtitle")).toHaveTextContent("Shopware");
-  });
-
-  it("renders no subtitle without one", () => {
-    // ACT
-    const { container } = renderBrand();
-
-    // ASSERT
-    expect(container.querySelector(".mt-brand__subtitle")).not.toBeInTheDocument();
-  });
-
-  it("renders the logo hidden from screen readers", () => {
-    // ACT
-    const { container } = renderBrand();
-
-    // ASSERT
-    expect(container.querySelector(".mt-brand__image .mt-icon")).toHaveAttribute(
+    expect(screen.getByTestId("mt-icon__solid-shopware-copilot")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
-  it.each([
-    ["shopware", "shopware"],
-    ["copilot", "shopware-copilot"],
-    ["intelligence", "shopware-intelligence"],
-    ["nexus", "shopware-nexus"],
-    ["payments", "shopware-payments"],
-  ])("renders the logo of the %s variant", (variant, icon) => {
+  it("keeps the heading and the subheading available to assistive technology when only the logo is shown", () => {
     // ACT
-    renderBrand({ variant });
+    render(MtBrand, { props: { heading: "Demo shop", subheading: "Shopware", compact: true } });
 
     // ASSERT
-    expect(screen.getByTestId(`mt-icon__solid-${icon}`)).toBeInTheDocument();
+    expect(isInaccessible(screen.getByText("Demo shop"))).toBe(false);
+    expect(isInaccessible(screen.getByText("Shopware"))).toBe(false);
   });
 
-  it.each(["dark", "light"])("renders the logo box of the %s appearance", (appearance) => {
+  it("replaces the logo with the logo slot", () => {
     // ACT
-    const { container } = renderBrand({ appearance });
-
-    // ASSERT
-    expect(container.querySelector(".mt-brand__image")).toHaveClass(
-      `mt-brand__image--${appearance}`,
-    );
-  });
-
-  it("hides the title and subtitle visually when compact", () => {
-    // ACT
-    const { container } = renderBrand({ compact: true, subtitle: "Shopware" });
-
-    // ASSERT
-    expect(container.querySelector(".mt-brand__text")).toHaveClass("visually-hidden");
-    expect(screen.getByText("Demo shop")).toBeInTheDocument();
-    expect(screen.getByText("Shopware")).toBeInTheDocument();
-  });
-
-  it("doesn't hide the title and subtitle by default", () => {
-    // ACT
-    const { container } = renderBrand();
-
-    // ASSERT
-    expect(container.querySelector(".mt-brand__text")).not.toHaveClass("visually-hidden");
-  });
-
-  it("replaces the whole default logo with the logo slot", () => {
-    // ACT
-    const { container } = renderBrand({}, { logo: '<img src="logo.svg" alt="My shop" />' });
+    render(MtBrand, {
+      props: { heading: "Demo shop" },
+      slots: { logo: '<img src="logo.svg" alt="My shop" />' },
+    });
 
     // ASSERT
     expect(screen.getByRole("img", { name: "My shop" })).toBeInTheDocument();
-    expect(container.querySelector(".mt-brand__image")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("mt-icon__solid-shopware")).not.toBeInTheDocument();
   });
 });

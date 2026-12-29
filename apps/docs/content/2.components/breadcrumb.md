@@ -20,6 +20,8 @@ Pass the trail as `items`, ordered from the root to the current page. Every item
 
 ### Sizes
 
+`xs` (14px, the default) fits next to other controls, such as in the header of a page. `s` (16px) is for a trail that stands on its own above the content.
+
 ::component-example{name="breadcrumb-sizes-example"}
 ::
 
@@ -90,13 +92,13 @@ Build the items from the route segments and mark nothing by hand: the last item 
 - Set `overflow="wrap"` to let the crumbs flow onto additional lines instead of collapsing. Only a label wider than the whole container is truncated in this mode.
 - Hidden crumbs come back as soon as there is enough space again. An open menu closes when its button disappears.
 - An item's `icon` takes an icon name without the variant prefix, such as `home` instead of `regular-home`. It renders in front of the label in the regular variant, as large as the text: 14px for `xs` and 16px for `s`.
-- Set `hide-current` to visually hide the current page and the separator before it, for example while a heading below already shows the name of the page. Both keep their space, so nothing shifts when they show again, and the current page stays available to assistive technology.
+- Set `show-current` to `false` to visually hide the current page and the separator before it, for example while a heading below already shows the name of the page. Both keep their space, so nothing shifts when they show again, and the current page stays available to assistive technology.
 
 ## Accessibility
 
 - The trail is a `nav` landmark that contains an ordered list, so screen readers announce it as breadcrumb navigation and read the levels in order. Use `aria-label` to change the name of the landmark.
 - The current page carries `aria-current="page"`.
-- Separators and the ellipsis are hidden from assistive technology.
+- Separators are hidden from assistive technology.
 - Icons are decorative and hidden from assistive technology; the label names the crumb.
 - Links can be reached with the Tab key and show a visible focus ring. The current page is plain text and cannot be focused.
 - The ellipsis button is in the tab order, is named "Show n hidden levels", and announces that it opens a menu. Enter or Space opens the menu and focuses its first entry, the arrow keys move between entries, and Escape closes the menu and returns focus to the button.

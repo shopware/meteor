@@ -197,7 +197,7 @@ const breadcrumb: BreadcrumbItem[] = [{ label: "Customers", icon: "users" }];
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page :breadcrumb="breadcrumb">
       <div class="stack">
-        <mt-content-header title="Customers" />
+        <mt-content-header heading="Customers" />
 
         <missing-feature title="Sheet and row link">
           No sheet that opens over the content, so the editor is the end panel

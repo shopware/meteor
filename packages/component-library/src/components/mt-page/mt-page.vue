@@ -59,7 +59,7 @@
         v-if="title"
         class="mt-page__breadcrumb"
         :items="headerCrumbs"
-        :hide-current="isHeadingVisible"
+        :show-current="!isHeadingVisible"
       />
       <mt-skeleton-bar v-else-if="isLoading" class="mt-page__title-skeleton" aria-hidden="true" />
 

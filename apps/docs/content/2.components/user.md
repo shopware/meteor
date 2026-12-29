@@ -22,7 +22,7 @@ import { MtUser } from "@shopware-ag/meteor-component-library";
 
 ### Compact
 
-`compact` hides the name and the subtitle visually.
+`compact` hides the name and the subheading visually.
 
 ::component-example{name="user-compact-example"}
 ::
@@ -36,7 +36,7 @@ import { MtUser } from "@shopware-ag/meteor-component-library";
 ::do-dont{vertical}
 #do
 
-- Keep the subtitle to one short piece of information, such as a role or an email address.
+- Keep the subheading to one short piece of information, such as a role or an email address.
 
 #dont
 
@@ -47,12 +47,12 @@ import { MtUser } from "@shopware-ag/meteor-component-library";
 ## Behavior
 
 - The avatar shows the initials of the first and the last word of `name`, or the image of `image-url` when it is set.
-- Long names and subtitles are cut off with an ellipsis on one line.
+- Long names and subheadings are cut off with an ellipsis on one line.
 
 ## Accessibility
 
 - The avatar is hidden from assistive technology, because the name is shown as text next to it.
-- With `compact`, the name and the subtitle are hidden visually but stay available to assistive technology.
+- With `compact`, the name and the subheading are hidden visually but stay available to assistive technology.
 
 ## Related components
 

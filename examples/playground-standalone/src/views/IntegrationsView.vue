@@ -261,7 +261,7 @@ const groups = computed(() => {
     </template>
 
     <div class="integrations">
-      <mt-content-header :title="t('integrations.title')">
+      <mt-content-header :heading="t('integrations.title')">
         <template #actions>
           <mt-button variant="secondary" size="small">
             <template #iconFront>

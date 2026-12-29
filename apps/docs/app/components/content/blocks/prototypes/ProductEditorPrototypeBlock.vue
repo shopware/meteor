@@ -153,7 +153,7 @@ function save() {
       </template>
 
       <div class="stack">
-        <mt-content-header :title="product.name">
+        <mt-content-header :heading="product.name">
           <mt-badge
             :variant="product.status === 'active' ? 'positive' : 'neutral'"
           >

@@ -1,17 +1,17 @@
 <template>
   <div class="mt-brand">
     <slot name="logo">
-      <div class="mt-brand__image" :class="`mt-brand__image--${appearance}`">
+      <div class="mt-brand__logo" :class="`mt-brand__logo--${appearance}`">
         <mt-icon :name="productLogos[variant].icon" :size="productLogos[variant].size" decorative />
       </div>
     </slot>
 
     <div class="mt-brand__text" :class="{ 'visually-hidden': compact }">
-      <mt-text as="div" size="xs" weight="semibold" class="mt-brand__title">
-        {{ title }}
+      <mt-text as="div" size="xs" weight="semibold" class="mt-brand__heading">
+        {{ heading }}
       </mt-text>
-      <mt-text v-if="subtitle" as="div" size="2xs" class="mt-brand__subtitle">
-        {{ subtitle }}
+      <mt-text v-if="subheading" as="div" size="2xs" class="mt-brand__subheading">
+        {{ subheading }}
       </mt-text>
     </div>
   </div>
@@ -22,7 +22,7 @@ import MtIcon from "@/components/mt-icon/mt-icon.vue";
 import MtText from "@/components/mt-text/mt-text.vue";
 
 /**
- * A logo with a title and an optional subtitle, for example the name of the shop at the start of
+ * A logo with a heading and an optional subheading, for example the name of the shop at the start of
  * `mt-app-sidebar`.
  *
  * @experimental The API may still change in a future release.
@@ -32,35 +32,36 @@ withDefaults(
     /**
      * Name next to the logo, for example the name of the shop. Cut off with an ellipsis when too long.
      */
-    title: string;
-    /** Second line below the title, for example the name of the product. */
-    subtitle?: string;
+    heading: string;
+    /** Second line below the heading, for example the name of the product. */
+    subheading?: string;
     /**
      * The Shopware product whose logo is shown.
      */
     variant?: "shopware" | "copilot" | "intelligence" | "nexus" | "payments";
     /**
-     * Colors of the logo. `dark` shows a white mark on a brand box, `light` a brand mark on a white box.
+     * How much the logo stands out: `primary` shows a white mark on a brand box, `secondary` a brand
+     * mark on a white box, for dark backgrounds.
      */
-    appearance?: "dark" | "light";
-    /** Shows only the logo. The title and the subtitle stay available to assistive technology. */
+    appearance?: "primary" | "secondary";
+    /** Shows only the logo. The heading and the subheading stay available to assistive technology. */
     compact?: boolean;
   }>(),
   {
-    subtitle: undefined,
+    subheading: undefined,
     variant: "shopware",
-    appearance: "dark",
+    appearance: "primary",
     compact: false,
   },
 );
 
 defineSlots<{
-  /** A logo next to the title. It replaces the whole default logo, including its box. */
+  /** A logo next to the heading. It replaces the whole default logo, including its box. */
   logo?: () => unknown;
 }>();
 
+// The sizes are the share of the box that each mark takes in the logos of the products.
 const productLogos = {
-  // The share of the box each mark takes in the product logos
   shopware: { icon: "solid-shopware", size: "60%" },
   copilot: { icon: "solid-shopware-copilot", size: "53%" },
   intelligence: { icon: "solid-shopware-intelligence", size: "60%" },
@@ -77,7 +78,7 @@ const productLogos = {
   min-width: 0;
 }
 
-.mt-brand__image {
+.mt-brand__logo {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -87,12 +88,12 @@ const productLogos = {
   border-radius: var(--border-radius-m);
 }
 
-.mt-brand__image--dark {
+.mt-brand__logo--primary {
   color: var(--color-static-white);
   background: var(--color-icon-brand-default);
 }
 
-.mt-brand__image--light {
+.mt-brand__logo--secondary {
   color: var(--color-icon-brand-default);
   background: var(--color-static-white);
 }
@@ -106,11 +107,12 @@ const productLogos = {
   margin-block-start: calc(-1 * var(--scale-size-1));
 }
 
-.mt-brand__title,
-.mt-brand__subtitle {
+.mt-brand__heading,
+.mt-brand__subheading {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  /* stylelint-disable-next-line meteor/prefer-font-token -- With the line heights of the tokens, the two lines are higher than the logo. */
   line-height: 1.4;
 }
 </style>

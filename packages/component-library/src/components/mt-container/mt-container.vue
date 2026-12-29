@@ -1,5 +1,5 @@
 <template>
-  <component :is="as" :class="['mt-container', `mt-container--width-${width}`]">
+  <component :is="as" class="mt-container" :class="`mt-container--${width}`">
     <slot />
   </component>
 </template>
@@ -40,19 +40,19 @@ defineSlots<{
   margin-inline: auto;
 }
 
-.mt-container--width-s {
+.mt-container--s {
   max-width: 42.5rem;
 }
 
-.mt-container--width-m {
+.mt-container--m {
   max-width: 60rem;
 }
 
-.mt-container--width-l {
+.mt-container--l {
   max-width: 80rem;
 }
 
-.mt-container--width-xl {
+.mt-container--xl {
   max-width: 90rem;
 }
 </style>

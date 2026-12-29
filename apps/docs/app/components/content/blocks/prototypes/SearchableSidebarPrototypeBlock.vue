@@ -94,7 +94,7 @@ const breadcrumb: BreadcrumbItem[] = [
       <mt-panel closable resizable>
         <mt-app-sidebar :sections="visibleSections">
           <template #start>
-            <mt-brand title="Shopware" subtitle="Meteor" />
+            <mt-brand heading="Shopware" subheading="Meteor" />
           </template>
 
           <template #actions>
@@ -142,7 +142,7 @@ const breadcrumb: BreadcrumbItem[] = [
                 the icons of the navigation is missing.
               </missing-feature>
 
-              <mt-user-menu name="Jane Doe" subtitle="Administrator">
+              <mt-user-menu name="Jane Doe" subheading="Administrator">
                 <mt-action-menu-group>
                   <mt-action-menu-item icon="sign-out" variant="critical">
                     Log out

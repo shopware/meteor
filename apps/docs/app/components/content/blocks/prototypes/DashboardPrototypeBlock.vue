@@ -182,7 +182,7 @@ const pagedOrders = computed(() =>
     <!-- The page: copy it into a route of your application, without the shell around it. -->
     <mt-page width="l" :breadcrumb="breadcrumb">
       <div class="stack">
-        <mt-content-header title="Dashboard">
+        <mt-content-header heading="Dashboard">
           <template #actions>
             <mt-select
               v-model="period"

@@ -3,7 +3,7 @@ import { MtContentHeader } from "@shopware-ag/meteor-component-library";
 </script>
 
 <template>
-  <mt-content-header title="Running shoes">
+  <mt-content-header heading="Running shoes">
     <template #actions>
       <placeholder-slot name="actions" />
     </template>

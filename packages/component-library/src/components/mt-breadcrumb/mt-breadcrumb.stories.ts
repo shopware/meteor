@@ -75,6 +75,7 @@ const meta: MtBreadcrumbMeta = {
     items: defaultItems,
     size: "xs",
     overflow: "collapse",
+    showCurrent: true,
   },
   argTypes: {
     items: {
@@ -100,10 +101,10 @@ const meta: MtBreadcrumbMeta = {
       control: { type: "text" },
       description: "The element or component that renders a link crumb.",
     },
-    hideCurrent: {
+    showCurrent: {
       control: { type: "boolean" },
       description:
-        "Visually hides the current page and the separator before it, while both keep their space.",
+        "Shows the current page and the separator before it. Hidden, both keep their space.",
     },
   },
 };
@@ -127,10 +128,11 @@ export const WithIcon: MtBreadcrumbStory = {
   },
 };
 
-export const HideCurrent: MtBreadcrumbStory = {
+export const WithoutCurrent: MtBreadcrumbStory = {
   ...createStory(defaultTemplate),
+  name: "Without the current page",
   args: {
-    hideCurrent: true,
+    showCurrent: false,
   },
 };
 

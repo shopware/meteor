@@ -110,7 +110,7 @@ const themeIcon = computed(
         <template #end="{ isMobile }">
           <mt-user-menu
             name="Alastair Fraser"
-            subtitle="alastair.fraser@example.com"
+            subheading="alastair.fraser@example.com"
             :compact="!isMobile"
           >
             <mt-action-menu-group>

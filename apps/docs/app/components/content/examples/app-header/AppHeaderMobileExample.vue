@@ -49,7 +49,7 @@ const sections: NavigationSection[] = [
   <div style="max-width: 400px">
     <mt-app-header :sections="sections" :link-component="DemoLink">
       <template #start>
-        <mt-brand title="Demo shop" subtitle="Shopware" />
+        <mt-brand heading="Demo shop" subheading="Shopware" />
       </template>
 
       <template #actions>
@@ -72,7 +72,7 @@ const sections: NavigationSection[] = [
       <template #end="{ isMobile }">
         <mt-user-menu
           name="Jane Doe"
-          subtitle="Administrator"
+          subheading="Administrator"
           :compact="!isMobile"
         >
           <mt-action-menu-group>

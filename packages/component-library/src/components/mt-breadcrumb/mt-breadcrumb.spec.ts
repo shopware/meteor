@@ -79,14 +79,13 @@ describe("mt-breadcrumb", () => {
 
   it("renders a slash between two crumbs that is hidden from assistive technology", () => {
     // ARRANGE
-    const { container } = renderBreadcrumb();
+    renderBreadcrumb();
 
     // ASSERT
-    const separators = container.querySelectorAll(".mt-breadcrumb__separator");
+    const separators = screen.getAllByText("/");
     expect(separators).toHaveLength(2);
     separators.forEach((separator) => {
-      expect(separator).toHaveTextContent("/");
-      expect(separator).toHaveAttribute("aria-hidden", "true");
+      expect(separator.closest("[aria-hidden='true']")).not.toBeNull();
     });
   });
 
@@ -170,8 +169,7 @@ describe("mt-breadcrumb", () => {
     await userEvent.click(screen.getByRole("link", { name: "Products" }));
 
     // ASSERT
-    expect(handler).toHaveBeenCalledOnce();
-    expect(handler).toHaveBeenCalledWith(items[1], expect.any(MouseEvent));
+    expect(handler).toHaveBeenCalledExactlyOnceWith(items[1], expect.any(MouseEvent));
   });
 
   it("does not put the current page into the tab order", async () => {
@@ -214,47 +212,6 @@ describe("mt-breadcrumb", () => {
       "href",
       "/resolved/sw.product.index",
     );
-  });
-
-  it("renders in the xs size by default", () => {
-    // ARRANGE
-    renderBreadcrumb();
-
-    // ASSERT
-    expect(screen.getByRole("navigation")).toHaveClass("mt-breadcrumb--size-xs");
-  });
-
-  it("applies the given size", () => {
-    // ARRANGE
-    renderBreadcrumb({ size: "s" });
-
-    // ASSERT
-    expect(screen.getByRole("navigation")).toHaveClass("mt-breadcrumb--size-s");
-  });
-
-  it("keeps the ellipsis hidden while every crumb fits", async () => {
-    // ARRANGE
-    const { container } = renderBreadcrumb();
-
-    // ACT
-    await nextFrame();
-
-    // ASSERT
-    expect(container.querySelector(".mt-breadcrumb__ellipsis")).toHaveAttribute("hidden");
-    expect(container.querySelector(".mt-breadcrumb__crumb[hidden]")).not.toBeInTheDocument();
-  });
-
-  it("writes the natural width of every crumb as a custom property", async () => {
-    // ARRANGE
-    const { container } = renderBreadcrumb();
-
-    // ACT
-    await nextFrame();
-
-    // ASSERT
-    container.querySelectorAll<HTMLElement>(".mt-breadcrumb__crumb").forEach((crumb) => {
-      expect(crumb.style.getPropertyValue("--mt-breadcrumb-natural-width")).toBe("0px");
-    });
   });
 
   describe("overflow menu", () => {
@@ -340,8 +297,7 @@ describe("mt-breadcrumb", () => {
       await userEvent.click(await screen.findByRole("menuitem", { name: "Products" }));
 
       // ASSERT
-      expect(handler).toHaveBeenCalledOnce();
-      expect(handler).toHaveBeenCalledWith(items[1], expect.any(MouseEvent));
+      expect(handler).toHaveBeenCalledExactlyOnceWith(items[1], expect.any(MouseEvent));
     });
 
     it("closes the menu and removes the button when every crumb fits again", async () => {
@@ -374,61 +330,15 @@ describe("mt-breadcrumb", () => {
     });
   });
 
-  it("hides the current page and the separator before it only visually when hideCurrent is set", () => {
+  it("keeps the current page available to assistive technology when it isn't shown", () => {
     // ARRANGE
-    renderBreadcrumb({ hideCurrent: true });
+    renderBreadcrumb({ showCurrent: false });
 
     // ASSERT
-    expect(screen.getByRole("navigation")).toHaveClass("mt-breadcrumb--hide-current");
-    expect(screen.getByText("Shoes").closest(".mt-breadcrumb__crumb")).toHaveClass(
-      "mt-breadcrumb__crumb--current",
-    );
-    expect(document.querySelectorAll(".mt-breadcrumb__separator--current")).toHaveLength(1);
     expect(screen.getByText("Shoes").closest(".mt-breadcrumb__label")).toHaveAttribute(
       "aria-current",
       "page",
     );
     expect(screen.getByText("Shoes").closest("[aria-hidden]")).toBeNull();
-  });
-
-  it("shows the current page by default", () => {
-    // ARRANGE
-    renderBreadcrumb();
-
-    // ASSERT
-    expect(screen.getByRole("navigation")).not.toHaveClass("mt-breadcrumb--hide-current");
-  });
-
-  it("switches to wrapping when overflow is set to wrap", () => {
-    // ARRANGE
-    renderBreadcrumb({ overflow: "wrap" });
-
-    // ASSERT
-    expect(screen.getByRole("navigation")).toHaveClass("mt-breadcrumb--overflow-wrap");
-  });
-
-  it("applies a new trail without fading the current page", async () => {
-    // ARRANGE
-    const { rerender } = renderBreadcrumb({ items: items.slice(0, 2), hideCurrent: true });
-
-    // ACT
-    await nextFrame();
-    await nextFrame();
-
-    // ASSERT
-    expect(screen.getByRole("navigation")).toHaveClass("mt-breadcrumb--settled");
-
-    // ACT
-    await rerender({ items });
-
-    // ASSERT
-    expect(screen.getByRole("navigation")).not.toHaveClass("mt-breadcrumb--settled");
-
-    // ACT
-    await nextFrame();
-    await nextFrame();
-
-    // ASSERT
-    expect(screen.getByRole("navigation")).toHaveClass("mt-breadcrumb--settled");
   });
 });

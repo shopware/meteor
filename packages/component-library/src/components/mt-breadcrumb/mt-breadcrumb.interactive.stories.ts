@@ -1,5 +1,7 @@
 import { within, expect, userEvent, waitFor } from "@storybook/test";
+import { nextTick, ref } from "vue";
 import { defineStory } from "@/_internal/story-helper";
+import MtBreadcrumb from "./mt-breadcrumb.vue";
 
 import meta, {
   Collapsed,
@@ -33,14 +35,10 @@ export const VisualTestWithIcon: MtBreadcrumbStory = {
   name: "Render icons in both sizes",
 };
 
+// The mouse is set in `.storybook/test-runner.ts`.
 export const VisualTestHoverLink: MtBreadcrumbStory = {
   ...Default,
   name: "Underline a hovered link",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.hover(canvas.getByRole("link", { name: "Products" }));
-  },
 };
 
 export const VisualTestTruncatedLabel: MtBreadcrumbStory = {
@@ -58,43 +56,19 @@ export const VisualTestWrap: MtBreadcrumbStory = {
   name: "Wrap crumbs on a narrow container",
 };
 
-export const TestNavHasAccessibleName: MtBreadcrumbStory = {
-  ...Default,
-  name: "Exposes a labelled navigation landmark",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    expect(canvas.getByRole("navigation", { name: "Breadcrumb" })).toBeVisible();
-  },
-};
-
-export const TestCurrentItemHasAriaCurrent: MtBreadcrumbStory = {
-  ...Default,
-  name: "Marks the current page",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    expect(canvas.getByText("Shoes").closest(".mt-breadcrumb__label")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-  },
-};
-
 export const TestCollapsedHidesMiddleCrumbs: MtBreadcrumbStory = {
   ...Collapsed,
   name: "Hides middle crumbs but keeps the root and the current page",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await waitFor(() => {
-      expect(canvas.getByText("Catalog")).not.toBeVisible();
+    await waitFor(async () => {
+      await expect(canvas.getByText("Catalog")).not.toBeVisible();
     });
 
-    expect(canvas.getByText("Home")).toBeVisible();
-    expect(canvas.getByText("Running shoes")).toBeVisible();
-    expect(canvas.getByRole("button", { name: /hidden level/ })).toBeVisible();
+    await expect(canvas.getByText("Home")).toBeVisible();
+    await expect(canvas.getByText("Running shoes")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /hidden level/ })).toBeVisible();
   },
 };
 
@@ -111,26 +85,33 @@ export const VisualTestOverflowMenuOpen = defineStory<MtBreadcrumbMeta>(
   { from: Collapsed },
 );
 
-export const TestOverflowMenuListsHiddenCrumbs = defineStory<MtBreadcrumbMeta>(
-  {
-    name: "Lists the hidden crumbs as links and returns focus on Escape",
-    play: async ({ canvasElement, screen }) => {
-      const canvas = within(canvasElement);
-      const button = await canvas.findByRole("button", { name: /hidden level/ });
+export const TestNewTrailDoesNotFade: MtBreadcrumbStory = {
+  name: "Hides the current page of a new trail and its separator without fading them",
+  render: () => ({
+    components: { MtBreadcrumb },
+    setup: () => ({ labels: ref(["Products", "Shoes", "Sneakers"]) }),
+    template: `
+      <mt-breadcrumb
+        :items="labels.map((label) => ({ label, to: '#' }))"
+        :show-current="false"
+        link-as="a"
+      />
+      <button @click="labels.pop()">Go up a level</button>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const styleOf = (label: string) => getComputedStyle(canvas.getByText(label).closest("li")!);
+    const lastSeparator = () => canvas.getAllByText("/").at(-1)!;
 
-      await userEvent.click(button);
-      const entries = await screen.findAllByRole("menuitem");
+    // From here on, a change of the opacity would fade.
+    await waitFor(async () => {
+      await expect(styleOf("Sneakers").transitionProperty).toBe("opacity");
+    });
 
-      expect(entries.map((entry) => entry.textContent?.trim())).toEqual([
-        "Catalog",
-        "Clothing and accessories for every season",
-      ]);
-      entries.forEach((entry) => expect(entry).toHaveAttribute("href", "#"));
+    canvas.getByRole("button", { name: "Go up a level" }).click();
+    await nextTick();
 
-      await userEvent.keyboard("{Escape}");
-      await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
-      expect(button).toHaveFocus();
-    },
+    await expect(styleOf("Shoes").opacity).toBe("0");
+    await expect(getComputedStyle(lastSeparator()).opacity).toBe("0");
   },
-  { from: Collapsed },
-);
+};

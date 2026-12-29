@@ -74,11 +74,11 @@ export const Default: MtAppSidebarStory = {
         language: "html",
         code: `<mt-app-sidebar :sections="sections">
   <template #start>
-    <mt-brand title="Demo shop" subtitle="Shopware" />
+    <mt-brand heading="Demo shop" subheading="Shopware" />
   </template>
 
   <template #end>
-    <mt-user-menu name="Jane Doe" subtitle="Administrator">
+    <mt-user-menu name="Jane Doe" subheading="Administrator">
       <mt-action-menu-group>
         <mt-action-menu-item icon="sign-out" variant="critical" @select="logout">
           Log out
@@ -143,7 +143,7 @@ export const WithActions: MtAppSidebarStory = {
         language: "html",
         code: `<mt-app-sidebar :sections="sections">
   <template #start>
-    <mt-brand title="Demo shop" subtitle="Shopware" />
+    <mt-brand heading="Demo shop" subheading="Shopware" />
   </template>
 
   <template #actions>

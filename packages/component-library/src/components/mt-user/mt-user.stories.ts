@@ -16,7 +16,7 @@ const meta: MtUserMeta = {
   },
   args: {
     name: "Jane Doe",
-    subtitle: "jane.doe@example.com",
+    subheading: "jane.doe@example.com",
     compact: false,
   },
   render: (args) => ({
@@ -26,7 +26,7 @@ const meta: MtUserMeta = {
       <div style="max-width: 15rem;">
         <mt-user
           :name="args.name"
-          :subtitle="args.subtitle"
+          :subheading="args.subheading"
           :image-url="args.imageUrl"
           :compact="args.compact"
         />
@@ -38,3 +38,19 @@ export default meta;
 export type MtUserStory = StoryObj<MtUserMeta>;
 
 export const Default: MtUserStory = {};
+
+export const States: MtUserStory = {
+  render: () => ({
+    components: { MtUser },
+    template: `
+      <div style="display: grid; gap: 16px; width: 200px;">
+        <mt-user name="Jane Doe" subheading="jane.doe@example.com" />
+        <mt-user name="Jane Doe" />
+        <mt-user
+          name="Jane Elizabeth Alexandra Doe-Richardson"
+          subheading="jane.elizabeth.doe-richardson@example.com"
+        />
+        <mt-user name="Jane Doe" subheading="jane.doe@example.com" compact />
+      </div>`,
+  }),
+};

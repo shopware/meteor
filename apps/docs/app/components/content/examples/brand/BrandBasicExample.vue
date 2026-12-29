@@ -3,5 +3,5 @@ import { MtBrand } from "@shopware-ag/meteor-component-library";
 </script>
 
 <template>
-  <mt-brand title="Demo shop" subtitle="Shopware" />
+  <mt-brand heading="Demo shop" subheading="Shopware" />
 </template>

@@ -39,3 +39,25 @@ export default meta;
 export type MtContainerStory = StoryObj<MtContainerMeta>;
 
 export const Default: MtContainerStory = {};
+
+export const Widths: MtContainerStory = {
+  parameters: {
+    layout: "fullscreen",
+  },
+  render: () => ({
+    components: { MtContainer, MtText },
+    setup: () => ({ widths: ["s", "m", "l", "xl"] }),
+    // Scaled down, so that the widest container fits into the screenshot.
+    template: `
+      <div style="display: grid; gap: 8px; width: 1600px; zoom: 0.5;">
+        <mt-container v-for="width in widths" :key="width" :width="width">
+          <mt-text
+            size="xs"
+            style="padding: 8px; background: var(--color-background-tertiary-default);"
+          >
+            {{ width }}
+          </mt-text>
+        </mt-container>
+      </div>`,
+  }),
+};
