@@ -1,7 +1,8 @@
 import { within, expect, waitFor } from "@storybook/test";
 
 import meta, { type MtAppSidebarMeta, type MtAppSidebarStory } from "./mt-app-sidebar.stories";
-import { demoComponents, demoLinkComponent, demoSections } from "./_mocks/demo-navigation";
+import MtAppSidebar from "./mt-app-sidebar.vue";
+import { demoLinkComponent, demoSections } from "./_mocks/demo-navigation";
 
 export default {
   ...meta,
@@ -10,11 +11,11 @@ export default {
 } as MtAppSidebarMeta;
 
 export const VisualTestDefault: MtAppSidebarStory = {
-  name: "Render sidebar with start, navigation and end",
+  name: "Render the slots around the navigation",
 };
 
-export const TestKeepsStartAndEndVisibleWhileScrolling: MtAppSidebarStory = {
-  name: "Keeps start and end visible while the navigation scrolls",
+export const TestKeepsHeaderAndFooterVisibleWhileScrolling: MtAppSidebarStory = {
+  name: "Keeps the header and the footer visible while the navigation scrolls",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const viewport = canvasElement.querySelector<HTMLElement>(
@@ -22,24 +23,24 @@ export const TestKeepsStartAndEndVisibleWhileScrolling: MtAppSidebarStory = {
     );
     if (!viewport) throw new Error("Navigation viewport not found");
 
-    expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+    await expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
 
     viewport.scrollTop = viewport.scrollHeight;
 
-    await waitFor(() => {
-      expect(viewport.scrollTop).toBeGreaterThan(0);
+    await waitFor(async () => {
+      await expect(viewport.scrollTop).toBeGreaterThan(0);
     });
 
-    expect(canvas.getByText("Demo shop")).toBeVisible();
-    expect(canvas.getByRole("button", { name: "Jane Doe Administrator" })).toBeVisible();
-    expect(canvas.getByRole("link", { name: "Settings" })).toBeVisible();
+    await expect(canvas.getByText("Demo shop")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Jane Doe Administrator" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Settings" })).toBeVisible();
   },
 };
 
 export const TestKeepsWidthNextToWideContent: MtAppSidebarStory = {
   name: "Keeps its width next to wide content",
   render: () => ({
-    components: demoComponents,
+    components: { MtAppSidebar },
     setup: () => ({ sections: demoSections, linkComponent: demoLinkComponent }),
     template: `
 <div style="height: 480px; display: flex;">
@@ -52,6 +53,6 @@ export const TestKeepsWidthNextToWideContent: MtAppSidebarStory = {
     const sidebar = canvasElement.querySelector<HTMLElement>(".mt-app-sidebar");
     if (!sidebar) throw new Error("Sidebar not found");
 
-    expect(sidebar.getBoundingClientRect().width).toBe(320);
+    await expect(sidebar.getBoundingClientRect().width).toBe(320);
   },
 };

@@ -3,16 +3,21 @@ import type { SlottedMeta } from "@/_internal/story-helper";
 import MtAppSidebar from "./mt-app-sidebar.vue";
 import MtButton from "../mt-button/mt-button.vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
+import MtBrand from "../mt-brand/mt-brand.vue";
+import MtUserMenu from "../mt-user-menu/mt-user-menu.vue";
+import MtActionMenuGroup from "../mt-action-menu-group/mt-action-menu-group.vue";
+import MtActionMenuItem from "../mt-action-menu-item/mt-action-menu-item.vue";
 import {
-  demoComponents,
   demoLinkComponent,
   demoSections,
   shortDemoSections,
-  demoStartTemplate,
-  demoEndTemplate,
+  demoHeaderTemplate,
+  demoFooterTemplate,
 } from "./_mocks/demo-navigation";
 
-export type MtAppSidebarMeta = SlottedMeta<typeof MtAppSidebar, "start" | "actions" | "end">;
+export type MtAppSidebarMeta = SlottedMeta<typeof MtAppSidebar, "header" | "actions" | "footer">;
+
+const components = { MtAppSidebar, MtActionMenuGroup, MtActionMenuItem, MtBrand, MtUserMenu };
 
 const meta: MtAppSidebarMeta = {
   title: "Components/App Sidebar",
@@ -27,37 +32,37 @@ const meta: MtAppSidebarMeta = {
   },
   args: {
     sections: demoSections,
-    start: "",
+    header: "",
     actions: "",
-    end: "",
+    footer: "",
   },
   argTypes: {
-    start: { control: { type: "text" } },
+    header: { control: { type: "text" } },
     actions: { control: { type: "text" } },
-    end: { control: { type: "text" } },
+    footer: { control: { type: "text" } },
   },
   render: (args) => ({
-    components: demoComponents,
+    components,
     setup: () => ({ args, linkComponent: demoLinkComponent }),
     template: `
 <div style="height: 480px; display: flex;">
   <mt-app-sidebar :sections="args.sections" :link-component="linkComponent">
-    <template v-if="args.start" #start>
-      <div v-html="args.start"></div>
+    <template v-if="args.header" #header>
+      <div v-html="args.header"></div>
     </template>
-    <template v-else #start>
-      ${demoStartTemplate}
+    <template v-else #header>
+      ${demoHeaderTemplate}
     </template>
 
     <template v-if="args.actions" #actions>
       <div v-html="args.actions"></div>
     </template>
 
-    <template v-if="args.end" #end>
-      <div v-html="args.end"></div>
+    <template v-if="args.footer" #footer>
+      <div v-html="args.footer"></div>
     </template>
-    <template v-else #end>
-      ${demoEndTemplate}
+    <template v-else #footer>
+      ${demoFooterTemplate}
     </template>
   </mt-app-sidebar>
 </div>`,
@@ -73,11 +78,11 @@ export const Default: MtAppSidebarStory = {
       source: {
         language: "html",
         code: `<mt-app-sidebar :sections="sections">
-  <template #start>
+  <template #header>
     <mt-brand heading="Demo shop" subheading="Shopware" />
   </template>
 
-  <template #end>
+  <template #footer>
     <mt-user-menu name="Jane Doe" subheading="Administrator">
       <mt-action-menu-group>
         <mt-action-menu-item icon="sign-out" variant="critical" @select="logout">
@@ -101,7 +106,7 @@ export const ShortNavigation: MtAppSidebarStory = {
     docs: {
       description: {
         story:
-          "When the navigation fits, nothing scrolls. The end still sits at the bottom of the sidebar.",
+          "When the navigation fits, nothing scrolls. The footer still sits at the bottom of the sidebar.",
       },
     },
   },
@@ -110,13 +115,13 @@ export const ShortNavigation: MtAppSidebarStory = {
 export const WithActions: MtAppSidebarStory = {
   name: "With actions",
   render: () => ({
-    components: { ...demoComponents, MtButton, MtIcon },
+    components: { ...components, MtButton, MtIcon },
     setup: () => ({ sections: demoSections, linkComponent: demoLinkComponent }),
     template: `
 <div style="height: 480px; display: flex;">
   <mt-app-sidebar :sections="sections" :link-component="linkComponent">
-    <template #start>
-      ${demoStartTemplate}
+    <template #header>
+      ${demoHeaderTemplate}
     </template>
 
     <template #actions>
@@ -127,8 +132,8 @@ export const WithActions: MtAppSidebarStory = {
       </mt-button>
     </template>
 
-    <template #end>
-      ${demoEndTemplate}
+    <template #footer>
+      ${demoFooterTemplate}
     </template>
   </mt-app-sidebar>
 </div>`,
@@ -137,12 +142,12 @@ export const WithActions: MtAppSidebarStory = {
     docs: {
       description: {
         story:
-          "The `actions` slot sits below the start, for example for a button that opens the notifications.",
+          "The `actions` slot sits below the header, for example for a button that opens the notifications.",
       },
       source: {
         language: "html",
         code: `<mt-app-sidebar :sections="sections">
-  <template #start>
+  <template #header>
     <mt-brand heading="Demo shop" subheading="Shopware" />
   </template>
 

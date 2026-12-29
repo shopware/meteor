@@ -655,13 +655,5 @@
     "selector-attribute-name-disallowed-list": {
       "count": 1
     }
-  },
-  "src/components/mt-navigation/_internal/mt-navigation-item.vue": {
-    "selector-disallowed-list": {
-      "count": 4
-    },
-    "--report-descriptionless-disables": {
-      "count": 2
-    }
   }
 }

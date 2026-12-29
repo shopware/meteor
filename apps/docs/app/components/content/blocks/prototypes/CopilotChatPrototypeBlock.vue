@@ -70,7 +70,7 @@ const conversation = computed(
 const list = computed<NavigationSection[]>(() =>
   (["Today", "Earlier"] as const)
     .map((day) => ({
-      header: day,
+      heading: day,
       items: conversations.value
         .filter((item) => item.day === day)
         .filter((item) =>
@@ -86,9 +86,7 @@ const list = computed<NavigationSection[]>(() =>
 );
 
 // With Vue Router, each conversation is a route: remove `select()` and
-// `isActive`, the navigation finds the current conversation on its own.
-const isActive = (item: NavigationItem) => item.id === selectedId.value;
-
+// `active-item`, the navigation finds the current conversation on its own.
 function select(item: NavigationItem) {
   if (item.id) selectedId.value = item.id;
 }
@@ -177,9 +175,9 @@ async function ask(text = prompt.value) {
             />
             <mt-navigation
               :sections="list"
-              label="Conversations"
-              :is-active="isActive"
-              @navigate="select"
+              aria-label="Conversations"
+              :active-item="selectedId"
+              @item-click="select"
             />
           </div>
         </mt-panel>

@@ -60,11 +60,12 @@
       :is-opened="subtreeOpen"
       @close="setSubtreeOpen(false)"
     >
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Handles the events of the links inside. -->
       <div
         :id="flyoutId"
         ref="flyoutElement"
         class="mt-navigation__flyout"
-        :class="{ 'mt-navigation__flyout--switched': context.flyoutSwitched.value }"
+        :class="{ 'is--switched': context.flyoutSwitched.value }"
         @keydown="onFlyoutKeydown"
         @focusout="onFlyoutFocusOut"
         @pointerenter="onFlyoutPointerEnter"
@@ -116,6 +117,7 @@ import {
 import { focusableLinks, moveLinkFocus, tabbableAfterTrigger } from "./mt-navigation-focus";
 
 const props = defineProps<{
+  /** The item with its nested items. */
   item: NavigationItem;
   /** Nesting depth of the item, starting at 1 for the top level. */
   depth: number;
@@ -136,28 +138,32 @@ const { t } = useI18n({
   },
 });
 
-const isLeafDepth = props.depth >= MAX_NESTING_LEVEL;
+const isLeafDepth = computed(() => props.depth >= MAX_NESTING_LEVEL);
+const hasChildren = computed(() => hasNestedItems(props.item) && !isLeafDepth.value);
 
-if (isLeafDepth && hasNestedItems(props.item)) {
-  warn(
-    "mt-navigation",
-    `The navigation item "${props.item.label}" has nested items on level ${MAX_NESTING_LEVEL + 1} or higher. ` +
-      `The navigation only supports up to ${MAX_NESTING_LEVEL} levels of nesting.`,
-  );
+function warnAboutIgnoredParts() {
+  const { item } = props;
+  if (!hasNestedItems(item)) return;
+
+  if (isLeafDepth.value) {
+    warn(
+      "mt-navigation",
+      `The navigation item "${item.label}" has nested items on level ${MAX_NESTING_LEVEL + 1} or higher. ` +
+        `The navigation only supports up to ${MAX_NESTING_LEVEL} levels of nesting.`,
+    );
+  } else if (item.to || item.href) {
+    warn(
+      "mt-navigation",
+      `The navigation item "${item.label}" has both a link and nested items. ` +
+        "An item either links to a page or holds nested items, so its link is ignored.",
+    );
+  }
 }
 
-if (!isLeafDepth && hasNestedItems(props.item) && (props.item.to || props.item.href)) {
-  warn(
-    "mt-navigation",
-    `The navigation item "${props.item.label}" has both a link and nested items. ` +
-      "An item either links to a page or holds nested items, so its link is ignored.",
-  );
-}
+warnAboutIgnoredParts();
 
-// Items on the last supported level are leaves even when they have nested items
-const hasChildren = computed(() => hasNestedItems(props.item) && !isLeafDepth);
-
-// Top-level items of a horizontal navigation show their nested items in a floating panel
+// Not reka-ui's NavigationMenu: it opens its content inside the bar, whose scroll area would cut it
+// off.
 const isFlyout = computed(
   () => context.orientation.value === "horizontal" && props.depth === 1 && hasChildren.value,
 );
@@ -168,15 +174,15 @@ const itemRowElement = ref<HTMLElement | null>(null);
 const flyoutElement = ref<HTMLElement | null>(null);
 const flyoutId = `mt-navigation-flyout-${useId()}`;
 
-// Open state of the floating panel. The navigation keeps one open at a time, and unlike the inline
-// branches it never opens on its own.
 const flyoutOpen = computed(() => context.isFlyoutOpen(props.branchKey));
 
-// Time the pointer may spend outside the item and panel, e.g. crossing the gap between them
+/** How long the pointer may stay outside the item and its panel, e.g. to cross the gap between them. */
 const FLYOUT_CLOSE_DELAY = 200;
 
 const { start: scheduleFlyoutClose, stop: cancelFlyoutClose } = useTimeoutFn(
-  () => context.onFlyoutToggle(props.branchKey, false),
+  () => {
+    context.onFlyoutToggle(props.branchKey, false);
+  },
   FLYOUT_CLOSE_DELAY,
   { immediate: false },
 );
@@ -186,9 +192,7 @@ let flyoutOpenedByHover = false;
 
 // The panel unmounts when it closes, so the focus inside it moves back to its item
 watch(flyoutOpen, (open) => {
-  if (open) {
-    return;
-  }
+  if (open) return;
 
   flyoutOpenedByHover = false;
 
@@ -197,7 +201,6 @@ watch(flyoutOpen, (open) => {
   }
 });
 
-// The nested item that is active or holds the active item
 const activeChildKey = computed(() => {
   const activeChild = props.item.children?.find(context.isItemActive);
 
@@ -211,16 +214,11 @@ const manualOpen = ref<boolean | null>(null);
 
 // A manual collapse holds until the active item changes
 watch(activeChildKey, () => {
-  if (manualOpen.value === false) {
-    manualOpen.value = null;
-  }
+  if (manualOpen.value === false) manualOpen.value = null;
 });
 
-// Top-level items are opened by the navigation, which keeps one branch open at a time
 const subtreeOpen = computed(() => {
-  if (isFlyout.value) {
-    return flyoutOpen.value;
-  }
+  if (isFlyout.value) return flyoutOpen.value;
 
   return props.depth === 1
     ? context.isBranchExpanded(props.branchKey)
@@ -236,18 +234,16 @@ const rowActive = computed(
     isCurrentPage.value || (hasActiveDescendant.value && (isFlyout.value || !subtreeOpen.value)),
 );
 
-const childActive = computed(
+const hasActiveChild = computed(
   () => hasActiveDescendant.value && subtreeOpen.value && !isFlyout.value,
 );
 
-// Icons are regular, and solid on active items, whatever style the name asks for
 const iconName = computed(
   () =>
     props.item.icon &&
-    resolveIconName(props.item.icon, rowActive.value || childActive.value ? "solid" : "regular"),
+    resolveIconName(props.item.icon, rowActive.value || hasActiveChild.value ? "solid" : "regular"),
 );
 
-// Items leaving the app through a plain anchor mark themselves with a trailing icon
 const isExternal = computed(() => !hasChildren.value && !props.item.to && !!props.item.href);
 
 const isCollapsible = computed(() => hasChildren.value && !isFlyout.value);
@@ -262,17 +258,12 @@ const rowClasses = computed(() => ({
   "mt-navigation__list-item--nested": props.depth > 1 && !isPanelTop.value,
   "mt-navigation__list-item--panel-top": isPanelTop.value,
   "is--open": subtreeOpen.value,
-  "is--child-active": childActive.value,
+  "has--active-child": hasActiveChild.value,
 }));
 
 const linkTag = computed(() => {
-  if (hasChildren.value) {
-    return isFlyout.value ? "button" : MtCollapsibleTrigger;
-  }
-
-  if (props.item.to) {
-    return context.linkComponent.value;
-  }
+  if (hasChildren.value) return isFlyout.value ? "button" : MtCollapsibleTrigger;
+  if (props.item.to) return context.linkComponent.value;
 
   return props.item.href ? "a" : "span";
 });
@@ -288,13 +279,8 @@ const linkAttrs = computed(() => {
   }
 
   // The collapsible trigger toggles the nested items itself
-  if (hasChildren.value) {
-    return { type: "button" };
-  }
-
-  if (props.item.to) {
-    return { to: props.item.to, onClick: onLinkClick };
-  }
+  if (hasChildren.value) return { type: "button" };
+  if (props.item.to) return { to: props.item.to, onClick: onLinkClick };
 
   return props.item.href
     ? { href: props.item.href, target: props.item.target, onClick: onLinkClick }
@@ -309,12 +295,11 @@ const flyoutRowListeners = {
 };
 
 function onLinkClick() {
-  // Reports the click to the navigation
-  context.onNavigate(props.item);
+  context.onItemClick(props.item);
 }
 
 function onFlyoutRowClick() {
-  // Keyboard and touch toggle the panel; a click on a panel the mouse already opened keeps it open
+  // A click on a panel that the mouse already opened keeps it open
   if (flyoutOpenedByHover && flyoutOpen.value) {
     flyoutOpenedByHover = false;
     return;
@@ -324,10 +309,8 @@ function onFlyoutRowClick() {
 }
 
 function onFlyoutPointerEnter(event: PointerEvent) {
-  // The mouse opens the panel while it rests on the item or the panel; touch opens it with a tap
-  if (event.pointerType !== "mouse") {
-    return;
-  }
+  // Touch opens the panel with a tap
+  if (event.pointerType !== "mouse") return;
 
   cancelFlyoutClose();
 
@@ -338,14 +321,10 @@ function onFlyoutPointerEnter(event: PointerEvent) {
 }
 
 function onFlyoutPointerLeave(event: PointerEvent) {
-  // Closes the panel once the mouse has left both the item and the panel
-  if (event.pointerType === "mouse") {
-    scheduleFlyoutClose();
-  }
+  if (event.pointerType === "mouse") scheduleFlyoutClose();
 }
 
 function setSubtreeOpen(open: boolean) {
-  // Opens or closes the nested items: the navigation decides for top-level items, the item itself below
   if (isFlyout.value) {
     cancelFlyoutClose();
     context.onFlyoutToggle(props.branchKey, open);
@@ -360,7 +339,7 @@ function triggerLink() {
   return itemRowElement.value?.querySelector<HTMLElement>(".mt-navigation__link") ?? null;
 }
 
-// mt-floating-ui wraps the panel in a focusable container at the end of the body
+/** `mt-floating-ui` wraps the panel in a focusable container at the end of the body. */
 function panelContainer() {
   return (
     flyoutElement.value?.closest<HTMLElement>(".mt-floating-ui__content") ?? flyoutElement.value
@@ -368,13 +347,8 @@ function panelContainer() {
 }
 
 function onRowKeydown(event: KeyboardEvent) {
-  // On an item whose floating panel is open, ArrowDown and Tab move focus to the first item in the
-  // panel, and Escape closes it
   const panel = flyoutElement.value;
-
-  if (!flyoutOpen.value || !panel || event.target !== triggerLink()) {
-    return;
-  }
+  if (!flyoutOpen.value || !panel || event.target !== triggerLink()) return;
 
   if (event.key === "Escape") {
     event.preventDefault();
@@ -394,12 +368,8 @@ function onRowKeydown(event: KeyboardEvent) {
 }
 
 function onFlyoutKeydown(event: KeyboardEvent) {
-  // Moves focus between the items of the floating panel; Escape closes it and returns to its item
   const panel = flyoutElement.value;
-
-  if (!panel) {
-    return;
-  }
+  if (!panel) return;
 
   if (event.key === "Escape") {
     event.preventDefault();
@@ -416,9 +386,7 @@ function onFlyoutTab(event: KeyboardEvent, panel: HTMLElement) {
   const tabbables = getTabbables(panel);
   const edge = event.shiftKey ? tabbables[0] : tabbables[tabbables.length - 1];
 
-  if (!trigger || event.target !== edge) {
-    return;
-  }
+  if (!trigger || event.target !== edge) return;
 
   event.preventDefault();
 
@@ -446,9 +414,9 @@ function onFlyoutFocusOut(event: FocusEvent) {
 }
 </script>
 
-<style>
-.mt-navigation__list-item .mt-collapsible-content[data-state="open"],
-.mt-navigation__list-item .mt-collapsible-content[data-state="closed"] {
+<style scoped>
+.mt-navigation__list-item > .mt-navigation__sub-list[data-state="open"],
+.mt-navigation__list-item > .mt-navigation__sub-list[data-state="closed"] {
   animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -472,11 +440,17 @@ function onFlyoutFocusOut(event: FocusEvent) {
   cursor: pointer;
   position: relative;
   font-weight: var(--font-weight-medium);
+  background: none;
+  border: 0;
   border-radius: var(--border-radius-s);
 }
 
-.mt-navigation__link:not(.is--active):hover {
+.mt-navigation__link:hover {
   background: var(--color-interaction-secondary-hover);
+}
+
+.mt-navigation__link:is(a, button):active {
+  background: var(--color-interaction-secondary-pressed);
 }
 
 /* Items of a horizontal navigation, in the bar and in its panels, fade into their hover background.
@@ -491,7 +465,7 @@ function onFlyoutFocusOut(event: FocusEvent) {
   outline-offset: calc(-1 * var(--scale-size-2));
 }
 
-.mt-navigation__link .mt-icon {
+.mt-navigation__link :deep(.mt-icon) {
   flex-shrink: 0;
 }
 
@@ -502,11 +476,6 @@ function onFlyoutFocusOut(event: FocusEvent) {
   flex-grow: 1;
   text-align: left;
   min-width: 0;
-}
-
-.mt-navigation__item-row button.mt-navigation__link {
-  border: 0;
-  background: none;
 }
 
 .mt-navigation__item-row {
@@ -576,7 +545,9 @@ function onFlyoutFocusOut(event: FocusEvent) {
 }
 
 .mt-navigation__list-item--nested:last-child
-  > .mt-navigation__sub-list:has(> .mt-navigation__list-item:last-child:not(.is--open))::before {
+  > .mt-navigation__sub-list:has(
+    > .mt-navigation__list-item:last-child:not(.mt-navigation__list-item.is--open)
+  )::before {
   bottom: var(--scale-size-12);
 }
 
@@ -601,7 +572,7 @@ function onFlyoutFocusOut(event: FocusEvent) {
   left: calc(var(--mt-navigation-tree-line-offset) - var(--scale-size-1));
   top: 50%;
   transform: translateY(-50%);
-  /* stylelint-disable-next-line meteor/prefer-sizing-token */
+  /* stylelint-disable-next-line meteor/prefer-sizing-token -- One pixel wider than the line on each side. */
   width: 3px;
   height: var(--scale-size-16);
   border-radius: var(--border-radius-round);
@@ -610,9 +581,7 @@ function onFlyoutFocusOut(event: FocusEvent) {
   outline: var(--scale-size-4) solid transparent;
 }
 
-.mt-navigation__list-item--nested
-  > .mt-navigation__item-row
-  > .mt-navigation__link:not(.is--active):hover::after {
+.mt-navigation__list-item--nested > .mt-navigation__item-row > .mt-navigation__link:hover::after {
   opacity: 1;
   background: var(--color-border-primary-default);
   outline-color: var(--color-interaction-secondary-hover);
@@ -626,7 +595,7 @@ function onFlyoutFocusOut(event: FocusEvent) {
   outline-color: var(--color-background-brand-default);
 }
 
-.mt-navigation__list-item--nested.is--child-active
+.mt-navigation__list-item--nested.has--active-child
   > .mt-navigation__item-row
   > .mt-navigation__link::after {
   opacity: 1;
@@ -634,10 +603,16 @@ function onFlyoutFocusOut(event: FocusEvent) {
   outline-color: var(--color-elevation-surface-default);
 }
 
-.mt-navigation__list-item--nested.is--child-active
+.mt-navigation__list-item--nested.has--active-child
   > .mt-navigation__item-row
   > .mt-navigation__link:hover::after {
   outline-color: var(--color-interaction-secondary-hover);
+}
+
+.mt-navigation__list-item--nested
+  > .mt-navigation__item-row
+  > .mt-navigation__link:is(a, button):not(.mt-navigation__link.is--active):active::after {
+  outline-color: var(--color-interaction-secondary-pressed);
 }
 
 .mt-navigation__list-item--nested:first-child
@@ -646,7 +621,7 @@ function onFlyoutFocusOut(event: FocusEvent) {
   top: var(--scale-size-12);
 }
 
-.mt-navigation__list-item--nested:last-child:not(.is--open)
+.mt-navigation__list-item--nested:last-child:not(.mt-navigation__list-item.is--open)
   > .mt-navigation__item-row
   > .mt-navigation__link::before {
   bottom: var(--scale-size-12);
@@ -665,7 +640,7 @@ function onFlyoutFocusOut(event: FocusEvent) {
 /* A fixed width keeps the panel steady while its items open and close; long labels truncate */
 .mt-navigation__flyout {
   box-sizing: border-box;
-  /* stylelint-disable-next-line meteor/prefer-sizing-token */
+  /* stylelint-disable-next-line meteor/prefer-sizing-token -- No sizing token fits the width of a menu. */
   width: 220px;
   padding: var(--scale-size-6);
   white-space: nowrap;
@@ -689,7 +664,7 @@ function onFlyoutFocusOut(event: FocusEvent) {
 }
 
 /* A panel taking over from another open panel slides in sideways, so moving along the bar stays quick */
-.mt-navigation__flyout--switched {
+.mt-navigation__flyout.is--switched {
   animation-name: mt-navigation-flyout-switch-in;
 }
 

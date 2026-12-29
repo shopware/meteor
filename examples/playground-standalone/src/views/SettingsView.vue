@@ -33,7 +33,7 @@ const navigation = computed<NavigationSection[]>(() => [
         <mt-navigation
           class="settings-navigation"
           :sections="navigation"
-          :label="t('settings.title')"
+          :aria-label="t('settings.title')"
         />
       </mt-panel>
     </template>

@@ -2,13 +2,17 @@ import type { Meta, StoryObj } from "@storybook/vue3";
 import MtAppHeader from "./mt-app-header.vue";
 import MtButton from "../mt-button/mt-button.vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
-import { demoComponents, demoLinkComponent, shortDemoSections } from "./_mocks/demo-navigation";
+import MtBrand from "../mt-brand/mt-brand.vue";
+import MtUserMenu from "../mt-user-menu/mt-user-menu.vue";
+import MtActionMenuGroup from "../mt-action-menu-group/mt-action-menu-group.vue";
+import MtActionMenuItem from "../mt-action-menu-item/mt-action-menu-item.vue";
+import { demoLinkComponent, shortDemoSections } from "./_mocks/demo-navigation";
 
 export type MtAppHeaderMeta = Meta<typeof MtAppHeader>;
 
 const headerTemplate = `
 <mt-app-header v-bind="args" :link-component="linkComponent">
-  <template #start>
+  <template #header-start>
     <mt-brand heading="Demo shop" subheading="Shopware" />
   </template>
 
@@ -20,7 +24,7 @@ const headerTemplate = `
     </mt-button>
   </template>
 
-  <template #end="{ isMobile }">
+  <template #header-end="{ isMobile }">
     <mt-user-menu name="Jane Doe" subheading="Administrator" :compact="!isMobile">
       <mt-action-menu-group>
         <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
@@ -50,7 +54,15 @@ const meta: MtAppHeaderMeta = {
     sections: shortDemoSections,
   },
   render: (args) => ({
-    components: { ...demoComponents, MtAppHeader, MtButton, MtIcon },
+    components: {
+      MtAppHeader,
+      MtActionMenuGroup,
+      MtActionMenuItem,
+      MtBrand,
+      MtButton,
+      MtIcon,
+      MtUserMenu,
+    },
     setup: () => ({ args, linkComponent: demoLinkComponent }),
     template: headerTemplate,
   }),
@@ -67,7 +79,7 @@ export const Mobile: MtAppHeaderStory = {
     docs: {
       description: {
         story:
-          "In a header narrower than `breakpoint`, a button opens the start, the navigation and the end in a drawer. The actions stay in the header.",
+          "In a header narrower than `breakpoint`, a button opens the navigation in a drawer, with the slots `header-start` and `header-end` around it. The actions stay in the header.",
       },
     },
   },

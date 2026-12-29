@@ -42,7 +42,7 @@ const breadcrumb: BreadcrumbItem[] = [
   <mt-app>
     <template #header>
       <mt-app-header :sections="sections">
-        <template #start>
+        <template #header-start>
           <mt-brand heading="Shopware" subheading="Meteor" />
         </template>
 
@@ -73,7 +73,7 @@ const breadcrumb: BreadcrumbItem[] = [
           </mt-button>
         </template>
 
-        <template #end="{ isMobile }">
+        <template #header-end="{ isMobile }">
           <mt-user-menu
             name="Jane Doe"
             subheading="Administrator"

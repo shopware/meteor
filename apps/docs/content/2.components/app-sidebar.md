@@ -1,6 +1,6 @@
 ---
 title: App Sidebar
-description: The main navigation of an application in a sidebar, with a fixed start and end around a navigation that scrolls between them.
+description: The main navigation of an application in a sidebar, with a fixed header and footer around a navigation that scrolls between them.
 ---
 
 ::warning
@@ -12,15 +12,15 @@ description: The main navigation of an application in a sidebar, with a fixed st
 
 ## Usage
 
-**App Sidebar** shows the main navigation of an application in a sidebar, between the `start` slot and the `end` slot. Put it into the `navigation` slot of [**App**](/components/app). For a navigation in the header instead, use [**App Header**](/components/app-header).
+**App Sidebar** shows the main navigation of an application in a sidebar, between the `header` slot and the `footer` slot. Put it into the `navigation` slot of [**App**](/components/app). For a navigation in the header instead, use [**App Header**](/components/app-header).
 
 ```ts
 import { MtAppSidebar } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the navigation as `sections` with their `items`, the same way as for [**Navigation**](/components/navigation). The navigation highlights the current page on its own. `is-active`, `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Navigation**. The `start` slot suits a [**Brand**](/components/brand) and the `end` slot a [**User Menu**](/components/user-menu). The `actions` slot sits below the start, for example for a button that opens the notifications.
+Pass the navigation as `sections` with their `items`, the same way as for [**Navigation**](/components/navigation). The navigation highlights the current page on its own. `active-item`, `link-component`, `aria-label`, the `suffix` slot and the `item-click` event work as in **Navigation**. The `header` slot suits a [**Brand**](/components/brand) and the `footer` slot a [**User Menu**](/components/user-menu). The `actions` slot sits below the header, for example for a button that opens the notifications.
 
-A **Brand** in the `start` slot is indented to line up with the icons of the navigation. Other content in the slots gets no inner spacing and decides its own.
+A **Brand** in the `header` slot is indented to line up with the icons of the navigation. Other content in the slots gets no inner spacing and decides its own.
 
 ## API reference
 
@@ -39,13 +39,15 @@ A **Brand** in the `start` slot is indented to line up with the icons of the nav
 ## Behavior
 
 - **App Sidebar** is 320px wide on its own. Inside a [**Panel**](/components/panel), it is as wide as the panel, also while it is resized. It only gets narrower when its container is narrower.
-- It fills the height of its container, so outside of [**App**](/components/app), give the container a height. Start, actions and end keep their height, and the navigation gets the space in between.
-- When the navigation is taller than the space, the area between the actions and the end scrolls, and its edges fade while there is more to scroll.
+- It fills the height of its container, so outside of [**App**](/components/app), give the container a height. The header, the actions and the footer keep their height, and the navigation gets the space in between.
+- When the navigation is taller than the space, the area between the actions and the footer scrolls, and its edges fade while there is more to scroll.
 
 ## Accessibility
 
-- **App Sidebar** is an `<aside>`, which screen readers announce as a complementary landmark. It has no name by default. Give it an `aria-label` when the page has another `<aside>`, so screen reader users can tell them apart.
-- The navigation inside it is a navigation landmark, named "Main" or by `label`.
+- **App Sidebar** is an `<aside>`, which screen readers announce as a complementary landmark. It has no name of its own: `aria-label` names the navigation inside it. When the page has another `<aside>`, name this one with `aria-labelledby`, so screen reader users can tell them apart.
+- The navigation inside it is a navigation landmark, named "Main" or by `aria-label`.
+- Tab moves from the `header` slot through the actions and the navigation to the `footer` slot. Inside the navigation, the keys work as in a vertical [**Navigation**](/components/navigation#accessibility).
+- While the navigation is taller than the space, the area that scrolls is a tab stop of its own before the items.
 
 ## Related components
 

@@ -77,7 +77,7 @@ const themeIcon = computed(
   <mt-app loading-bar>
     <template #header>
       <mt-app-header class="app-header" :sections="sections">
-        <template #start="{ isMobile }">
+        <template #header-start="{ isMobile }">
           <div class="app-brand">
             <CompanySwitcher />
             <!-- Sets the brand off from the navigation, as mt-page does with its close button. Only
@@ -107,7 +107,7 @@ const themeIcon = computed(
           </mt-button>
         </template>
 
-        <template #end="{ isMobile }">
+        <template #header-end="{ isMobile }">
           <mt-user-menu
             name="Alastair Fraser"
             subheading="alastair.fraser@example.com"

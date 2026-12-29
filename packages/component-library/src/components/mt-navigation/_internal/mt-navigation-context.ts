@@ -11,18 +11,16 @@ export type NavigationLinkComponent = string | Component;
 export type NavigationLinkTarget = string | object;
 
 /**
- * Tells whether an item is the current page, for pages that `mt-navigation` can't find on its own.
- */
-export type NavigationActiveMatcher = (item: NavigationItem) => boolean;
-
-/**
  * Direction the top-level items run in. Horizontal items open their nested items in a floating
  * panel.
  */
 export type NavigationOrientation = "vertical" | "horizontal";
 
 interface NavigationItemBase {
-  /** Stable identifier of the item. Siblings need distinct ids; without one, the label is used. */
+  /**
+   * Stable identifier of the item, unique in the navigation. `activeItem` refers to it. Without one,
+   * the label identifies the item among its siblings.
+   */
   id?: string;
   /** Translated label of the item. */
   label: string;
@@ -69,10 +67,10 @@ interface NavigationGroupItem extends NavigationItemBase {
 export type NavigationItem = NavigationLinkItem | NavigationGroupItem;
 
 /**
- * A group of items below an optional header.
+ * A group of items below an optional heading.
  */
 export interface NavigationSection {
-  header?: string;
+  heading?: string;
   items: NavigationItem[];
 }
 
@@ -81,31 +79,27 @@ export interface NavigationSection {
  */
 export const MAX_NESTING_LEVEL = 3;
 
-export function isRowActive(item: NavigationItem, isActive?: NavigationActiveMatcher): boolean {
-  // Tells whether the item itself is active, through its own flag or the navigation's matcher
-  return !!item.active || (isActive?.(item) ?? false);
-}
-
-export function isItemActive(item: NavigationItem, isActive?: NavigationActiveMatcher): boolean {
-  // Tells whether the item itself or one of its descendants is active
+/** Whether the item itself or one of its descendants is active. */
+export function isItemActive(
+  item: NavigationItem,
+  isRowActive: (item: NavigationItem) => boolean,
+): boolean {
   return (
-    isRowActive(item, isActive) ||
-    (item.children?.some((child) => isItemActive(child, isActive)) ?? false)
+    isRowActive(item) || (item.children?.some((child) => isItemActive(child, isRowActive)) ?? false)
   );
 }
 
 export function hasNestedItems(item: NavigationItem): boolean {
-  // Tells whether the item has items to nest below it
   return (item.children?.length ?? 0) > 0;
 }
 
+/** Identifies an item among its siblings. */
 export function itemKey(item: NavigationItem): string {
-  // Identifies an item among its siblings, by its id or, without one, its label
   return item.id ?? item.label;
 }
 
+/** Identifies a top-level item across sections. */
 export function branchKey(sectionIndex: number, item: NavigationItem): string {
-  // Identifies a top-level item across sections, for the open state the navigation keeps
   return `${sectionIndex}/${itemKey(item)}`;
 }
 
@@ -139,13 +133,12 @@ export interface NavigationContext {
   onFlyoutToggle: (key: string, open: boolean) => void;
   /** Whether the open floating panel replaced another one, so it slides in sideways instead. */
   flyoutSwitched: ComputedRef<boolean>;
-  onNavigate: (item: NavigationItem) => void;
+  onItemClick: (item: NavigationItem) => void;
 }
 
 export const NAVIGATION_CONTEXT: InjectionKey<NavigationContext> = Symbol("mt-navigation");
 
 export function useNavigationContext(): NavigationContext {
-  // Returns the state of the surrounding mt-navigation, or throws if rendered outside one
   const context = inject(NAVIGATION_CONTEXT, null);
 
   if (!context) {

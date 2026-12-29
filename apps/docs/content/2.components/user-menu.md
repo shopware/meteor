@@ -12,7 +12,7 @@ description: The logged-in user as a button with avatar, name and subheading, wh
 
 ## Usage
 
-**User Menu** shows who is logged in and opens a menu with what concerns their account, such as the profile, the settings and the logout. It is made for the `end` slot of [**App Sidebar**](/components/app-sidebar) and the `end` slot of [**App Header**](/components/app-header), and fills the width of its container.
+**User Menu** shows who is logged in and opens a menu with what concerns their account, such as the profile, the settings and the logout. It is made for the `footer` slot of [**App Sidebar**](/components/app-sidebar) and the `header-end` slot of [**App Header**](/components/app-header), and fills the width of its container.
 
 ```ts
 import { MtUserMenu } from "@shopware-ag/meteor-component-library";

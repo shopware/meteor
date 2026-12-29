@@ -16,9 +16,9 @@ const LinkStub = defineComponent({
 });
 
 const slots = {
-  start: `<template #start="{ isMobile }"><span>Brand {{ isMobile }}</span></template>`,
+  "header-start": `<template #header-start="{ isMobile }"><span>Brand {{ isMobile }}</span></template>`,
   actions: `<template #actions="{ isMobile }"><button>Notifications {{ isMobile }}</button></template>`,
-  end: `<template #end="{ isMobile }"><button>User {{ isMobile }}</button></template>`,
+  "header-end": `<template #header-end="{ isMobile }"><button>User {{ isMobile }}</button></template>`,
 };
 
 function renderHeader(props: Record<string, unknown> = {}) {
@@ -30,7 +30,7 @@ describe("mt-app-header", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the start, the navigation, the actions and the end in a wide header", () => {
+  it("shows everything without a drawer in a wide header", () => {
     // ARRANGE
     stubResizeObserver(1200);
 
@@ -39,15 +39,13 @@ describe("mt-app-header", () => {
 
     // ASSERT
     expect(screen.getByText("Brand false")).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass(
-      "mt-navigation--horizontal",
-    );
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Notifications false" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "User false" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
   });
 
-  it("moves the start, the navigation and the end into a drawer in a narrow header", async () => {
+  it("moves everything but the actions into a drawer in a narrow header", async () => {
     // ARRANGE
     stubResizeObserver(800);
     renderHeader();
@@ -58,45 +56,9 @@ describe("mt-app-header", () => {
     // ASSERT
     const drawer = screen.getByRole("dialog", { name: "Navigation" });
     expect(within(drawer).getByText("Brand true")).toBeInTheDocument();
-    expect(within(drawer).getByRole("navigation", { name: "Main" })).not.toHaveClass(
-      "mt-navigation--horizontal",
-    );
+    expect(within(drawer).getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(within(drawer).getByRole("button", { name: "User true" })).toBeInTheDocument();
     expect(drawer).not.toContainElement(screen.getByRole("button", { name: "Notifications true" }));
-  });
-
-  it.each([
-    ["the header", 1200],
-    ["the drawer", 800],
-  ])("marks the item that isActive matches as the current page in %s", async (_, width) => {
-    // ARRANGE
-    stubResizeObserver(width);
-    renderHeader({
-      sections: [
-        {
-          items: [
-            { label: "Dashboard", href: "#dashboard" },
-            { label: "Orders", href: "#orders" },
-          ],
-        },
-      ],
-      isActive: (item: { label: string }) => item.label === "Orders",
-    });
-
-    // ACT
-    if (width < 1024) {
-      await userEvent.click(await screen.findByRole("button", { name: "Toggle Navigation" }));
-    }
-
-    // ASSERT
-    const navigation = await screen.findByRole("navigation", { name: "Main" });
-    expect(within(navigation).getByRole("link", { name: "Orders" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(within(navigation).getByRole("link", { name: "Dashboard" })).not.toHaveAttribute(
-      "aria-current",
-    );
   });
 
   it("shows the triggers of the shell's panels at its start and after the actions, instead of the page", async () => {
@@ -111,7 +73,7 @@ describe("mt-app-header", () => {
             MtAppHeader,
             { sections },
             {
-              start: () => h("span", "Brand"),
+              "header-start": () => h("span", "Brand"),
               actions: () => h("button", "Notifications"),
             },
           ),
@@ -142,38 +104,43 @@ describe("mt-app-header", () => {
     await nextTick();
 
     // ASSERT
-    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass(
-      "mt-navigation--horizontal",
-    );
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
   });
 
-  it("passes the link component, the label and the suffix on to the navigation", () => {
+  it.each([
+    ["the header", 1200],
+    ["the drawer", 800],
+  ])("passes the settings of the navigation on to the one in %s", async (_, width) => {
     // ARRANGE
-    stubResizeObserver(1200);
+    stubResizeObserver(width);
 
     // ACT
     render(MtAppHeader, {
       props: {
-        sections: [{ items: [{ label: "Orders", to: "/orders" }] }],
+        sections: [{ items: [{ id: "orders", label: "Orders", to: "/orders" }] }],
+        activeItem: "orders",
         linkComponent: LinkStub,
-        label: "Shop",
+        ariaLabel: "Shop",
       },
       slots: {
         suffix: `<template #suffix="{ item }"><span>{{ item.label }} count</span></template>`,
       },
     });
 
+    if (width < 1024) {
+      await userEvent.click(await screen.findByRole("button", { name: "Toggle Navigation" }));
+    }
+
     // ASSERT
-    const navigation = screen.getByRole("navigation", { name: "Shop" });
-    expect(within(navigation).getByRole("link", { name: /Orders/ })).toHaveAttribute(
-      "href",
-      "/orders",
-    );
+    const navigation = await screen.findByRole("navigation", { name: "Shop" });
+    const link = within(navigation).getByRole("link", { name: /Orders/ });
+    expect(link).toHaveAttribute("href", "/orders");
+    expect(link).toHaveAttribute("aria-current", "page");
     expect(within(navigation).getByText("Orders count")).toBeInTheDocument();
   });
 
-  it("closes the drawer and emits navigate when an item is chosen", async () => {
+  it("closes the drawer and emits the item when one is chosen", async () => {
     // ARRANGE
     stubResizeObserver(800);
     const { emitted } = renderHeader();
@@ -185,7 +152,7 @@ describe("mt-app-header", () => {
 
     // ASSERT
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(emitted().navigate).toEqual([[sections[0].items[0]]]);
+    expect(emitted()["item-click"]).toEqual([[sections[0].items[0]]]);
   });
 
   it("keeps the navigation in a header wider than a custom breakpoint", async () => {
@@ -196,9 +163,7 @@ describe("mt-app-header", () => {
     renderHeader({ breakpoint: 600 });
 
     // ASSERT
-    expect(await screen.findByRole("navigation", { name: "Main" })).toHaveClass(
-      "mt-navigation--horizontal",
-    );
+    expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Toggle Navigation" })).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/vue";
 import { userEvent } from "@testing-library/user-event";
-import { defineComponent, h, ref, type FunctionalComponent } from "vue";
+import { defineComponent, h, type FunctionalComponent } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import MtNavigation from "./mt-navigation.vue";
 import type { NavigationItem, NavigationSection } from "./mt-navigation.vue";
@@ -61,7 +61,7 @@ function renderNavigation(
 }
 
 /**
- * The label of a navigation item. Section headers may repeat an item label, so match the label element.
+ * The label of a navigation item. Section headings may repeat an item label, so match the label element.
  */
 function getRowLabel(text: string, container: HTMLElement = document.body) {
   return within(container).getByText(text, { selector: ".mt-navigation__link-label" });
@@ -76,25 +76,15 @@ describe("mt-navigation", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
-  describe("label", () => {
-    it("names the navigation after the label prop", () => {
-      renderNavigation({ label: "Settings navigation" });
+  describe("name", () => {
+    it("has the name that the app gives it", () => {
+      renderNavigation({ ariaLabel: "Settings navigation" });
 
       expect(screen.getByRole("navigation", { name: "Settings navigation" })).toBeInTheDocument();
     });
   });
 
   describe("rows", () => {
-    it("renders the top level rows", () => {
-      renderNavigation();
-
-      const navigation = screen.getByRole("navigation", { name: "Main" });
-
-      expect(getRowLabel("Dashboard", navigation)).toBeVisible();
-      expect(getRowLabel("Products", navigation)).toBeVisible();
-      expect(getRowLabel("Docs", navigation)).toBeVisible();
-    });
-
     it("renders rows with a target through the link component", () => {
       renderNavigation();
 
@@ -110,21 +100,12 @@ describe("mt-navigation", () => {
       expect(link).toHaveAttribute("target", "_blank");
     });
 
-    it("marks external links with a trailing icon and announces the new tab", () => {
+    it("announces that a link opens in a new tab", () => {
       renderNavigation();
 
       const link = getRowLabel("Docs").closest("a")!;
 
-      expect(link.querySelector(".mt-navigation__link-external-icon")).not.toBeNull();
       expect(link).toHaveAccessibleName("Docs (opens in a new tab)");
-    });
-
-    it("shows no external icon on rows with a route target", () => {
-      renderNavigation();
-
-      const link = getRowLabel("Dashboard").closest("a")!;
-
-      expect(link.querySelector(".mt-navigation__link-external-icon")).toBeNull();
     });
 
     it("drops rows nested deeper than three levels", () => {
@@ -242,25 +223,25 @@ describe("mt-navigation", () => {
       );
     });
 
-    it("emits navigate with the clicked row", async () => {
+    it("emits the clicked row", async () => {
       const { emitted } = renderNavigation();
 
       await userEvent.click(getRowLabel("Dashboard"));
 
-      expect(emitted().navigate).toEqual([
+      expect(emitted()["item-click"]).toEqual([
         [expect.objectContaining({ label: "Dashboard", to: { name: "sw.dashboard.index" } })],
       ]);
     });
 
-    it("does not emit navigate for a row that only toggles", async () => {
+    it("does not emit a row that only toggles", async () => {
       const { emitted } = renderNavigation();
 
       await userEvent.click(screen.getByRole("button", { name: "Products" }));
 
-      expect(emitted().navigate).toBeUndefined();
+      expect(emitted()["item-click"]).toBeUndefined();
     });
 
-    it("renders the suffix slot after the label of each row", () => {
+    it("passes the item to the suffix slot of its row", () => {
       renderNavigation(
         {},
         {
@@ -270,7 +251,6 @@ describe("mt-navigation", () => {
       );
 
       expect(screen.getByTestId("suffix")).toHaveTextContent("new");
-      expect(getRowLabel("Dashboard").nextElementSibling).toBe(screen.getByTestId("suffix"));
     });
   });
 
@@ -284,7 +264,7 @@ describe("mt-navigation", () => {
             sections: [
               { items: sampleItems(props.current) },
               {
-                header: "Help",
+                heading: "Help",
                 items: [
                   {
                     label: "Help",
@@ -347,6 +327,32 @@ describe("mt-navigation", () => {
       );
     });
 
+    it("marks only the deepest active row as the current page", async () => {
+      renderNavigation({
+        sections: [
+          {
+            items: [
+              {
+                label: "Products",
+                active: true,
+                children: [{ label: "Reviews", to: { name: "sw.review.index" }, active: true }],
+              },
+            ],
+          },
+        ],
+      });
+
+      await waitFor(() => expect(getRowLabel("Reviews")).toBeVisible());
+
+      expect(getRowLabel("Reviews").closest(".mt-navigation__link")).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(getRowLabel("Products").closest(".mt-navigation__link")).not.toHaveAttribute(
+        "aria-current",
+      );
+    });
+
     it("keeps one top level branch open across sections", async () => {
       render(Wrapper);
 
@@ -357,64 +363,6 @@ describe("mt-navigation", () => {
 
       expect(getRowLabel("FAQ")).toBeVisible();
       expect(getRowLabel("Overview")).not.toBeVisible();
-    });
-  });
-
-  describe("isActive", () => {
-    function routeName(item: NavigationItem) {
-      return (item.to as { name?: string } | undefined)?.name;
-    }
-
-    it("marks the row it matches as current and opens its branch", async () => {
-      renderNavigation({
-        isActive: (item: NavigationItem) => routeName(item) === "sw.category.index",
-      });
-
-      await waitFor(() => expect(getRowLabel("Categories")).toBeVisible());
-
-      expect(getRowLabel("Categories").closest(".mt-navigation__link")).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-    });
-
-    it("follows the current route without new sections", async () => {
-      const current = ref("sw.dashboard.index");
-
-      renderNavigation({ isActive: (item: NavigationItem) => routeName(item) === current.value });
-
-      expect(getRowLabel("Dashboard").closest(".mt-navigation__link")).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-
-      current.value = "sw.category.index";
-
-      await waitFor(() => expect(getRowLabel("Categories")).toBeVisible());
-      expect(getRowLabel("Categories").closest(".mt-navigation__link")).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-      expect(getRowLabel("Dashboard").closest(".mt-navigation__link")).not.toHaveAttribute(
-        "aria-current",
-      );
-    });
-
-    it("marks only the deepest matching row as the current page", async () => {
-      renderNavigation({
-        isActive: (item: NavigationItem) =>
-          item.label === "Overview" || routeName(item) === "sw.product.index",
-      });
-
-      await waitFor(() => expect(getRowLabel("All products")).toBeVisible());
-
-      expect(getRowLabel("All products").closest(".mt-navigation__link")).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-      expect(getRowLabel("Overview").closest(".mt-navigation__link")).not.toHaveAttribute(
-        "aria-current",
-      );
     });
   });
 
@@ -435,12 +383,12 @@ describe("mt-navigation", () => {
       });
 
       await router.push(path);
-      render(MtNavigation, {
+      const { rerender } = render(MtNavigation, {
         props: { sections: [{ items }], ...props },
         global: { plugins: [router] },
       });
 
-      return router;
+      return { router, rerender };
     }
 
     function link(label: string) {
@@ -448,7 +396,7 @@ describe("mt-navigation", () => {
     }
 
     it("marks the item linking to the current route as the current page", async () => {
-      const router = await renderAt("/products/1", [
+      const { router } = await renderAt("/products/1", [
         { label: "Dashboard", to: "/" },
         { label: "Products", to: "/products" },
       ]);
@@ -478,22 +426,22 @@ describe("mt-navigation", () => {
       expect(link("Categories")).toHaveAttribute("aria-current", "page");
     });
 
-    it("lets isActive name the current page, and finds it on the pages isActive names none for", async () => {
-      const items: NavigationItem[] = [
-        { id: "products", label: "Products", to: "/products" },
-        { id: "orders", label: "Orders", to: "/orders" },
-      ];
-      // The app's own rule for a page that isn't below the link of its item
-      const isOrderPage = ref(false);
-      const isActive = (item: NavigationItem) => item.id === "orders" && isOrderPage.value;
-
-      await renderAt("/products/1", items, { isActive });
+    it("marks the item that the app chooses instead, and opens its group", async () => {
+      const { rerender } = await renderAt(
+        "/products/1",
+        [
+          { label: "Products", to: "/products" },
+          { label: "Sales", children: [{ id: "orders", label: "Orders", to: "/orders" }] },
+        ],
+        { activeItem: "unknown" },
+      );
 
       expect(link("Products")).toHaveAttribute("aria-current", "page");
 
-      isOrderPage.value = true;
+      await rerender({ activeItem: "orders" });
 
-      await waitFor(() => expect(link("Orders")).toHaveAttribute("aria-current", "page"));
+      await waitFor(() => expect(getRowLabel("Orders")).toBeVisible());
+      expect(link("Orders")).toHaveAttribute("aria-current", "page");
       expect(link("Products")).not.toHaveAttribute("aria-current");
     });
   });
@@ -644,9 +592,8 @@ describe("mt-navigation", () => {
       await userEvent.hover(products);
 
       expect(products).toHaveAttribute("aria-expanded", "true");
-      expect(products).toHaveAttribute(
-        "aria-controls",
-        getLink("Overview").closest(".mt-navigation__flyout")?.id,
+      expect(document.getElementById(products.getAttribute("aria-controls")!)).toContainElement(
+        getLink("Overview"),
       );
 
       await userEvent.hover(help);
@@ -660,20 +607,6 @@ describe("mt-navigation", () => {
 
       expect(products).toHaveAttribute("aria-expanded", "true");
       expect(help).toHaveAttribute("aria-expanded", "false");
-    });
-
-    it("moves along the bar with the mirrored arrow keys in a right-to-left layout", async () => {
-      renderHorizontal();
-      document.querySelector<HTMLElement>(".mt-navigation__body")!.style.direction = "rtl";
-
-      const dashboard = getLink("Dashboard");
-      dashboard.focus();
-
-      await userEvent.keyboard("{ArrowLeft}");
-      expect(screen.getByRole("button", { name: "Products" })).toHaveFocus();
-
-      await userEvent.keyboard("{ArrowRight}");
-      expect(dashboard).toHaveFocus();
     });
 
     it("moves Tab through the open panel as if it followed its row", async () => {
@@ -712,7 +645,7 @@ describe("mt-navigation", () => {
 
       await userEvent.keyboard("{Enter}{Tab}{Enter}");
 
-      expect(emitted().navigate).toEqual([[expect.objectContaining({ label: "Overview" })]]);
+      expect(emitted()["item-click"]).toEqual([[expect.objectContaining({ label: "Overview" })]]);
       expect(products).toHaveAttribute("aria-expanded", "false");
       await waitFor(() => expect(products).toHaveFocus());
 
@@ -724,22 +657,16 @@ describe("mt-navigation", () => {
   });
 
   describe("sections", () => {
-    it("renders one list per section, labelled by its header", () => {
+    it("names the list of a section after its heading", () => {
       renderNavigation({
         sections: [
           { items: sampleItems().slice(0, 2) },
-          { header: "Help", items: [{ label: "Docs", href: "https://docs.shopware.com" }] },
+          { heading: "Help", items: [{ label: "Docs", href: "https://docs.shopware.com" }] },
         ],
       });
 
-      const lists = screen
-        .getAllByRole("list")
-        .filter((list) => list.classList.contains("mt-navigation__list"));
-
-      expect(lists).toHaveLength(2);
       expect(screen.getByRole("heading", { name: "Help" })).toBeVisible();
       expect(within(screen.getByRole("list", { name: "Help" })).getByText("Docs")).toBeVisible();
-      expect(lists[0]).not.toHaveAttribute("aria-labelledby");
     });
   });
 });

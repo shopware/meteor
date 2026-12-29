@@ -44,7 +44,7 @@ const folders: NavigationSection[] = [
     ],
   },
   {
-    header: "Labels",
+    heading: "Labels",
     items: [
       { label: "Billing", icon: "credit-card", to: "/inbox/billing" },
       { label: "Shipping", icon: "truck", to: "/inbox/shipping" },
@@ -189,7 +189,7 @@ const ticket = computed(
 const list = computed<NavigationSection[]>(() =>
   (["Today", "Yesterday"] as const)
     .map((day) => ({
-      header: day,
+      heading: day,
       items: tickets.value
         .filter((item) => item.day === day)
         .filter((item) =>
@@ -214,12 +214,8 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
   { label: ticket.value.subject },
 ]);
 
-// With Vue Router, each ticket is a route: remove `select()` and `isActive()`,
+// With Vue Router, each ticket is a route: remove `select()` and `active-item`,
 // the navigation finds the current ticket on its own.
-function isActive(item: NavigationItem) {
-  return item.id === selectedId.value;
-}
-
 function select(item: NavigationItem) {
   if (item.id) selectedId.value = item.id;
 }
@@ -252,7 +248,7 @@ function send() {
     <template #navigation>
       <mt-panel resizable>
         <mt-app-sidebar :sections="folders">
-          <template #start>
+          <template #header>
             <mt-brand heading="Shopware" subheading="Meteor" />
           </template>
 
@@ -277,7 +273,7 @@ function send() {
             </mt-badge>
           </template>
 
-          <template #end>
+          <template #footer>
             <mt-user-menu name="Jane Doe" subheading="Administrator">
               <mt-action-menu-group>
                 <mt-action-menu-item icon="sign-out" variant="critical">
@@ -314,9 +310,9 @@ function send() {
 
             <mt-navigation
               :sections="list"
-              label="Tickets"
-              :is-active="isActive"
-              @navigate="select"
+              aria-label="Tickets"
+              :active-item="selectedId"
+              @item-click="select"
             >
               <template #suffix="{ item }">
                 <mt-text
@@ -436,10 +432,10 @@ function send() {
             </dl>
 
             <mt-navigation
-              label="Other tickets"
+              aria-label="Other tickets"
               :sections="[
                 {
-                  header: 'Other tickets',
+                  heading: 'Other tickets',
                   items: tickets
                     .filter((item) => item.id !== ticket.id)
                     .slice(0, 2)
@@ -450,7 +446,7 @@ function send() {
                     })),
                 },
               ]"
-              @navigate="select"
+              @item-click="select"
             />
           </aside>
         </mt-panel>

@@ -45,11 +45,9 @@ const subpages: NavigationSection[] = [
   },
 ];
 
-const subpage = ref("overview");
-
-// With Vue Router, each subpage is a route: remove `isActive`, the navigation
+// With Vue Router, each subpage is a route: remove `active-item`, the navigation
 // finds the current one on its own.
-const isActive = (item: NavigationItem) => item.id === subpage.value;
+const subpage = ref("overview");
 
 const breadcrumb = computed<BreadcrumbItem[]>(() => [
   { label: "Products", to: "/products", icon: "products" },
@@ -66,11 +64,11 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
   <mt-app>
     <template #header>
       <mt-app-header :sections="sections">
-        <template #start>
+        <template #header-start>
           <mt-brand heading="Shopware" subheading="Meteor" />
         </template>
 
-        <template #end="{ isMobile }">
+        <template #header-end="{ isMobile }">
           <mt-user-menu
             name="Jane Doe"
             subheading="Administrator"
@@ -93,9 +91,9 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
             <mt-navigation
               orientation="horizontal"
               :sections="subpages"
-              label="Products"
-              :is-active="isActive"
-              @navigate="
+              aria-label="Products"
+              :active-item="subpage"
+              @item-click="
                 (item: NavigationItem) => (subpage = item.id ?? subpage)
               "
             />

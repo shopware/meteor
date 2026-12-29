@@ -21,7 +21,7 @@ import {
 // this preview. With Vue Router, leave it out: the navigation finds the page.
 const sections: NavigationSection[] = [
   {
-    header: "Shop",
+    heading: "Shop",
     items: [
       { label: "Dashboard", icon: "dashboard", to: "/", active: true },
       { id: "orders", label: "Orders", icon: "shopping-bag", to: "/orders" },
@@ -38,21 +38,21 @@ const sections: NavigationSection[] = [
     ],
   },
   {
-    header: "Content",
+    heading: "Content",
     items: [
       { label: "Shopping Experiences", icon: "image-text", to: "/cms" },
       { label: "Media", icon: "image", to: "/media" },
     ],
   },
   {
-    header: "Marketing",
+    heading: "Marketing",
     items: [
       { label: "Promotions", icon: "discount", to: "/promotions" },
       { label: "Newsletter", icon: "envelope", to: "/newsletter" },
     ],
   },
   {
-    header: "System",
+    heading: "System",
     items: [
       { label: "Extensions", icon: "plug", to: "/extensions" },
       { label: "Settings", icon: "cog", to: "/settings" },
@@ -93,7 +93,7 @@ const breadcrumb: BreadcrumbItem[] = [
     <template #navigation>
       <mt-panel closable resizable>
         <mt-app-sidebar :sections="visibleSections">
-          <template #start>
+          <template #header>
             <mt-brand heading="Shopware" subheading="Meteor" />
           </template>
 
@@ -135,7 +135,7 @@ const breadcrumb: BreadcrumbItem[] = [
             </mt-badge>
           </template>
 
-          <template #end>
+          <template #footer>
             <div class="sidebar-end">
               <missing-feature title="Icon-only mode" kind="prop" inline>
                 The panel can only close completely. A narrow mode that keeps

@@ -29,7 +29,7 @@ const tool = ref("explorer");
 // Sample data. Replace it with the files of the workspace.
 const files: NavigationSection[] = [
   {
-    header: "Storefront theme",
+    heading: "Storefront theme",
     items: [
       {
         label: "src",
@@ -104,12 +104,8 @@ function labelOf(id: string) {
   return find(files[0].items) ?? id;
 }
 
-// With Vue Router, each file is a route: remove `isActive()`, the navigation
+// With Vue Router, each file is a route: remove `active-item`, the navigation
 // finds the current file on its own.
-function isActive(item: NavigationItem) {
-  return item.id === activeFile.value;
-}
-
 function open(item: NavigationItem) {
   if (!item.id) return;
   if (!openFiles.value.some(({ name }) => name === item.id)) {
@@ -201,9 +197,9 @@ const term = ref("");
               <template v-if="tool === 'explorer'">
                 <mt-navigation
                   :sections="files"
-                  label="Files"
-                  :is-active="isActive"
-                  @navigate="open"
+                  aria-label="Files"
+                  :active-item="activeFile"
+                  @item-click="open"
                 />
                 <missing-feature title="Tree view" inline>
                   Navigation nests three levels, opens one group at a time and

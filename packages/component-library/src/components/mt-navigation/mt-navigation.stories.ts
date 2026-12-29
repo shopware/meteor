@@ -16,33 +16,33 @@ export type MtNavigationMeta = SlottedMeta<
  * Sample navigation resembling a shop administration.
  */
 const shopItems: NavigationItem[] = [
-  { label: "Dashboard", icon: "home", to: { name: "dashboard.index" } },
+  { id: "dashboard", label: "Dashboard", icon: "home", to: { name: "dashboard.index" } },
   {
     label: "Products",
     icon: "products",
     children: [
-      { label: "Overview", to: { name: "product.index" } },
-      { label: "Reviews", to: { name: "review.index" } },
-      { label: "Categories", to: { name: "category.index" } },
-      { label: "Manufacturers", to: { name: "manufacturer.index" } },
+      { id: "product", label: "Overview", to: { name: "product.index" } },
+      { id: "review", label: "Reviews", to: { name: "review.index" } },
+      { id: "category", label: "Categories", to: { name: "category.index" } },
+      { id: "manufacturer", label: "Manufacturers", to: { name: "manufacturer.index" } },
     ],
   },
-  { label: "Orders", icon: "shopping-bag", to: { name: "order.index" } },
-  { label: "Customers", icon: "users", to: { name: "customer.index" } },
+  { id: "order", label: "Orders", icon: "shopping-bag", to: { name: "order.index" } },
+  { id: "customer", label: "Customers", icon: "users", to: { name: "customer.index" } },
   {
     label: "Content",
     icon: "content",
     children: [
-      { label: "Shopping Experiences", to: { name: "cms.index" } },
-      { label: "Media", to: { name: "media.index" } },
+      { id: "cms", label: "Shopping Experiences", to: { name: "cms.index" } },
+      { id: "media", label: "Media", to: { name: "media.index" } },
     ],
   },
   {
     label: "Marketing",
     icon: "megaphone",
     children: [
-      { label: "Promotions", to: { name: "promotion.index" } },
-      { label: "Newsletter recipients", to: { name: "newsletter.index" } },
+      { id: "promotion", label: "Promotions", to: { name: "promotion.index" } },
+      { id: "newsletter", label: "Newsletter recipients", to: { name: "newsletter.index" } },
     ],
   },
 ];
@@ -52,11 +52,11 @@ const systemItems: NavigationItem[] = [
     label: "Extensions",
     icon: "plug",
     children: [
-      { label: "My extensions", to: { name: "extension.my-extensions" } },
-      { label: "Store", to: { name: "extension.store" } },
+      { id: "my-extensions", label: "My extensions", to: { name: "extension.my-extensions" } },
+      { id: "store", label: "Store", to: { name: "extension.store" } },
     ],
   },
-  { label: "Settings", icon: "cog", to: { name: "settings.index" } },
+  { id: "settings", label: "Settings", icon: "cog", to: { name: "settings.index" } },
   { label: "Docs", href: "#", target: "_blank" },
 ];
 
@@ -64,21 +64,25 @@ const systemItems: NavigationItem[] = [
  * Sample navigation whose submenus hold submenus of their own, using all three levels.
  */
 const nestedItems: NavigationItem[] = [
-  { label: "Dashboard", icon: "home", to: { name: "dashboard.index" } },
+  { id: "dashboard", label: "Dashboard", icon: "home", to: { name: "dashboard.index" } },
   {
     label: "Products",
     icon: "products",
     children: [
-      { label: "Overview", to: { name: "product.index" } },
-      { label: "Reviews", to: { name: "review.index" } },
+      { id: "product", label: "Overview", to: { name: "product.index" } },
+      { id: "review", label: "Reviews", to: { name: "review.index" } },
       {
         label: "Categories",
         children: [
-          { label: "All categories", to: { name: "category.index" } },
-          { label: "Dynamic product groups", to: { name: "product-stream.index" } },
+          { id: "category", label: "All categories", to: { name: "category.index" } },
+          {
+            id: "product-stream",
+            label: "Dynamic product groups",
+            to: { name: "product-stream.index" },
+          },
         ],
       },
-      { label: "Manufacturers", to: { name: "manufacturer.index" } },
+      { id: "manufacturer", label: "Manufacturers", to: { name: "manufacturer.index" } },
     ],
   },
   {
@@ -88,60 +92,48 @@ const nestedItems: NavigationItem[] = [
       {
         label: "Shop",
         children: [
-          { label: "Basic information", to: { name: "basic-information.index" } },
-          { label: "Languages", to: { name: "language.index" } },
-          { label: "Currencies", to: { name: "currency.index" } },
+          {
+            id: "basic-information",
+            label: "Basic information",
+            to: { name: "basic-information.index" },
+          },
+          { id: "language", label: "Languages", to: { name: "language.index" } },
+          { id: "currency", label: "Currencies", to: { name: "currency.index" } },
         ],
       },
       {
         label: "System",
         children: [
-          { label: "Users & permissions", to: { name: "user.index" } },
-          { label: "Integrations", to: { name: "integration.index" } },
+          { id: "user", label: "Users & permissions", to: { name: "user.index" } },
+          { id: "integration", label: "Integrations", to: { name: "integration.index" } },
         ],
       },
     ],
   },
 ];
 
-function routeName(item: NavigationItem) {
-  // Reads the route name of an item, if it links to a route
-  return (item.to as { name?: string } | undefined)?.name;
-}
-
 /**
- * Renders the navigation with a fake current route that follows the clicked item, so the active
- * state changes like in an application. `sourceCode` is what the docs show, `slotContent` is
- * rendered inside the navigation and `initialRoute` is the route the story starts on.
+ * Renders the navigation with an active item that follows the clicked one, like in an application.
+ * `sourceCode` is what the docs show, `slotContent` is rendered inside the navigation and
+ * `initialItem` is the id of the item the story starts on.
  */
 function createStory(
   sections: NavigationSection[],
   sourceCode: string,
   slotContent = "",
-  initialRoute = "product.index",
+  initialItem = "product",
 ) {
-  // Builds a story matching the static sections against the fake current route
   return {
     render: (args) => ({
       components: { MtNavigation, MtBadge, MtBanner },
       setup() {
-        const current = ref(initialRoute);
+        const activeItem = ref(initialItem);
 
-        function isActive(item: NavigationItem) {
-          // Matches the item against the fake current route, like an application would
-          return routeName(item) === current.value;
+        function onItemClick(item: NavigationItem) {
+          if (item.id) activeItem.value = item.id;
         }
 
-        function onNavigate(item: NavigationItem) {
-          // Moves the fake current route to the clicked item
-          const name = routeName(item);
-
-          if (name) {
-            current.value = name;
-          }
-        }
-
-        return { args, sections, isActive, onNavigate, badges };
+        return { args, sections, activeItem, onItemClick, badges };
       },
       template: `
       <mt-banner
@@ -156,7 +148,7 @@ function createStory(
         Meteor Component Library.
       </mt-banner>
 
-      <mt-navigation v-bind="args" :sections="sections" :is-active="isActive" @navigate="onNavigate">${slotContent}</mt-navigation>`,
+      <mt-navigation v-bind="args" :sections="sections" :active-item="activeItem" @item-click="onItemClick">${slotContent}</mt-navigation>`,
     }),
     parameters: {
       docs: {
@@ -169,17 +161,10 @@ function createStory(
 }
 
 const defaultSource = `
-<mt-navigation :sections="sections" :is-active="isActive" @navigate="onNavigate" />
+<mt-navigation :sections="sections" @item-click="onItemClick" />
 
 <script setup lang="ts">
-import { useRoute, type RouteLocationNamedRaw } from "vue-router";
-import type { NavigationItem, NavigationSection } from "@shopware-ag/meteor-component-library";
-
-const route = useRoute();
-
-function isActive(item: NavigationItem) {
-  return (item.to as RouteLocationNamedRaw | undefined)?.name === route.name;
-}
+import type { NavigationSection } from "@shopware-ag/meteor-component-library";
 
 const sections: NavigationSection[] = [
   {
@@ -201,28 +186,21 @@ const sections: NavigationSection[] = [
 </script>`;
 
 const sectionsSource = `
-<mt-navigation :sections="sections" :is-active="isActive" @navigate="onNavigate" />
+<mt-navigation :sections="sections" @item-click="onItemClick" />
 
 <script setup lang="ts">
-import { useRoute, type RouteLocationNamedRaw } from "vue-router";
-import type { NavigationItem, NavigationSection } from "@shopware-ag/meteor-component-library";
-
-const route = useRoute();
-
-function isActive(item: NavigationItem) {
-  return (item.to as RouteLocationNamedRaw | undefined)?.name === route.name;
-}
+import type { NavigationSection } from "@shopware-ag/meteor-component-library";
 
 const sections: NavigationSection[] = [
   {
-    header: "Shop",
+    heading: "Shop",
     items: [
       { label: "Dashboard", icon: "home", to: { name: "dashboard.index" } },
       { label: "Orders", icon: "shopping-bag", to: { name: "order.index" } },
     ],
   },
   {
-    header: "System",
+    heading: "System",
     items: [
       { label: "Settings", icon: "cog", to: { name: "settings.index" } },
     ],
@@ -231,17 +209,10 @@ const sections: NavigationSection[] = [
 </script>`;
 
 const nestedSource = `
-<mt-navigation :sections="sections" :is-active="isActive" @navigate="onNavigate" />
+<mt-navigation :sections="sections" @item-click="onItemClick" />
 
 <script setup lang="ts">
-import { useRoute, type RouteLocationNamedRaw } from "vue-router";
-import type { NavigationItem, NavigationSection } from "@shopware-ag/meteor-component-library";
-
-const route = useRoute();
-
-function isActive(item: NavigationItem) {
-  return (item.to as RouteLocationNamedRaw | undefined)?.name === route.name;
-}
+import type { NavigationSection } from "@shopware-ag/meteor-component-library";
 
 const sections: NavigationSection[] = [
   {
@@ -271,7 +242,7 @@ const sections: NavigationSection[] = [
 </script>`;
 
 const badgesSource = `
-<mt-navigation :sections="sections" :is-active="isActive" @navigate="onNavigate">
+<mt-navigation :sections="sections" @item-click="onItemClick">
   <template #suffix="{ item }">
     <mt-badge v-if="badges[item.label]" :variant="badges[item.label].variant">
       {{ badges[item.label].text }}
@@ -316,7 +287,7 @@ const meta: MtNavigationMeta = {
     },
     sections: { control: false },
     linkComponent: { control: false },
-    isActive: { control: false },
+    activeItem: { control: false },
     orientation: {
       control: { type: "inline-radio" },
       options: ["vertical", "horizontal"],
@@ -330,7 +301,7 @@ export default meta;
 export type MtNavigationStory = StoryObj<MtNavigationMeta>;
 
 /**
- * A single section without a header holds all items. The item matched by `isActive` opens its ancestors.
+ * A single section without a heading holds all items. The item named by `activeItem` opens its ancestors.
  */
 export const Default: MtNavigationStory = {
   args: {
@@ -339,12 +310,12 @@ export const Default: MtNavigationStory = {
 };
 
 /**
- * Several sections, each with a `header` above its items.
+ * Several sections, each with a `heading` above its items.
  */
 export const Sections: MtNavigationStory = createStory(
   [
-    { header: "Shop", items: shopItems },
-    { header: "System", items: systemItems },
+    { heading: "Shop", items: shopItems },
+    { heading: "System", items: systemItems },
   ],
   sectionsSource,
 );
@@ -355,8 +326,8 @@ export const Sections: MtNavigationStory = createStory(
  */
 export const Badges: MtNavigationStory = createStory(
   [
-    { header: "Shop", items: shopItems },
-    { header: "System", items: systemItems },
+    { heading: "Shop", items: shopItems },
+    { heading: "System", items: systemItems },
   ],
   badgesSource,
   `<template #suffix="{ item }">
@@ -374,11 +345,11 @@ export const NestedSubmenus: MtNavigationStory = createStory(
   [{ items: nestedItems }],
   nestedSource,
   "",
-  "language.index",
+  "language",
 );
 
 const horizontalSource = `
-<mt-navigation orientation="horizontal" :sections="sections" :is-active="isActive" @navigate="onNavigate" />`;
+<mt-navigation orientation="horizontal" :sections="sections" @item-click="onItemClick" />`;
 
 /**
  * The shop navigation, ending in an external link.
@@ -403,14 +374,14 @@ export const Horizontal: MtNavigationStory = {
  * Submenus inside the floating panel open and close inline, up to three levels in total.
  */
 export const HorizontalNestedSubmenus: MtNavigationStory = {
-  ...createStory([{ items: nestedItems }], horizontalSource, "", "language.index"),
+  ...createStory([{ items: nestedItems }], horizontalSource, "", "language"),
   args: {
     orientation: "horizontal",
   },
 };
 
 const horizontalBadgesSource = `
-<mt-navigation orientation="horizontal" :sections="sections" :is-active="isActive" @navigate="onNavigate">
+<mt-navigation orientation="horizontal" :sections="sections" @item-click="onItemClick">
   <template #suffix="{ item }">
     <mt-badge v-if="badges[item.label]" :variant="badges[item.label].variant">
       {{ badges[item.label].text }}
