@@ -1,18 +1,18 @@
 <template>
   <div class="mt-navigation__section">
     <mt-text
-      v-if="section.header"
-      :id="headerId"
+      v-if="section.heading"
+      :id="headingId"
       as="h3"
-      class="mt-navigation__section-header"
+      class="mt-navigation__section-heading"
       size="xs"
       weight="regular"
       color="color-text-secondary-default"
     >
-      {{ section.header }}
+      {{ section.heading }}
     </mt-text>
 
-    <ul class="mt-navigation__list" :aria-labelledby="section.header ? headerId : undefined">
+    <ul class="mt-navigation__list" :aria-labelledby="section.heading ? headingId : undefined">
       <mt-navigation-item
         v-for="item in section.items"
         :key="itemKey(item)"
@@ -31,20 +31,22 @@ import MtNavigationItem from "./mt-navigation-item.vue";
 import { branchKey, itemKey, type NavigationSection } from "./mt-navigation-context";
 
 defineProps<{
+  /** The heading and the items of the section. */
   section: NavigationSection;
+  /** The position of the section, which is part of the keys of its items. */
   sectionIndex: number;
 }>();
 
-const headerId = `mt-navigation-section-header-${useId()}`;
+const headingId = `mt-navigation-section-heading-${useId()}`;
 </script>
 
-<style>
+<style scoped>
 .mt-navigation__section {
   display: flex;
   flex-direction: column;
 }
 
-.mt-navigation__section-header {
+.mt-navigation__section-heading {
   height: var(--scale-size-24);
   margin: 0 0 var(--scale-size-4);
   padding: 0 var(--scale-size-10);
@@ -67,7 +69,7 @@ const headerId = `mt-navigation-section-header-${useId()}`;
   gap: var(--scale-size-4);
 }
 
-.mt-navigation--horizontal .mt-navigation__section-header {
+.mt-navigation--horizontal .mt-navigation__section-heading {
   margin: 0;
 }
 

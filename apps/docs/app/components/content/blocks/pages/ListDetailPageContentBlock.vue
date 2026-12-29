@@ -79,11 +79,7 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => [
 ]);
 
 // The preview has no routes for the records. In your application, remove
-// `select()` and `isActive()`: the navigation finds the current record on its own.
-function isActive(item: NavigationItem) {
-  return item.id === selectedId.value;
-}
-
+// `select()` and `active-item`: the navigation finds the current record on its own.
 function select(item: NavigationItem) {
   if (item.id) selectedId.value = item.id;
 }
@@ -111,9 +107,9 @@ function select(item: NavigationItem) {
             />
             <mt-navigation
               :sections="list"
-              label="Customers"
-              :is-active="isActive"
-              @navigate="select"
+              aria-label="Customers"
+              :active-item="selectedId"
+              @item-click="select"
             />
           </div>
         </mt-panel>

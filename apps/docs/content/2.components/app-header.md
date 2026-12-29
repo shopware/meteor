@@ -12,15 +12,15 @@ description: The main navigation of an application in its header, which moves in
 
 ## Usage
 
-**App Header** shows the main navigation of an application side by side, between the `start` slot and the `actions` and `end` slots. Put it into the `header` slot of [**App**](/components/app). For a navigation in a sidebar instead, use [**App Sidebar**](/components/app-sidebar).
+**App Header** shows the main navigation of an application side by side, between the `header-start` slot and the `actions` and `header-end` slots. Put it into the `header` slot of [**App**](/components/app). For a navigation in a sidebar instead, use [**App Sidebar**](/components/app-sidebar).
 
 ```ts
 import { MtAppHeader } from "@shopware-ag/meteor-component-library";
 ```
 
-Pass the navigation as `sections` with their `items`, the same way as for [**Navigation**](/components/navigation). The navigation highlights the current page on its own. `is-active`, `link-component`, `label`, the `suffix` slot and the `navigate` event work as in **Navigation**. The `start` slot suits a [**Brand**](/components/brand), the `actions` slot buttons such as the notifications, and the `end` slot a [**User Menu**](/components/user-menu).
+Pass the navigation as `sections` with their `items`, the same way as for [**Navigation**](/components/navigation). The navigation highlights the current page on its own. `active-item`, `link-component`, `aria-label`, the `suffix` slot and the `item-click` event work as in **Navigation**. The `header-start` slot suits a [**Brand**](/components/brand), the `actions` slot buttons such as the notifications, and the `header-end` slot a [**User Menu**](/components/user-menu).
 
-When the header is narrower than `breakpoint` (1024px by default), it switches to the mobile layout: it shows a button at its start and the actions. The start, the navigation and the end move into a drawer that the button opens.
+When the header is narrower than `breakpoint` (1024px by default), it switches to the mobile layout: it shows a button at its start and the actions. The navigation and the `header-start` and `header-end` slots move into a drawer that the button opens.
 
 ## Examples
 
@@ -61,9 +61,11 @@ The actions stay in the header, but they also receive `isMobile`, for example to
 ## Accessibility
 
 - **App Header** adds no landmark of its own, because it sits inside the header landmark of [**App**](/components/app).
-- The navigation is a navigation landmark, named "Main" or by `label`.
-- The button of the drawer is named "Toggle Navigation" and tells whether the drawer is open.
-- The drawer is a dialog named "Navigation". While it is open, the rest of the page can't be reached, and closing it returns the focus to the button.
+- The navigation is a navigation landmark, named "Main" or by `aria-label`.
+- Tab moves from the `header-start` slot through the navigation to the actions and the `header-end` slot. Inside the navigation, the keys work as in a horizontal [**Navigation**](/components/navigation#accessibility).
+- While the navigation is wider than the space, the area that scrolls is a tab stop of its own before the items.
+- The button of the drawer is named "Toggle Navigation" and tells whether the drawer is open. Enter or Space opens the drawer and moves the focus into it.
+- The drawer is a dialog named "Navigation". While it is open, Tab stays inside it and the rest of the page can't be reached. Escape closes it, and closing it returns the focus to the button.
 
 ## Related components
 

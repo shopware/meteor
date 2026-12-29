@@ -12,7 +12,7 @@ description: A logo with the name of the shop or app next to it, and an optional
 
 ## Usage
 
-**Brand** shows the logo of the app with a heading, such as the name of the shop, and a subheading, such as the name of the product. The `heading` is required, the `subheading` is optional. It is made for the `start` slot of [**App Sidebar**](/components/app-sidebar) and the `start` slot of [**App Header**](/components/app-header), but works anywhere the name of the shop is shown with a logo.
+**Brand** shows the logo of the app with a heading, such as the name of the shop, and a subheading, such as the name of the product. The `heading` is required, the `subheading` is optional. It is made for the `header` slot of [**App Sidebar**](/components/app-sidebar) and the `header-start` slot of [**App Header**](/components/app-header), but works anywhere the name of the shop is shown with a logo.
 
 ```ts
 import { MtBrand } from "@shopware-ag/meteor-component-library";

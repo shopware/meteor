@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="mt-app-header" :class="{ 'mt-app-header--mobile': isMobile }">
+  <div ref="root" class="mt-app-header" :class="{ 'is--mobile': isMobile }">
     <mt-panel-trigger-button
       v-if="navigationTrigger"
       :label="navigationTrigger.label"
@@ -27,39 +27,42 @@
       >
         <mt-app-sidebar
           :sections="sections"
-          :is-active="isActive"
+          :active-item="activeItem"
           :link-component="linkComponent"
-          :label="label"
-          @navigate="onDrawerNavigate"
+          :aria-label="ariaLabel"
+          @item-click="onDrawerItemClick"
         >
-          <template #start>
-            <slot name="start" :is-mobile="isMobile" />
+          <template #header>
+            <slot name="header-start" :is-mobile="isMobile" />
           </template>
 
           <template v-if="$slots.suffix" #suffix="slotProps">
             <slot name="suffix" v-bind="slotProps" />
           </template>
 
-          <template #end>
-            <slot name="end" :is-mobile="isMobile" />
+          <template #footer>
+            <slot name="header-end" :is-mobile="isMobile" />
           </template>
         </mt-app-sidebar>
       </mt-drawer>
     </template>
 
     <template v-else>
-      <div v-if="hasSlotContent($slots.start, { isMobile })" class="mt-app-header__start">
-        <slot name="start" :is-mobile="isMobile" />
+      <div
+        v-if="hasSlotContent($slots['header-start'], { isMobile })"
+        class="mt-app-header__header-start"
+      >
+        <slot name="header-start" :is-mobile="isMobile" />
       </div>
 
-      <mt-scroll-area orientation="horizontal" class="mt-app-header__nav">
+      <mt-scroll-area orientation="horizontal" class="mt-app-header__navigation">
         <mt-navigation
           orientation="horizontal"
           :sections="sections"
-          :is-active="isActive"
+          :active-item="activeItem"
           :link-component="linkComponent"
-          :label="label"
-          @navigate="emit('navigate', $event)"
+          :aria-label="ariaLabel"
+          @item-click="emit('item-click', $event)"
         >
           <template v-if="$slots.suffix" #suffix="slotProps">
             <slot name="suffix" v-bind="slotProps" />
@@ -84,8 +87,11 @@
       />
     </div>
 
-    <div v-if="!isMobile && hasSlotContent($slots.end, { isMobile })" class="mt-app-header__end">
-      <slot name="end" :is-mobile="isMobile" />
+    <div
+      v-if="!isMobile && hasSlotContent($slots['header-end'], { isMobile })"
+      class="mt-app-header__header-end"
+    >
+      <slot name="header-end" :is-mobile="isMobile" />
     </div>
   </div>
 </template>
@@ -96,7 +102,6 @@ import { useResizeObserver } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import MtAppSidebar from "./mt-app-sidebar.vue";
 import MtNavigation, {
-  type NavigationActiveMatcher,
   type NavigationItem,
   type NavigationLinkComponent,
   type NavigationSection,
@@ -107,6 +112,11 @@ import MtPanelTriggerButton from "@/components/_internal/mt-panel-region/mt-pane
 import { useAppPanelTrigger } from "./_internal/mt-app-context";
 import { useRouteChange } from "@/utils/router";
 import { hasSlotContent } from "@/utils/slot";
+
+interface AppHeaderSlotProps {
+  /** Whether the header uses the mobile layout, in which the navigation is in a drawer. */
+  isMobile: boolean;
+}
 
 /**
  * The main navigation of an application in its header: the start, the navigation, the actions and
@@ -122,17 +132,17 @@ const props = withDefaults(
     /** The sections of the navigation, each holding its items, as for `mt-navigation`. */
     sections: NavigationSection[];
     /**
-     * Tells whether an item is the current page, for pages the navigation can't find on its own,
+     * The `id` of the item that is the current page, for pages the navigation can't find on its own,
      * as in `mt-navigation`.
      */
-    isActive?: NavigationActiveMatcher;
+    activeItem?: string;
     /**
      * Component rendering the navigation links, as for `mt-navigation`. Receives the target of an item as
      * `to`. Defaults to `router-link`.
      */
     linkComponent?: NavigationLinkComponent;
     /** Accessible name of the navigation, as for `mt-navigation`. Defaults to the translated "Main". */
-    label?: string;
+    ariaLabel?: string;
     /**
      * The header width in pixels below which the start, the navigation and the end move into a
      * drawer. `0` keeps them in the header.
@@ -140,9 +150,9 @@ const props = withDefaults(
     breakpoint?: number;
   }>(),
   {
-    isActive: undefined,
+    activeItem: undefined,
     linkComponent: undefined,
-    label: undefined,
+    ariaLabel: undefined,
     breakpoint: 1024,
   },
 );
@@ -151,17 +161,12 @@ const emit = defineEmits<{
   /**
    * Emitted when an item with a `to` or `href` is clicked. Items that only toggle nested items do not emit it.
    */
-  (e: "navigate", item: NavigationItem): void;
+  "item-click": [item: NavigationItem];
 }>();
-
-interface AppHeaderSlotProps {
-  /** Whether the header uses the mobile layout, in which the navigation is in a drawer. */
-  isMobile: boolean;
-}
 
 defineSlots<{
   /** The start of the header, for example `mt-brand`. Moves into the drawer in the mobile layout. */
-  start?: (props: AppHeaderSlotProps) => unknown;
+  "header-start"?: (props: AppHeaderSlotProps) => unknown;
   /**
    * Buttons after the navigation, followed by the trigger of the shell's sidebar. They stay in the
    * header in the mobile layout.
@@ -170,7 +175,7 @@ defineSlots<{
   /** Rendered after the label of every item of the navigation, e.g. for a badge or counter. */
   suffix?: (props: { item: NavigationItem }) => unknown;
   /** The end of the header, for example `mt-user-menu`. Moves into the drawer in the mobile layout. */
-  end?: (props: AppHeaderSlotProps) => unknown;
+  "header-end"?: (props: AppHeaderSlotProps) => unknown;
 }>();
 
 const { t } = useI18n({
@@ -205,9 +210,9 @@ useResizeObserver(rootElement, ([entry]) => {
   if (width) headerWidth.value = width;
 });
 
-function onDrawerNavigate(item: NavigationItem) {
+function onDrawerItemClick(item: NavigationItem) {
   isDrawerOpen.value = false;
-  emit("navigate", item);
+  emit("item-click", item);
 }
 
 watch(isDrawerOpen, (open) => {
@@ -238,15 +243,15 @@ useRouteChange({
   padding-inline: var(--scale-size-8);
 }
 
-.mt-app-header__start,
+.mt-app-header__header-start,
 .mt-app-header__actions,
-.mt-app-header__end {
+.mt-app-header__header-end {
   display: flex;
   flex: none;
   align-items: center;
 }
 
-.mt-app-header__nav {
+.mt-app-header__navigation {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -255,7 +260,7 @@ useRouteChange({
   gap: var(--scale-size-4);
 }
 
-.mt-app-header--mobile .mt-app-header__actions {
+.mt-app-header.is--mobile .mt-app-header__actions {
   margin-inline-start: auto;
 }
 </style>

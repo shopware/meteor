@@ -6,14 +6,14 @@ import {
 
 const sections: NavigationSection[] = [
   {
-    header: "Sales",
+    heading: "Sales",
     items: [
       { label: "Orders", icon: "shopping-bag", active: true },
       { label: "Customers", icon: "users" },
     ],
   },
   {
-    header: "System",
+    heading: "System",
     items: [
       { label: "Extensions", icon: "plug" },
       { label: "Settings", icon: "cog" },

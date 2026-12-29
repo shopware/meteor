@@ -205,7 +205,7 @@ const filterSections = computed<NavigationSection[]>(() => [
     ],
   },
   {
-    header: t("integrations.categories"),
+    heading: t("integrations.categories"),
     items: categories.map((id) => ({
       id,
       label: t(`integrations.category.${id}`),
@@ -248,7 +248,7 @@ const groups = computed(() => {
 
           <mt-navigation
             :sections="filterSections"
-            :label="t('integrations.filters')"
+            :aria-label="t('integrations.filters')"
           >
             <template #suffix="{ item }">
               <mt-text as="span" size="xs" color="color-text-secondary-default">

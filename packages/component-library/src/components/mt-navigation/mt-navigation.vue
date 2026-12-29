@@ -5,9 +5,10 @@
     :aria-labelledby="navigationLabelId"
   >
     <h2 :id="navigationLabelId" class="visually-hidden">
-      {{ label ?? t("navigationLabel") }}
+      {{ ariaLabel ?? t("navigationLabel") }}
     </h2>
 
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Handles the keys of the links inside. -->
     <div ref="navBodyElement" class="mt-navigation__body" @keydown="onNavigationKeydown">
       <mt-navigation-section
         v-for="(section, index) in sections"
@@ -22,16 +23,13 @@
 <script setup lang="ts">
 import { computed, provide, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { isRightToLeft } from "@/utils/dom";
 import MtNavigationSection from "./_internal/mt-navigation-section.vue";
 import {
   NAVIGATION_CONTEXT,
   branchKey,
   hasNestedItems,
   isItemActive,
-  isRowActive,
   itemKey,
-  type NavigationActiveMatcher,
   type NavigationItem,
   type NavigationLinkComponent,
   type NavigationOrientation,
@@ -42,7 +40,6 @@ import { moveLinkFocus } from "./_internal/mt-navigation-focus";
 import { useActiveRouteItem } from "@/utils/router";
 
 export type {
-  NavigationActiveMatcher,
   NavigationItem,
   NavigationLinkComponent,
   NavigationLinkTarget,
@@ -69,13 +66,13 @@ const props = withDefaults(
      * Accessible name of the navigation. Defaults to the translated "Main". Pass another name when
      * the page has more than one `mt-navigation`, for example "Settings".
      */
-    label?: string;
+    ariaLabel?: string;
     /**
-     * Tells whether an item is the current page, for pages that the navigation can't find on its
+     * The `id` of the item that is the current page, for pages that the navigation can't find on its
      * own. On the other pages, the navigation picks the item whose `to` points to the current route
      * of Vue Router or to a page above it, the most specific one when several do.
      */
-    isActive?: NavigationActiveMatcher;
+    activeItem?: string;
     /**
      * Direction the top-level items run in. Horizontal items show their nested items in a floating
      * panel that opens on hover, or on click with the keyboard or touch.
@@ -84,8 +81,8 @@ const props = withDefaults(
   }>(),
   {
     linkComponent: "router-link",
-    label: undefined,
-    isActive: undefined,
+    ariaLabel: undefined,
+    activeItem: undefined,
     orientation: "vertical",
   },
 );
@@ -94,7 +91,7 @@ const emit = defineEmits<{
   /**
    * Emitted when an item with a `to` or `href` is clicked. Items that only toggle nested items do not emit it.
    */
-  (e: "navigate", item: NavigationItem): void;
+  "item-click": [item: NavigationItem];
 }>();
 
 const slots = defineSlots<NavigationSlots>();
@@ -117,20 +114,17 @@ const navBodyElement = ref<HTMLElement | null>(null);
 // Keys of the open top-level items. Nested items keep their own open state.
 const expandedKeys = ref<string[]>([]);
 
-// Key of the top-level item whose floating panel is open, in a horizontal navigation
 const openFlyoutKey = ref<string | null>(null);
 
 // Set when the open panel took over from another open panel instead of opening from closed
 const flyoutSwitched = ref(false);
 
-// The top-level items of every section, with the keys their open state is kept under
 const branches = computed(() =>
   props.sections.flatMap((section, sectionIndex) =>
     section.items.map((item) => ({ key: branchKey(sectionIndex, item), item })),
   ),
 );
 
-// Every item of the navigation, nested items included
 const allItems = computed(() => {
   const flatten = (items: NavigationItem[]): NavigationItem[] =>
     items.flatMap((item) => [item, ...flatten(item.children ?? [])]);
@@ -144,23 +138,19 @@ const activeRouteItem = useActiveRouteItem(() =>
 );
 
 function isSetByApp(item: NavigationItem) {
-  // Tells whether the app names the item as the current page, through its flag or `isActive`
-  return isRowActive(item, props.isActive);
+  return !!item.active || (!!item.id && item.id === props.activeItem);
 }
 
 function matchesCurrentPage(item: NavigationItem) {
-  // Tells whether the item is the current page, named by the app or found from the current route
   return isSetByApp(item) || item === activeRouteItem.value;
 }
 
 function isActiveItem(item: NavigationItem) {
-  // Tells whether the item or one of its descendants is active
   return isItemActive(item, matchesCurrentPage);
 }
 
 const hasActiveItem = computed(() => branches.value.some((branch) => isActiveItem(branch.item)));
 
-// The top-level branch holding the active item, if the active item sits inside a branch
 const activeOwnerKey = computed(
   () =>
     branches.value.find((branch) => hasNestedItems(branch.item) && isActiveItem(branch.item))
@@ -190,10 +180,9 @@ provide(NAVIGATION_CONTEXT, {
   isFlyoutOpen: (key) => openFlyoutKey.value === key,
   onFlyoutToggle,
   flyoutSwitched: computed(() => flyoutSwitched.value),
-  onNavigate: (item) => {
-    // Choosing a page closes the open floating panel
+  onItemClick: (item) => {
     openFlyoutKey.value = null;
-    emit("navigate", item);
+    emit("item-click", item);
   },
 });
 
@@ -207,25 +196,19 @@ watch(
 );
 
 function isBranchExpanded(key: string) {
-  // Tells whether the top-level item with this key is open
   return expandedKeys.value.includes(key);
 }
 
 function expandBranch(key: string) {
-  // Opens the top-level item with this key
-  if (!isBranchExpanded(key)) {
-    expandedKeys.value = [...expandedKeys.value, key];
-  }
+  if (!isBranchExpanded(key)) expandedKeys.value = [...expandedKeys.value, key];
 }
 
 function collapseBranch(key: string) {
-  // Closes the top-level item with this key
   expandedKeys.value = expandedKeys.value.filter((expanded) => expanded !== key);
 }
 
+/** Opening an item closes the others, except the one holding the active item. */
 function onBranchToggle(key: string, open: boolean) {
-  // Applies a user toggle: opening an item closes the others, except the one holding the active
-  // item
   if (!open) {
     collapseBranch(key);
     return;
@@ -235,9 +218,8 @@ function onBranchToggle(key: string, open: boolean) {
   expandBranch(key);
 }
 
+// A late close of the previous panel, e.g. from its hover timer, leaves the new one open.
 function onFlyoutToggle(key: string, open: boolean) {
-  // Opens the panel with this key in place of any other, or closes it if it is still the open one.
-  // A late close of the previous panel, e.g. from its hover timer, leaves the new one open.
   if (open) {
     flyoutSwitched.value = openFlyoutKey.value !== null && openFlyoutKey.value !== key;
     openFlyoutKey.value = key;
@@ -247,7 +229,6 @@ function onFlyoutToggle(key: string, open: boolean) {
 }
 
 function collapseInactiveBranches(exceptKey: string | null) {
-  // Closes every open item that neither holds the active item nor matches the given key
   expandedKeys.value = expandedKeys.value.filter((key) => {
     if (key === exceptKey) {
       return true;
@@ -260,14 +241,12 @@ function collapseInactiveBranches(exceptKey: string | null) {
 }
 
 function openBranchOfActiveItem() {
-  // Opens the item holding the active item and closes the others; leaves the tree alone if nothing is active
   if (!hasActiveItem.value) {
     return;
   }
 
   const ownerKey = activeOwnerKey.value;
 
-  // Branches only stay open while they hold the active item
   collapseInactiveBranches(ownerKey);
 
   if (ownerKey) {
@@ -276,27 +255,19 @@ function openBranchOfActiveItem() {
 }
 
 function onNavigationKeydown(event: KeyboardEvent) {
-  // Moves focus between the visible links with the arrow keys of the orientation, Home and End
-  if (!navBodyElement.value) {
-    return;
-  }
+  if (!navBodyElement.value) return;
 
-  moveLinkFocus(navBodyElement.value, event, arrowKeys(navBodyElement.value));
-}
-
-function arrowKeys(body: HTMLElement) {
-  // The keys that follow the items: down the list, or along the bar, which a right-to-left layout mirrors
-  if (props.orientation !== "horizontal") {
-    return { next: "ArrowDown", previous: "ArrowUp" };
-  }
-
-  return isRightToLeft(body)
-    ? { next: "ArrowLeft", previous: "ArrowRight" }
-    : { next: "ArrowRight", previous: "ArrowLeft" };
+  moveLinkFocus(
+    navBodyElement.value,
+    event,
+    props.orientation === "horizontal"
+      ? { next: "ArrowRight", previous: "ArrowLeft" }
+      : { next: "ArrowDown", previous: "ArrowUp" },
+  );
 }
 </script>
 
-<style>
+<style scoped>
 .mt-navigation {
   white-space: nowrap;
 }

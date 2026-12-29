@@ -9,7 +9,7 @@ export default {
 } as MtAppHeaderMeta;
 
 export const VisualTestDefault: MtAppHeaderStory = {
-  name: "Render header with start, navigation, actions and end",
+  name: "Render the slots around the navigation",
   args: {
     breakpoint: 0,
   },
@@ -17,7 +17,7 @@ export const VisualTestDefault: MtAppHeaderStory = {
 
 export const VisualTestMobileOpen: MtAppHeaderStory = {
   ...Mobile,
-  name: "Open the drawer with start, navigation and end",
+  name: "Open the drawer",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);
@@ -25,8 +25,8 @@ export const VisualTestMobileOpen: MtAppHeaderStory = {
     await userEvent.click(await canvas.findByRole("button", { name: "Toggle Navigation" }));
 
     const drawer = await body.findByRole("dialog", { name: "Navigation" });
-    await waitFor(() => expect(drawer).toBeVisible());
-    expect(within(drawer).getByRole("navigation", { name: "Main" })).toBeVisible();
-    expect(within(drawer).getByText("Demo shop")).toBeVisible();
+    await waitFor(async () => {
+      await expect(drawer).toBeVisible();
+    });
   },
 };

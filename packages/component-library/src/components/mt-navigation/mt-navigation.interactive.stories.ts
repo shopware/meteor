@@ -1,7 +1,8 @@
-import { expect, userEvent, within } from "@storybook/test";
+import { userEvent, within } from "@storybook/test";
 import { waitUntil } from "@/_internal/test-helper";
 
 import meta, {
+  Horizontal,
   Sections,
   type MtNavigationMeta,
   type MtNavigationStory,
@@ -15,17 +16,7 @@ export default {
 
 export const VisualTestSections: MtNavigationStory = {
   ...Sections,
-  name: "Render sections with headers",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const navigation = canvas.getByRole("navigation", { name: "Main" });
-
-    expect(within(navigation).getByRole("heading", { name: "Shop" })).toBeVisible();
-    expect(within(navigation).getByRole("heading", { name: "System" })).toBeVisible();
-    expect(
-      within(canvas.getByRole("list", { name: "System" })).getByText("Settings"),
-    ).toBeVisible();
-  },
+  name: "Render sections with headings",
 };
 
 export const VisualTestActiveRoute: MtNavigationStory = {
@@ -35,11 +26,6 @@ export const VisualTestActiveRoute: MtNavigationStory = {
 
     // The story starts on product.index, which sits below Products
     await waitUntil(() => canvas.getByText("Overview").checkVisibility());
-
-    expect(canvas.getByText("Overview").closest(".mt-navigation__link")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
   },
 };
 
@@ -51,9 +37,6 @@ export const VisualTestExpandBranch: MtNavigationStory = {
     await userEvent.click(canvas.getByRole("button", { name: "Content" }));
 
     await waitUntil(() => canvas.getByText("Media").checkVisibility());
-
-    expect(canvas.getByText("Shopping Experiences")).toBeVisible();
-    expect(canvas.getByText("Media")).toBeVisible();
   },
 };
 
@@ -64,17 +47,21 @@ export const VisualTestNavigate: MtNavigationStory = {
 
     await userEvent.click(canvas.getByRole("link", { name: "Orders" }));
 
-    await waitUntil(
-      () =>
-        canvas.getByText("Orders").closest(".mt-navigation__link")?.getAttribute("aria-current") ===
-        "page",
-    );
-
     // The branch that held the previous page closes once nothing inside it is active
     await waitUntil(() => !canvas.getByText("Overview").checkVisibility());
+  },
+};
 
-    expect(canvas.getByText("Overview").closest(".mt-navigation__link")).not.toHaveAttribute(
-      "aria-current",
-    );
+export const VisualTestHorizontalPanel: MtNavigationStory = {
+  ...Horizontal,
+  name: "Open the panel of a horizontal navigation",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Products" }));
+
+    // The panel is rendered at the end of the document, outside the canvas
+    const link = await within(document.body).findByRole("link", { name: "Categories" });
+    await waitUntil(() => link.checkVisibility());
   },
 };

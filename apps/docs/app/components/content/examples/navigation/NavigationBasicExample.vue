@@ -22,31 +22,27 @@ const DemoLink = defineComponent({
 const sections: NavigationSection[] = [
   {
     items: [
-      { label: "Dashboard", icon: "home", to: "/" },
+      { id: "dashboard", label: "Dashboard", icon: "home", to: "/" },
       {
         label: "Products",
         icon: "products",
         children: [
-          { label: "Overview", to: "/products" },
-          { label: "Categories", to: "/categories" },
+          { id: "products", label: "Overview", to: "/products" },
+          { id: "categories", label: "Categories", to: "/categories" },
         ],
       },
-      { label: "Orders", icon: "shopping-bag", to: "/orders" },
-      { label: "Settings", icon: "cog", to: "/settings" },
+      { id: "orders", label: "Orders", icon: "shopping-bag", to: "/orders" },
+      { id: "settings", label: "Settings", icon: "cog", to: "/settings" },
     ],
   },
 ];
 
-// The example has no routes, so it keeps the current page itself and marks it
-// with `is-active`. With Vue Router, the navigation finds the page on its own.
-const currentPath = ref("/products");
+// The example has no routes, so it passes the `id` of the current item as
+// `active-item`. With Vue Router, the navigation finds the page on its own.
+const activeItem = ref("products");
 
-function isActive(item: NavigationItem) {
-  return item.to === currentPath.value;
-}
-
-function onNavigate(item: NavigationItem) {
-  currentPath.value = item.to as string;
+function onItemClick(item: NavigationItem) {
+  if (item.id) activeItem.value = item.id;
 }
 </script>
 
@@ -55,7 +51,7 @@ function onNavigate(item: NavigationItem) {
     style="width: 15rem; height: 320px"
     :sections="sections"
     :link-component="DemoLink"
-    :is-active="isActive"
-    @navigate="onNavigate"
+    :active-item="activeItem"
+    @item-click="onItemClick"
   />
 </template>

@@ -48,7 +48,6 @@ import MtNavigation from "./components/mt-navigation/mt-navigation.vue";
 import MtScrollArea from "./components/mt-scroll-area/mt-scroll-area.vue";
 import MtStepper, { type StepperStep } from "./components/mt-stepper/mt-stepper.vue";
 import type {
-  NavigationActiveMatcher,
   NavigationItem,
   NavigationLinkComponent,
   NavigationLinkTarget,
@@ -215,7 +214,6 @@ export {
   MtNavigation,
   MtScrollArea,
   MtStepper,
-  type NavigationActiveMatcher,
   type NavigationItem,
   type NavigationLinkComponent,
   type NavigationLinkTarget,

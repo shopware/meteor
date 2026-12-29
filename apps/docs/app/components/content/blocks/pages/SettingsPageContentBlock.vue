@@ -20,7 +20,7 @@ import {
 // With Vue Router, leave it out: the navigation finds the group on its own.
 const groups: NavigationSection[] = [
   {
-    header: "Shop",
+    heading: "Shop",
     items: [
       {
         label: "Basic information",
@@ -32,7 +32,7 @@ const groups: NavigationSection[] = [
     ],
   },
   {
-    header: "System",
+    heading: "System",
     items: [
       { label: "Users and permissions", to: "/settings/users" },
       { label: "Integrations", to: "/settings/integrations" },
@@ -113,7 +113,7 @@ function save() {
       <template #start>
         <mt-panel label="Settings">
           <div class="groups">
-            <mt-navigation :sections="groups" label="Settings" />
+            <mt-navigation :sections="groups" aria-label="Settings" />
           </div>
         </mt-panel>
       </template>

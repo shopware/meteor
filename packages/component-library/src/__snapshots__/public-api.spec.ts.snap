@@ -53,17 +53,17 @@ slots
 
 exports[`public API > MtAppHeader has the same props, events and slots as before 1`] = `
 "props
+  activeItem?: string | undefined = undefined
+  ariaLabel?: string | undefined = undefined
   breakpoint?: number | undefined = 1024
-  isActive?: NavigationActiveMatcher | undefined = undefined
-  label?: string | undefined = undefined
   linkComponent?: NavigationLinkComponent | undefined = undefined
   sections: NavigationSection[]
 events
-  navigate: [item: NavigationItem]
+  item-click: [item: NavigationItem]
 slots
   actions: AppHeaderSlotProps
-  end: AppHeaderSlotProps
-  start: AppHeaderSlotProps
+  header-end: AppHeaderSlotProps
+  header-start: AppHeaderSlotProps
   suffix: { item: NavigationItem; }"
 `;
 
@@ -74,16 +74,16 @@ exports[`public API > MtAppPanelTrigger has the same props, events and slots as 
 
 exports[`public API > MtAppSidebar has the same props, events and slots as before 1`] = `
 "props
-  isActive?: NavigationActiveMatcher | undefined
-  label?: string | undefined
+  activeItem?: string | undefined
+  ariaLabel?: string | undefined
   linkComponent?: NavigationLinkComponent | undefined
   sections: NavigationSection[]
 events
-  navigate: [item: NavigationItem]
+  item-click: [item: NavigationItem]
 slots
   actions: any
-  end: any
-  start: any
+  footer: any
+  header: any
   suffix: { item: NavigationItem; }"
 `;
 
@@ -636,13 +636,13 @@ slots
 
 exports[`public API > MtNavigation has the same props, events and slots as before 1`] = `
 "props
-  isActive?: NavigationActiveMatcher | undefined = undefined
-  label?: string | undefined = undefined
+  activeItem?: string | undefined = undefined
+  ariaLabel?: string | undefined = undefined
   linkComponent?: NavigationLinkComponent | undefined = "router-link"
   orientation?: NavigationOrientation | undefined = "vertical"
   sections: NavigationSection[]
 events
-  navigate: [item: NavigationItem]
+  item-click: [item: NavigationItem]
 slots
   suffix: { item: NavigationItem; }"
 `;
@@ -1401,7 +1401,6 @@ exports[`public API > has the same exports as before 1`] = `
   "MtUrlField",
   "MtUser",
   "MtUserMenu",
-  "type NavigationActiveMatcher",
   "type NavigationItem",
   "type NavigationLinkComponent",
   "type NavigationLinkTarget",

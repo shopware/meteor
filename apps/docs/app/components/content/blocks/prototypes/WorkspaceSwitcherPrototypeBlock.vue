@@ -66,7 +66,7 @@ function switchTo(item: (typeof shops)[number]) {
     <template #navigation>
       <mt-panel resizable>
         <mt-app-sidebar :sections="sections">
-          <template #start>
+          <template #header>
             <missing-feature title="Switcher" class="switcher-note">
               No component for a brand that switches the shop and holds the
               account. The menu below stands in for it.

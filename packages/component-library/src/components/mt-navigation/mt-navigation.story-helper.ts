@@ -15,7 +15,9 @@ export const StoryLink = defineComponent({
         "a",
         {
           href: `#${props.to.name ?? ""}`,
-          onClick: (event: MouseEvent) => event.preventDefault(),
+          onClick(event: MouseEvent) {
+            event.preventDefault();
+          },
         },
         slots.default?.(),
       );

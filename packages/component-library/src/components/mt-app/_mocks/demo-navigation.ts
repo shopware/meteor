@@ -1,19 +1,6 @@
 import { markRaw } from "vue";
-import MtAppSidebar from "../mt-app-sidebar.vue";
-import MtUserMenu from "../../mt-user-menu/mt-user-menu.vue";
-import MtBrand from "../../mt-brand/mt-brand.vue";
-import MtActionMenuGroup from "../../mt-action-menu-group/mt-action-menu-group.vue";
-import MtActionMenuItem from "../../mt-action-menu-item/mt-action-menu-item.vue";
 import type { NavigationItem, NavigationSection } from "../../mt-navigation/mt-navigation.vue";
 import { StoryLink } from "../../mt-navigation/mt-navigation.story-helper";
-
-export const demoComponents = {
-  MtAppSidebar,
-  MtBrand,
-  MtUserMenu,
-  MtActionMenuGroup,
-  MtActionMenuItem,
-};
 
 const shopItems: NavigationItem[] = [
   { label: "Dashboard", icon: "home", to: { name: "dashboard" }, active: true },
@@ -67,7 +54,7 @@ const systemItems: NavigationItem[] = [
  */
 export const demoSections: NavigationSection[] = [
   { items: shopItems },
-  { header: "System", items: systemItems },
+  { heading: "System", items: systemItems },
 ];
 
 /**
@@ -78,12 +65,12 @@ export const shortDemoSections: NavigationSection[] = [{ items: shopItems.slice(
 /** Stands in for `router-link`, as Storybook has no router. */
 export const demoLinkComponent = markRaw(StoryLink);
 
-/** A brand in the start slot. */
-export const demoStartTemplate = `
+/** A brand for the header of the sidebar. */
+export const demoHeaderTemplate = `
 <mt-brand heading="Demo shop" subheading="Shopware" />`;
 
-/** A user menu in the end slot. */
-export const demoEndTemplate = `
+/** A user menu for the footer of the sidebar. */
+export const demoFooterTemplate = `
 <mt-user-menu name="Jane Doe" subheading="Administrator">
   <mt-action-menu-group>
     <mt-action-menu-item icon="sign-out" variant="critical">Log out</mt-action-menu-item>
