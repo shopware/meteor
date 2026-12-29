@@ -17,8 +17,6 @@ const withoutSpec = [
   "MtProgressBar",
   "MtPromoBadge",
   "MtSkeletonBar",
-  "MtTextEditor",
-  "MtTextEditorToolbarButton",
   "MtThemeProvider",
   "MtToast",
 ];
