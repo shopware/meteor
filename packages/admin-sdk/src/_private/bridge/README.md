@@ -63,8 +63,11 @@ The SDK validates these events on both sides. Events without a contract are deli
 |---|---|---|---|---|
 | `copilot.chat.prompt.v1` | Any allowed service → Copilot | `copilot-chat` | `{ prompt: string }` (nonempty, no other fields) | `{ status: 'success' \| 'error', message?: string }` |
 | `analytics.dashboards.changed.v1` | Copilot → Analytics | `sw-main-hidden` | Object, no required fields; unknown fields are accepted | `{ status: 'success' \| 'error', message?: string }` |
+| `analytics.kpi.summary.v1` | Copilot → Analytics | `sw-main-hidden` | Object, no required fields; unknown fields are accepted | `{ status: 'success', generatedAt, currency, kpis }` or `{ status: 'error', code }`, see below |
 
 `analytics.dashboards.changed.v1` tells Analytics that charts or dashboards of the current user may have changed, so it can reload them. It carries no details; the receiver refetches. Publish it fire-and-forget: `TIMEOUT` is expected when Analytics is not installed or not loaded.
+
+`analytics.kpi.summary.v1` asks Analytics for today's KPIs compared with yesterday, for the Command Center. Each entry of `kpis` has a `name`, a translated `label`, a `format` and `available`. An available KPI has a `value` and a `comparison` (`{ value, previousValue, until, previousUntil, change: { value, unit } | null }`, or `null`); one that is not available has a `reason`. `name`, `format`, `unit`, `reason` and the error `code` are open strings, so Analytics can add values within v1; the publisher hides what it doesn't know. The response is validated as a whole: one malformed KPI rejects all of them. Analytics subscribes some time after the Administration loads, so resend every few seconds until the first answer, and use a timeout of 60,000 ms, since a summary can take up to 45 seconds. Analytics documents the values and their meaning with its subscriber.
 
 New fields may be added to a v1 request only as optional fields that receivers can ignore. Anything else needs a new event key, such as `analytics.dashboards.changed.v2`.
 

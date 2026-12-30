@@ -196,6 +196,109 @@ describe('analytics.dashboards.changed.v1', () => {
   });
 });
 
+describe('analytics.kpi.summary.v1', () => {
+  const eventKey = 'analytics.kpi.summary.v1';
+  const hiddenFrame = { ...params, targetLocationId: 'sw-main-hidden', eventKey, data: {} };
+  const comparison = {
+    value: 2438.38,
+    previousValue: 2051.84,
+    until: '2026-12-17T14:35:20.000Z',
+    previousUntil: '2026-12-16T14:35:20.000Z',
+    change: { value: 18.84, unit: 'percent' },
+  };
+  const revenue = { name: 'revenue', label: 'Sales total (gross)', format: 'currency', available: true, value: 2438.38, comparison };
+  const conversionRate = {
+    name: 'conversion-rate', label: 'Conversion rate', format: 'percent', available: true, value: 0.05,
+    comparison: { ...comparison, value: 0.0508, previousValue: 0.0411, change: { value: 0.97, unit: 'percentage-points' } },
+  };
+  const orders = { name: 'orders', label: 'Orders', format: 'count', available: false, reason: 'no-permission' };
+  const success = {
+    status: 'success',
+    generatedAt: '2026-12-17T14:35:20.000Z',
+    currency: 'EUR',
+    kpis: [revenue, conversionRate, { ...revenue, name: 'visitors', format: 'count', comparison: null }, orders],
+  };
+  const withKpi = kpi => ({ ...success, kpis: [kpi] });
+  const respondWith = data => receiver.postMessage.mockImplementation(
+    sent => emit({ ...sent, type: 'response', ok: true, data }, receiverOrigin, receiver),
+  );
+
+  const valid = [
+    ['a full summary', success],
+    ['no KPIs', { ...success, kpis: [] }],
+    ['an empty currency', { ...success, currency: '' }],
+    ['an offset instant', { ...success, generatedAt: '2026-12-17T15:35:20+01:00' }],
+    ['no change', withKpi({ ...revenue, comparison: { ...comparison, change: null } })],
+    ['unknown fields', { ...withKpi({ ...revenue, unit: 'EUR', comparison: { ...comparison, note: 'x' } }), period: 'today' }],
+    ['an unknown name, format, unit and reason', { ...success, kpis: [
+      { ...revenue, name: 'refunds', format: 'duration', comparison: { ...comparison, change: { value: 3, unit: 'absolute' } } },
+      { ...orders, reason: 'not-ready' },
+    ] }],
+    ['an error', { status: 'error', code: 'consent-missing' }],
+    ['an error with an unknown code and field', { status: 'error', code: 'shop-paused', retryAfter: 60 }],
+  ];
+
+  const invalid = [
+    ['no generatedAt', { ...success, generatedAt: undefined }],
+    ['a generatedAt that is no instant', { ...success, generatedAt: 'today' }],
+    ['no kpis', { ...success, kpis: undefined }],
+    ['a value that is a string', withKpi({ ...revenue, value: '2438.38' })],
+    ['a value that is not finite', withKpi({ ...revenue, value: Infinity })],
+    ['an available KPI without value', withKpi({ ...revenue, value: undefined })],
+    ['an available KPI without comparison', withKpi({ ...revenue, comparison: undefined })],
+    ['a comparison value that is NaN', withKpi({ ...revenue, comparison: { ...comparison, previousValue: NaN } })],
+    ['an until that is no instant', withKpi({ ...revenue, comparison: { ...comparison, until: 'now' } })],
+    ['a change without unit', withKpi({ ...revenue, comparison: { ...comparison, change: { value: 1 } } })],
+    ['an unavailable KPI without reason', withKpi({ ...orders, reason: undefined })],
+    ['an empty name', withKpi({ ...orders, name: '' })],
+    ['an available flag that is no boolean', withKpi({ ...revenue, available: 'yes' })],
+    ['an error without code', { status: 'error' }],
+    ['an unknown status', { status: 'partial', code: 'x' }],
+  ];
+
+  beforeEach(() => {
+    window.history.replaceState({}, '', '/?location-id=sw-main-hidden');
+  });
+
+  test.each(valid)('the receiver sends %s', async (_, response) => {
+    subscribe(() => response, {}, eventKey);
+    await expect(publishServiceEvent(hiddenFrame)).resolves.toEqual(response);
+  });
+
+  test.each(invalid)('the receiver refuses to send %s', async (_, response) => {
+    subscribe(() => response, {}, eventKey);
+    await expect(publishServiceEvent(hiddenFrame)).rejects.toMatchObject({ code: 'RESPONSE_VALIDATION_FAILED' });
+  });
+
+  test.each(valid)('the publisher accepts %s', async (_, response) => {
+    respondWith(response);
+    await expect(publishServiceEvent(hiddenFrame)).resolves.toEqual(response);
+  });
+
+  test.each(invalid)('the publisher rejects %s', async (_, response) => {
+    respondWith(response);
+    await expect(publishServiceEvent(hiddenFrame)).rejects.toMatchObject({ code: 'RESPONSE_VALIDATION_FAILED' });
+  });
+
+  test.each([{}, { range: 'today' }])('delivers the request %p', async (data) => {
+    const handler = jest.fn(() => success);
+    subscribe(handler, {}, eventKey);
+    await expect(publishServiceEvent({ ...hiddenFrame, data })).resolves.toEqual(success);
+    expect(handler).toHaveBeenCalledWith(data);
+  });
+
+  test.each([null, [], 'today'])('rejects the request %p on both publisher and receiver', async (data) => {
+    const handler = jest.fn();
+    subscribe(handler, {}, eventKey);
+    await expect(publishServiceEvent({ ...hiddenFrame, data })).rejects.toMatchObject({ code: 'REQUEST_VALIDATION_FAILED' });
+    emit(request('invalid', { eventKey, data, targetLocationId: 'sw-main-hidden' }), senderOrigin, sender);
+    expect(handler).not.toHaveBeenCalled();
+    expect(sender.postMessage).toHaveBeenCalledWith(expect.objectContaining({
+      ok: false, error: expect.objectContaining({ code: 'REQUEST_VALIDATION_FAILED' }),
+    }), senderOrigin);
+  });
+});
+
 test('returns INTERNAL_ERROR when receiver request validation unexpectedly throws', async () => {
   const validateContract = contracts.validateContract;
   jest.spyOn(contracts, 'validateContract')
