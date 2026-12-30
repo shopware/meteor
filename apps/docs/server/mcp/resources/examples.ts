@@ -1,4 +1,4 @@
-// @ts-expect-error virtual module provided by modules/component-examples.ts
+// @ts-expect-error virtual module provided by modules/component-examples
 import { listComponentExamples } from "#component-example/nitro";
 
 export default defineMcpResource({

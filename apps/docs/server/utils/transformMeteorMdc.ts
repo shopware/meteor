@@ -5,7 +5,7 @@ import { DESCRIPTIONS, tokenGroups } from "#shared/data/tokens";
 import { iconCommonUsages } from "#shared/data/iconCommonUsages";
 import primitives from "@tokens-dict/foundation/primitives.tokens.json";
 import componentMeta from "#nuxt-component-meta";
-// @ts-expect-error virtual module provided by modules/component-examples.ts
+// @ts-expect-error virtual module provided by modules/component-examples
 import { getComponentExample } from "#component-example/nitro";
 
 type MinimarkNode = [string, Record<string, unknown>, ...unknown[]];
