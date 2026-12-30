@@ -150,12 +150,12 @@ function onBlur(event: FocusEvent) {
   hide();
 }
 
-const mouseoverTimeout = useTimeout(props.delayDurationInMs, {
+const mouseoverTimeout = useTimeout(() => props.delayDurationInMs, {
   controls: true,
   immediate: false,
   callback: () => show({ gotOpenedBy: "hover" }),
 });
-const mouseLeaveTimeout = useTimeout(props.hideDelayDurationInMs, {
+const mouseLeaveTimeout = useTimeout(() => props.hideDelayDurationInMs, {
   controls: true,
   immediate: false,
   callback: hide,
@@ -196,7 +196,7 @@ const {
 } = useFloating(triggerRef, tooltipRef, {
   middleware: [offset(8), flip(), shift(), arrow({ element: arrowRef, padding: 8 })],
   whileElementsMounted: autoUpdate,
-  placement: props.placement,
+  placement: () => props.placement,
 });
 
 const arrowOffset = computed<string>(() => {
