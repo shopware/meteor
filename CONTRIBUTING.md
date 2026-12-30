@@ -39,6 +39,8 @@ you can [request a feature](https://github.com/shopware/meteor/issues/new?templa
 
 ## Local development
 
+The repository runs on Node.js 24. The file `.nvmrc` holds the version, and pnpm prints a warning when another version is active.
+
 ### Running Storybook and the documentation
 
 To work on the components themselves, start Storybook and the documentation site together from the repository root:
