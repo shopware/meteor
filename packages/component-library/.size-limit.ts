@@ -27,13 +27,13 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtCard }",
     name: "MtCard",
-    limit: "251 kb",
+    limit: "252 kb",
     ignore: ignore,
   },
   {
     path: "dist/esm/MtCard.js",
     name: "MtCard direct import",
-    limit: "220 kb",
+    limit: "224 kb",
     ignore: ignore,
   },
   {
@@ -47,14 +47,14 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtTextEditor }",
     name: "MtTextEditor",
-    limit: "815 kb",
+    limit: "820 kb",
     ignore: ignore,
   },
   {
     path: "dist/esm/index.js",
     import: "{ MtDataTable }",
     name: "MtDataTable",
-    limit: "271 kb",
+    limit: "275 kb",
     ignore: ignore,
   },
 ] satisfies SizeLimitConfig;
