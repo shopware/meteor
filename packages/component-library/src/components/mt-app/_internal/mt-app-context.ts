@@ -16,29 +16,32 @@ export interface AppPanelTrigger {
 /** What `mt-app` shares with its parts and its composables. */
 export interface AppContext extends MtAppContext {
   /** Reports loading until the returned function is called. */
-  startLoading(): () => void;
+  startLoading: () => () => void;
   /** Hides regions until the returned function is called. */
-  registerRegions(regions: () => MtAppRegions): () => void;
+  registerRegions: (regions: () => MtAppRegions) => () => void;
   /** Reports unsaved changes until the returned function is called. */
-  registerUnsavedChanges(source: UnsavedChangesSource): () => void;
+  registerUnsavedChanges: (source: UnsavedChangesSource) => () => void;
   /**
    * Reports that a component in the header shows the panel's trigger, so the pages don't, until
    * the returned function is called.
    */
-  registerHeaderTrigger(panel: () => MtAppPanel): () => void;
+  registerHeaderTrigger: (panel: () => MtAppPanel) => () => void;
   /**
    * Reports a trigger that the app placed itself with `mt-app-panel-trigger`, so the shell's own
    * components leave out theirs for the panel, until the returned function is called. A trigger
    * inside its own panel reports `undefined`, as it stands in for no other trigger.
    */
-  registerPlacedTrigger(panel: () => MtAppPanel | undefined, region: AppTriggerRegion): () => void;
+  registerPlacedTrigger: (
+    panel: () => MtAppPanel | undefined,
+    region: AppTriggerRegion,
+  ) => () => void;
   /** The label, the icon and the controlled element of the panel's trigger. Read while rendering. */
-  triggerOf(panel: MtAppPanel): AppPanelTrigger;
+  triggerOf: (panel: MtAppPanel) => AppPanelTrigger;
   /**
    * The trigger that the shell's component in the region shows for the panel, or `undefined` while
    * the panel has none or another place shows it. Read while rendering.
    */
-  panelTrigger(panel: MtAppPanel, region: AppTriggerRegion): AppPanelTrigger | undefined;
+  panelTrigger: (panel: MtAppPanel, region: AppTriggerRegion) => AppPanelTrigger | undefined;
   /** Whether a panel of the shell is being resized, during which pages keep their layout. */
   isResizing: Readonly<Ref<boolean>>;
 }
@@ -64,7 +67,7 @@ export function useAppRegistration(register: (app: AppContext) => () => void): v
 /** A panel's trigger with its state, for a component that shows it. */
 export interface AppPanelTriggerState extends AppPanelTrigger {
   expanded: boolean;
-  toggle(): void;
+  toggle: () => void;
 }
 
 /**

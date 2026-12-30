@@ -35,6 +35,7 @@ const VARIANT_MAP: Record<MtColorBadgeVariant, MtBadgeVariant> = {
 export interface BadgeColumnDefinition extends BaseColumnDefinition {
   renderer: "badge";
   rendererOptions: {
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- Apps give `data` the type of their rows, which TypeScript rejects for a property.
     renderItemBadge(
       data: unknown,
       columnDefinition: BadgeColumnDefinition,

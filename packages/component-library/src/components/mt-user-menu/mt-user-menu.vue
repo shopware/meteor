@@ -62,7 +62,7 @@ defineSlots<{
    * The entries of the menu, such as a profile link and the logout. Use `mt-action-menu-group` and
    * `mt-action-menu-item`.
    */
-  default?(): unknown;
+  default?: () => unknown;
 }>();
 </script>
 

@@ -60,7 +60,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   /** The message: text, with links and emphasis as inline elements. */
-  default?(): unknown;
+  default?: () => unknown;
 }>();
 
 const { t } = useI18n({

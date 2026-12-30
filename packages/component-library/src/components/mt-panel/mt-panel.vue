@@ -128,7 +128,7 @@ const width = defineModel<number>("width");
 
 defineSlots<{
   /** The content of the panel, which brings its own landmark, such as an `<aside>`. */
-  default?(): unknown;
+  default?: () => unknown;
 }>();
 
 const { t } = useI18n({

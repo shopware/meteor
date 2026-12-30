@@ -17,7 +17,7 @@ export interface UseModalLayerOptions {
    * Called when Escape is pressed inside the panel, or while the focus is lost to the page,
    * and nothing handled it already. Only the topmost active layer is called.
    */
-  onEscape(): void;
+  onEscape: () => void;
   /** The elements outside the panel that become inert while the layer is active. */
   inertTargets?: () => Iterable<Element | null | undefined>;
 }

@@ -56,7 +56,7 @@ withDefaults(
 
 defineSlots<{
   /** A logo next to the title. It replaces the whole default logo, including its box. */
-  logo?(): unknown;
+  logo?: () => unknown;
 }>();
 
 const productLogos = {

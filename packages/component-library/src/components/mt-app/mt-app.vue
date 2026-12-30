@@ -222,22 +222,22 @@ const slots = defineSlots<{
    * A full-width strip above the header for messages about the whole application, such as planned
    * downtime or an upcoming event. Not for alerts, which belong in the content of their page.
    */
-  announcement?(): unknown;
+  announcement?: () => unknown;
   /**
    * The header bar of the application. A component in it that shows the triggers of the navigation
    * and the sidebar, such as `mt-app-header`, shows them instead of the pages. The shell shows no
    * triggers of its own. Fill either the header or the navigation, not both.
    */
-  header?(props: HeaderSlotProps): unknown;
+  header?: (props: HeaderSlotProps) => unknown;
   /** The scrollable main content. */
-  default?(): unknown;
+  default?: () => unknown;
   /**
    * The navigation. Becomes a drawer in the mobile layout. Fill either the header or the
    * navigation, not both.
    */
-  navigation?(): unknown;
+  navigation?: () => unknown;
   /** A panel next to the content, for example an assistant. Becomes a drawer in the mobile layout. */
-  sidebar?(): unknown;
+  sidebar?: () => unknown;
 }>();
 
 const { t } = useI18n({

@@ -36,9 +36,9 @@ defineProps<{
 
 const slots = defineSlots<{
   /** Buttons at the end of the title. */
-  actions?(): unknown;
+  actions?: () => unknown;
   /** Additional information in a full-width row below the title. */
-  default?(): unknown;
+  default?: () => unknown;
 }>();
 
 const page = inject(pageContextKey, null);

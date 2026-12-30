@@ -65,7 +65,7 @@ const emit = defineEmits<{
 defineOptions({ inheritAttrs: false });
 
 defineSlots<{
-  default?(): unknown;
+  default?: () => unknown;
 }>();
 
 const panel = useTemplateRef<{ $el: HTMLElement }>("panel");

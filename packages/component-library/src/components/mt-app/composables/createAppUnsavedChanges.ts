@@ -9,7 +9,7 @@ import { findRenderingRecord, type RouteLike } from "@/utils/router";
 
 /** Unsaved changes that a view reports with `useUnsavedChanges()`. */
 export interface UnsavedChangesSource {
-  hasChanges(): boolean;
+  hasChanges: () => boolean;
   /** The component that reports the changes, which tells the route that renders them. */
   owner: ComponentInternalInstance | null;
 }
@@ -37,9 +37,10 @@ function isLeaving(source: UnsavedChangesSource, to: RouteLike, from: RouteLike)
  */
 export function createAppUnsavedChanges() {
   const sources = shallowReactive(new Set<UnsavedChangesSource>());
-  const pending = shallowRef<{ promise: Promise<boolean>; resolve(discard: boolean): void } | null>(
-    null,
-  );
+  const pending = shallowRef<{
+    promise: Promise<boolean>;
+    resolve: (discard: boolean) => void;
+  } | null>(null);
 
   const hasUnsavedChanges = computed(() =>
     Array.from(sources).some((source) => source.hasChanges()),

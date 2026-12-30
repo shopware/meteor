@@ -72,13 +72,13 @@ const emit = defineEmits<{
 
 defineSlots<{
   /** A fixed area at the top, for example `mt-brand`. */
-  start?(): unknown;
+  start?: () => unknown;
   /** Buttons below the start, for example to open the notifications. */
-  actions?(): unknown;
+  actions?: () => unknown;
   /** Rendered after the label of every item, e.g. for a badge or counter. */
-  suffix?(props: { item: NavigationItem }): unknown;
+  suffix?: (props: { item: NavigationItem }) => unknown;
   /** A fixed area at the bottom, for example `mt-user-menu`. */
-  end?(): unknown;
+  end?: () => unknown;
 }>();
 
 const panel = inject(panelContextKey, null);

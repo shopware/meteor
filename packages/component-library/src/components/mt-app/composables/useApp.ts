@@ -20,19 +20,19 @@ export interface MtAppContext {
    * Whether the panel is open: shown in the desktop layout, or open as a drawer in the mobile
    * layout. A view can still hide an open panel with `useAppRegions()`.
    */
-  isOpen(panel: MtAppPanel): boolean;
+  isOpen: (panel: MtAppPanel) => boolean;
   /** Shows the panel, or opens its drawer in the mobile layout. */
-  open(panel: MtAppPanel): void;
+  open: (panel: MtAppPanel) => void;
   /** Hides the panel, or closes its drawer in the mobile layout. */
-  close(panel: MtAppPanel): void;
+  close: (panel: MtAppPanel) => void;
   /** Opens the panel when it is closed, and closes it when it is open. */
-  toggle(panel: MtAppPanel): void;
+  toggle: (panel: MtAppPanel) => void;
   /**
    * Asks the user whether to discard the unsaved changes that views report with
    * `useUnsavedChanges()`, for leaving them without a navigation, such as closing an editor.
    * Resolves `true` to leave, right away when there are none.
    */
-  confirmLeave(): Promise<boolean>;
+  confirmLeave: () => Promise<boolean>;
 }
 
 /**

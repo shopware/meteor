@@ -118,6 +118,7 @@ export default tseslint.config([
     rules: {
       eqeqeq: "error",
       "no-console": ["error", { allow: ["warn", "error"] }],
+      "@typescript-eslint/method-signature-style": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         {
@@ -140,7 +141,7 @@ export default tseslint.config([
         "error",
         {
           allowForKnownSafeCalls: [
-            { from: "package", name: "nextTick", package: "vue" },
+            { from: "package", name: "nextTick", package: "@vue/runtime-core" },
           ],
         },
       ],

@@ -32,12 +32,12 @@ export type RouteGuardResult = boolean | void | Promise<boolean | void>;
 interface RouterLike {
   currentRoute: { value: RouteLike };
   options: { history: { state: Record<string, unknown> } };
-  back(): void;
-  push(to: unknown): Promise<unknown>;
-  resolve(to: unknown): { path: string };
-  beforeEach(guard: (to: RouteLike, from: RouteLike) => RouteGuardResult): () => void;
-  afterEach(hook: (to: RouteLike, from: RouteLike, failure?: unknown) => void): () => void;
-  onError(handler: (error: unknown) => void): () => void;
+  back: () => void;
+  push: (to: unknown) => Promise<unknown>;
+  resolve: (to: unknown) => { path: string };
+  beforeEach: (guard: (to: RouteLike, from: RouteLike) => RouteGuardResult) => () => void;
+  afterEach: (hook: (to: RouteLike, from: RouteLike, failure?: unknown) => void) => () => void;
+  onError: (handler: (error: unknown) => void) => () => void;
 }
 
 // Vue Router's `NavigationFailureType` values. The library doesn't depend on Vue Router.
@@ -56,14 +56,14 @@ function findRouter(): Partial<RouterLike> | undefined {
 
 export interface UseRouteChangeOptions {
   /** Called when a navigation starts. */
-  onStart?(): void;
+  onStart?: () => void;
   /**
    * Called when a navigation ends: it completed, failed or was aborted. Not called for a
    * navigation that a newer one cancelled, which ends the loading itself.
    */
-  onEnd?(): void;
+  onEnd?: () => void;
   /** Called after a completed navigation, and after a link to the route that is already shown. */
-  onNavigate?(to: RouteLike, from: RouteLike): void;
+  onNavigate?: (to: RouteLike, from: RouteLike) => void;
 }
 
 /** Follows the navigations of the app's Vue Router. Does nothing without one. */
