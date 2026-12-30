@@ -259,6 +259,38 @@ test.describe('Context tests', () => {
   });
 });
 
+test.describe('Window tests', () => {
+  test('subscribe route change', async ({ page }) => {
+    const { mainFrame, subFrame } = await setup({ page });
+
+    // subscribe to route changes from sub window
+    await subFrame.evaluate(() => {
+      // @ts-expect-error
+      window.routeChanges = [];
+
+      window.sw.window.subscribeRouteChange((route) => {
+        // @ts-expect-error
+        window.routeChanges.push(route);
+      });
+    });
+
+    // publish two route changes in main window
+    await mainFrame.evaluate(() => {
+      window.sw_internal.publish('windowRouteChange', { path: '/sw/product/index' });
+      window.sw_internal.publish('windowRouteChange', { path: '/sw/order/detail/a1b2c3/general' });
+    });
+
+    // the sub window receives both paths in order
+    await expect.poll(() => subFrame.evaluate(() => {
+      // @ts-expect-error
+      return window.routeChanges;
+    })).toEqual([
+      { path: '/sw/product/index' },
+      { path: '/sw/order/detail/a1b2c3/general' },
+    ]);
+  });
+});
+
 test.describe('Embedded context', () => {
   function embeddedState(subFrame: { evaluate: <T>(fn: () => T) => Promise<T> }) {
     return subFrame.evaluate(() => ({

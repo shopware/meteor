@@ -148,3 +148,71 @@ No parameters required.
 #### Return value
 
 Returns a `Promise<string>` containing the full path, or an empty string if the router is not available.
+
+## subscribeRouteChange()
+
+Subscribes to navigation in the Administration. The callback fires after every navigation to another path, with the path of the new route. A navigation that only changes the query or the hash doesn't call it. Returns a function that stops the subscription.
+
+The path never contains the query or the hash, so values in the query, such as search terms, are not shared with your app. [`getPath()`](#getpath), however, returns the full path, including query and hash: to compare its result with the path of the callback, strip everything from the first `?` or `#`, as shown in the example below.
+
+The callback doesn't fire for the page that is open when you subscribe, and Administrations that don't publish route changes never call it, so read the current page once with [`getPath()`](#getpath).
+
+#### Usage
+
+```ts
+const unsubscribe = adminWindow.subscribeRouteChange(({ path }) => {
+  // do something with the new path
+});
+
+// Stop listening, for example when your component unmounts
+unsubscribe();
+```
+
+#### Parameters
+
+| Name             | Description                                                         |
+| :--------------- | :------------------------------------------------------------------ |
+| `callbackMethod` | Called after every navigation to another path in the Administration |
+
+#### Return value
+
+```ts
+() => void
+```
+
+The returned function stops the subscription.
+
+#### Callback value
+
+```ts
+{
+  path: string
+}
+```
+
+#### Example callback value
+
+```ts
+{
+  path: "/sw/product/detail/0190a5b5c8d47a2b9b0f6c3e1d2f4a5b/base"
+}
+```
+
+#### Example
+
+This example keeps track of the page that is open. It reads the current page once with `getPath()` and strips the query and the hash, so the path can be compared with the path of the callback.
+
+```ts
+const withoutQueryAndHash = (fullPath: string) => fullPath.split(/[?#]/)[0];
+
+let currentPath = withoutQueryAndHash(await adminWindow.getPath());
+
+const unsubscribe = adminWindow.subscribeRouteChange(({ path }) => {
+  if (path === currentPath) {
+    return;
+  }
+
+  currentPath = path;
+  // do something with the new page
+});
+```

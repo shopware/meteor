@@ -1,6 +1,6 @@
 import type { notificationDispatch } from './notification/index';
 import type { toastDispatch } from './toast';
-import type { windowRedirect, windowReload, windowRouterPush, windowGetId, windowRouterGetPath } from './window/index';
+import type { windowRedirect, windowReload, windowRouterPush, windowGetId, windowRouterGetPath, windowRouteChange } from './window/index';
 import type {
   contextLanguage,
   contextEnvironment,
@@ -72,6 +72,7 @@ export interface ShopwareMessageTypes {
   windowReload: windowReload,
   windowRouterGetPath: windowRouterGetPath,
   windowGetId: windowGetId,
+  windowRouteChange: windowRouteChange,
   contextLanguage: contextLanguage,
   contextEnvironment: contextEnvironment,
   contextLocale: contextLocale,
