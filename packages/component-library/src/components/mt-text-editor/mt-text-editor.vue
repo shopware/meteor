@@ -286,7 +286,7 @@ const props = defineProps({
   modelValue: {
     type: String,
     default: "",
-    required: true,
+    required: false,
   },
   /**
    * Enable inline edit mode
@@ -338,7 +338,7 @@ const props = defineProps({
    * @example {"code": 500, "detail": "Error while saving"}
    */
   error: {
-    type: Object,
+    type: Object as PropType<object | null>,
     required: false,
     default: null,
   },
@@ -347,7 +347,7 @@ const props = defineProps({
    * A label for your text field. Usually used to guide the user what value this field controls.
    */
   label: {
-    type: String,
+    type: String as PropType<string | null>,
     required: false,
     default: null,
   },

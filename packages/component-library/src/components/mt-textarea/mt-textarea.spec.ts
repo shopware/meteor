@@ -99,6 +99,14 @@ describe("mt-textarea", () => {
     expect(screen.getByText("Error")).toBeVisible();
   });
 
+  it("shows the text of an error that only has a code", () => {
+    // ARRANGE & ACT
+    render(MtTextarea, { props: { error: { code: "INVALID_URL" } } });
+
+    // ASSERT
+    expect(screen.getByText("Please enter a valid url.")).toBeVisible();
+  });
+
   it.each([
     ["", "0/10"],
     ["Hello", "5/10"],

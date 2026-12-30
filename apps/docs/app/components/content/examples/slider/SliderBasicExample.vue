@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  // @ts-nocheck -- demo SFC; the library component's dist types are incomplete for these props
 import { ref } from "vue";
 import MtSlider from "@shopware-ag/meteor-component-library/MtSlider";
 

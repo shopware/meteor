@@ -666,10 +666,8 @@ export interface ColumnChanges {
   visible?: ColumnDefinition["visible"];
 }
 
-type DataSourcePropType = {
-  id: string;
-  [key: string]: unknown;
-}[];
+// The first type accepts rows that are described with an interface, which has no index signature.
+type DataSourcePropType = ({ id: string } | { id: string; [key: string]: unknown })[];
 
 type ColumnProperty = ColumnDefinition[];
 

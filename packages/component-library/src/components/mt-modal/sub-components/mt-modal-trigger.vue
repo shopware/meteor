@@ -10,7 +10,7 @@
 import { type Component } from "vue";
 import { useModalContext } from "../composables/useModalContext";
 
-defineProps<{ as: Component }>();
+defineProps<{ as: Component | string }>();
 
 const { setIsOpen } = useModalContext("mt-modal-trigger");
 </script>

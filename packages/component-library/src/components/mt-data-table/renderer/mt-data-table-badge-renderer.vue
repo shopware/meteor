@@ -36,7 +36,8 @@ export interface BadgeColumnDefinition extends BaseColumnDefinition {
   renderer: "badge";
   rendererOptions: {
     renderItemBadge(
-      data: unknown,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the app knows the type of its rows
+      data: any,
       columnDefinition: BadgeColumnDefinition,
     ): {
       label: string;

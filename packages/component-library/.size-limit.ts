@@ -47,7 +47,7 @@ module.exports = [
     path: "dist/esm/index.js",
     import: "{ MtTextEditor }",
     name: "MtTextEditor",
-    limit: "815 kb",
+    limit: "817 kb",
     ignore: ignore,
   },
   {

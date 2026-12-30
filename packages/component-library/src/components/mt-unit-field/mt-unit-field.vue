@@ -61,9 +61,9 @@ const slots = useSlots();
 
 const props = withDefaults(
   defineProps<{
-    defaultUnit: Unit;
+    defaultUnit?: Unit;
     measurementType?: "length" | "mass";
-    modelValue?: number | undefined;
+    modelValue?: number | null;
     placeholder?: string;
     numberType?: "float" | "int";
     step?: number;
@@ -74,7 +74,12 @@ const props = withDefaults(
     allowEmpty?: boolean; // @deprecated tag:v5
     numberAlignEnd?: boolean;
     label?: string;
-    error?: object;
+    /**
+     * An error in your business logic related to this field.
+     *
+     * For example: {"code": 500, "detail": "Error while saving"}
+     */
+    error?: object | null;
     disabled?: boolean;
     required?: boolean;
     name?: string;
@@ -102,7 +107,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: "update:modelValue", value: number | undefined): void;
+  (e: "update:modelValue", value: number | null | undefined): void;
   (e: "update:defaultUnit", value: Unit): void;
   (e: "update:measurementType", value: "length" | "mass"): void;
   (e: "inheritance-restore"): void;
@@ -118,7 +123,7 @@ const availableUnits = computed(() => {
 });
 
 const onUnitChange = (value: Unit) => {
-  if (props.modelValue !== undefined) {
+  if (props.modelValue !== undefined && props.modelValue !== null) {
     const convertedValue = convert(props.modelValue).from(props.defaultUnit).to(value);
     const formattedValue =
       props.digits !== undefined ? Number(convertedValue.toFixed(props.digits)) : convertedValue;

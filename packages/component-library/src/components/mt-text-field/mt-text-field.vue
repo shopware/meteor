@@ -8,7 +8,7 @@
     :disable-inheritance-toggle="disableInheritanceToggle"
     :copyable="copyable"
     :copyable-tooltip="copyableTooltip"
-    :copyable-text="String(currentValue)"
+    :copyable-text="String(currentValue ?? '')"
     :has-focus="hasFocus"
     :help-text="helpText"
     :name="name"
@@ -34,7 +34,7 @@
         :value="currentValue"
         :placeholder="placeholder"
         :maxlength="maxLength"
-        :aria-label="label"
+        :aria-label="label ?? undefined"
         @input="onInput"
         @change.stop="onChange"
         @focus="handleFocus"
@@ -57,7 +57,7 @@
     </template>
 
     <template v-if="maxLength" #field-hint-right>
-      {{ String(modelValue)?.length ?? 0 }}/{{ maxLength }}
+      {{ String(modelValue ?? "").length }}/{{ maxLength }}
     </template>
   </mt-base-field>
 </template>
@@ -82,7 +82,7 @@ export default defineComponent({
      * The value of the text field.
      */
     modelValue: {
-      type: String as PropType<string | number>,
+      type: String as PropType<string | number | null>,
       required: false,
       default: "",
     },
@@ -110,7 +110,7 @@ export default defineComponent({
      * A label for your text field. Usually used to guide the user what value this field controls.
      */
     label: {
-      type: String,
+      type: String as PropType<string | null>,
       required: false,
       default: null,
     },
@@ -119,7 +119,7 @@ export default defineComponent({
      * A text that helps the user to understand what this field does.
      */
     helpText: {
-      type: String,
+      type: String as PropType<string | null>,
       required: false,
       default: null,
     },
@@ -171,7 +171,7 @@ export default defineComponent({
      * @example {"code": 500, "detail": "Error while saving"}
      */
     error: {
-      type: Object,
+      type: Object as PropType<object | null>,
       required: false,
       default: null,
     },
@@ -243,7 +243,7 @@ export default defineComponent({
      * @ignore
      */
     name: {
-      type: String,
+      type: String as PropType<string | null>,
       required: false,
       default: null,
     },

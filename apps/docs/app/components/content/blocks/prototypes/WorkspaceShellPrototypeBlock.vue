@@ -101,7 +101,7 @@ function labelOf(id: string) {
       )
       .find(Boolean);
 
-  return find(files[0].items) ?? id;
+  return find(files.flatMap((section) => section.items)) ?? id;
 }
 
 // With Vue Router, each file is a route: remove `isActive()`, the navigation

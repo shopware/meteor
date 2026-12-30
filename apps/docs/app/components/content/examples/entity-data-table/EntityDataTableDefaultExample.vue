@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import MtEntityDataTable from "@shopware-ag/meteor-component-library/MtEntityDataTable";
+import {
+  MtEntityDataTable,
+  type ColumnDefinition,
+} from "@shopware-ag/meteor-component-library";
 
 // In-memory product records that stand in for an Admin SDK entity store.
 const products = [
@@ -91,7 +94,7 @@ const repository = () => ({
   async delete() {},
 });
 
-const columns = [
+const columns: ColumnDefinition[] = [
   {
     label: "Name",
     property: "name",
@@ -122,7 +125,7 @@ const columns = [
 ];
 
 const availableFilters = [
-  { filterType: "boolean", id: "active", label: "Active" },
+  { filterType: "boolean" as const, id: "active", label: "Active" },
 ];
 </script>
 

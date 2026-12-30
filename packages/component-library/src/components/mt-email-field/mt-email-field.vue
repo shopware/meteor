@@ -113,6 +113,7 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef, useId, useSlots } from "vue";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
@@ -125,7 +126,7 @@ import { useFutureFlags } from "@/composables/useFutureFlags";
 
 const futureFlags = useFutureFlags();
 
-const model = defineModel({
+const model = defineModel<string>({
   type: String,
 });
 
@@ -136,9 +137,12 @@ const props = defineProps<{
   name?: string;
   autocomplete?: string;
   label?: string;
-  error?: {
-    detail: string;
-  };
+  /**
+   * An error in your business logic related to this field.
+   *
+   * For example: {"code": 500, "detail": "Error while saving"}
+   */
+  error?: FieldError | null;
   helpText?: string;
   copyable?: boolean;
   copyableTooltip?: boolean;

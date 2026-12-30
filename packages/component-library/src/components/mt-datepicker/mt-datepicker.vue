@@ -113,6 +113,7 @@ import {
   type TimeConfig,
 } from "@vuepic/vue-datepicker";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import "@vuepic/vue-datepicker/dist/main.css";
 import { useId } from "vue";
 import { enUS } from "date-fns/locale/en-US";
@@ -199,7 +200,7 @@ const props = withDefaults(
      *
      * For example: {"code": 500, "detail": "Error while saving"}
      */
-    error?: { code?: number; detail?: string } | null;
+    error?: FieldError | null;
     /**
      * Help text for the date picker.
      */

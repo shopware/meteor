@@ -121,6 +121,7 @@ import MtIcon from "../mt-icon/mt-icon.vue";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 import MtTooltip from "../mt-tooltip/mt-tooltip.vue";
 import { useClipboard } from "@vueuse/core";
@@ -148,7 +149,7 @@ defineSlots<{
   hint?(): void;
 }>();
 
-const modelValue = defineModel({
+const modelValue = defineModel<string>({
   type: String,
 });
 
@@ -157,9 +158,12 @@ const props = withDefaults(
     omitUrlHash?: boolean;
     omitUrlSearch?: boolean;
     copyable?: boolean;
-    error?: {
-      detail: string;
-    };
+    /**
+     * An error in your business logic related to this field.
+     *
+     * For example: {"code": 500, "detail": "Error while saving"}
+     */
+    error?: FieldError | null;
     label?: string;
     required?: boolean;
     isInheritanceField?: boolean;

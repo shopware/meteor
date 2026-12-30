@@ -77,18 +77,24 @@
 import { ref, useSlots } from "vue";
 import MtBaseField from "../_internal/mt-base-field/mt-base-field.vue";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import { useI18n } from "vue-i18n";
 
-const model = defineModel<string | undefined>();
+const model = defineModel<string>();
 
 const props = withDefaults(
   defineProps<{
     label?: string | null;
     placeholder?: string;
     disabled?: boolean;
-    error?: { code: number; detail: string } | null;
+    /**
+     * An error in your business logic related to this field.
+     *
+     * For example: {"code": 500, "detail": "Error while saving"}
+     */
+    error?: FieldError | null;
     hint?: string | null;
     toggable?: boolean;
     name?: string | undefined;
@@ -126,11 +132,11 @@ const showFieldHint = () =>
   !!slots.hint || (props.hint != null && String(props.hint).trim() !== "");
 
 const emit = defineEmits<{
-  (e: "change", value: string | undefined): void;
+  (e: "change", value: string): void;
   (e: "submit"): void;
   (e: "inheritance-restore", value: unknown): void;
   (e: "inheritance-remove", value: unknown): void;
-  (e: "update:modelValue", value: string | undefined): void;
+  (e: "update:modelValue", value: string): void;
 }>();
 
 defineSlots<{
@@ -143,13 +149,13 @@ const showPassword = ref(false);
 const hasFocus = ref(false);
 
 function onInput(event: Event) {
-  const target = event.target as HTMLInputElement | null;
-  emit("update:modelValue", target?.value);
+  const target = event.target as HTMLInputElement;
+  emit("update:modelValue", target.value);
 }
 
 function onChange(event: Event) {
-  const target = event.target as HTMLInputElement | null;
-  emit("change", target?.value);
+  const target = event.target as HTMLInputElement;
+  emit("change", target.value);
 }
 
 function setFocus() {

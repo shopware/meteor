@@ -35,7 +35,7 @@ import MtCard from "./components/mt-card/mt-card.vue";
 import MtEmptyState from "./components/mt-empty-state/mt-empty-state.vue";
 import MtGrantPermissionServiceBanner from "./components/_internal/mt-grant-permission-service-banner/mt-grant-permission-service-banner.vue";
 import MtTabs from "./components/mt-tabs/mt-tabs.vue";
-import MtDataTable from "./components/mt-data-table/mt-data-table.vue";
+import MtDataTable, { type ColumnDefinition } from "./components/mt-data-table/mt-data-table.vue";
 import MtPagination from "./components/mt-pagination/mt-pagination.vue";
 import MtSkeletonBar from "./components/mt-skeleton-bar/mt-skeleton-bar.vue";
 import MtToast, { type Toast } from "./components/mt-toast/mt-toast.vue";
@@ -287,6 +287,7 @@ export {
 export type {
   Filter,
   Option,
+  ColumnDefinition,
   Toast,
   Snackbar,
   SnackbarLink,

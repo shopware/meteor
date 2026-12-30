@@ -64,6 +64,14 @@ describe("mt-text-field", () => {
     expect(screen.getByRole("textbox")).toHaveValue("Hello");
   });
 
+  it("counts no characters when the value is null", () => {
+    // ARRANGE & ACT
+    render(MtTextField, { props: { modelValue: null, maxLength: 10 } });
+
+    // ASSERT
+    expect(screen.getByText("0/10")).toBeVisible();
+  });
+
   it("displays a hint passed via the hint prop", () => {
     // ARRANGE
     render(MtTextField, {

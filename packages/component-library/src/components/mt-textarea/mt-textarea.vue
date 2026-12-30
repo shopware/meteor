@@ -4,7 +4,7 @@
       v-if="!!label"
       :for="id"
       :required="required"
-      :has-error="!!error && !!error.detail"
+      :has-error="hasError"
       :inheritance="!isInheritanceField ? 'none' : isInherited ? 'linked' : 'unlinked'"
       :style="{
         gridArea: 'label',
@@ -33,7 +33,7 @@
       :class="[
         'mt-textarea__textarea',
         {
-          'mt-textarea__textarea--error': !!error && !!error.detail,
+          'mt-textarea__textarea--error': hasError,
         },
       ]"
       :required="required"
@@ -42,16 +42,12 @@
       :autocomplete="autocomplete"
       :placeholder="placeholder"
       :maxlength="maxLength"
-      @change="$emit('change', model)"
+      @change="$emit('change', ($event.target as HTMLTextAreaElement).value)"
       @focus="$emit('focus')"
       @blur="$emit('blur')"
     />
 
-    <mt-field-error
-      v-if="!!error && !!error.detail"
-      :error="error"
-      :style="{ gridArea: 'error' }"
-    />
+    <mt-field-error v-if="hasError" :error="error" :style="{ gridArea: 'error' }" />
 
     <div v-if="showFieldHint()" class="mt-textarea__hint">
       <mt-field-hint :hide-icon="!!$slots.hint">
@@ -66,20 +62,21 @@
 </template>
 
 <script setup lang="ts">
-import { useSlots, useId } from "vue";
+import { computed, useSlots, useId } from "vue";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 
-const model = defineModel({
+const model = defineModel<string>({
   type: String,
 });
 
 const id = useId();
 
 defineEmits<{
-  change: [typeof model.value];
+  change: [value: string];
   "inheritance-remove": [];
   "inheritance-restore": [];
   focus: [];
@@ -93,9 +90,12 @@ const props = defineProps<{
   autocomplete?: string;
   label?: string;
   placeholder?: string;
-  error?: {
-    detail: string;
-  };
+  /**
+   * An error in your business logic related to this field.
+   *
+   * For example: {"code": 500, "detail": "Error while saving"}
+   */
+  error?: FieldError | null;
   helpText?: string;
   maxLength?: number;
   isInherited?: boolean;
@@ -104,6 +104,8 @@ const props = defineProps<{
 }>();
 
 const slots = useSlots();
+
+const hasError = computed(() => !!props.error?.code || !!props.error?.detail);
 
 const showFieldHint = () =>
   !!slots.hint || (props.hint != null && String(props.hint).trim() !== "");

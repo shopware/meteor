@@ -1195,7 +1195,7 @@
       "count": 12
     },
     "@typescript-eslint/ban-ts-comment": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -1548,9 +1548,6 @@
     "vue/define-macros-order": {
       "count": 1
     },
-    "vue/define-props-declaration": {
-      "count": 1
-    },
     "vue/no-dupe-keys": {
       "count": 1
     },
@@ -1567,7 +1564,7 @@
       "count": 3
     },
     "vue/require-prop-comment": {
-      "count": 14
+      "count": 13
     }
   },
   "src/components/mt-empty-state/mt-empty-state.interactive.stories.ts": {
@@ -2329,7 +2326,7 @@
       "count": 3
     },
     "vue/require-prop-comment": {
-      "count": 15
+      "count": 14
     }
   },
   "src/components/mt-popover-item-result/mt-popover-item-result.spec.ts": {
@@ -2487,7 +2484,7 @@
       "count": 1
     },
     "vue/require-prop-comment": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/mt-promo-badge/mt-promo-badge.vue": {
@@ -2588,7 +2585,7 @@
       "count": 2
     },
     "vue/require-prop-comment": {
-      "count": 7
+      "count": 6
     }
   },
   "src/components/mt-radio-group/mt-radio-group.interactive.stories.ts": {
@@ -2904,7 +2901,7 @@
       "count": 3
     },
     "vue/require-prop-comment": {
-      "count": 13
+      "count": 12
     }
   },
   "src/components/mt-tabs/mt-tabs.interactive.stories.ts": {
@@ -3175,9 +3172,6 @@
     "vue/define-props-declaration": {
       "count": 1
     },
-    "vue/no-required-prop-with-default": {
-      "count": 1
-    },
     "vue/no-restricted-props": {
       "count": 2
     },
@@ -3280,9 +3274,6 @@
     "vue/define-macros-order": {
       "count": 1
     },
-    "vue/define-props-declaration": {
-      "count": 1
-    },
     "vue/no-restricted-props": {
       "count": 2
     },
@@ -3293,7 +3284,7 @@
       "count": 1
     },
     "vue/require-prop-comment": {
-      "count": 12
+      "count": 11
     }
   },
   "src/components/mt-theme-provider/mt-theme-provider.vue": {
@@ -3495,9 +3486,6 @@
     "vue/define-macros-order": {
       "count": 1
     },
-    "vue/no-required-prop-with-default": {
-      "count": 1
-    },
     "vue/no-restricted-props": {
       "count": 6
     },
@@ -3508,7 +3496,7 @@
       "count": 1
     },
     "vue/require-prop-comment": {
-      "count": 25
+      "count": 24
     }
   },
   "src/components/mt-url-field/mt-url-field.interactive.stories.ts": {
@@ -3549,9 +3537,6 @@
     "vue/define-macros-order": {
       "count": 1
     },
-    "vue/define-props-declaration": {
-      "count": 1
-    },
     "vue/no-ref-object-reactivity-loss": {
       "count": 1
     },
@@ -3562,7 +3547,7 @@
       "count": 3
     },
     "vue/require-prop-comment": {
-      "count": 14
+      "count": 13
     }
   },
   "src/components/mt-user-menu/mt-user-menu.interactive.stories.ts": {
@@ -3702,14 +3687,11 @@
     "@typescript-eslint/ban-ts-comment": {
       "count": 4
     },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     },
     "@typescript-eslint/no-unsafe-call": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unsafe-return": {
       "count": 1
@@ -3850,11 +3832,6 @@
   },
   "utils/svgStringifyTransformer.js": {
     "@eslint-community/eslint-comments/require-description": {
-      "count": 1
-    }
-  },
-  "vite.config.ts": {
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   }

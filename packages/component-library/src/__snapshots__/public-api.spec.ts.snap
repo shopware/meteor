@@ -202,12 +202,12 @@ exports[`public API > MtCheckbox has the same props, events and slots as before 
   bordered?: boolean | undefined = false
   checked?: boolean | undefined = undefined
   disabled?: boolean | undefined = false
-  error?: Record<string, any> | undefined = null
-  helpText?: string | undefined = null
-  inheritedValue?: boolean | undefined = null
+  error?: object | null | undefined = null
+  helpText?: string | null | undefined = null
+  inheritedValue?: boolean | null | undefined = null
   isInherited?: boolean | undefined = false
   label?: string | undefined = undefined
-  mapInheritance?: Record<string, any> | undefined = null
+  mapInheritance?: object | null | undefined = null
   modelValue?: boolean | undefined = undefined
   name?: string | undefined = undefined
   onChange?: ((...args: any[]) => any) | undefined
@@ -263,14 +263,14 @@ exports[`public API > MtColorpicker has the same props, events and slots as befo
   compact?: boolean | undefined = false
   disableInheritanceToggle?: boolean | undefined = false
   disabled?: boolean | undefined = false
-  error?: Record<string, any> | undefined = null
-  helpText?: string | undefined = null
+  error?: object | null | undefined = null
+  helpText?: string | null | undefined = null
   hint?: string | null | undefined = null
   isInheritanceField?: boolean | undefined = false
   isInherited?: boolean | undefined = false
-  label?: string | undefined = null
+  label?: string | null | undefined = null
   modelValue?: string | null | undefined = ""
-  name?: string | undefined = null
+  name?: string | null | undefined = null
   onInheritance-remove?: ((...args: any[]) => any) | undefined
   onInheritance-restore?: ((...args: any[]) => any) | undefined
   onUpdate:modelValue?: ((...args: any[]) => any) | undefined
@@ -362,7 +362,7 @@ exports[`public API > MtDatepicker has the same props, events and slots as befor
   dateType?: "datetime" | "date" | "time" | undefined = "datetime"
   disableInheritanceToggle?: boolean | undefined = false
   disabled?: boolean | undefined = false
-  error?: { code?: number | undefined; detail?: string | undefined; } | null | undefined = null
+  error?: FieldError | null | undefined = null
   format?: string | ((date: Date) => string) | ((dates: Date[]) => string) | undefined = undefined
   helpText?: string | undefined = undefined
   hint?: string | null | undefined = undefined
@@ -409,7 +409,7 @@ exports[`public API > MtEmailField has the same props, events and slots as befor
   copyable?: boolean | undefined
   copyableTooltip?: boolean | undefined
   disabled?: boolean | undefined
-  error?: { detail: string; } | undefined
+  error?: FieldError | null | undefined
   helpText?: string | undefined
   hint?: string | null | undefined
   isInheritanceField?: boolean | undefined
@@ -629,7 +629,7 @@ slots
 
 exports[`public API > MtModalTrigger has the same props, events and slots as before 1`] = `
 "props
-  as: Component
+  as: string | Component
 slots
   [name]"
 `;
@@ -656,19 +656,19 @@ exports[`public API > MtNumberField has the same props, events and slots as befo
   digits?: number | undefined = 2
   disableInheritanceToggle?: boolean | undefined = false
   disabled?: boolean | undefined = false
-  error?: Record<string, any> | undefined = null
+  error?: object | null | undefined = null
   fillDigits?: boolean | undefined = false
-  helpText?: string | undefined = null
+  helpText?: string | null | undefined = null
   hint?: string | null | undefined = null
   idSuffix?: string | undefined = ""
   isInheritanceField?: boolean | undefined = false
   isInherited?: boolean | undefined = false
-  label?: string | undefined = null
-  max?: number | undefined = null
+  label?: string | null | undefined = null
+  max?: number | null | undefined = null
   maxLength?: number | undefined = undefined
-  min?: number | undefined = null
-  modelValue?: number | undefined = null
-  name?: string | undefined = null
+  min?: number | null | undefined = null
+  modelValue?: number | null | undefined = null
+  name?: string | null | undefined = null
   numberAlignEnd?: boolean | undefined = false
   numberType?: "float" | "int" | undefined = "float"
   onBlur?: ((...args: any[]) => any) | undefined
@@ -682,7 +682,7 @@ exports[`public API > MtNumberField has the same props, events and slots as befo
   required?: boolean | undefined = false
   showControls?: boolean | undefined = true
   size?: "default" | "small" | undefined = "default"
-  step?: number | undefined = null
+  step?: number | null | undefined = null
 slots
   _unit-suffix
   hint
@@ -740,7 +740,7 @@ exports[`public API > MtPasswordField has the same props, events and slots as be
   autocomplete?: string | undefined = undefined
   disableInheritanceToggle?: boolean | undefined = false
   disabled?: boolean | undefined
-  error?: { code: number; detail: string; } | null | undefined = null
+  error?: FieldError | null | undefined = null
   helpText?: string | undefined = ""
   hint?: string | null | undefined = null
   idSuffix?: string | undefined = ""
@@ -754,11 +754,11 @@ exports[`public API > MtPasswordField has the same props, events and slots as be
   size?: "default" | "small" | undefined = "default"
   toggable?: boolean | undefined = true
 events
-  change: [value: string | undefined]
+  change: [value: string]
   inheritance-remove: [value: unknown]
   inheritance-restore: [value: unknown]
   submit: []
-  update:modelValue: [value: string | undefined]
+  update:modelValue: [value: string]
 slots
   hint: any
   prefix: any
@@ -828,7 +828,7 @@ exports[`public API > MtPopoverItemResult has the same props, events and slots a
 
 exports[`public API > MtProgressBar has the same props, events and slots as before 1`] = `
 "props
-  error?: { detail: string; code: number; } | null | undefined
+  error?: FieldError | null | undefined
   label: string
   maxValue: number
   modelValue?: number | undefined
@@ -895,7 +895,7 @@ exports[`public API > MtRadioGroupRoot has the same props, events and slots as b
 "props
   ariaDescribedBy?: string | undefined = undefined
   disabled?: boolean | undefined = false
-  error?: { detail: string; } | undefined = undefined
+  error?: FieldError | null | undefined = undefined
   helpText?: string | undefined = ""
   hint?: string | null | undefined = null
   label?: string | undefined = ""
@@ -937,7 +937,7 @@ exports[`public API > MtSelect has the same props, events and slots as before 1`
   disabled?: boolean | undefined = false
   enableMultiSelection?: boolean | undefined = false
   enableSearch?: boolean | undefined = true
-  error?: Record<string, any> | undefined = null
+  error?: object | null | undefined = null
   hideClearableButton?: boolean | undefined = false
   highlightSearchTerm?: boolean | undefined = true
   hint?: string | null | undefined = null
@@ -1007,24 +1007,24 @@ exports[`public API > MtSlider has the same props, events and slots as before 1`
   copyableTooltip?: boolean | undefined = false
   disableInheritanceToggle?: boolean | undefined = false
   disabled?: boolean | undefined = false
-  hasFocus: boolean
-  helpText?: string | undefined = ""
+  hasFocus?: boolean | undefined = false
+  helpText?: string | null | undefined = ""
   hint?: string | null | undefined = null
   isInheritanceField?: boolean | undefined = false
   isInherited?: boolean | undefined = false
   isRange?: boolean | undefined = false
   label: string
-  mapInheritance?: Record<string, any> | undefined = null
+  mapInheritance?: object | null | undefined = null
   markCount?: number | undefined = 5
   max?: number | undefined = 100
   min?: number | undefined = 0
   minDistance?: number | undefined = 0
   modelValue?: number | number[] | undefined = 0
-  name?: string | undefined = null
+  name?: string | null | undefined = null
   required?: boolean | undefined = false
   size?: "default" | "small" | undefined = "default"
   step?: number | undefined = 1
-  validation?: string | boolean | Record<string, any> | unknown[] | undefined = null
+  validation?: string | boolean | object | unknown[] | null | undefined = null
 slots
   hint"
 `;
@@ -1053,7 +1053,7 @@ exports[`public API > MtSwitch has the same props, events and slots as before 1`
   bordered?: boolean | undefined
   checked?: boolean | undefined
   disabled?: boolean | undefined
-  error?: { detail: string; } | undefined
+  error?: FieldError | null | undefined
   helpText?: string | undefined
   inheritedValue?: boolean | undefined
   isInheritanceField?: boolean | undefined
@@ -1095,11 +1095,11 @@ exports[`public API > MtTextEditor has the same props, events and slots as befor
   codeMode?: boolean | undefined = false
   customButtons?: CustomButton[] | undefined = []
   disabled?: boolean | undefined = false
-  error?: Record<string, any> | undefined = null
+  error?: object | null | undefined = null
   excludedButtons?: string[] | undefined = []
   isInlineEdit?: boolean | undefined = false
-  label?: string | undefined = null
-  modelValue: string | undefined = ""
+  label?: string | null | undefined = null
+  modelValue?: string | undefined = ""
   placeholder?: string | undefined = ""
   showToolbar?: boolean | undefined = true
   tipTapConfig?: Record<string, any> | undefined = {}
@@ -1129,16 +1129,16 @@ exports[`public API > MtTextField has the same props, events and slots as before
   copyableTooltip?: boolean | undefined = false
   disableInheritanceToggle?: boolean | undefined = false
   disabled?: boolean | undefined = false
-  error?: Record<string, any> | undefined = null
-  helpText?: string | undefined = null
+  error?: object | null | undefined = null
+  helpText?: string | null | undefined = null
   hint?: string | null | undefined = null
   idSuffix?: string | undefined = ""
   isInheritanceField?: boolean | undefined = false
   isInherited?: boolean | undefined = false
-  label?: string | undefined = null
+  label?: string | null | undefined = null
   maxLength?: number | undefined = undefined
-  modelValue?: string | number | undefined = ""
-  name?: string | undefined = null
+  modelValue?: string | number | null | undefined = ""
+  name?: string | null | undefined = null
   onBlur?: ((...args: any[]) => any) | undefined
   onChange?: ((...args: any[]) => any) | undefined
   onFocus?: ((...args: any[]) => any) | undefined
@@ -1158,7 +1158,7 @@ exports[`public API > MtTextarea has the same props, events and slots as before 
 "props
   autocomplete?: string | undefined
   disabled?: boolean | undefined
-  error?: { detail: string; } | undefined
+  error?: FieldError | null | undefined
   helpText?: string | undefined
   hint?: string | null | undefined
   isInheritanceField?: boolean | undefined
@@ -1171,7 +1171,7 @@ exports[`public API > MtTextarea has the same props, events and slots as before 
   required?: boolean | undefined
 events
   blur: []
-  change: [string | undefined]
+  change: [value: string]
   focus: []
   inheritance-remove: []
   inheritance-restore: []
@@ -1219,11 +1219,11 @@ exports[`public API > MtUnitField has the same props, events and slots as before
   allowEmpty?: boolean | undefined
   copyable?: boolean | undefined
   copyableTooltip?: boolean | undefined
-  defaultUnit: convert.Unit = "mm"
+  defaultUnit?: convert.Unit | undefined = "mm"
   digits?: number | undefined
   disableInheritanceToggle?: boolean | undefined
   disabled?: boolean | undefined
-  error?: object | undefined
+  error?: object | null | undefined
   fillDigits?: boolean | undefined
   helpText?: string | undefined
   hint?: string | null | undefined = null
@@ -1233,7 +1233,7 @@ exports[`public API > MtUnitField has the same props, events and slots as before
   max?: number | undefined
   measurementType?: "length" | "mass" | undefined = "length"
   min?: number | undefined
-  modelValue?: number | undefined = undefined
+  modelValue?: number | null | undefined = undefined
   name?: string | undefined
   numberAlignEnd?: boolean | undefined
   numberType?: "float" | "int" | undefined
@@ -1247,7 +1247,7 @@ events
   inheritance-restore: []
   update:defaultUnit: [value: convert.Unit]
   update:measurementType: [value: "length" | "mass"]
-  update:modelValue: [value: number | undefined]
+  update:modelValue: [value: number | null | undefined]
 slots
   hint: {}"
 `;
@@ -1257,7 +1257,7 @@ exports[`public API > MtUrlField has the same props, events and slots as before 
   autocomplete?: string | undefined = undefined
   copyable?: boolean | undefined
   disabled?: boolean | undefined
-  error?: { detail: string; } | undefined
+  error?: FieldError | null | undefined
   helpText?: string | undefined
   hint?: string | null | undefined
   isInheritanceField?: boolean | undefined
@@ -1302,6 +1302,7 @@ exports[`public API > has the same exports as before 1`] = `
 [
   "type BreadcrumbItem",
   "type ChartOptions",
+  "type ColumnDefinition",
   "DeviceHelperPlugin",
   "Editor",
   "type Filter",

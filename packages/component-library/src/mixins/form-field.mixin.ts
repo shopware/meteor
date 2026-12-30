@@ -1,15 +1,15 @@
-import { defineComponent } from "vue";
+import { defineComponent, type PropType } from "vue";
 
 export default defineComponent({
   props: {
     mapInheritance: {
-      type: Object,
+      type: Object as PropType<object | null>,
       required: false,
       default: null,
     },
 
     name: {
-      type: String,
+      type: String as PropType<string | null>,
       required: false,
       default: null,
     },

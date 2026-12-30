@@ -48,6 +48,7 @@
 import { computed, provide, readonly, useId, useSlots } from "vue";
 import MtFieldLabel from "../_internal/mt-field-label/mt-field-label.vue";
 import MtFieldError from "../_internal/mt-field-error/mt-field-error.vue";
+import type { FieldError } from "../_internal/mt-field-error/field-error";
 import MtHelpText from "../mt-help-text/mt-help-text.vue";
 import MtFieldHint from "../_internal/mt-field-hint/mt-field-hint.vue";
 import { useFutureFlags } from "@/composables/useFutureFlags";
@@ -60,9 +61,12 @@ const props = withDefaults(
     label?: string;
     helpText?: string;
     name?: string;
-    error?: {
-      detail: string;
-    };
+    /**
+     * An error in your business logic related to this field.
+     *
+     * For example: {"code": 500, "detail": "Error while saving"}
+     */
+    error?: FieldError | null;
     /**
      * Optional caption below the field. The `#hint` slot takes precedence when provided.
      */

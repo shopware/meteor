@@ -1,22 +1,16 @@
 <script setup lang="ts">
-import type { Component } from "vue";
 import MtCard from "@shopware-ag/meteor-component-library/MtCard";
 import MtText from "@shopware-ag/meteor-component-library/MtText";
 import MtBadge from "@shopware-ag/meteor-component-library/MtBadge";
 import MtIcon from "@shopware-ag/meteor-component-library/MtIcon";
 import MtSelect from "@shopware-ag/meteor-component-library/MtSelect";
 import MtInset from "@shopware-ag/meteor-component-library/MtInset";
-import MtUnitFieldComponent from "@shopware-ag/meteor-component-library/MtUnitField";
-
-// MtUnitField ships broken dist types (it leaks a required internal `hasFocus`;
-// its own examples use `// @ts-nocheck`). Cast it to a generic component so the
-// template type-checker doesn't enforce the broken prop shape.
-const MtUnitField = MtUnitFieldComponent as Component;
+import MtUnitField from "@shopware-ag/meteor-component-library/MtUnitField";
 
 const width = ref(64);
-const widthUnit = ref("cm");
+const widthUnit = ref("cm" as const);
 const height = ref(48);
-const heightUnit = ref("cm");
+const heightUnit = ref("cm" as const);
 const packageType = ref("box-m");
 const packageTypes = [
   { id: 1, label: "Small box", value: "box-s" },

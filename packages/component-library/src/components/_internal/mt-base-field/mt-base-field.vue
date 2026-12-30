@@ -156,14 +156,15 @@ export default defineComponent({
 
     hasFocus: {
       type: Boolean,
-      required: true,
+      required: false,
+      default: false,
     },
 
     /**
      * A text that helps the user to understand what this field does.
      */
     helpText: {
-      type: String,
+      type: String as PropType<string | null>,
       required: false,
       default: "",
     },
@@ -192,7 +193,7 @@ export default defineComponent({
      * @ignore
      */
     name: {
-      type: String,
+      type: String as PropType<string | null>,
       required: false,
       default: null,
     },
