@@ -39,10 +39,12 @@
         class="mt-pagination__current-page-input"
         type="number"
         min="1"
+        :max="totalPages"
         step="1"
         :style="{ width: inputLength }"
         :value="currentPage"
         @input="onChangeInput"
+        @change="onCommitInput"
         :aria-label="`Page ${currentPage}`"
         data-testid="mt-pagination-current-page-input"
       />
@@ -78,6 +80,7 @@
 import { computed, watch } from "vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import { useI18n } from "vue-i18n";
+import { getPageNumber } from "./page-number";
 
 const props = defineProps<{
   currentPage: number;
@@ -131,9 +134,19 @@ const inputLength = computed(() => {
 
 function onChangeInput(event: Event) {
   const target = event.target as HTMLInputElement;
-  if (target.value === "") return;
+  const page = getPageNumber(target.value, totalPages.value);
+  if (page === null || page !== Number(target.value)) return;
 
-  emit("change-current-page", parseInt(target.value));
+  emit("change-current-page", page);
+}
+
+function onCommitInput(event: Event) {
+  const target = event.target as HTMLInputElement;
+  const page = getPageNumber(target.value, totalPages.value);
+  if (page === null || page === Number(target.value)) return;
+
+  target.value = page.toString();
+  emit("change-current-page", page);
 }
 
 const firstVisibleItemNumber = computed(() => (props.currentPage - 1) * props.limit + 1);
