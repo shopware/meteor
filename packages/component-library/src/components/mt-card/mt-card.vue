@@ -51,7 +51,7 @@
         </button>
       </div>
 
-      <div class="mt-card__titles-right-slot">
+      <div v-if="hasSlotContent($slots.headerRight)" class="mt-card__titles-right-slot">
         <!-- @slot Slot for adding additional things on the right side of the card header -->
         <slot name="headerRight" />
       </div>
@@ -101,6 +101,7 @@ import MtLoader from "../mt-loader/mt-loader.vue";
 import MtIcon from "../mt-icon/mt-icon.vue";
 import MtText from "../mt-text/mt-text.vue";
 import { useFutureFlags } from "@/composables/useFutureFlags";
+import { hasSlotContent } from "@/utils/slot";
 import { useI18n } from "vue-i18n";
 
 const props = withDefaults(
@@ -368,6 +369,14 @@ const cardClasses = computed(() => ({
 .mt-card__titles-right-slot {
   color: var(--color-text-primary-default);
   margin-left: auto;
+}
+
+.mt-card__context-menu {
+  margin-left: auto;
+}
+
+.mt-card__titles-right-slot + .mt-card__context-menu {
+  margin-left: 0;
 }
 
 .mt-card__footer {

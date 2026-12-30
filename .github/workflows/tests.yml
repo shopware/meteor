@@ -71,8 +71,16 @@ jobs:
       - name: Lint css
         run: pnpm turbo run lint:css -- --custom-formatter @csstools/stylelint-formatter-github
 
+      - name: Check Stylelint suppressions
+        run: |
+          pnpm --filter @shopware-ag/meteor-component-library run lint:css:prune
+          git diff --exit-code -- packages/component-library/stylelint-suppressions.json || {
+            echo "::error::stylelint-suppressions.json lists findings that are fixed. Run 'pnpm --dir packages/component-library run lint:css:prune' and commit the file."
+            exit 1
+          }
+
       - name: Check formatting
-        run: pnpm turbo run format
+        run: pnpm turbo run format:check
 
       - name: Perform typecheck
         run: pnpm turbo run lint:types

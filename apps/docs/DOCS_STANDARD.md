@@ -6,16 +6,16 @@ This is the authoring standard for the docs site in `apps/docs`.
 
 ## Related guides
 
-Two agent skills under `.agents/skills/` automate and standardize this work. Read them before writing or reviewing a page:
+Two agent skills in `.agents/skills/` at the repo root build on this standard:
 
-- `create-docs` scaffolds and writes documentation pages. Its references are the practical companions to this standard: `references/templates.md` (page templates), `references/mdc-components.md` (MDC component syntax and the components available on this site), and `references/writing-guide.md` (writing style).
-- `review-docs` reviews existing pages for clarity, structure, SEO, internationalization, and technical/MDC correctness, and reports issues by priority.
+- `create-docs` lists the files a page consists of, the order to write them in, and the checks to run.
+- `review-docs` holds the rules of this standard as checks and compares a page with the component source.
 
 Use `create-docs` when adding a page and `review-docs` before considering it done.
 
 ## Where pages live
 
-- Component pages live under `content/2.components/` as Markdown files, one per component.
+- Component pages live under `content/2.components/` as Markdown files, one per component. Pages of utility components, such as **Inset** or **Scroll Area**, live under `content/3.utilities/components/`.
 - The files have no numeric prefix, so the slug is the file name: `button.md` serves at `/components/button`. The sidebar groups and orders them as described in [Frontmatter](#frontmatter).
 - The slug also resolves the documented component: `button` maps to `MtButton`. Keep the slug aligned with the component name so `:component-api` and examples resolve automatically.
 
@@ -33,10 +33,10 @@ Component pages use this order:
 8. API reference
 9. Best practices
 10. Behavior (optional)
-11. Accessibility (optional)
+11. Accessibility (required when the component can be operated with the keyboard)
 12. Related components (optional)
 
-`Basic example`, `Usage`, `API reference`, and `Best practices` are always present. `Examples` is included whenever the component has more than its basic usage to show. The optional sections are included when they add value. Keep the order stable: if a section is not needed, omit it instead of moving sections around.
+`Basic example`, `Usage`, `API reference`, and `Best practices` are always present. `Accessibility` is present whenever the component can be operated with the keyboard. `Examples` is included whenever the component has more than its basic usage to show. The optional sections are included when they add value. Keep the order stable: if a section is not needed, omit it instead of moving sections around.
 
 Each section is described below in this order. For a full page that follows the standard, copy the structure of `content/2.components/button.md`.
 
@@ -182,7 +182,7 @@ Use `Behavior` when behavior is non-obvious, stateful, or easy to misuse. Explai
 
 ## Accessibility
 
-Use `Accessibility` when keyboard, screen reader, or content constraints are not obvious from the example alone. Explicitly call out:
+Every component that can be operated with the keyboard has an `Accessibility` section that describes its keyboard behavior. Other components get one when screen reader or content constraints are not obvious from the example alone. Explicitly call out:
 
 - keyboard behavior
 - screen reader behavior when relevant
