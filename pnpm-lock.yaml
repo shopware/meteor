@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  axios: ^1.21.1
+  axios: ^1.22.0
   parse-url>@types/parse-path: '-'
   vue@^3.0.0: 3.5.13
   '@vue/compiler-core@^3.0.0': 3.5.13
@@ -946,7 +946,7 @@ importers:
         specifier: ^2.6.3
         version: 2.6.4
       axios:
-        specifier: ^1.21.1
+        specifier: ^1.22.0
         version: 1.22.0
       dotenv:
         specifier: ^16.4.1
@@ -7878,7 +7878,7 @@ packages:
     resolution: {integrity: sha512-76I5FT2ESvCmCaSwapI+a/u/CFtNXmzl9f9lNp1hRtx8vKB8hfiokJr8IvQqcQG5ckGXElyXK516b54ozV3MvA==}
     peerDependencies:
       async-validator: ^4
-      axios: ^1.21.1
+      axios: ^1.22.0
       change-case: ^5
       drauu: ^0.4
       focus-trap: ^7 || ^8

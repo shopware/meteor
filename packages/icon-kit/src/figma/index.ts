@@ -1,4 +1,8 @@
-import type { AxiosPromise, RawAxiosRequestHeaders, AxiosResponse } from "axios";
+import type {
+  AxiosPromise,
+  RawAxiosRequestHeaders,
+  AxiosResponse,
+} from "axios";
 import Axios from "axios";
 import { env } from "../env.js";
 
