@@ -885,6 +885,11 @@ label {
   position: relative;
   border: 1px solid var(--color-border-primary-default);
   border-radius: var(--border-radius-xs);
+
+  &:has(.mt-text-editor__content-editor:focus-visible) {
+    outline: var(--scale-size-2) solid var(--color-border-brand-default);
+    outline-offset: var(--scale-size-2);
+  }
 }
 
 .mt-text-editor:not(.mt-text-editor--inline-edit) .mt-text-editor__box {
