@@ -55,9 +55,6 @@ export const VisualTestRenderTableStickyHeader: MtDataTableStory = {
     await waitUntil(() => document.body.textContent?.includes("Gorgeous Wooden Ball"));
     await waitUntil(() => document.body.textContent?.includes("Available"));
 
-    // wait 1 second so that everything is correctly rendered
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
     // scroll to bottom
     const MtDataTable = document.querySelector(".mt-data-table__table-wrapper");
 
@@ -84,9 +81,6 @@ export const VisualTestRenderTableWithoutCardHeader: MtDataTableStory = {
 
     await waitUntil(() => document.body.textContent?.includes("Awesome Concrete Chair"));
     await waitUntil(() => document.body.textContent?.includes("Available"));
-
-    // wait 1 second so that everything is correctly rendered
-    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     await expect(canvas.getAllByText("Awesome Concrete Chair")[0]).toBeInTheDocument();
   },
@@ -147,9 +141,6 @@ export const VisualTestRenderTableWithScrollShadows: MtDataTableStory = {
     MtDataTable.scrollTop = MtDataTable.scrollHeight / 2 - MtDataTable.clientHeight / 2;
     MtDataTable.scrollLeft = MtDataTable.scrollWidth / 2 - MtDataTable.clientWidth / 2;
 
-    // wait 1 second so that everything is correctly rendered
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
     await expect(canvas.getByText("Aa Render scroll shadows")).toBeInTheDocument();
   },
 };
@@ -169,8 +160,6 @@ export const VisualTestEmitReloadEventOnClickingReload: MtDataTableStory = {
 
     await userEvent.click(reloadButton);
 
-    // wait 1 second so that everything is correctly rendered
-    await new Promise((resolve) => setTimeout(resolve, 1000));
     await waitUntil(() => document.querySelectorAll(".mt-skeleton-bar").length === 0);
 
     await expect(args.reload).toHaveBeenCalled();
@@ -306,9 +295,6 @@ export const VisualTestColumnDragDropOrdering: MtDataTableStory = {
     fireEvent.mouseEnter(priceColumnDropzoneAfter, {});
     // and drop the column
     fireEvent.mouseUp(priceColumnDropzoneAfter, {});
-
-    // wait 1 second so that everything is correctly rendered
-    await new Promise((resolve) => setTimeout(resolve, 1000));
   },
 };
 

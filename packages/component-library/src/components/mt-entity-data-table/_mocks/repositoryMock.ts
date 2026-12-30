@@ -146,73 +146,51 @@ export default <EntityName extends keyof EntitySchema.Entities>(
         paginatedEntities = filteredEntities.slice(0, limit);
       }
 
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
-      return new EntityCollection(
-        `mock-${entityName}-source`,
-        entityName,
-        mockApiContext, // Use the mock ApiContext
-        criteria,
-        paginatedEntities,
-        filteredEntities.length, // Total count of filtered (pre-pagination) entities
-        {}, // Mock aggregations, can be expanded if needed
+      return Promise.resolve(
+        new EntityCollection(
+          `mock-${entityName}-source`,
+          entityName,
+          mockApiContext, // Use the mock ApiContext
+          criteria,
+          paginatedEntities,
+          filteredEntities.length, // Total count of filtered (pre-pagination) entities
+          {}, // Mock aggregations, can be expanded if needed
+        ),
       );
     },
 
     get: async (id: string): Promise<Entity<EntityName> | null> => {
       const entity = entities.find((e: any) => e.id === id);
 
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
-      return entity || null;
+      return Promise.resolve(entity || null);
     },
 
     save: async (): Promise<void | null> => {
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
       // Mock save operation
       return Promise.resolve();
     },
 
     clone: async (): Promise<unknown | null> => {
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
       // Mock clone operation
       return Promise.resolve({});
     },
 
     hasChanges: async (): Promise<boolean | null> => {
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
       // Mock hasChanges operation
       return Promise.resolve(false);
     },
 
     saveAll: async (): Promise<unknown | null> => {
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
       // Mock saveAll operation
       return Promise.resolve();
     },
 
     delete: async (): Promise<void | null> => {
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
       // Mock delete operation
       return Promise.resolve();
     },
 
     create: async (): Promise<Entity<EntityName> | null> => {
-      // Wait for 200-500ms to simulate a real API call
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 300 + 200));
-
       // Mock create operation
       return Promise.resolve(null);
     },

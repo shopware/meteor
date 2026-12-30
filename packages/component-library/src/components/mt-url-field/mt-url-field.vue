@@ -87,7 +87,7 @@
             @click="
               () => {
                 if (!currentValue) return;
-                copy(currentValue);
+                copy(url);
               }
             "
           >

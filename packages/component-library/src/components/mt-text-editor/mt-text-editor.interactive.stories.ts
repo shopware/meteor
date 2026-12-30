@@ -1,4 +1,4 @@
-import { within, userEvent } from "@storybook/test";
+import { within, userEvent, waitFor } from "@storybook/test";
 import { expect } from "@storybook/test";
 import { waitUntil } from "../../_internal/test-helper";
 import type { Editor } from "@tiptap/vue-3";
@@ -13,18 +13,18 @@ export default {
 } as MtTextEditorMeta;
 
 /**
- * Selects the text of an element. It is important to
- * click on the element before calling this function
- * to ensure that the element is focused. Because
- * Storybook throws manual events, the element is not
- * focused by default.
+ * Selects the text of an element. Click on the element first, so that the editor has the focus.
+ *
+ * After it got the focus, the editor puts its own selection back once. The text is therefore
+ * selected again until the editor knows about it.
  */
-function selectText(element: HTMLElement) {
-  const selection = window.getSelection();
-  const range = document.createRange();
-  range.selectNodeContents(element);
-  selection?.removeAllRanges();
-  selection?.addRange(range);
+async function selectText(element: HTMLElement) {
+  const { editor } = element.closest<HTMLElement & { editor: Editor }>(".tiptap")!;
+
+  await waitFor(async () => {
+    window.getSelection()?.selectAllChildren(element);
+    await expect(editor.state.selection.empty).toBe(false);
+  });
 }
 
 function getCharacterCount(canvasElement: HTMLElement) {
@@ -178,7 +178,7 @@ export const VisualTestRenderEditorInlineModeSelected: MtTextEditorStory = defin
     await waitForCharacterCounter(canvasElement);
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Wait until the bubble menu is rendered
     await waitUntil(() => document.querySelector(".mt-text-editor-toolbar") !== null);
@@ -377,7 +377,7 @@ export const SetTextColor: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "colorpicker-toggle"
     await userEvent.click(canvas.getByLabelText("colorpicker-toggle"));
@@ -423,7 +423,7 @@ export const MakeFontBold: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "bold"
     await userEvent.click(canvas.getByLabelText("Bold"));
@@ -452,7 +452,7 @@ export const MakeFontItalic: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "italic"
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -481,7 +481,7 @@ export const MakeFontUnderline: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "underline"
     await userEvent.click(canvas.getByLabelText("Underline"));
@@ -510,7 +510,7 @@ export const MakeFontStrikeThrough: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "strike-through"
     await userEvent.click(canvas.getByLabelText("Strikethrough"));
@@ -539,7 +539,7 @@ export const MakeFontSuperScript: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "superscript"
     await userEvent.click(canvas.getByLabelText("Superscript"));
@@ -568,7 +568,7 @@ export const MakeFontSubScript: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "subscript"
     await userEvent.click(canvas.getByLabelText("Subscript"));
@@ -597,7 +597,7 @@ export const SetTextAlignmentLeft: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "Text Alignment"
     await userEvent.click(canvas.getByLabelText("Text Alignment"));
@@ -629,7 +629,7 @@ export const SetTextAlignmentCenter: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "Text Alignment"
     await userEvent.click(canvas.getByLabelText("Text Alignment"));
@@ -661,7 +661,7 @@ export const SetTextAlignmentRight: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "Text Alignment"
     await userEvent.click(canvas.getByLabelText("Text Alignment"));
@@ -691,7 +691,7 @@ export const SetTextAlignmentJustify: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "Text Alignment"
     await userEvent.click(canvas.getByLabelText("Text Alignment"));
@@ -724,7 +724,7 @@ export const SetUnorderedList: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "Unordered list"
     await userEvent.click(canvas.getByLabelText("Insert Unordered List"));
@@ -754,7 +754,7 @@ export const SetOrderedList: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "Ordered list"
     await userEvent.click(canvas.getByLabelText("Insert Ordered List"));
@@ -784,7 +784,7 @@ export const SetLink: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Hello World"));
 
     // Select "Hello World" text
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     // Click on button with aria-label "Link"
     await userEvent.click(canvas.getByLabelText("Link"));
@@ -824,7 +824,7 @@ export const SetLinkWithoutNewTab: MtTextEditorStory = defineStory({
 
     await userEvent.click(canvas.getByText("Hello World"));
 
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     await userEvent.click(canvas.getByLabelText("Link"));
 
@@ -860,7 +860,7 @@ export const RemoveLink: MtTextEditorStory = defineStory({
     await waitForCharacterCounter(canvasElement);
 
     await userEvent.click(canvas.getByRole("link", { name: "Hello World" }));
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     await userEvent.click(canvas.getByLabelText("Remove link"));
 
@@ -882,7 +882,7 @@ export const VisualTestShowRemoveLinkContextualButton: MtTextEditorStory = defin
     await waitForCharacterCounter(canvasElement);
 
     await userEvent.click(canvas.getByRole("link", { name: "Hello World" }));
-    selectText(canvas.getByText("Hello World"));
+    await selectText(canvas.getByText("Hello World"));
 
     expect(canvas.getByLabelText("Remove link")).toBeDefined();
   },
@@ -1041,7 +1041,7 @@ export const PreserveBasicHTMLStructure: MtTextEditorStory = defineStory({
     await userEvent.click(canvas.getByText("Another paragraph."));
 
     // Select the text
-    selectText(canvas.getByText("Another paragraph."));
+    await selectText(canvas.getByText("Another paragraph."));
 
     // Make it bold
     await userEvent.click(canvas.getByLabelText("Bold"));
@@ -1066,9 +1066,8 @@ export const PreserveImageTags: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
+    // Wait for the editor to be ready
     await waitUntil(() => canvas.queryByText("Here is an image:"));
-    await new Promise((resolve) => setTimeout(resolve, 200));
 
     // Click on text using a more flexible matcher
     const textElement = canvas.getByText((content, _element) => {
@@ -1077,7 +1076,7 @@ export const PreserveImageTags: MtTextEditorStory = defineStory({
     await userEvent.click(textElement);
 
     // Select the text element
-    selectText(textElement);
+    await selectText(textElement);
 
     // Make it bold
     await userEvent.click(canvas.getByLabelText("Bold"));
@@ -1103,14 +1102,13 @@ export const PreserveLinkAttributesInternal: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click inside the editor
     await userEvent.click(canvas.getByText("Some additional text."));
 
     // Select the additional text
-    selectText(canvas.getByText("Some additional text."));
+    await selectText(canvas.getByText("Some additional text."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -1134,14 +1132,13 @@ export const PreserveLinkAttributesUnknown: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click inside the editor
     await userEvent.click(canvas.getByText("Some additional text."));
 
     // Select the additional text
-    selectText(canvas.getByText("Some additional text."));
+    await selectText(canvas.getByText("Some additional text."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -1165,14 +1162,13 @@ export const PreserveLinkAttributesExternal: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click inside the editor
     await userEvent.click(canvas.getByText("Some additional text."));
 
     // Select the additional text
-    selectText(canvas.getByText("Some additional text."));
+    await selectText(canvas.getByText("Some additional text."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -1196,14 +1192,13 @@ export const PreserveSpanTags: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click on "Another paragraph." text
     await userEvent.click(canvas.getByText("Another paragraph."));
 
     // Select "Another paragraph." text
-    selectText(canvas.getByText("Another paragraph."));
+    await selectText(canvas.getByText("Another paragraph."));
 
     // Make it bold
     await userEvent.click(canvas.getByLabelText("Bold"));
@@ -1229,14 +1224,13 @@ export const PreserveDivTags: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click on "Additional text." text
     await userEvent.click(canvas.getByText("Additional text."));
 
     // Select "Additional text." text
-    selectText(canvas.getByText("Additional text."));
+    await selectText(canvas.getByText("Additional text."));
 
     // Make it bold
     await userEvent.click(canvas.getByLabelText("Bold"));
@@ -1261,14 +1255,13 @@ export const PreserveSemanticElements: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click on "Some additional text." text
     await userEvent.click(canvas.getByText("Some additional text."));
 
     // Select "Some additional text." text
-    selectText(canvas.getByText("Some additional text."));
+    await selectText(canvas.getByText("Some additional text."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -1293,14 +1286,13 @@ export const PreserveFigureAndFigcaption: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click on "Analysis below." text
     await userEvent.click(canvas.getByText("Analysis below."));
 
     // Select "Analysis below." text
-    selectText(canvas.getByText("Analysis below."));
+    await selectText(canvas.getByText("Analysis below."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -1325,14 +1317,13 @@ export const PreserveCSSStylesInTables: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click on "Some additional text." text
     await userEvent.click(canvas.getByText("Some additional text."));
 
     // Select "Some additional text." text
-    selectText(canvas.getByText("Some additional text."));
+    await selectText(canvas.getByText("Some additional text."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -1357,14 +1348,13 @@ export const PreserveCSSClasses: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click on the text content
     await userEvent.click(canvas.getByText("This is important content."));
 
     // Select the text content
-    selectText(canvas.getByText("This is important content."));
+    await selectText(canvas.getByText("This is important content."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));
@@ -1391,14 +1381,13 @@ export const PreserveComplexHTMLStructure: MtTextEditorStory = defineStory({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Wait for the editor to be ready and then wait 200ms for any potential transitions
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Wait for the editor to be ready
 
     // Click on "Some additional text." text
     await userEvent.click(canvas.getByText("Some additional text."));
 
     // Select "Some additional text." text
-    selectText(canvas.getByText("Some additional text."));
+    await selectText(canvas.getByText("Some additional text."));
 
     // Make it italic
     await userEvent.click(canvas.getByLabelText("Italic"));

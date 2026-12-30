@@ -62,15 +62,20 @@ export default {
       await page.getByRole("radio", { name: "Standard delivery", exact: true }).focus();
     }
 
-    // wait 300ms before screenshot to make sure any pending animation is finished
-    await (() => new Promise((resolve) => setTimeout(resolve, 300)))();
-
     // Disabling animations would cancel the scroll-driven fade of the scroll area
     const keepAnimations = context.id.startsWith("components-scroll-area-interaction-tests");
 
-    const image = await page.screenshot({
-      animations: keepAnimations ? "allow" : "disabled",
-    });
+    const takeScreenshot = () =>
+      page.screenshot({ animations: keepAnimations ? "allow" : "disabled" });
+
+    // The page holds still when two screenshots in a row are the same
+    let image = await takeScreenshot();
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const previousImage = image;
+      await page.waitForTimeout(300);
+      image = await takeScreenshot();
+      if (image.equals(previousImage)) break;
+    }
 
     if (pressedCard) {
       await page.mouse.up();

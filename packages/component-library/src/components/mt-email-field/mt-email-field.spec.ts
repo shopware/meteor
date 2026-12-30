@@ -514,6 +514,37 @@ describe("mt-email-field", () => {
     expect(screen.getByRole("tooltip")).toBeVisible();
   });
 
+  it("copies the email address and says so", async () => {
+    // ARRANGE
+    // The browser allows writing to the clipboard
+    Object.defineProperty(navigator, "permissions", {
+      value: {
+        query: () => Promise.resolve(Object.assign(new EventTarget(), { state: "granted" })),
+      },
+      configurable: true,
+    });
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+
+    render(MtEmailField, {
+      props: {
+        modelValue: "test@shopware.com",
+        copyable: true,
+      },
+    });
+    await flushPromises();
+
+    // ACT
+    await user.click(screen.getByRole("button", { name: "Copy to clipboard" }));
+    await flushPromises();
+
+    // ASSERT
+    expect(writeText).toHaveBeenCalledWith("test@shopware.com");
+    expect(screen.getByRole("button", { name: "Copied to clipboard" })).toBeVisible();
+  });
+
   it("announces itself as invalid to screen readers when the value is invalid", async () => {
     // ARRANGE
     await render(MtEmailField, {

@@ -520,6 +520,9 @@ const scheduleCharacterCountFromModelValue = debounce((value: string) => {
 // Suppress emits during init and controlled updates
 const suppressUpdates = ref(true);
 
+// A change made before the initial gate check is done is emitted after it
+let hasPendingUpdate = false;
+
 const editor = useEditor({
   ...props.tipTapConfig,
   extensions: editorExtensions,
@@ -535,6 +538,7 @@ const editor = useEditor({
   onUpdate: ({ editor }) => {
     updateCharacterCountFromEditor(editor);
 
+    if (suppressUpdates.value) hasPendingUpdate = true;
     if (suppressUpdates.value || gateActive.value) return;
     emit("update:modelValue", editor.getHTML());
   },
@@ -830,6 +834,10 @@ onMounted(async () => {
   }
   // Allow subsequent updates to emit after initial gate check
   suppressUpdates.value = false;
+
+  if (hasPendingUpdate && !gateActive.value && editor.value) {
+    emit("update:modelValue", editor.value.getHTML());
+  }
 });
 
 onBeforeUnmount(() => {

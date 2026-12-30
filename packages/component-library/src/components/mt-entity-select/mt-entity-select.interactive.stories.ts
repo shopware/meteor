@@ -10,6 +10,12 @@ export default {
   tags: ["!autodocs"],
 };
 
+// Choosing an option or closing the list changes the text of the input, which starts another search.
+async function waitForSearch(canvasElement: HTMLElement) {
+  await waitUntil(() => canvasElement.querySelector(".mt-loader"));
+  await waitUntil(() => !canvasElement.querySelector(".mt-loader"));
+}
+
 export const VisualTestSingleSelection: MtEntitySelectStory = {
   name: "should select a single item",
   play: async ({ canvasElement, args }) => {
@@ -89,6 +95,7 @@ export const VisualTestSearch: MtEntitySelectStory = {
 
     // click on 101
     await userEvent.click(screen.getByTestId("mt-select-option--manufacturer-101"));
+    await waitForSearch(canvasElement);
 
     // check if the value has been updated
     expect(args["onUpdate:modelValue"]).toHaveBeenCalledWith("manufacturer-101");
@@ -125,9 +132,7 @@ export const VisualTestSearchMultiple: MtEntitySelectStory = {
 
     // Click outside to close the select
     await userEvent.click(document.body);
-
-    // wait 400ms until the close animation is complete
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await waitForSearch(canvasElement);
 
     // check if selected value has an option holder (li with data-id="manufacturer-10")
     const optionHolder = await canvas.findByText(

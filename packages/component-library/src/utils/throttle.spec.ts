@@ -41,6 +41,22 @@ describe("throttle", () => {
     expect(handler).toHaveBeenCalledOnce();
   });
 
+  it("catches up on the last call at the end of the time frame", () => {
+    // ARRANGE
+    const handler = vi.fn();
+
+    const subject = throttle(handler, 2_000);
+
+    // ACT
+    subject("first");
+    subject("second");
+    subject("last");
+    vi.advanceTimersByTime(2_000);
+
+    // ASSERT
+    expect(handler.mock.calls).toEqual([["first"], ["last"]]);
+  });
+
   it("calls the function again after the time frame", () => {
     // ARRANGE
     const handler = vi.fn();

@@ -1,5 +1,5 @@
 import { defineComponent } from "vue";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import MtUrlField from "./mt-url-field.vue";
 import { fireEvent, render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
@@ -835,6 +835,33 @@ describe("mt-url-field", () => {
     expect(screen.getByRole("textbox")).toHaveValue("localhost/händler");
 
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("copies the full URL and says so", async () => {
+    // ARRANGE
+    // The browser allows writing to the clipboard
+    Object.defineProperty(navigator, "permissions", {
+      value: {
+        query: () => Promise.resolve(Object.assign(new EventTarget(), { state: "granted" })),
+      },
+      configurable: true,
+    });
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+
+    render(MtUrlField, {
+      props: {
+        modelValue: "https://www.example.com",
+        copyable: true,
+      },
+    });
+
+    // ACT
+    await user.click(screen.getByRole("button", { name: "Copy URL to clipboard" }));
+
+    // ASSERT
+    expect(await screen.findByRole("button", { name: "Copied URL to clipboard" })).toBeVisible();
+    expect(writeText).toHaveBeenCalledWith("https://www.example.com");
   });
 
   it("displays a hint passed via the hint prop", () => {

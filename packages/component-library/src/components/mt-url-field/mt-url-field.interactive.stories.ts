@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from "@storybook/test";
+import { expect, userEvent, within } from "@storybook/test";
 import MtUrlField from "./mt-url-field.vue";
 import meta, { type MtUrlFieldMeta, type MtUrlFieldStory } from "./mt-url-field.stories";
 import { waitUntil } from "@/_internal/test-helper";
@@ -110,22 +110,6 @@ export const VisualTestHelpText: MtUrlFieldStory = {
   args: {
     modelValue: "https://example.com",
     helpText: "This is help text",
-  },
-};
-
-export const VisualTestCopyToClipboard: MtUrlFieldStory = {
-  name: "Copy to clipboard",
-  args: {
-    modelValue: "https://www.example.com",
-    copyable: true,
-  },
-  async play({ canvasElement }) {
-    const handler = fn();
-    navigator.clipboard.writeText = handler;
-
-    const canvas = within(canvasElement);
-
-    await userEvent.click(canvas.getByRole("button", { name: "Copy URL to clipboard" }));
   },
 };
 
