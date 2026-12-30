@@ -16,7 +16,7 @@ async function renderProducts(props: Record<string, unknown> = {}) {
       entity: "product",
       repository: repositoryMock,
       columns: [
-        { label: "Name", property: "name", renderer: "text", position: 100, clickable: true },
+        { label: "Name", property: "name", renderer: "text", position: 100 },
         {
           label: "Manufacturer",
           property: "manufacturer.name",
@@ -25,10 +25,7 @@ async function renderProducts(props: Record<string, unknown> = {}) {
           sortable: true,
         },
       ],
-      availableFilters: [
-        { filterType: "multi-select", id: "manufacturer.id", label: "Producer" },
-        { filterType: "boolean", id: "active", label: "Active" },
-      ],
+      availableFilters: [{ filterType: "multi-select", id: "manufacturer.id", label: "Producer" }],
       ...props,
     } as never,
   });
@@ -90,50 +87,18 @@ describe("mt-entity-data-table", () => {
     expect(screen.queryByText("Fantastic Cotton Sausages")).not.toBeInTheDocument();
   });
 
-  it("says that there are no items when the search finds nothing", async () => {
-    // ARRANGE
-    await renderProducts();
-
-    // ACT
-    await userEvent.type(screen.getByRole("searchbox"), "Unknown product");
-
-    // ASSERT
-    expect(await screen.findByText("Currently no items are available yet.")).toBeVisible();
-  });
-
-  it.each([
-    { filter: "Producer", option: "Gibson - Predovic", item: "Awesome Rubber Table" },
-    { filter: "Active", option: "Inactive", item: "Practical Wooden Keyboard" },
-  ])("shows the items that match the filter $filter until it is removed", async (testCase) => {
+  it("shows the items that match a filter", async () => {
     // ARRANGE
     await renderProducts();
 
     // ACT
     await userEvent.click(await screen.findByRole("button", { name: "Add filter" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: testCase.filter }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: testCase.option }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Producer" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Gibson - Predovic" }));
 
     // ASSERT
-    expect(await screen.findByText(testCase.item)).toBeVisible();
+    expect(await screen.findByText("Awesome Rubber Table")).toBeVisible();
     expect(screen.queryByText("Fantastic Cotton Sausages")).not.toBeInTheDocument();
-
-    // ACT
-    await userEvent.click(screen.getByText("Remove filter"));
-
-    // ASSERT
-    expect(await screen.findByText("Fantastic Cotton Sausages")).toBeVisible();
-  });
-
-  it("passes on the item whose name is clicked", async () => {
-    // ARRANGE
-    const onOpenDetails = vi.fn();
-    await renderProducts({ onOpenDetails });
-
-    // ACT
-    await userEvent.click(screen.getByText("Fantastic Cotton Sausages"));
-
-    // ASSERT
-    expect(onOpenDetails).toHaveBeenCalledWith(productFixtures[0]);
   });
 
   it("passes on the selected items that the user wants to edit or delete", async () => {

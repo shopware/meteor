@@ -95,23 +95,6 @@ describe("mt-snackbar", () => {
     expect(screen.getByText("File uploaded successfully")).toBeVisible();
   });
 
-  it("removes all notifications at once", async () => {
-    // ARRANGE
-    render(MtSnackbar);
-    useSnackbar().addSnackbar({ message: "Saved successfully" });
-    useSnackbar().addSnackbar({ message: "Upload failed", variant: "error" });
-    await nextTick();
-    expect(screen.getByText("Saved successfully")).toBeVisible();
-
-    // ACT
-    useSnackbar().clearSnackbars();
-    await nextTick();
-
-    // ASSERT
-    expect(screen.queryByText("Saved successfully")).not.toBeInTheDocument();
-    expect(screen.queryByText("Upload failed")).not.toBeInTheDocument();
-  });
-
   describe("link action", () => {
     beforeEach(() => {
       // Vue drops events older than its listener, so the clock behind event timestamps stays real

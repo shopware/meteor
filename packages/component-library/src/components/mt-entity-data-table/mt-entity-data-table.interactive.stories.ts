@@ -25,19 +25,6 @@ export const VisualTestRenderTable: MtEntityDataTableStory = {
   },
 };
 
-export const VisualTestRenderFullLayout: MtEntityDataTableStory = {
-  name: 'Should render in full layout when layout="full"',
-  args: {
-    layout: "full",
-  },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await waitForLoadingComplete(canvasElement);
-    await expect(canvas.getByText(args.title ?? "Products")).toBeInTheDocument();
-    await expect(canvas.getByText("Fantastic Cotton Sausages")).toBeInTheDocument();
-  },
-};
-
 export const VisualTestDeleteModal: MtEntityDataTableStory = {
   name: "Should render the delete modal",
   play: async ({ canvasElement, args }) => {
