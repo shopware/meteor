@@ -16,6 +16,7 @@
     @select-expanded="onSelectExpanded"
     @select-collapsed="onSelectCollapsed"
     @clear="onClearSelection"
+    @delete-key="enableMultiSelection && removeLastItem()"
     @inheritance-restore="$emit('inheritance-restore', $event)"
     @inheritance-remove="$emit('inheritance-remove', $event)"
   >
@@ -592,8 +593,10 @@ export default defineComponent({
         this.currentValue = identifier;
         // @ts-expect-error - ref exists
         this.$refs.selectBase.collapse();
+        // A pick with the mouse moved the focus into the result list, outside the select
         // @ts-expect-error - ref exists
-        this.$refs.selectionList.blur();
+        this.$refs.selectBase.focus();
+        return;
       }
 
       // @ts-expect-error - ref exists
